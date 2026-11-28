@@ -95,7 +95,7 @@ export async function HomeHero() {
         }}
       >
         <Link
-          href="/curso-armonia"
+          href="/empieza-aqui"
           className="ss-mono"
           style={{
             background: "linear-gradient(135deg,#8b5cf6,#3b82f6)",
@@ -112,7 +112,7 @@ export async function HomeHero() {
           {t("primaryCta")}
         </Link>
         <Link
-          href="/apps"
+          href="/curso-armonia"
           className="ss-glass ss-mono"
           style={{
             color: "var(--ss-muted)",

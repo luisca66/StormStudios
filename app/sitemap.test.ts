@@ -32,3 +32,15 @@ it("lists the published lessons in both languages and excludes Lesson 9 in const
   expect(entries.some((entry) => entry.url.endsWith("/en/harmony-course/09-lesson-8-harmonic-material-connections"))).toBe(true);
   expect(entries.some((entry) => /10-(leccion|lesson)-9/.test(entry.url))).toBe(false);
 });
+
+it("lists the Start Here page in both Spanish and English", async () => {
+  const entries = await sitemap();
+  const spanish = entries.find((entry) => entry.url.endsWith("/es/empieza-aqui"));
+  const english = entries.find((entry) => entry.url.endsWith("/en/start-here"));
+  expect(spanish).toBeDefined();
+  expect(english).toBeDefined();
+  expect(spanish?.alternates?.languages).toEqual({
+    "es-MX": "https://www.stormstudios.com.mx/es/empieza-aqui",
+    "en-US": "https://www.stormstudios.com.mx/en/start-here",
+  });
+});

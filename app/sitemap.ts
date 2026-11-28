@@ -16,6 +16,7 @@ const LOCALES = routing.locales;
 
 const STATIC_ROUTES = [
   { route: "/", priority: 1.0, changeFrequency: "weekly" },
+  { route: "/empieza-aqui", priority: 0.92, changeFrequency: "monthly" },
   { route: "/blog", priority: 0.9, changeFrequency: "weekly" },
   { route: "/maestria", priority: 0.85, changeFrequency: "weekly" },
   { route: "/resources", priority: 0.88, changeFrequency: "weekly" },

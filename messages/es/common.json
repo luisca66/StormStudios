@@ -1,6 +1,7 @@
 {
   "nav": {
     "home": "Inicio",
+    "startHere": "Empieza aquí",
     "about": "Quién Soy",
     "method": "Mi Método",
     "classes": "Clases / Taller",
@@ -47,8 +48,8 @@
       "titleEmphasis": "armonía",
       "titleSuffix": "entrenando el oído",
       "description": "Lecciones gratuitas y práctica musical en el navegador. Empieza desde las notas o refuerza tu oído con un ejercicio.",
-      "primaryCta": "Empezar lecciones gratis →",
-      "secondaryCta": "Explorar apps auditivas →",
+      "primaryCta": "Empieza aquí →",
+      "secondaryCta": "Ya sé lo que busco: ir al curso →",
       "analysisLabel": "análisis · sonata nº 2, op. 61 — shostakovich",
       "stats": {
         "lessons": "Unidades disponibles",

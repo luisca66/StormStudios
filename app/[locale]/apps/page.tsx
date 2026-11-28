@@ -63,6 +63,40 @@ export default async function AppsPage({ params }: Props) {
           </p>
         </div>
 
+        {/* Aviso: Guía del oído */}
+        <aside
+          aria-label={es ? "Guía del oído" : "Ear training guide"}
+          className="ss-glass rounded-2xl p-5 sm:p-6 mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          style={{
+            border: "1px solid rgba(139,92,246,0.32)",
+            background: "linear-gradient(135deg, rgba(139,92,246,0.1) 0%, rgba(59,130,246,0.06) 100%)",
+          }}
+        >
+          <div className="min-w-0">
+            <p className="ss-serif text-lg sm:text-xl mb-1" style={{ color: "#f0eeff" }}>
+              {es
+                ? "¿No sabes por cuál empezar? Mira la guía del oído"
+                : "Not sure where to start? Check the ear training guide"}
+            </p>
+            <p className="ss-mono text-xs sm:text-sm leading-relaxed" style={{ color: "var(--ss-muted)" }}>
+              {es
+                ? "Te mostramos las 9 apps de oído ordenadas por niveles, cuánto practicar al día y cuándo pasar a la siguiente."
+                : "See all 9 ear training apps ordered by level, how long to practice each day, and when to move on."}
+            </p>
+          </div>
+          <Link
+            href={{ pathname: "/empieza-aqui", hash: "guia-oido" }}
+            className="ss-mono text-xs sm:text-sm px-5 py-3 rounded-xl flex-shrink-0 text-center transition-colors"
+            style={{
+              background: "rgba(139,92,246,0.22)",
+              color: "#f0eeff",
+              border: "1px solid rgba(139,92,246,0.45)",
+            }}
+          >
+            {es ? "Ver guía del oído →" : "See ear training guide →"}
+          </Link>
+        </aside>
+
         <div className="ss-divider mb-14" />
 
         {/* Web Apps */}
