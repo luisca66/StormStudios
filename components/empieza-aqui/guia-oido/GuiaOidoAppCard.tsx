@@ -48,6 +48,14 @@ const ACCENT_STYLES: Record<
     ctaBorder: "rgba(6,182,212,0.38)",
     ctaColor: "#a5f3fc",
   },
+  amber: {
+    badgeBg: "rgba(245,158,11,0.16)",
+    badgeBorder: "rgba(245,158,11,0.35)",
+    badgeColor: "#fde68a",
+    ctaBg: "rgba(245,158,11,0.18)",
+    ctaBorder: "rgba(245,158,11,0.38)",
+    ctaColor: "#fde68a",
+  },
 };
 
 type Props = {

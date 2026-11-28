@@ -27,12 +27,18 @@ export type StudyStepTarget =
   | { type: "route"; pathname: Exclude<Pathnames, `${string}[${string}`> }
   | { type: "lesson"; lessonSlug: keyof typeof LESSON_URL_SLUGS };
 
+export type StudyStepNote = {
+  text: BilingualText;
+  target: StudyStepTarget;
+};
+
 export type StudyStep = {
   id: string;
   title: BilingualText;
   purpose: BilingualText;
   duration: BilingualText;
   target: StudyStepTarget;
+  note?: StudyStepNote;
 };
 
 export type StudyPath = {
@@ -163,6 +169,13 @@ export const STUDY_PATHS: StudyPath[] = [
         },
         duration: { es: "45 min", en: "45 min" },
         target: { type: "lesson", lessonSlug: "02-leccion-1" },
+        note: {
+          text: {
+            es: "Cuando quieras más herramientas, conoce el secuenciador v5 (P04.2)",
+            en: "When you want more tools, try Sequencer v5 (P04.2)",
+          },
+          target: { type: "lesson", lessonSlug: "p04-2-secuenciador-v5" },
+        },
       },
     ],
   },
@@ -311,6 +324,13 @@ export const STUDY_PATHS: StudyPath[] = [
         },
         duration: { es: "15 min", en: "15 min" },
         target: { type: "lesson", lessonSlug: "p04-secuenciador" },
+        note: {
+          text: {
+            es: "Cuando quieras más herramientas, conoce el secuenciador v5 (P04.2)",
+            en: "When you want more tools, try Sequencer v5 (P04.2)",
+          },
+          target: { type: "lesson", lessonSlug: "p04-2-secuenciador-v5" },
+        },
       },
       {
         id: "ys-escalas-mayores",
@@ -504,10 +524,6 @@ export function recommendStudyPath(answers: QuizAnswers): StudyPathId {
 
   // goal === "scratch"
   if (answers.readsSheet === "yes") {
-    return "ya-se-algo";
-  }
-
-  if (answers.readsSheet === "little" && answers.playsOrSings === "yes") {
     return "ya-se-algo";
   }
 

@@ -95,13 +95,54 @@ describe("guia-oido catalog integrity", () => {
     }
   });
 
-  it("groups all apps by level without losing any app", () => {
+  it("groups all apps across 5 levels with Desglose alone in level 4 and absolute pitch in level 5", () => {
     const grupos = getGuiaOidoPorNiveles();
-    expect(grupos.length).toBe(GUIA_OIDO_NIVELES.length);
+    expect(GUIA_OIDO_NIVELES).toHaveLength(5);
+    expect(grupos.length).toBe(5);
     const flattened = grupos.flatMap((g) => g.apps.map((a) => a.slug));
     expect(flattened).toEqual(GUIA_OIDO_APPS.map((a) => a.slug));
     expect(getGuiaOidoAppBySlug("intervalos-reconocimiento")?.nivel).toBe("primeros-pasos");
     expect(getGuiaOidoAppBySlug("no-existe")).toBeUndefined();
+
+    const level4 = grupos[3];
+    expect(level4.nivel.numero).toBe(4);
+    expect(level4.apps.map((a) => a.slug)).toEqual(["desglose-auditivo"]);
+
+    const level5 = grupos[4];
+    expect(level5.nivel.numero).toBe(5);
+    expect(level5.nivel.titulo.es).toBe("Para avanzados: oído absoluto");
+    expect(level5.nivel.titulo.en).toBe("For advanced students: absolute pitch");
+    expect(level5.apps.map((a) => a.slug)).toEqual([
+      "oido-absoluto-multi",
+      "oido-absoluto-guitarra",
+    ]);
+  });
+
+  it("does not suggest practicing absolute pitch in parallel, earlier on, or from day 1", () => {
+    const forbiddenParallel = /\b(en paralelo|in parallel|desde antes|earlier on|d[ií]a 1|day 1)\b/i;
+
+    for (const nivel of GUIA_OIDO_NIVELES) {
+      expect(nivel.titulo.es).not.toMatch(forbiddenParallel);
+      expect(nivel.titulo.en).not.toMatch(forbiddenParallel);
+      expect(nivel.subtitulo.es).not.toMatch(forbiddenParallel);
+      expect(nivel.subtitulo.en).not.toMatch(forbiddenParallel);
+    }
+
+    for (const app of GUIA_OIDO_APPS) {
+      const fields = [
+        app.nombre,
+        app.queEntrena,
+        app.paraQuien,
+        app.antesConviene,
+        app.cuantoPracticar,
+        app.cuandoAvanzar,
+        ...(app.juego ? [app.juego.nombre, app.juego.cuandoUsar] : []),
+      ];
+      for (const field of fields) {
+        expect(field.es).not.toMatch(forbiddenParallel);
+        expect(field.en).not.toMatch(forbiddenParallel);
+      }
+    }
   });
 });
 
@@ -168,13 +209,21 @@ describe("guia-oido progress storage & summary", () => {
     expect(empty.totalCount).toBe(GUIA_OIDO_APPS.length);
     expect(empty.percent).toBe(0);
     expect(empty.nextApp?.slug).toBe(GUIA_OIDO_APPS[0].slug);
+    expect(empty.byLevel["escucha-profunda"]).toEqual({ completed: 0, total: 1 });
+    expect(empty.byLevel["oido-absoluto"]).toEqual({ completed: 0, total: 2 });
 
     const afterFirst = getGuiaOidoProgressSummary({
-      completed: { [GUIA_OIDO_APPS[0].slug]: true },
+      completed: {
+        [GUIA_OIDO_APPS[0].slug]: true,
+        "desglose-auditivo": true,
+        "oido-absoluto-multi": true,
+      },
     });
-    expect(afterFirst.completedCount).toBe(1);
+    expect(afterFirst.completedCount).toBe(3);
     expect(afterFirst.nextApp?.slug).toBe(GUIA_OIDO_APPS[1].slug);
     expect(afterFirst.byLevel["primeros-pasos"].completed).toBe(1);
+    expect(afterFirst.byLevel["escucha-profunda"]).toEqual({ completed: 1, total: 1 });
+    expect(afterFirst.byLevel["oido-absoluto"]).toEqual({ completed: 1, total: 2 });
 
     const allCompleted: Record<string, boolean> = {};
     for (const app of GUIA_OIDO_APPS) allCompleted[app.slug] = true;
