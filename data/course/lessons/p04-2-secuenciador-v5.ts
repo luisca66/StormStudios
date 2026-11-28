@@ -22,7 +22,7 @@ export const lesson: LessonConfig = {
 
   videosByLocale: {
     es: [{ youtubeId: "wI8C3Kld5sk", embedUrl: "https://www.youtube.com/embed/wI8C3Kld5sk?si=lqz9s_1zxQIaqAFw" }],
-    // en: se añade cuando Luis suba el video en inglés (mientras, la página en inglés va sin video).
+    en: [{ youtubeId: "GZ_tJi1U5DQ", embedUrl: "https://www.youtube.com/embed/GZ_tJi1U5DQ?si=ocwI3Z2YkHQlAUtO" }],
   },
 
   tools: [
