@@ -9,6 +9,10 @@ export const routing = defineRouting({
   // Mapeo de rutas por idioma
   pathnames: {
     "/": "/",
+    "/empieza-aqui": {
+      es: "/empieza-aqui",
+      en: "/start-here",
+    },
     "/quien-soy": {
       es: "/quien-soy",
       en: "/about-me",

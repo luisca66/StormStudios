@@ -1,6 +1,7 @@
 {
   "nav": {
     "home": "Home",
+    "startHere": "Start Here",
     "about": "About Me",
     "method": "My Method",
     "classes": "Classes",
@@ -47,8 +48,8 @@
       "titleEmphasis": "harmony",
       "titleSuffix": "by training your ear",
       "description": "Free lessons and music practice in your browser. Start with musical notes or build your listening skills with an exercise.",
-      "primaryCta": "Start Free Harmony Lessons →",
-      "secondaryCta": "Explore Ear Training Apps →",
+      "primaryCta": "Start here →",
+      "secondaryCta": "I know what I want: go to the course →",
       "analysisLabel": "analysis · sonata nº 2, op. 61 — shostakovich",
       "stats": {
         "lessons": "Available units",

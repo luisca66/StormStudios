@@ -5,6 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
+  { key: "startHere", href: "/empieza-aqui" as const },
   { key: "about", href: "/quien-soy" as const },
   { key: "method", href: "/mi-metodo" as const },
   { key: "classes", href: "/clases-taller" as const },

@@ -31,6 +31,7 @@ type LocalizedRouteParams = Record<Locale, RouteParams | undefined>;
 
 export type MainRoute =
   | "/"
+  | "/empieza-aqui"
   | "/quien-soy"
   | "/mi-metodo"
   | "/clases-taller"
