@@ -162,8 +162,8 @@ export default function GuiaOido({ locale }: Props) {
               <p className="ss-mono text-xs sm:text-sm" style={{ color: "#f0eeff" }}>
                 {summary.completedCount === 0
                   ? es
-                    ? "Tu recorrido del oído · 0 de 9 marcadas"
-                    : "Your ear journey · 0 of 9 checked"
+                    ? `Tu recorrido del oído · 0 de ${summary.totalCount} marcadas`
+                    : `Your ear journey · 0 of ${summary.totalCount} checked`
                   : summary.completedCount === summary.totalCount
                   ? es
                     ? `¡Recorriste las ${summary.totalCount} apps de oído!`

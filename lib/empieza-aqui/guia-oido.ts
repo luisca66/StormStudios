@@ -13,15 +13,16 @@ export type GuiaOidoNivelId =
   | "primeros-pasos"
   | "grados-tonales"
   | "acordes"
-  | "avanzado";
+  | "escucha-profunda"
+  | "oido-absoluto";
 
 export type GuiaOidoNivel = {
   id: GuiaOidoNivelId;
-  numero: 1 | 2 | 3 | 4;
+  numero: 1 | 2 | 3 | 4 | 5;
   titulo: BilingualText;
   subtitulo: BilingualText;
-  /** Color de acento del nivel (violeta, azul, esmeralda o cian). */
-  accent: "violet" | "blue" | "emerald" | "cyan";
+  /** Color de acento del nivel (violeta, azul, esmeralda, cian o ámbar). */
+  accent: "violet" | "blue" | "emerald" | "cyan" | "amber";
 };
 
 export type StaticPathname = Exclude<Pathnames, `${string}[${string}`>;
@@ -98,17 +99,30 @@ export const GUIA_OIDO_NIVELES: readonly GuiaOidoNivel[] = [
     accent: "emerald",
   },
   {
-    id: "avanzado",
+    id: "escucha-profunda",
     numero: 4,
     titulo: {
-      es: "Escucha profunda y oído absoluto",
-      en: "Deep listening and absolute pitch",
+      es: "Escucha profunda",
+      en: "Deep listening",
     },
     subtitulo: {
-      es: "Separa notas escondidas dentro de acordes densos y, si te interesa, entrena el reconocimiento directo de cada nota.",
-      en: "Pick out individual notes hidden inside dense chords and, if you wish, train direct note recognition.",
+      es: "Separa notas escondidas dentro de acordes densos y entrena tu oído para seguir varias voces a la vez.",
+      en: "Pick out individual notes hidden inside dense chords and train your ear to follow multiple voices at once.",
     },
     accent: "cyan",
+  },
+  {
+    id: "oido-absoluto",
+    numero: 5,
+    titulo: {
+      es: "Para avanzados: oído absoluto",
+      en: "For advanced students: absolute pitch",
+    },
+    subtitulo: {
+      es: "Para estudiantes avanzados que ya dominan los niveles anteriores y quieren entrenar el reconocimiento directo de cada nota.",
+      en: "For advanced students who have already mastered the previous levels and want to train direct note recognition.",
+    },
+    accent: "amber",
   },
 ];
 
@@ -358,10 +372,10 @@ export const GUIA_OIDO_APPS: readonly GuiaOidoApp[] = [
     },
   },
 
-  // ── Nivel 4: Escucha profunda y oído absoluto ──────────────────────────────
+  // ── Nivel 4: Escucha profunda ──────────────────────────────────────────────
   {
     slug: "desglose-auditivo",
-    nivel: "avanzado",
+    nivel: "escucha-profunda",
     nombre: {
       es: "Desglose",
       en: "Unlocking",
@@ -398,9 +412,10 @@ export const GUIA_OIDO_APPS: readonly GuiaOidoApp[] = [
       },
     },
   },
+  // ── Nivel 5: Para avanzados: oído absoluto ─────────────────────────────────
   {
     slug: "oido-absoluto-multi",
-    nivel: "avanzado",
+    nivel: "oido-absoluto",
     nombre: {
       es: "Oído Absoluto Multi-tímbrico",
       en: "Perfect Pitch Multi-timbral",
@@ -413,12 +428,12 @@ export const GUIA_OIDO_APPS: readonly GuiaOidoApp[] = [
       en: "Recognizing the exact name of a note without a reference pitch, across 6 different instrument timbres.",
     },
     paraQuien: {
-      es: "Quien busca un entrenamiento diario y paciente a largo plazo; también puedes practicarlo en paralelo desde antes.",
-      en: "Anyone ready for a patient, long-term daily habit; you can also practice it in parallel earlier on.",
+      es: "Estudiantes avanzados que ya dominan los niveles anteriores y buscan un entrenamiento diario y paciente a largo plazo.",
+      en: "Advanced students who have already mastered the previous levels and are ready for a patient, long-term daily habit.",
     },
     antesConviene: {
-      es: "Conocer los nombres de las notas y tener paciencia para sesiones cortas y constantes. Usa siempre el calentamiento primero.",
-      en: "Knowing note names and having patience for short, steady sessions. Always start with the warm-up.",
+      es: "Dominar los niveles anteriores, conocer los nombres de las notas y tener paciencia para sesiones cortas y constantes. Usa siempre el calentamiento primero.",
+      en: "Mastering the previous levels, knowing note names, and having patience for short, steady sessions. Always start with the warm-up.",
     },
     cuantoPracticar: {
       es: "5 a 10 min al día, mejor todos los días que mucho un solo día",
@@ -439,7 +454,7 @@ export const GUIA_OIDO_APPS: readonly GuiaOidoApp[] = [
   },
   {
     slug: "oido-absoluto-guitarra",
-    nivel: "avanzado",
+    nivel: "oido-absoluto",
     nombre: {
       es: "Oído Absoluto Guitarra Clásica",
       en: "Perfect Pitch Classical Guitar",
@@ -622,7 +637,8 @@ export function getGuiaOidoProgressSummary(
     "primeros-pasos": { completed: 0, total: 0 },
     "grados-tonales": { completed: 0, total: 0 },
     acordes: { completed: 0, total: 0 },
-    avanzado: { completed: 0, total: 0 },
+    "escucha-profunda": { completed: 0, total: 0 },
+    "oido-absoluto": { completed: 0, total: 0 },
   };
 
   let completedCount = 0;

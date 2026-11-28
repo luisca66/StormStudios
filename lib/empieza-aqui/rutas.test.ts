@@ -29,6 +29,10 @@ describe("STUDY_PATHS data integrity", () => {
         expect(step.purpose.en.trim().length).toBeGreaterThan(0);
         expect(step.duration.es.trim().length).toBeGreaterThan(0);
         expect(step.duration.en.trim().length).toBeGreaterThan(0);
+        if (step.note) {
+          expect(step.note.text.es.trim().length).toBeGreaterThan(0);
+          expect(step.note.text.en.trim().length).toBeGreaterThan(0);
+        }
       }
     }
   });
@@ -41,32 +45,56 @@ describe("STUDY_PATHS data integrity", () => {
       for (const step of path.steps) {
         expect(step.title.es).not.toMatch(FORBIDDEN_NOTE_NAMES);
         expect(step.purpose.es).not.toMatch(FORBIDDEN_NOTE_NAMES);
+        if (step.note) {
+          expect(step.note.text.es).not.toMatch(FORBIDDEN_NOTE_NAMES);
+        }
       }
     }
   });
 
-  it("links every step to a real route or published bilingual lesson", () => {
+  it("links every step (and optional note) to a real route or published bilingual lesson", () => {
     const lessonsBySlug = new Map(getAllLessons().map((lesson) => [lesson.slug, lesson]));
+
+    const verifyTarget = (target: (typeof STUDY_PATHS)[number]["steps"][number]["target"]) => {
+      if (target.type === "route") {
+        expect(Object.hasOwn(routing.pathnames, target.pathname)).toBe(true);
+        expect(resolveStepLinkHref(target, "es")).toBe(target.pathname);
+        expect(resolveStepLinkHref(target, "en")).toBe(target.pathname);
+      } else {
+        const lesson = lessonsBySlug.get(target.lessonSlug);
+        expect(lesson).toBeDefined();
+        expect(getLessonStatus(lesson!, "es")).toBe("published");
+        expect(getLessonStatus(lesson!, "en")).toBe("published");
+
+        const esHref = resolveStepLinkHref(target, "es");
+        const enHref = resolveStepLinkHref(target, "en");
+        expect(esHref).toMatchObject({ pathname: "/curso-armonia/[slug]" });
+        expect(enHref).toMatchObject({ pathname: "/curso-armonia/[slug]" });
+      }
+    };
 
     for (const path of STUDY_PATHS) {
       for (const step of path.steps) {
-        if (step.target.type === "route") {
-          expect(Object.hasOwn(routing.pathnames, step.target.pathname)).toBe(true);
-          expect(resolveStepLinkHref(step.target, "es")).toBe(step.target.pathname);
-          expect(resolveStepLinkHref(step.target, "en")).toBe(step.target.pathname);
-        } else {
-          const lesson = lessonsBySlug.get(step.target.lessonSlug);
-          expect(lesson).toBeDefined();
-          expect(getLessonStatus(lesson!, "es")).toBe("published");
-          expect(getLessonStatus(lesson!, "en")).toBe("published");
-
-          const esHref = resolveStepLinkHref(step.target, "es");
-          const enHref = resolveStepLinkHref(step.target, "en");
-          expect(esHref).toMatchObject({ pathname: "/curso-armonia/[slug]" });
-          expect(enHref).toMatchObject({ pathname: "/curso-armonia/[slug]" });
+        verifyTarget(step.target);
+        if (step.note) {
+          verifyTarget(step.note.target);
         }
       }
     }
+  });
+
+  it("keeps P04 as the sequencer step and attaches the P04.2 note where expected", () => {
+    const desdeCero = getStudyPathById("desde-cero");
+    const dcSeq = desdeCero.steps.find((s) => s.id === "dc-secuenciador");
+    const dcLast = desdeCero.steps[desdeCero.steps.length - 1];
+    expect(dcSeq?.target).toEqual({ type: "lesson", lessonSlug: "p04-secuenciador" });
+    expect(dcLast?.id).toBe("dc-armonia-1");
+    expect(dcLast?.note?.target).toEqual({ type: "lesson", lessonSlug: "p04-2-secuenciador-v5" });
+
+    const yaSeAlgo = getStudyPathById("ya-se-algo");
+    const ysSeq = yaSeAlgo.steps.find((s) => s.id === "ys-secuenciador");
+    expect(ysSeq?.target).toEqual({ type: "lesson", lessonSlug: "p04-secuenciador" });
+    expect(ysSeq?.note?.target).toEqual({ type: "lesson", lessonSlug: "p04-2-secuenciador-v5" });
   });
 
   it("validates path IDs and falls back safely", () => {
@@ -90,15 +118,15 @@ describe("recommendStudyPath", () => {
     expect(recommendStudyPath({ readsSheet: "yes", playsOrSings: "yes", goal: "ear" })).toBe("entrenar-oido");
   });
 
-  it("recommends desde-cero for beginners starting from scratch", () => {
+  it("recommends desde-cero when readsSheet is no or little (regardless of playing/singing)", () => {
     expect(recommendStudyPath({ readsSheet: "no", playsOrSings: "no", goal: "scratch" })).toBe("desde-cero");
     expect(recommendStudyPath({ readsSheet: "no", playsOrSings: "yes", goal: "scratch" })).toBe("desde-cero");
     expect(recommendStudyPath({ readsSheet: "little", playsOrSings: "no", goal: "scratch" })).toBe("desde-cero");
+    expect(recommendStudyPath({ readsSheet: "little", playsOrSings: "yes", goal: "scratch" })).toBe("desde-cero");
   });
 
-  it("recommends ya-se-algo when the learner already reads music or reads a little and plays/sings", () => {
+  it("recommends ya-se-algo only when readsSheet is yes with goal scratch", () => {
     expect(recommendStudyPath({ readsSheet: "yes", playsOrSings: "no", goal: "scratch" })).toBe("ya-se-algo");
     expect(recommendStudyPath({ readsSheet: "yes", playsOrSings: "yes", goal: "scratch" })).toBe("ya-se-algo");
-    expect(recommendStudyPath({ readsSheet: "little", playsOrSings: "yes", goal: "scratch" })).toBe("ya-se-algo");
   });
 });

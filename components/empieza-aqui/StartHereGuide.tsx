@@ -557,6 +557,17 @@ export function StartHereGuide({ locale, initialPathId }: StartHereGuideProps) {
                       >
                         {step.purpose[locale]}
                       </p>
+                      {step.note && (
+                        <p className="ss-mono text-xs leading-relaxed mt-2">
+                          <Link
+                            href={resolveStepLinkHref(step.note.target, locale)}
+                            className="underline underline-offset-4 transition-colors hover:opacity-90"
+                            style={{ color: "var(--ss-violet-text)" }}
+                          >
+                            {step.note.text[locale]} →
+                          </Link>
+                        </p>
+                      )}
                     </div>
 
                     {/* Acciones: abrir paso + palomita Hecho */}
