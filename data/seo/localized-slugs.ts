@@ -35,6 +35,10 @@ export const LESSON_URL_SLUGS: Record<string, Record<Locale, string>> = {
     es: "p04-1-secuenciador-v4",
     en: "p04-1-using-the-sequencer-v4",
   },
+  "p04-2-secuenciador-v5": {
+    es: "p04-2-secuenciador-v5",
+    en: "p04-2-using-the-sequencer-v5",
+  },
   "02-leccion-1": {
     es: "02-leccion-1",
     en: "02-lesson-1-major-scales",

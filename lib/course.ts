@@ -21,6 +21,7 @@ import { lesson as lP02 } from "@/data/course/lessons/p02-ritmica";
 import { lesson as lP03 } from "@/data/course/lessons/p03-intervalos";
 import { lesson as lP04 } from "@/data/course/lessons/p04-secuenciador";
 import { lesson as lP041 } from "@/data/course/lessons/p04-1-secuenciador-v4";
+import { lesson as lP042 } from "@/data/course/lessons/p04-2-secuenciador-v5";
 import { lesson as l02 } from "@/data/course/lessons/02-leccion-1";
 import { lesson as l03 } from "@/data/course/lessons/03-leccion-2";
 import { lesson as l04 } from "@/data/course/lessons/04-leccion-3";
@@ -38,7 +39,7 @@ import { lesson as l10 } from "@/data/course/lessons/10-leccion-9";
  * Para agregar una lección nueva: importarla arriba y añadirla aquí.
  */
 const ALL_LESSONS: LessonConfig[] = [
-  l00, lP01, lP02, lP03, lP04, lP041, l02, l03, l04, l05, l06, l07, l08, l09, l10,
+  l00, lP01, lP02, lP03, lP04, lP041, lP042, l02, l03, l04, l05, l06, l07, l08, l09, l10,
 ]
   .filter((l) => l.status !== "hidden") // las ocultas no se publican ni se enlazan
   .sort((a, b) => a.order - b.order);
