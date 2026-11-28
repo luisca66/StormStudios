@@ -8,7 +8,9 @@ const out=path.resolve(process.argv[2]??'.local-work/tutorial-v5-ensayo'),work=p
 const timeline=JSON.parse(await readFile(path.join(work,'rehearsal.json'),'utf8'));
 if(timeline.clips.length!==39)throw new Error('Ensayo incompleto');
 if(timeline.clips.some(s=>s.voiceEnd>s.end))throw new Error('El ensayo corto no conserva los tiempos de voz; repite --rehearse-video');
-const plan=JSON.parse(await readFile('content/tutoriales/secuenciador-v5-es.json','utf8'));
+const planAt=process.argv.indexOf('--plan');
+if(planAt>=0&&!process.argv[planAt+1])throw new Error('Falta el archivo después de --plan');
+const plan=JSON.parse(await readFile(planAt>=0?process.argv[planAt+1]:'content/tutoriales/secuenciador-v5-es.json','utf8'));
 const run=args=>new Promise((resolve,reject)=>{const p=spawn('ffmpeg',['-v','error','-y',...args],{windowsHide:true});let err='';p.stderr.on('data',d=>err+=d);p.on('error',reject);p.on('close',c=>c?reject(new Error(err)):resolve());});
 const files=[];
 for(const s of timeline.clips){

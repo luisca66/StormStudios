@@ -176,6 +176,18 @@
         {
           "op": "highlight",
           "target": {
+            "css": "div:has(> span:has-text(\"Tono · compás\")) > b"
+          },
+          "atWord": {
+            "word": "tonalidad",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1890
+        },
+        {
+          "op": "highlight",
+          "target": {
             "css": "[data-testid=\"lcd-chord\"]"
           },
           "atWord": {
