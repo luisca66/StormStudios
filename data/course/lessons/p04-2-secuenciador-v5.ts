@@ -21,8 +21,8 @@ export const lesson: LessonConfig = {
   prerequisites: ["p04-1-secuenciador-v4"],
 
   videosByLocale: {
-    es: [{ youtubeId: "PENDIENTE_ES", embedUrl: "https://www.youtube.com/embed/PENDIENTE_ES" }],
-    en: [{ youtubeId: "PENDIENTE_EN", embedUrl: "https://www.youtube.com/embed/PENDIENTE_EN" }],
+    es: [{ youtubeId: "wI8C3Kld5sk", embedUrl: "https://www.youtube.com/embed/wI8C3Kld5sk?si=lqz9s_1zxQIaqAFw" }],
+    // en: se añade cuando Luis suba el video en inglés (mientras, la página en inglés va sin video).
   },
 
   tools: [
