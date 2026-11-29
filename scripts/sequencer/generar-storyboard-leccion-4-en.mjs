@@ -7,13 +7,21 @@ import { buildAudioMap } from "./mapa-audio.mjs";
 
 const script = path.resolve(process.argv[2] ?? "content/storyboards/en/05-leccion-4.guion-v2.txt");
 const paragraphs = (await readFile(script, "utf8")).trim().split(/\r?\n\s*\r?\n/).map(p => p.trim());
-if (paragraphs.length !== 145) throw new Error(`Expected 145 English paragraphs, got ${paragraphs.length}`);
+if (paragraphs.length !== 148) throw new Error(`Expected 148 English paragraphs, got ${paragraphs.length}`);
 const board = JSON.parse(await readFile("content/storyboards/es/05-leccion-4.json", "utf8"));
 board.locale = "en";
 board.title = "Lesson 4 — Fifth Chords";
 board.source = script.replaceAll("\\", "/");
 
 const translations = {
+  "Un solo archivo MIDI": "A single MIDI file",
+  "Doce tónicas": "Twelve tonics",
+  "Do · Do♯ · Re · Mi♭ · Mi · Fa · Fa♯ · Sol · La♭ · La · Si♭ · Si": "C · C♯ · D · E♭ · E · F · F♯ · G · A♭ · A · B♭ · B",
+  "En cada tónica": "On each tonic",
+  "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica ascendente y descendente": "Natural major · harmonic major · natural minor · harmonic minor · melodic minor ascending and descending",
+  "Maestro Virtual": "Virtual Teacher",
+  "Tríadas en estado fundamental y posición cerrada, sin inversiones": "Root-position triads in close position, no inversions",
+
   "Las escalas básicas": "The basic scales",
   "Mayor natural · menor natural · menor armónica · menor melódica": "Natural major · natural minor · harmonic minor · melodic minor",
   "Una escala más: Do mayor armónica": "One more scale: C harmonic major",
@@ -59,7 +67,6 @@ const translations = {
   "Cada grado, una fundamental": "Each degree becomes a root",
   "Superponemos terceras respetando las notas de la escala": "Stack thirds using the notes of the scale",
   "Tu tarea": "Your assignment",
-  "Construye los acordes de cada escala básica y súbelos al Maestro Virtual": "Build the chords of each basic scale and upload to the Virtual Teacher",
   "¡Suerte!": "Good luck!",
   "Te veo en la próxima lección": "See you in the next lesson",
   "fundamental": "root", "3ª": "3rd", "3ª + 3ª": "3rd + 3rd", "3ª y 5ª": "3rd and 5th",
@@ -95,7 +102,7 @@ const ranges = [
   [71, 73],[74, 74],[75, 75],[76, 76],[77, 79],[80, 81],[82, 83],
   [84, 85],[86, 87],[88, 89],[90, 91],[92, 93],[94, 94],[95, 98],
   [99, 101],[102, 104],[105, 106],[107, 115],[116, 118],[119, 121],[122, 123],
-  [124, 125],[126, 127],[128, 130],[131, 135],[136, 138],[139, 142],[143, 145],
+  [124, 125],[126, 127],[128, 130],[131, 135],[136, 138],[139, 140],[141, 141],[142, 143],[144, 145],[146, 148],
 ];
 if (ranges.length !== board.stills.length) throw new Error("Visual sequence length changed");
 const thirdAndFifth = /^(.*?,)\s*(and a third above E is G\.)$/.exec(paragraphs[24]);
@@ -113,7 +120,7 @@ const map = {
     durations: ".local-work/leccion-4-v2-audio-en/Duraciones_Video_Secuenciador.txt", script: board.source,
     clipPattern: "{n}_Chapter_1.mp3", clips: paragraphs.length,
   },
-  note: "English narration, same 63 visual steps and music as Spanish. Split clip 25 at the detected pause; partialText preserves the exact subtitles.",
+  note: "English narration, same 66 visual steps and music as Spanish. Split clip 25 at the detected pause; partialText preserves the exact subtitles.",
   stills: buildAudioMap(board, paragraphs),
 };
 for (const entry of map.stills) {

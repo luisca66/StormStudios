@@ -30,7 +30,7 @@ Para otra lección, prepara su storyboard, mapa y materiales de voz con ese cont
 
 ### Lección 4 en inglés
 
-`node scripts/sequencer/generar-storyboard-leccion-4-en.mjs [guion-v2.txt]` genera el storyboard y mapa ingleses desde `content/storyboards/en/05-leccion-4.guion-v2.txt` por defecto. Mantiene los 63 pasos, las notas, armaduras, tempo y rangos del español, traduciendo los textos visibles. El guion inglés v2 tiene 145 párrafos/clips; la tabla y los MP3 están en `.local-work/leccion-4-v2-audio-en/`. No reutilices los índices ni las duraciones del español (125 clips). El montaje detecta discrepancias con la tabla.
+`node scripts/sequencer/generar-storyboard-leccion-4-en.mjs [guion-v2.txt]` genera el storyboard y mapa ingleses desde `content/storyboards/en/05-leccion-4.guion-v2.txt` por defecto. Mantiene los 66 pasos, las notas, armaduras, tempo y rangos del español, traduciendo los textos visibles. El guion inglés v2 tiene 148 párrafos/clips; la tabla y los MP3 están en `.local-work/leccion-4-v2-audio-en/`. No reutilices los índices ni las duraciones del español (128 clips). El montaje detecta discrepancias con la tabla.
 
 ```sh
 npm run stills -- content/storyboards/en/05-leccion-4.json

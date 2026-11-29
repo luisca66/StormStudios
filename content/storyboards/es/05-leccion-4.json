@@ -1783,8 +1783,32 @@
       "id": "tarea",
       "kind": "title",
       "heading": "Tu tarea",
-      "caption": "Construye los acordes de cada escala básica y súbelos al Maestro Virtual",
-      "narration": "Conserva estos ejemplos sobre Do como referencia. Utiliza tu tarea de la lección anterior, en la que construiste las escalas básicas. Agrega en cada tonalidad la escala mayor armónica y construye todos los acordes de cada escala. Esa es tu tarea para esta lección 4. Cuando la tengas lista la puedes subir al maestro virtual para su revisión."
+      "caption": "Un solo archivo MIDI",
+      "narration": "Conserva estos ejemplos sobre Do como referencia. Tu tarea es construir los acordes sobre cada grado de todas las escalas básicas y entregarlos en un solo archivo MIDI."
+    },
+    {
+      "duration": 5,
+      "id": "tarea-tonicas",
+      "kind": "title",
+      "heading": "Doce tónicas",
+      "caption": "Do · Do♯ · Re · Mi♭ · Mi · Fa · Fa♯ · Sol · La♭ · La · Si♭ · Si",
+      "narration": "Vas a trabajar sobre estas doce tónicas: Do, Do sostenido, Re, Mi bemol, Mi, Fa, Fa sostenido, Sol, La bemol, La, Si bemol y Si."
+    },
+    {
+      "duration": 5,
+      "id": "tarea-series",
+      "kind": "title",
+      "heading": "En cada tónica",
+      "caption": "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica ascendente y descendente",
+      "narration": "En cada tónica construye los acordes de la mayor natural, la mayor armónica, la menor natural, la menor armónica y la menor melódica, ascendente y descendente. Escribe solo tríadas de tres notas, en estado fundamental y posición cerrada, sin inversiones."
+    },
+    {
+      "duration": 5,
+      "id": "tarea-maestro",
+      "kind": "title",
+      "heading": "Maestro Virtual",
+      "caption": "Tríadas en estado fundamental y posición cerrada, sin inversiones",
+      "narration": "Esa es tu tarea para esta lección 4. Cuando la tengas lista la puedes subir al maestro virtual para su revisión."
     },
     {
       "duration": 6,

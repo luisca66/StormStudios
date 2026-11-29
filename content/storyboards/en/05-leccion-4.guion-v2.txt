@@ -276,7 +276,13 @@ If we change one note, we can change both the structure and the type of chord.
 
 Keep these examples in C as a reference.
 
-Now take your assignment from the previous lesson, where you built the basic scales. Add the harmonic major scale in every key, and build all the chords for each scale.
+Your assignment is to build the chords on every degree of all the basic scales and submit them in a single MIDI file.
+
+You'll work on these twelve tonics: C, C-sharp, D, E-flat, E, F, F-sharp, G, A-flat, A, B-flat, and B.
+
+On each tonic, build the chords of the natural major, the harmonic major, the natural minor, the harmonic minor, and the melodic minor, ascending and descending.
+
+Write only three-note triads, in root position and close position, with no inversions.
 
 That is your assignment for Lesson 4.
 

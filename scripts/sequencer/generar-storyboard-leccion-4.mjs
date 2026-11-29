@@ -170,14 +170,17 @@ add({ id: "cuatro-tipos", project: "cuatro-tipos", heading: "Los cuatro tipos de
   duration: 17, audio: true });
 add({ id: "regla", kind: "title", heading: "Cada grado, una fundamental", caption: "Superponemos terceras respetando las notas de la escala",
   duration: 16 });
-add({ id: "tarea", kind: "title", heading: "Tu tarea", caption: "Construye los acordes de cada escala básica y súbelos al Maestro Virtual",
+add({ id: "tarea", kind: "title", heading: "Tu tarea", caption: "Un solo archivo MIDI",
   duration: 17 });
+add({ id: "tarea-tonicas", kind: "title", heading: "Doce tónicas", caption: "Do · Do♯ · Re · Mi♭ · Mi · Fa · Fa♯ · Sol · La♭ · La · Si♭ · Si" });
+add({ id: "tarea-series", kind: "title", heading: "En cada tónica", caption: "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica ascendente y descendente" });
+add({ id: "tarea-maestro", kind: "title", heading: "Maestro Virtual", caption: "Tríadas en estado fundamental y posición cerrada, sin inversiones" });
 add({ id: "despedida", kind: "title", heading: "¡Suerte!", caption: "Te veo en la próxima lección",
   duration: 6 });
 
 const script = "content/storyboards/es/05-leccion-4.guion-v2.txt";
 const paragraphs = readFileSync(script, "utf8").trim().split(/\r?\n\s*\r?\n/).map(p => p.trim());
-if (paragraphs.length !== 125) throw new Error(`Expected 125 Spanish paragraphs, got ${paragraphs.length}`);
+if (paragraphs.length !== 128) throw new Error(`Expected 128 Spanish paragraphs, got ${paragraphs.length}`);
 const ranges = {
   "titulo": [1, 2],
   "que-es-acorde": [12, 13],
@@ -235,8 +238,11 @@ const ranges = {
   "mel-descenso": [109, 111],
   "cuatro-tipos": [112, 116],
   "regla": [117, 118],
-  "tarea": [119, 122],
-  "despedida": [123, 125],
+  "tarea": [119, 120],
+  "tarea-tonicas": [121, 121],
+  "tarea-series": [122, 123],
+  "tarea-maestro": [124, 125],
+  "despedida": [126, 128],
   "escalas-basicas": [3, 4],
   "intro-mayor-arm": [5, 6],
   "intro-segunda-aum": [7, 8],

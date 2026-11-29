@@ -236,7 +236,13 @@ Por eso es tan importante escribir correctamente las alteraciones. Si cambiamos 
 
 Conserva estos ejemplos sobre Do como referencia.
 
-Utiliza tu tarea de la lección anterior, en la que construiste las escalas básicas. Agrega en cada tonalidad la escala mayor armónica y construye todos los acordes de cada escala.
+Tu tarea es construir los acordes sobre cada grado de todas las escalas básicas y entregarlos en un solo archivo MIDI.
+
+Vas a trabajar sobre estas doce tónicas: Do, Do sostenido, Re, Mi bemol, Mi, Fa, Fa sostenido, Sol, La bemol, La, Si bemol y Si.
+
+En cada tónica construye los acordes de la mayor natural, la mayor armónica, la menor natural, la menor armónica y la menor melódica, ascendente y descendente.
+
+Escribe solo tríadas de tres notas, en estado fundamental y posición cerrada, sin inversiones.
 
 Esa es tu tarea para esta lección 4.
 

@@ -5,9 +5,9 @@
     "durations": ".local-work/leccion-4-v2-audio-en/Duraciones_Video_Secuenciador.txt",
     "script": "C:/Users/Luis/Documents/Claude Cowork/nuevo_website/storm-studios/StormStudios/content/storyboards/en/05-leccion-4.guion-v2.txt",
     "clipPattern": "{n}_Chapter_1.mp3",
-    "clips": 145
+    "clips": 148
   },
-  "note": "English narration, same 63 visual steps and music as Spanish. Split clip 25 at the detected pause; partialText preserves the exact subtitles.",
+  "note": "English narration, same 66 visual steps and music as Spanish. Split clip 25 at the detected pause; partialText preserves the exact subtitles.",
   "stills": [
     {
       "id": "titulo",
@@ -693,18 +693,51 @@
         "at": 0
       },
       "end": {
+        "clip": 140,
+        "at": 1
+      }
+    },
+    {
+      "id": "tarea-tonicas",
+      "start": {
+        "clip": 141,
+        "at": 0
+      },
+      "end": {
+        "clip": 141,
+        "at": 1
+      }
+    },
+    {
+      "id": "tarea-series",
+      "start": {
         "clip": 142,
+        "at": 0
+      },
+      "end": {
+        "clip": 143,
+        "at": 1
+      }
+    },
+    {
+      "id": "tarea-maestro",
+      "start": {
+        "clip": 144,
+        "at": 0
+      },
+      "end": {
+        "clip": 145,
         "at": 1
       }
     },
     {
       "id": "despedida",
       "start": {
-        "clip": 143,
+        "clip": 146,
         "at": 0
       },
       "end": {
-        "clip": 145,
+        "clip": 148,
         "at": 1
       }
     }

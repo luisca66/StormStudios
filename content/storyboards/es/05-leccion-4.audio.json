@@ -6,7 +6,7 @@
   "durations": ".local-work/leccion-4-v2-audio-es/Duraciones_Video_Secuenciador.txt",
   "script": "C:/Users/Luis/Documents/Claude Cowork/nuevo_website/storm-studios/StormStudios/.local-work/leccion-4-v2-audio-es/guion-clips.txt",
   "clipPattern": "{n}_Chapter_1.mp3",
-  "clips": 125
+  "clips": 128
  },
  "note": "Generado por npm run mapa-audio. `at` es la fracción del clip (por caracteres del guion); las fracciones internas se ajustan a la pausa más cercana al montar el video.",
  "stills": [
@@ -697,18 +697,51 @@
     "at": 0
    },
    "end": {
+    "clip": 120,
+    "at": 1
+   }
+  },
+  {
+   "id": "tarea-tonicas",
+   "start": {
+    "clip": 121,
+    "at": 0
+   },
+   "end": {
+    "clip": 121,
+    "at": 1
+   }
+  },
+  {
+   "id": "tarea-series",
+   "start": {
     "clip": 122,
+    "at": 0
+   },
+   "end": {
+    "clip": 123,
+    "at": 1
+   }
+  },
+  {
+   "id": "tarea-maestro",
+   "start": {
+    "clip": 124,
+    "at": 0
+   },
+   "end": {
+    "clip": 125,
     "at": 1
    }
   },
   {
    "id": "despedida",
    "start": {
-    "clip": 123,
+    "clip": 126,
     "at": 0
    },
    "end": {
-    "clip": 125,
+    "clip": 128,
     "at": 1
    }
   }
