@@ -6,6 +6,14 @@ Requiere Node 24, Chromium de Playwright, `ffmpeg` y `ffprobe` en PATH, y el ser
 npm run video -- content/storyboards/es/05-leccion-4.json --audio content/storyboards/es/05-leccion-4.audio.json --clips .local-work/leccion-4-audio --out stills/es/05-leccion-4/video
 ```
 
+Para generar un mapa desde los clips de voz ya extraídos y un guion TXT:
+
+```sh
+npm run mapa-audio -- content/storyboards/es/05-leccion-4.json --script .local-work/leccion-4-v2-audio-es/guion-clips.txt --durations .local-work/leccion-4-v2-audio-es/Duraciones_Video_Secuenciador.txt --clips .local-work/leccion-4-v2-audio-es
+```
+
+`--script` admite TXT o DOCX; `--docx` sigue siendo compatible. `--clips` comprueba que estén todos los MP3 numerados, sin extras. Los clips compartidos reciben `partialText` con su texto literal para el SRT.
+
 El mapa de audio contiene `lesson`, `source` (`script`: DOCX o TXT UTF-8, `durations`: tabla de duraciones, `clips`: número de clips, `clipPattern`: `{n}_Chapter_1.mp3`) y `stills` ordenados con `id`, `start` y `end`. Cada límite es `{clip, at}`; las fracciones internas se ajustan a la mitad de la pausa más cercana detectada a −35 dB durante al menos 0.12 s. Se valida que el mapa use toda la voz, sin huecos ni solapamientos. El DOCX debe tener un párrafo no vacío por clip; en TXT, cada línea no vacía corresponde a un clip, sin corregir el texto hablado. La tabla usa filas `001 1_Chapter_1.mp3 3.474` y puede incluir `Suma de duraciones: 507.481 s`.
 
 Los PNG y WAV se toman de `stills/<locale>/<lesson>/manifest.json`; si falta un recurso se ejecuta `stills`. Para actualizar un storyboard previamente capturado, vuelve a ejecutar `npm run stills` antes del montaje. El campo `duration` del storyboard se ignora. El audio decodificado manda: se conserva su longitud exacta en muestras, admitiendo el redondeo a milisegundos de la tabla oficial.
@@ -22,14 +30,16 @@ Para otra lección, prepara su storyboard, mapa y materiales de voz con ese cont
 
 ### Lección 4 en inglés
 
-`node scripts/sequencer/generar-storyboard-leccion-4-en.mjs "<Lesson 4 elevenlabs.docx>"` genera el storyboard y mapa ingleses. Mantiene los 58 pasos, las notas, armaduras, tempo y rangos del español, traduciendo los textos visibles. El guion inglés actual tiene 137 párrafos y su ZIP contiene 137 clips. La tabla de duraciones de este montaje está en `content/storyboards/en/05-leccion-4.durations.txt`: se midió la voz decodificada a 48 kHz, sin usar las duraciones españolas. Si cambia la voz, hay que volver a medir la tabla; el montaje detecta discrepancias.
+`node scripts/sequencer/generar-storyboard-leccion-4-en.mjs [guion-v2.txt]` genera el storyboard y mapa ingleses desde `content/storyboards/en/05-leccion-4.guion-v2.txt` por defecto. Mantiene los 63 pasos, las notas, armaduras, tempo y rangos del español, traduciendo los textos visibles. El guion inglés v2 tiene 145 párrafos/clips; la tabla y los MP3 están en `.local-work/leccion-4-v2-audio-en/`. No reutilices los índices ni las duraciones del español (125 clips). El montaje detecta discrepancias con la tabla.
 
 ```sh
 npm run stills -- content/storyboards/en/05-leccion-4.json
-npm run video -- content/storyboards/en/05-leccion-4.json --audio content/storyboards/en/05-leccion-4.audio.json --clips .local-work/leccion-4-audio-en --out stills/en/05-leccion-4/video
+npm run video -- content/storyboards/en/05-leccion-4.json --audio content/storyboards/en/05-leccion-4.audio.json --clips .local-work/leccion-4-v2-audio-en --out stills/en/05-leccion-4/video-v2
 ```
 
-Para cualquier clip repartido, cada entrada del mapa puede incluir `partialText: { "17": "texto exacto de esta parte" }`. El corte de audio se ajusta al silencio detectado y el SRT usa ese texto, sin depender de un idioma o número de clip. El mapa español antiguo conserva su compatibilidad para el clip 16. En inglés el clip compartido es el 17, entre `do-tercera` y `do-quinta`.
+El montador conserva su nombre de salida predeterminado `leccion-4-v1`; para esta entrega se renombran el MP4 y el SRT finalizados a `leccion-4-v2-en`.
+
+Para cualquier clip repartido, cada entrada del mapa puede incluir `partialText: { "25": "texto exacto de esta parte" }`. El corte de audio se ajusta al silencio detectado y el SRT usa ese texto, sin depender de un idioma o número de clip. En la v2 española el clip compartido es el 24, entre `do-fundamental`, `do-tercera` y `do-quinta`; en inglés es el 25 entre `do-tercera` y `do-quinta`. El mapa español antiguo conserva su compatibilidad para el clip 16.
 
 Los originales de voz y todos los MP3/WAV/PNG/MP4 generados quedan fuera de Git, en `.local-work/` o `stills/`. La copia a `H:` y la entrega remota son pasos de entrega explícitos, fuera del comando reutilizable.
 

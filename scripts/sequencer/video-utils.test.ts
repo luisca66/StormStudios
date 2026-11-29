@@ -6,19 +6,20 @@ import englishMap from "../../content/storyboards/en/05-leccion-4.audio.json";
 
 describe("lesson video timing and script", () => {
   it("reads UTF-8 text scripts without changing spoken punctuation or clip order", () => {
-    expect(scriptParagraphs(Buffer.from("\uFEFF Hola, Do♭.\r\n\r\nUna tercera.\n"), "guion.TXT")).toEqual(["Hola, Do♭.", "Una tercera."]);
+    expect(scriptParagraphs(Buffer.from("\uFEFF Hola, Doâ™­.\r\n\r\nUna tercera.\n"), "guion.TXT")).toEqual(["Hola, Doâ™­.", "Una tercera."]);
     expect(() => scriptParagraphs(Buffer.from("not a ZIP"), "script.docx")).toThrow();
   });
-  it("preserves Spanish music and the 58 visual steps while covering all English voice clips", () => {
+  it("preserves Spanish music and the 63 visual steps while covering all English voice clips", () => {
+    expect(english.stills).toHaveLength(63);
     expect(english.stills.map(s => s.id)).toEqual(spanish.stills.map(s => s.id));
     for (const key of Object.keys(spanish.projects) as Array<keyof typeof spanish.projects>) {
       expect(english.projects[key].text).toBe(spanish.projects[key].text);
       expect(english.projects[key].setup.key).toBe(spanish.projects[key].setup.key);
       expect(english.projects[key].setup.tempo).toBe(spanish.projects[key].setup.tempo);
     }
-    expect(englishMap.source.clips).toBe(137);
+    expect(englishMap.source.clips).toBe(145);
     expect(() => validateAudioMap(english, englishMap)).not.toThrow();
-    expect(englishMap.stills.find(s => s.id === "do-tercera")?.partialText?.[17]).toBe("A third above C is E,");
+    expect(englishMap.stills.find(s => s.id === "do-tercera")?.partialText?.[25]).toBe("A third above C is E,");
   });
   it("uses map text for divided English clips and preserves whole clips and Spanish legacy text", () => {
     const entry = { id: "do-tercera", partialText: { 17: "A third above C is E," } };

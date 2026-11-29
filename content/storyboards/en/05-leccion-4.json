@@ -3,7 +3,7 @@
   "lesson": "05-leccion-4",
   "locale": "en",
   "title": "Lesson 4 — Fifth Chords",
-  "source": "H:/Website Clases/04 Lección 4/Lesson 4 elevenlabs.docx",
+  "source": "C:/Users/Luis/Documents/Claude Cowork/nuevo_website/storm-studios/StormStudios/content/storyboards/en/05-leccion-4.guion-v2.txt",
   "format": {
     "aspect": "16:9",
     "width": 1920,
@@ -554,7 +554,68 @@
       "kind": "title",
       "heading": "Fifth chords",
       "caption": "Lesson 4 · Harmony Course · Storm Studios Learning",
-      "narration": "Hello, and welcome back to Storm Studios Learning. In the previous lessons, we studied scales and intervals. With those tools in place, today we can begin the actual study of harmony—or harmonies."
+      "narration": "Hello, and welcome back to Storm Studios Learning. In the previous lessons, we studied scales and intervals."
+    },
+    {
+      "duration": 5,
+      "id": "escalas-basicas",
+      "kind": "title",
+      "heading": "The basic scales",
+      "caption": "Natural major · natural minor · harmonic minor · melodic minor",
+      "narration": "You already know the basic scales: the natural major and the minor in its three forms: natural, harmonic, and melodic. Before we build chords, we're going to add one more scale: the harmonic major scale."
+    },
+    {
+      "duration": 5,
+      "id": "intro-mayor-arm",
+      "project": "escala-mayor-arm",
+      "heading": "One more scale: C harmonic major",
+      "caption": "The natural major with a lowered sixth degree",
+      "marks": [
+        {
+          "measure": 2,
+          "beat": 2,
+          "color": "rose",
+          "label": "A♭"
+        }
+      ],
+      "narration": "It is built just like the natural major scale, but with the sixth degree lowered by a half step. In C, A becomes A-flat: C, D, E, F, G, A-flat, B, and C."
+    },
+    {
+      "duration": 5,
+      "id": "intro-segunda-aum",
+      "project": "escala-mayor-arm",
+      "heading": "Augmented second",
+      "caption": "A♭ – B: the characteristic interval of the harmonic minor",
+      "highlights": [
+        {
+          "measure": 2,
+          "beat": 2,
+          "endBeat": 4,
+          "color": "violet",
+          "label": "A2"
+        }
+      ],
+      "narration": "Between A-flat and B we get an augmented second, the same interval that characterizes the harmonic minor scale. It is a major scale that borrows the sixth degree of the minor scale."
+    },
+    {
+      "duration": 5,
+      "id": "intro-escuchar",
+      "project": "escala-mayor-arm",
+      "heading": "C harmonic major",
+      "cursor": {
+        "measure": 1,
+        "beat": 1
+      },
+      "audio": true,
+      "narration": "Let's listen to it."
+    },
+    {
+      "duration": 5,
+      "id": "cinco-escalas",
+      "kind": "title",
+      "heading": "Five scales",
+      "caption": "Natural major · harmonic major · natural minor · harmonic minor · melodic minor",
+      "narration": "From now on, the harmonic major is one of the scales we will work with. With these tools in place, today we can begin the actual study of harmony—or harmonies."
     },
     {
       "duration": 8,
@@ -602,7 +663,7 @@
       "kind": "title",
       "heading": "Fifth chords",
       "caption": "Two thirds on each degree of the basic scales in C",
-      "narration": "Today, we’re going to stack two thirds to build what we call fifth chords. We’ll do this on every degree of our basic scales—in this case, using the scales of C—so we can compare how their chords change."
+      "narration": "Today, we’re going to stack two thirds to build what we call fifth chords. We'll do this on every degree of our basic scales, now including the harmonic major—in this case, using the scales of C—so we can compare how their chords change."
     },
     {
       "duration": 10,
@@ -710,8 +771,8 @@
           "label": "3rd and 5th"
         }
       ],
-      "narration": "In relation to C, E is the third and G is the fifth. That is why we call this structure a fifth chord. It is also known as a triad, because it contains three different notes. Let’s listen to it.",
-      "audio": true
+      "audio": true,
+      "narration": "In relation to C, E is the third and G is the fifth. That is why we call this structure a fifth chord. It is also known as a triad, because it contains three different notes. Let’s listen to it."
     },
     {
       "duration": 9,
@@ -872,8 +933,8 @@
         "measure": 1,
         "beat": 1
       },
-      "narration": "I’m going to play them so we can hear how the sound changes from one degree to the next.",
-      "audio": true
+      "audio": true,
+      "narration": "I’m going to play them so we can hear how the sound changes from one degree to the next."
     },
     {
       "duration": 13,
@@ -996,7 +1057,7 @@
           "label": "A♭"
         }
       ],
-      "narration": "Now let’s build the chords of the harmonic major scale. If you have any doubts about what the basic scales are, feel free to review the previous lesson. I’m going to build the chords again, this time following the notes of this scale. Now, every time A appears, it has to become A-flat."
+      "narration": "Now let’s build the chords of the harmonic major scale. Remember, it is the natural major with the sixth degree lowered: C, D, E, F, G, A-flat, B, and C. I’m going to build the chords again, this time following the notes of this scale. Now, every time A appears, it has to become A-flat."
     },
     {
       "duration": 5,
@@ -1188,8 +1249,8 @@
         "measure": 1,
         "beat": 1
       },
-      "narration": "Let’s listen to the chords of the harmonic major scale.",
-      "audio": true
+      "audio": true,
+      "narration": "Let’s listen to the chords of the harmonic major scale."
     },
     {
       "duration": 6,
@@ -1437,8 +1498,8 @@
         "measure": 1,
         "beat": 1
       },
-      "narration": "Let’s listen to them.",
-      "audio": true
+      "audio": true,
+      "narration": "Let’s listen to them."
     },
     {
       "duration": 15,
@@ -1534,8 +1595,8 @@
         "measure": 1,
         "beat": 1
       },
-      "narration": "So now we have: First degree: minor. Second: diminished. Third: augmented. Fourth: minor. Fifth: major. Sixth: major. And seventh: diminished. Let’s listen.",
-      "audio": true
+      "audio": true,
+      "narration": "So now we have: First degree: minor. Second: diminished. Third: augmented. Fourth: minor. Fifth: major. Sixth: major. And seventh: diminished. Let’s listen."
     },
     {
       "duration": 13,
@@ -1637,8 +1698,8 @@
         "measure": 1,
         "beat": 1
       },
-      "narration": "The first chord is still minor; the third is augmented; the fifth is major; and the seventh is diminished. Let’s listen to them.",
-      "audio": true
+      "audio": true,
+      "narration": "The first chord is still minor; the third is augmented; the fifth is major; and the seventh is diminished. Let’s listen to them."
     },
     {
       "duration": 16,
@@ -1667,8 +1728,8 @@
           "label": "A♭"
         }
       ],
-      "narration": "When the melodic minor scale descends, we return to the notes of the natural minor scale: B-flat and A-flat. I’m going to write out the descending scale and build the chords using those notes. So on the way down, we also return to the same chords we already found in C natural minor.",
-      "audio": true
+      "audio": true,
+      "narration": "When the melodic minor scale descends, we return to the notes of the natural minor scale: B-flat and A-flat. I’m going to write out the descending scale and build the chords using those notes. So on the way down, we also return to the same chords we already found in C natural minor."
     },
     {
       "duration": 17,
@@ -1706,8 +1767,8 @@
           "label": "M3 + aug5"
         }
       ],
-      "narration": "Now we can clearly see where the four types of fifth chords come from. The major chord has a major third and a perfect fifth. The minor chord has a minor third and a perfect fifth. The diminished chord has a minor third and a diminished fifth. And the augmented chord has a major third and an augmented fifth.",
-      "audio": true
+      "audio": true,
+      "narration": "Now we can clearly see where the four types of fifth chords come from. The major chord has a major third and a perfect fifth. The minor chord has a minor third and a perfect fifth. The diminished chord has a minor third and a diminished fifth. And the augmented chord has a major third and an augmented fifth."
     },
     {
       "duration": 16,
@@ -1723,7 +1784,7 @@
       "kind": "title",
       "heading": "Your assignment",
       "caption": "Build the chords of each basic scale and upload to the Virtual Teacher",
-      "narration": "Keep these examples in C as a reference. Now take the assignment where you already built all of the basic scales, and build all the chords for each scale. That is your assignment for Lesson 4. Once you have it ready, you can upload it to the Virtual Teacher for review."
+      "narration": "Keep these examples in C as a reference. Now take your assignment from the previous lesson, where you built the basic scales. Add the harmonic major scale in every key, and build all the chords for each scale. That is your assignment for Lesson 4. Once you have it ready, you can upload it to the Virtual Teacher for review."
     },
     {
       "duration": 6,

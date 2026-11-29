@@ -1,0 +1,289 @@
+Hello, and welcome back to Storm Studios Learning.
+
+In the previous lessons, we studied scales and intervals.
+
+You already know the basic scales: the natural major and the minor in its three forms: natural, harmonic, and melodic.
+
+Before we build chords, we're going to add one more scale: the harmonic major scale.
+
+It is built just like the natural major scale, but with the sixth degree lowered by a half step.
+
+In C, A becomes A-flat: C, D, E, F, G, A-flat, B, and C.
+
+Between A-flat and B we get an augmented second, the same interval that characterizes the harmonic minor scale.
+
+It is a major scale that borrows the sixth degree of the minor scale.
+
+Let's listen to it.
+
+From now on, the harmonic major is one of the scales we will work with.
+
+With these tools in place, today we can begin the actual study of harmony—or harmonies.
+
+First, we need to define what a chord is.
+
+We call any combination of two or more different notes sounding at the same time a chord.
+
+Here are a few examples of chords.
+
+Harmony studies the intervallic structure of chords—that is, how they are built—and the principles that govern how chords connect to one another.
+
+In this method, we talk about harmonies, in the plural, because those connections and the way they are used depend on the historical period, the genre, the musical style, and even the individual composer we are studying.
+
+Let’s begin with how chords are built.
+
+Later on, we’ll study how to connect them.
+
+To build the chords we’ll be working with here, we start with a generating note, which we call the root, and then stack intervals of a third above it.
+
+Today, we’re going to stack two thirds to build what we call fifth chords.
+
+We'll do this on every degree of our basic scales, now including the harmonic major—in this case, using the scales of C—so we can compare how their chords change.
+
+Every note of the scale can serve as the root of a chord.
+
+To build each chord, we’ll stack two thirds using only notes from that same scale.
+
+Let’s start on C.
+
+A third above C is E, and a third above E is G.
+
+So we have C, E, and G.
+
+In relation to C, E is the third and G is the fifth.
+
+That is why we call this structure a fifth chord.
+
+It is also known as a triad, because it contains three different notes.
+
+Let’s listen to it.
+
+Now I’m going to do the same thing starting on D.
+
+A third above D is F, and a third above F is A.
+
+Our chord is D, F, and A.
+
+On E, we have G and B.
+
+On F, we have A and C.
+
+On G, we have B and D.
+
+On A, we have C and E.
+
+And on B, we have D and F.
+
+I’m going to play them so we can hear how the sound changes from one degree to the next.
+
+Even though all of them are built by stacking thirds, their intervals are not the same.
+
+In C, E, and G, we have a major third and a perfect fifth, measured from the root.
+
+This is a major chord.
+
+In D, F, and A, we have a minor third and a perfect fifth.
+
+This is a minor chord.
+
+And in B, D, and F, we have a minor third and a diminished fifth.
+
+This is a diminished chord.
+
+Remember that every note of the scale is a degree, so each chord is the chord built on its corresponding degree.
+
+That means we can also say: the chord of the first degree, or the chord of the sixth degree.
+
+So the chord structure of the natural major scale looks like this:
+
+First degree: major.
+
+Second: minor.
+
+Third: minor.
+
+Fourth: major.
+
+Fifth: major.
+
+Sixth: minor.
+
+And seventh: diminished.
+
+This is the chord structure of the natural major scale.
+
+Now let’s build the chords of the harmonic major scale.
+
+Remember, it is the natural major with the sixth degree lowered: C, D, E, F, G, A-flat, B, and C.
+
+I’m going to build the chords again, this time following the notes of this scale.
+
+Now, every time A appears, it has to become A-flat.
+
+The first chord is still C, E, and G.
+
+It doesn’t contain A, so nothing changes.
+
+The second chord is now D, F, and A-flat.
+
+Its fifth has become diminished, so now we have a diminished chord.
+
+The third chord, E, G, and B, doesn’t change either.
+
+It is still minor.
+
+The fourth chord is now F, A-flat, and C.
+
+Before, it was major. Now it is minor.
+
+The fifth chord is still G, B, and D: major.
+
+Now look at what happens on the sixth degree: A-flat, C, and E.
+
+From A-flat to C, we have a major third, and from A-flat to E, we have an augmented fifth.
+
+Here we find the fourth type of chord: the augmented chord.
+
+The seventh is still B, D, and F: diminished.
+
+Let’s listen to the chords of the harmonic major scale.
+
+By changing just one note of the scale, we changed three chords: the three chords that contain that note.
+
+Now let’s continue with the C natural minor scale:
+
+C, D, E-flat, F, G, A-flat, B-flat, and C.
+
+I’m going to build the chords in exactly the same way.
+
+On C, we have E-flat and G.
+
+The first chord is minor.
+
+On D, we have F and A-flat.
+
+The second is diminished.
+
+On E-flat, we have G and B-flat.
+
+The third is major.
+
+On F, we have A-flat and C.
+
+The fourth is minor.
+
+On G, we have B-flat and D.
+
+The fifth is minor.
+
+On A-flat, we have C and E-flat.
+
+The sixth is major.
+
+And on B-flat, we have D and F.
+
+The seventh is major.
+
+Let’s listen to them.
+
+To build the harmonic minor scale, we raise the seventh degree.
+
+B-flat becomes B-natural.
+
+Now we have C, D, E-flat, F, G, A-flat, B, and C.
+
+I’m going to make that same change in the chords that contain this note.
+
+The third chord was E-flat, G, and B-flat.
+
+Now it is E-flat, G, and B-natural.
+
+Its fifth becomes augmented, so the chord is augmented.
+
+The fifth chord was G, B-flat, and D.
+
+Now it is G, B-natural, and D.
+
+Its third becomes major, so now we have a major chord.
+
+And the seventh chord is now B-natural, D, and F: a diminished chord.
+
+The other chords keep the same notes.
+
+So now we have:
+
+First degree: minor.
+
+Second: diminished.
+
+Third: augmented.
+
+Fourth: minor.
+
+Fifth: major.
+
+Sixth: major.
+
+And seventh: diminished.
+
+Let’s listen.
+
+Finally, we’re also going to raise the sixth degree to build the ascending melodic minor scale.
+
+A-flat becomes A-natural.
+
+The scale is now C, D, E-flat, F, G, A, B, and C.
+
+Let’s look at the chords that change.
+
+The second chord is now D, F, and A.
+
+Its fifth becomes perfect again, so the chord is minor.
+
+The fourth chord is F, A, and C.
+
+Now it is major.
+
+And the sixth chord is A, C, and E-flat.
+
+We have a minor third and a diminished fifth, so this is a diminished chord.
+
+The first chord is still minor; the third is augmented; the fifth is major; and the seventh is diminished.
+
+Let’s listen to them.
+
+When the melodic minor scale descends, we return to the notes of the natural minor scale: B-flat and A-flat.
+
+I’m going to write out the descending scale and build the chords using those notes.
+
+So on the way down, we also return to the same chords we already found in C natural minor.
+
+Now we can clearly see where the four types of fifth chords come from.
+
+The major chord has a major third and a perfect fifth.
+
+The minor chord has a minor third and a perfect fifth.
+
+The diminished chord has a minor third and a diminished fifth.
+
+And the augmented chord has a major third and an augmented fifth.
+
+To build these chords on a scale, we take each degree as the root and stack thirds above it while following the notes of that scale.
+
+That is why it is so important to write accidentals correctly.
+
+If we change one note, we can change both the structure and the type of chord.
+
+Keep these examples in C as a reference.
+
+Now take your assignment from the previous lesson, where you built the basic scales. Add the harmonic major scale in every key, and build all the chords for each scale.
+
+That is your assignment for Lesson 4.
+
+Once you have it ready, you can upload it to the Virtual Teacher for review.
+
+I hope you enjoyed your first lesson working with chords.
+
+I’ll see you in the next one.
+
+Good luck!

@@ -1,13 +1,13 @@
 {
   "lesson": "05-leccion-4",
   "source": {
-    "zip": "H:/Website Clases/04 Lección 4/ElevenLabs_Lesson_4.zip",
-    "durations": "content/storyboards/en/05-leccion-4.durations.txt",
-    "script": "H:/Website Clases/04 Lección 4/Lesson 4 elevenlabs.docx",
+    "directory": ".local-work/leccion-4-v2-audio-en",
+    "durations": ".local-work/leccion-4-v2-audio-en/Duraciones_Video_Secuenciador.txt",
+    "script": "C:/Users/Luis/Documents/Claude Cowork/nuevo_website/storm-studios/StormStudios/content/storyboards/en/05-leccion-4.guion-v2.txt",
     "clipPattern": "{n}_Chapter_1.mp3",
-    "clips": 137
+    "clips": 145
   },
-  "note": "English narration, same 58 visual steps and music as Spanish. Split clip 17 at the detected pause; partialText preserves the exact subtitles.",
+  "note": "English narration, same 63 visual steps and music as Spanish. Split clip 25 at the detected pause; partialText preserves the exact subtitles.",
   "stills": [
     {
       "id": "titulo",
@@ -16,25 +16,25 @@
         "at": 0
       },
       "end": {
+        "clip": 2,
+        "at": 1
+      }
+    },
+    {
+      "id": "escalas-basicas",
+      "start": {
         "clip": 3,
-        "at": 1
-      }
-    },
-    {
-      "id": "que-es-acorde",
-      "start": {
+        "at": 0
+      },
+      "end": {
         "clip": 4,
-        "at": 0
-      },
-      "end": {
+        "at": 1
+      }
+    },
+    {
+      "id": "intro-mayor-arm",
+      "start": {
         "clip": 5,
-        "at": 1
-      }
-    },
-    {
-      "id": "ejemplos",
-      "start": {
-        "clip": 6,
         "at": 0
       },
       "end": {
@@ -43,20 +43,9 @@
       }
     },
     {
-      "id": "armonia",
+      "id": "intro-segunda-aum",
       "start": {
         "clip": 7,
-        "at": 0
-      },
-      "end": {
-        "clip": 7,
-        "at": 1
-      }
-    },
-    {
-      "id": "armonias",
-      "start": {
-        "clip": 8,
         "at": 0
       },
       "end": {
@@ -65,9 +54,20 @@
       }
     },
     {
-      "id": "construccion",
+      "id": "intro-escuchar",
       "start": {
         "clip": 9,
+        "at": 0
+      },
+      "end": {
+        "clip": 9,
+        "at": 1
+      }
+    },
+    {
+      "id": "cinco-escalas",
+      "start": {
+        "clip": 10,
         "at": 0
       },
       "end": {
@@ -76,7 +76,7 @@
       }
     },
     {
-      "id": "plan",
+      "id": "que-es-acorde",
       "start": {
         "clip": 12,
         "at": 0
@@ -87,9 +87,20 @@
       }
     },
     {
-      "id": "escala-mayor",
+      "id": "ejemplos",
       "start": {
         "clip": 14,
+        "at": 0
+      },
+      "end": {
+        "clip": 14,
+        "at": 1
+      }
+    },
+    {
+      "id": "armonia",
+      "start": {
+        "clip": 15,
         "at": 0
       },
       "end": {
@@ -98,136 +109,114 @@
       }
     },
     {
-      "id": "do-fundamental",
+      "id": "armonias",
       "start": {
         "clip": 16,
         "at": 0
       },
       "end": {
         "clip": 16,
+        "at": 1
+      }
+    },
+    {
+      "id": "construccion",
+      "start": {
+        "clip": 17,
+        "at": 0
+      },
+      "end": {
+        "clip": 19,
+        "at": 1
+      }
+    },
+    {
+      "id": "plan",
+      "start": {
+        "clip": 20,
+        "at": 0
+      },
+      "end": {
+        "clip": 21,
+        "at": 1
+      }
+    },
+    {
+      "id": "escala-mayor",
+      "start": {
+        "clip": 22,
+        "at": 0
+      },
+      "end": {
+        "clip": 23,
+        "at": 1
+      }
+    },
+    {
+      "id": "do-fundamental",
+      "start": {
+        "clip": 24,
+        "at": 0
+      },
+      "end": {
+        "clip": 24,
         "at": 1
       }
     },
     {
       "id": "do-tercera",
       "start": {
-        "clip": 17,
+        "clip": 25,
         "at": 0
       },
       "end": {
-        "clip": 17,
+        "clip": 25,
         "at": 0.455
       },
       "partialText": {
-        "17": "A third above C is E,"
+        "25": "A third above C is E,"
       }
     },
     {
       "id": "do-quinta",
       "start": {
-        "clip": 17,
+        "clip": 25,
         "at": 0.455
       },
       "end": {
-        "clip": 18,
+        "clip": 26,
         "at": 1
       },
       "partialText": {
-        "17": "and a third above E is G."
+        "25": "and a third above E is G."
       }
     },
     {
       "id": "acorde-de-quinta",
       "start": {
-        "clip": 19,
+        "clip": 27,
         "at": 0
       },
       "end": {
-        "clip": 22,
+        "clip": 30,
         "at": 1
       }
     },
     {
       "id": "sobre-re",
       "start": {
-        "clip": 23,
+        "clip": 31,
         "at": 0
       },
       "end": {
-        "clip": 25,
+        "clip": 33,
         "at": 1
       }
     },
     {
       "id": "sobre-mi",
       "start": {
-        "clip": 26,
-        "at": 0
-      },
-      "end": {
-        "clip": 26,
-        "at": 1
-      }
-    },
-    {
-      "id": "sobre-fa",
-      "start": {
-        "clip": 27,
-        "at": 0
-      },
-      "end": {
-        "clip": 27,
-        "at": 1
-      }
-    },
-    {
-      "id": "sobre-sol",
-      "start": {
-        "clip": 28,
-        "at": 0
-      },
-      "end": {
-        "clip": 28,
-        "at": 1
-      }
-    },
-    {
-      "id": "sobre-la",
-      "start": {
-        "clip": 29,
-        "at": 0
-      },
-      "end": {
-        "clip": 29,
-        "at": 1
-      }
-    },
-    {
-      "id": "sobre-si",
-      "start": {
-        "clip": 30,
-        "at": 0
-      },
-      "end": {
-        "clip": 30,
-        "at": 1
-      }
-    },
-    {
-      "id": "mayor-escuchar",
-      "start": {
-        "clip": 31,
-        "at": 0
-      },
-      "end": {
-        "clip": 31,
-        "at": 1
-      }
-    },
-    {
-      "id": "mayor-tipo-mayor",
-      "start": {
-        "clip": 32,
+        "clip": 34,
         "at": 0
       },
       "end": {
@@ -236,9 +225,20 @@
       }
     },
     {
-      "id": "mayor-tipo-menor",
+      "id": "sobre-fa",
       "start": {
         "clip": 35,
+        "at": 0
+      },
+      "end": {
+        "clip": 35,
+        "at": 1
+      }
+    },
+    {
+      "id": "sobre-sol",
+      "start": {
+        "clip": 36,
         "at": 0
       },
       "end": {
@@ -247,9 +247,20 @@
       }
     },
     {
-      "id": "mayor-tipo-disminuido",
+      "id": "sobre-la",
       "start": {
         "clip": 37,
+        "at": 0
+      },
+      "end": {
+        "clip": 37,
+        "at": 1
+      }
+    },
+    {
+      "id": "sobre-si",
+      "start": {
+        "clip": 38,
         "at": 0
       },
       "end": {
@@ -258,53 +269,64 @@
       }
     },
     {
-      "id": "grados",
+      "id": "mayor-escuchar",
       "start": {
         "clip": 39,
         "at": 0
       },
       "end": {
+        "clip": 39,
+        "at": 1
+      }
+    },
+    {
+      "id": "mayor-tipo-mayor",
+      "start": {
         "clip": 40,
+        "at": 0
+      },
+      "end": {
+        "clip": 42,
+        "at": 1
+      }
+    },
+    {
+      "id": "mayor-tipo-menor",
+      "start": {
+        "clip": 43,
+        "at": 0
+      },
+      "end": {
+        "clip": 44,
+        "at": 1
+      }
+    },
+    {
+      "id": "mayor-tipo-disminuido",
+      "start": {
+        "clip": 45,
+        "at": 0
+      },
+      "end": {
+        "clip": 46,
+        "at": 1
+      }
+    },
+    {
+      "id": "grados",
+      "start": {
+        "clip": 47,
+        "at": 0
+      },
+      "end": {
+        "clip": 48,
         "at": 1
       }
     },
     {
       "id": "mayor-resumen",
       "start": {
-        "clip": 41,
-        "at": 0
-      },
-      "end": {
         "clip": 49,
-        "at": 1
-      }
-    },
-    {
-      "id": "escala-mayor-arm",
-      "start": {
-        "clip": 50,
-        "at": 0
-      },
-      "end": {
-        "clip": 53,
-        "at": 1
-      }
-    },
-    {
-      "id": "arm-1",
-      "start": {
-        "clip": 54,
-        "at": 0
-      },
-      "end": {
-        "clip": 55,
-        "at": 1
-      }
-    },
-    {
-      "id": "arm-2",
-      "start": {
-        "clip": 56,
         "at": 0
       },
       "end": {
@@ -313,20 +335,9 @@
       }
     },
     {
-      "id": "arm-3",
+      "id": "escala-mayor-arm",
       "start": {
         "clip": 58,
-        "at": 0
-      },
-      "end": {
-        "clip": 59,
-        "at": 1
-      }
-    },
-    {
-      "id": "arm-4",
-      "start": {
-        "clip": 60,
         "at": 0
       },
       "end": {
@@ -335,20 +346,20 @@
       }
     },
     {
-      "id": "arm-5",
+      "id": "arm-1",
       "start": {
         "clip": 62,
         "at": 0
       },
       "end": {
-        "clip": 62,
+        "clip": 63,
         "at": 1
       }
     },
     {
-      "id": "arm-6",
+      "id": "arm-2",
       "start": {
-        "clip": 63,
+        "clip": 64,
         "at": 0
       },
       "end": {
@@ -357,20 +368,9 @@
       }
     },
     {
-      "id": "arm-7",
+      "id": "arm-3",
       "start": {
         "clip": 66,
-        "at": 0
-      },
-      "end": {
-        "clip": 66,
-        "at": 1
-      }
-    },
-    {
-      "id": "arm-escuchar",
-      "start": {
-        "clip": 67,
         "at": 0
       },
       "end": {
@@ -379,31 +379,31 @@
       }
     },
     {
-      "id": "arm-cambios",
+      "id": "arm-4",
       "start": {
         "clip": 68,
         "at": 0
       },
       "end": {
-        "clip": 68,
-        "at": 1
-      }
-    },
-    {
-      "id": "escala-menor-nat",
-      "start": {
         "clip": 69,
-        "at": 0
-      },
-      "end": {
-        "clip": 71,
         "at": 1
       }
     },
     {
-      "id": "nat-1",
+      "id": "arm-5",
       "start": {
-        "clip": 72,
+        "clip": 70,
+        "at": 0
+      },
+      "end": {
+        "clip": 70,
+        "at": 1
+      }
+    },
+    {
+      "id": "arm-6",
+      "start": {
+        "clip": 71,
         "at": 0
       },
       "end": {
@@ -412,9 +412,20 @@
       }
     },
     {
-      "id": "nat-2",
+      "id": "arm-7",
       "start": {
         "clip": 74,
+        "at": 0
+      },
+      "end": {
+        "clip": 74,
+        "at": 1
+      }
+    },
+    {
+      "id": "arm-escuchar",
+      "start": {
+        "clip": 75,
         "at": 0
       },
       "end": {
@@ -423,20 +434,20 @@
       }
     },
     {
-      "id": "nat-3",
+      "id": "arm-cambios",
       "start": {
         "clip": 76,
         "at": 0
       },
       "end": {
-        "clip": 77,
+        "clip": 76,
         "at": 1
       }
     },
     {
-      "id": "nat-4",
+      "id": "escala-menor-nat",
       "start": {
-        "clip": 78,
+        "clip": 77,
         "at": 0
       },
       "end": {
@@ -445,7 +456,7 @@
       }
     },
     {
-      "id": "nat-5",
+      "id": "nat-1",
       "start": {
         "clip": 80,
         "at": 0
@@ -456,7 +467,7 @@
       }
     },
     {
-      "id": "nat-6",
+      "id": "nat-2",
       "start": {
         "clip": 82,
         "at": 0
@@ -467,7 +478,7 @@
       }
     },
     {
-      "id": "nat-7",
+      "id": "nat-3",
       "start": {
         "clip": 84,
         "at": 0
@@ -478,31 +489,42 @@
       }
     },
     {
-      "id": "nat-escuchar",
+      "id": "nat-4",
       "start": {
         "clip": 86,
         "at": 0
       },
       "end": {
-        "clip": 86,
-        "at": 1
-      }
-    },
-    {
-      "id": "escala-menor-arm",
-      "start": {
         "clip": 87,
-        "at": 0
-      },
-      "end": {
-        "clip": 90,
         "at": 1
       }
     },
     {
-      "id": "marm-3",
+      "id": "nat-5",
       "start": {
+        "clip": 88,
+        "at": 0
+      },
+      "end": {
+        "clip": 89,
+        "at": 1
+      }
+    },
+    {
+      "id": "nat-6",
+      "start": {
+        "clip": 90,
+        "at": 0
+      },
+      "end": {
         "clip": 91,
+        "at": 1
+      }
+    },
+    {
+      "id": "nat-7",
+      "start": {
+        "clip": 92,
         "at": 0
       },
       "end": {
@@ -511,20 +533,20 @@
       }
     },
     {
-      "id": "marm-5",
+      "id": "nat-escuchar",
       "start": {
         "clip": 94,
         "at": 0
       },
       "end": {
-        "clip": 96,
+        "clip": 94,
         "at": 1
       }
     },
     {
-      "id": "marm-7",
+      "id": "escala-menor-arm",
       "start": {
-        "clip": 97,
+        "clip": 95,
         "at": 0
       },
       "end": {
@@ -533,42 +555,42 @@
       }
     },
     {
-      "id": "marm-resumen",
+      "id": "marm-3",
       "start": {
         "clip": 99,
         "at": 0
       },
       "end": {
+        "clip": 101,
+        "at": 1
+      }
+    },
+    {
+      "id": "marm-5",
+      "start": {
+        "clip": 102,
+        "at": 0
+      },
+      "end": {
+        "clip": 104,
+        "at": 1
+      }
+    },
+    {
+      "id": "marm-7",
+      "start": {
+        "clip": 105,
+        "at": 0
+      },
+      "end": {
+        "clip": 106,
+        "at": 1
+      }
+    },
+    {
+      "id": "marm-resumen",
+      "start": {
         "clip": 107,
-        "at": 1
-      }
-    },
-    {
-      "id": "escala-menor-mel",
-      "start": {
-        "clip": 108,
-        "at": 0
-      },
-      "end": {
-        "clip": 110,
-        "at": 1
-      }
-    },
-    {
-      "id": "mel-2",
-      "start": {
-        "clip": 111,
-        "at": 0
-      },
-      "end": {
-        "clip": 113,
-        "at": 1
-      }
-    },
-    {
-      "id": "mel-4",
-      "start": {
-        "clip": 114,
         "at": 0
       },
       "end": {
@@ -577,42 +599,53 @@
       }
     },
     {
-      "id": "mel-6",
+      "id": "escala-menor-mel",
       "start": {
         "clip": 116,
         "at": 0
       },
       "end": {
-        "clip": 117,
+        "clip": 118,
+        "at": 1
+      }
+    },
+    {
+      "id": "mel-2",
+      "start": {
+        "clip": 119,
+        "at": 0
+      },
+      "end": {
+        "clip": 121,
+        "at": 1
+      }
+    },
+    {
+      "id": "mel-4",
+      "start": {
+        "clip": 122,
+        "at": 0
+      },
+      "end": {
+        "clip": 123,
+        "at": 1
+      }
+    },
+    {
+      "id": "mel-6",
+      "start": {
+        "clip": 124,
+        "at": 0
+      },
+      "end": {
+        "clip": 125,
         "at": 1
       }
     },
     {
       "id": "mel-resumen",
       "start": {
-        "clip": 118,
-        "at": 0
-      },
-      "end": {
-        "clip": 119,
-        "at": 1
-      }
-    },
-    {
-      "id": "mel-descenso",
-      "start": {
-        "clip": 120,
-        "at": 0
-      },
-      "end": {
-        "clip": 122,
-        "at": 1
-      }
-    },
-    {
-      "id": "cuatro-tipos",
-      "start": {
-        "clip": 123,
+        "clip": 126,
         "at": 0
       },
       "end": {
@@ -621,7 +654,7 @@
       }
     },
     {
-      "id": "regla",
+      "id": "mel-descenso",
       "start": {
         "clip": 128,
         "at": 0
@@ -632,24 +665,46 @@
       }
     },
     {
-      "id": "tarea",
+      "id": "cuatro-tipos",
       "start": {
         "clip": 131,
         "at": 0
       },
       "end": {
-        "clip": 134,
+        "clip": 135,
+        "at": 1
+      }
+    },
+    {
+      "id": "regla",
+      "start": {
+        "clip": 136,
+        "at": 0
+      },
+      "end": {
+        "clip": 138,
+        "at": 1
+      }
+    },
+    {
+      "id": "tarea",
+      "start": {
+        "clip": 139,
+        "at": 0
+      },
+      "end": {
+        "clip": 142,
         "at": 1
       }
     },
     {
       "id": "despedida",
       "start": {
-        "clip": 135,
+        "clip": 143,
         "at": 0
       },
       "end": {
-        "clip": 137,
+        "clip": 145,
         "at": 1
       }
     }
