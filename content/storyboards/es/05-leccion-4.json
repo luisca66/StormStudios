@@ -3,7 +3,7 @@
   "lesson": "05-leccion-4",
   "locale": "es",
   "title": "Lección 4 — Acordes de quinta",
-  "source": "H:\\Website Clases\\04 Lección 4\\Guión lección 4 Astra para elevenlabs.docx",
+  "source": "content/storyboards/es/05-leccion-4.guion-v2.txt",
   "format": {
     "aspect": "16:9",
     "width": 1920,
@@ -554,7 +554,68 @@
       "kind": "title",
       "heading": "Acordes de quinta",
       "caption": "Lección 4 · Curso de Armonía · Storm Studios Learning",
-      "narration": "Hola, bienvenidos de nuevo a Storm Studios Learning. En las lecciones anteriores estudiamos las escalas y los intervalos. Con esas herramientas, hoy comenzamos propiamente el estudio de la armonía, o las armonías."
+      "narration": "Hola, bienvenidos de nuevo a Storm Studios Learning. En las lecciones anteriores estudiamos las escalas y los intervalos."
+    },
+    {
+      "duration": 5,
+      "id": "escalas-basicas",
+      "kind": "title",
+      "heading": "Las escalas básicas",
+      "caption": "Mayor natural · menor natural · menor armónica · menor melódica",
+      "narration": "Ya conoces las escalas básicas: la mayor natural y la menor en sus tres formas: natural, armónica y melódica. Antes de construir acordes, vamos a sumar una escala más: la escala mayor armónica."
+    },
+    {
+      "duration": 5,
+      "id": "intro-mayor-arm",
+      "project": "escala-mayor-arm",
+      "heading": "Una escala más: Do mayor armónica",
+      "caption": "La mayor natural con el sexto grado descendido",
+      "marks": [
+        {
+          "measure": 2,
+          "beat": 2,
+          "color": "rose",
+          "label": "La♭"
+        }
+      ],
+      "narration": "Se forma igual que la escala mayor natural, pero con el sexto grado descendido medio tono. En Do, el La se convierte en La bemol: Do, Re, Mi, Fa, Sol, La bemol, Si y Do."
+    },
+    {
+      "duration": 5,
+      "id": "intro-segunda-aum",
+      "project": "escala-mayor-arm",
+      "heading": "Segunda aumentada",
+      "caption": "La♭ – Si: el intervalo característico de la menor armónica",
+      "highlights": [
+        {
+          "measure": 2,
+          "beat": 2,
+          "endBeat": 4,
+          "color": "violet",
+          "label": "2ª aum"
+        }
+      ],
+      "narration": "Entre La bemol y Si se forma una segunda aumentada, el mismo intervalo que caracteriza a la escala menor armónica. Es una escala mayor que toma prestado el sexto grado de la escala menor."
+    },
+    {
+      "duration": 5,
+      "id": "intro-escuchar",
+      "project": "escala-mayor-arm",
+      "heading": "Do mayor armónica",
+      "cursor": {
+        "measure": 1,
+        "beat": 1
+      },
+      "audio": true,
+      "narration": "Vamos a escucharla."
+    },
+    {
+      "duration": 5,
+      "id": "cinco-escalas",
+      "kind": "title",
+      "heading": "Cinco escalas",
+      "caption": "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica",
+      "narration": "A partir de hoy, la mayor armónica forma parte de las escalas con las que vamos a trabajar. Con estas herramientas, hoy comenzamos propiamente el estudio de la armonía, o las armonías."
     },
     {
       "duration": 8,
@@ -602,7 +663,7 @@
       "kind": "title",
       "heading": "Acordes de quinta",
       "caption": "Dos terceras sobre cada grado de las escalas básicas en Do",
-      "narration": "Hoy vamos a superponer dos terceras para construir los llamados acordes de quinta. Lo haremos sobre cada grado de las escalas básicas, en este caso sobre las escalas de Do, para comparar cómo cambian sus acordes."
+      "narration": "Hoy vamos a superponer dos terceras para construir los llamados acordes de quinta. Lo haremos sobre cada grado de las escalas básicas, ahora con la mayor armónica incluida; en este caso, sobre las escalas de Do, para comparar cómo cambian sus acordes."
     },
     {
       "duration": 10,
@@ -710,8 +771,8 @@
           "label": "3ª y 5ª"
         }
       ],
-      "narration": "Con respecto a Do, Mi es la tercera y Sol es la quinta. Por eso llamamos a esta estructura acorde de quinta. También se conoce como tríada, porque contiene tres notas diferentes. Vamos a escucharlo.",
-      "audio": true
+      "audio": true,
+      "narration": "Con respecto a Do, Mi es la tercera y Sol es la quinta. Por eso llamamos a esta estructura acorde de quinta. También se conoce como tríada, porque contiene tres notas diferentes. Vamos a escucharlo."
     },
     {
       "duration": 9,
@@ -872,8 +933,8 @@
         "measure": 1,
         "beat": 1
       },
-      "narration": "Voy a reproducirlos para escuchar cómo cambia su sonido de un grado al siguiente.",
-      "audio": true
+      "audio": true,
+      "narration": "Voy a reproducirlos para escuchar cómo cambia su sonido de un grado al siguiente."
     },
     {
       "duration": 13,
@@ -967,7 +1028,7 @@
           "label": "sexto grado"
         }
       ],
-      "narration": "Recordemos que cada nota de la escala es un grado, y por lo tanto, cada acorde es el acorde respectivo a su grado. Así podemos decir también: el acorde de primer grado, o el acorde de sexto grado."
+      "narration": "Recordemos que cada nota de la escala es un grado, y por lo tanto, cada acorde es el acorde correspondiente a su grado. Así podemos decir también: el acorde de primer grado, o el acorde de sexto grado."
     },
     {
       "duration": 14,
@@ -980,7 +1041,7 @@
       "showCiphers": true,
       "heading": "Do mayor natural",
       "caption": "I mayor · ii menor · iii menor · IV mayor · V mayor · vi menor · vii° disminuido",
-      "narration": "La estructura de nuestros acordes queda de la siguiente manera: primero mayor, segundo menor, tercero menor, cuarto mayor, quinto mayor, sexto menor y séptimo disminuido. Esta es la estructura de los acordes de la escala mayor natural."
+      "narration": "La estructura de nuestros acordes queda de la siguiente manera: Primero mayor, segundo menor, tercero menor, cuarto mayor, quinto mayor, sexto menor y séptimo disminuido. Esta es la estructura de los acordes de la escala mayor natural."
     },
     {
       "duration": 17,
@@ -996,7 +1057,7 @@
           "label": "La♭"
         }
       ],
-      "narration": "Ahora vamos a construir los acordes de la escala mayor armónica. Si tienes alguna duda sobre cuáles son las escalas básicas no dudes en repasar la lección anterior. Voy a construir otra vez los acordes, respetando las notas de esta escala. Ahora, cada vez que aparezca La, tendrá que ser La bemol."
+      "narration": "Ahora vamos a construir los acordes de la escala mayor armónica. Recuerda que es la mayor natural con el sexto grado descendido: Do, Re, Mi, Fa, Sol, La bemol, Si y Do. Voy a construir otra vez los acordes, respetando las notas de esta escala. Ahora, cada vez que aparezca La, tendrá que ser La bemol."
     },
     {
       "duration": 5,
@@ -1188,8 +1249,8 @@
         "measure": 1,
         "beat": 1
       },
-      "narration": "Vamos a escuchar los acordes de la escala mayor armónica.",
-      "audio": true
+      "audio": true,
+      "narration": "Vamos a escuchar los acordes de la escala mayor armónica."
     },
     {
       "duration": 6,
@@ -1437,8 +1498,8 @@
         "measure": 1,
         "beat": 1
       },
-      "narration": "Vamos a escucharlos.",
-      "audio": true
+      "audio": true,
+      "narration": "Vamos a escucharlos."
     },
     {
       "duration": 15,
@@ -1534,8 +1595,8 @@
         "measure": 1,
         "beat": 1
       },
-      "narration": "Entonces tenemos: primero menor, segundo disminuido, tercero aumentado, cuarto menor, quinto mayor, sexto mayor y séptimo disminuido. Escuchemos.",
-      "audio": true
+      "audio": true,
+      "narration": "Entonces tenemos: primero menor, segundo disminuido, tercero aumentado, cuarto menor, quinto mayor, sexto mayor y séptimo disminuido. Escuchemos."
     },
     {
       "duration": 13,
@@ -1637,8 +1698,8 @@
         "measure": 1,
         "beat": 1
       },
-      "narration": "El primero sigue siendo menor; el tercero, aumentado; el quinto, mayor; y el séptimo, disminuido. Vamos a escucharlos.",
-      "audio": true
+      "audio": true,
+      "narration": "El primero sigue siendo menor; el tercero, aumentado; el quinto, mayor; y el séptimo, disminuido. Vamos a escucharlos."
     },
     {
       "duration": 16,
@@ -1667,8 +1728,8 @@
           "label": "La♭"
         }
       ],
-      "narration": "Cuando la escala menor melódica desciende, recuperamos las notas de la menor natural: Si bemol y La bemol. Voy a escribir el descenso y construir los acordes con esas notas. Por eso, al bajar, recuperamos también los acordes que ya encontramos en Do menor natural.",
-      "audio": true
+      "audio": true,
+      "narration": "Cuando la escala menor melódica desciende, recuperamos las notas de la menor natural: Si bemol y La bemol. Voy a escribir el descenso y construir los acordes con esas notas. Por eso, al bajar, recuperamos también los acordes que ya encontramos en Do menor natural."
     },
     {
       "duration": 17,
@@ -1706,8 +1767,8 @@
           "label": "3M + 5aum"
         }
       ],
-      "narration": "Ahora podemos ver de dónde salen los cuatro tipos de acordes de quinta. El mayor tiene tercera mayor y quinta justa. El menor tiene tercera menor y quinta justa. El disminuido tiene tercera menor y quinta disminuida. Y el aumentado tiene tercera mayor y quinta aumentada.",
-      "audio": true
+      "audio": true,
+      "narration": "Ahora podemos ver de dónde salen los cuatro tipos de acordes de quinta. El mayor tiene tercera mayor y quinta justa. El menor tiene tercera menor y quinta justa. El disminuido tiene tercera menor y quinta disminuida. Y el aumentado tiene tercera mayor y quinta aumentada."
     },
     {
       "duration": 16,
@@ -1722,8 +1783,32 @@
       "id": "tarea",
       "kind": "title",
       "heading": "Tu tarea",
-      "caption": "Construye los acordes de cada escala básica y súbelos al Maestro Virtual",
-      "narration": "Conserva estos ejemplos sobre Do como referencia. Utiliza tu tarea en la que ya construiste todas las escalas básicas y construye todos los acordes de cada escala. Esa es tu tarea para esta lección 4. Cuando la tengas lista la puedes subir al maestro virtual para su revisión."
+      "caption": "Un solo archivo MIDI",
+      "narration": "Conserva estos ejemplos sobre Do como referencia. Tu tarea es construir los acordes sobre cada grado de todas las escalas básicas y entregarlos en un solo archivo MIDI."
+    },
+    {
+      "duration": 5,
+      "id": "tarea-tonicas",
+      "kind": "title",
+      "heading": "Doce tónicas",
+      "caption": "Do · Do♯ · Re · Mi♭ · Mi · Fa · Fa♯ · Sol · La♭ · La · Si♭ · Si",
+      "narration": "Vas a trabajar sobre estas doce tónicas: Do, Do sostenido, Re, Mi bemol, Mi, Fa, Fa sostenido, Sol, La bemol, La, Si bemol y Si."
+    },
+    {
+      "duration": 5,
+      "id": "tarea-series",
+      "kind": "title",
+      "heading": "En cada tónica",
+      "caption": "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica ascendente y descendente",
+      "narration": "En cada tónica construye los acordes de la mayor natural, la mayor armónica, la menor natural, la menor armónica y la menor melódica, ascendente y descendente. Cada acorde lleva solo tres notas: la fundamental, su tercera y su quinta, superpuestas tal como las construimos hoy."
+    },
+    {
+      "duration": 5,
+      "id": "tarea-maestro",
+      "kind": "title",
+      "heading": "Maestro Virtual",
+      "caption": "Solo la fundamental, su tercera y su quinta",
+      "narration": "Esa es tu tarea para esta lección 4. Cuando la tengas lista la puedes subir al maestro virtual para su revisión."
     },
     {
       "duration": 6,

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Builds the still -> voice-clip map that `npm run video` needs.
-// The narration of every still is aligned, character by character, with the paragraphs of the script DOCX
+// The narration of every still is aligned, character by character, with the paragraphs of the script (TXT or DOCX)
 // (one paragraph = one ElevenLabs clip). Small differences (a typo recorded in the audio, punctuation,
 // accents) are tolerated; a real divergence stops with the still id and both texts.
 //
-// Uso: npm run mapa-audio -- <storyboard.json> --docx <guion.docx> [--durations <Duraciones.txt>] [--zip <ElevenLabs.zip>] [--out <mapa.json>]
-import { readFile, writeFile } from "node:fs/promises";
+// Uso: npm run mapa-audio -- <storyboard.json> --script <guion.txt|docx> [--durations <Duraciones.txt>] [--zip <ElevenLabs.zip>] [--out <mapa.json>]
+import { readFile, writeFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { docxParagraphs, validateAudioMap } from "./video-utils.mjs";
+import { scriptParagraphs, validateAudioMap } from "./video-utils.mjs";
 
 const fold = text => text.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -75,29 +75,45 @@ export function buildAudioMap(board, paragraphs) {
     const prev = stills[n - 1].end;
     stills[n].start = prev.at === 1 ? { clip: prev.clip + 1, at: 0 } : { ...prev };
   }
+  // Preserve exact source text for every shared clip, including punctuation.
+  for (const [index, entry] of stills.entries()) {
+    for (let clip = entry.start.clip; clip <= entry.end.clip; clip++) {
+      if ((clip !== entry.start.clip || entry.start.at === 0) && (clip !== entry.end.clip || entry.end.at === 1)) continue;
+      const text = paragraphs[clip - 1];
+      const chars = [];
+      for (let i = 0; i < text.length; i++) for (let j = 0; j < fold(text[i]).length; j++) chars.push(i);
+      const from = clip === entry.start.clip && entry.start.at > 0 ? offset[map[bounds[index].from]] : 0;
+      const to = clip === entry.end.clip && entry.end.at < 1 ? offset[map[bounds[index].to]] : chars.length;
+      (entry.partialText ??= {})[clip] = text.slice(from ? chars[from] : 0, to === chars.length ? text.length : chars[to]).trim();
+    }
+  }
   return stills;
 }
 
 async function main() {
   const args = process.argv.slice(2);
   if (!args.length || args[0] === "--help") {
-    console.log("Uso: npm run mapa-audio -- <storyboard.json> --docx <guion.docx> [--durations <txt>] [--zip <zip>] [--out <mapa.json>]");
+    console.log("Uso: npm run mapa-audio -- <storyboard.json> --script <guion.txt|docx> [--durations <txt>] [--zip <zip>] [--clips <carpeta MP3>] [--out <mapa.json>]");
     return;
   }
   const input = path.resolve(args[0]);
   const options = {};
   for (let i = 1; i < args.length; i += 2) {
-    if (!["--docx", "--durations", "--zip", "--out"].includes(args[i]) || !args[i + 1]) throw new Error(`Opción inválida: ${args[i]}`);
+    if (!["--docx", "--script", "--clips", "--durations", "--zip", "--out"].includes(args[i]) || !args[i + 1]) throw new Error(`Opción inválida: ${args[i]}`);
     options[args[i]] = args[i + 1];
   }
-  if (!options["--docx"]) throw new Error("Falta --docx con el guion (un párrafo por clip de ElevenLabs)");
+  if (!options["--docx"] && !options["--script"]) throw new Error("Falta --script (TXT o DOCX) con el guion (un párrafo por clip de ElevenLabs)");
   const board = JSON.parse(await readFile(input, "utf8"));
-  const docx = path.resolve(options["--docx"]);
-  const paragraphs = docxParagraphs(await readFile(docx));
+  const docx = path.resolve(options["--script"] ?? options["--docx"]);
+  const paragraphs = scriptParagraphs(await readFile(docx), docx);
+  if (options["--clips"]) {
+    const files = (await readdir(options["--clips"])).filter(f => /^\d+_Chapter_1\.mp3$/.test(f));
+    if (files.length !== paragraphs.length || paragraphs.some((_, i) => !files.includes(`${i + 1}_Chapter_1.mp3`))) throw new Error("Carpeta MP3 incompleta o distinta del guion");
+  }
   const stills = buildAudioMap(board, paragraphs);
   const map = {
     lesson: board.lesson,
-    source: { zip: options["--zip"] ?? "", durations: options["--durations"] ?? "", script: docx.replaceAll("\\", "/"), clipPattern: "{n}_Chapter_1.mp3", clips: paragraphs.length },
+    source: { zip: options["--zip"] ?? "", ...(options["--clips"] ? { directory: options["--clips"] } : {}), durations: options["--durations"] ?? "", script: docx.replaceAll("\\", "/"), clipPattern: "{n}_Chapter_1.mp3", clips: paragraphs.length },
     note: "Generado por npm run mapa-audio. `at` es la fracción del clip (por caracteres del guion); las fracciones internas se ajustan a la pausa más cercana al montar el video.",
     stills,
   };
@@ -106,7 +122,7 @@ async function main() {
   await writeFile(out, JSON.stringify(map, null, 1) + "\n");
   const splits = stills.filter(s => s.start.at > 0);
   console.log(`${stills.length} stills, ${paragraphs.length} clips → ${path.relative(process.cwd(), out)}`);
-  if (splits.length) console.log(`Clips repartidos entre stills: ${[...new Set(splits.map(s => s.start.clip))].join(", ")} (el SRT necesita su texto parcial).`);
+  if (splits.length) console.log(`Clips repartidos entre stills: ${[...new Set(splits.map(s => s.start.clip))].join(", ")} (texto parcial incluido para el SRT).`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
