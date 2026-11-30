@@ -1800,14 +1800,14 @@
       "kind": "title",
       "heading": "On each tonic",
       "caption": "Natural major · harmonic major · natural minor · harmonic minor · melodic minor ascending and descending",
-      "narration": "On each tonic, build the chords of the natural major, the harmonic major, the natural minor, the harmonic minor, and the melodic minor, ascending and descending. Write only three-note triads, in root position and close position, with no inversions."
+      "narration": "On each tonic, build the chords of the natural major, the harmonic major, the natural minor, the harmonic minor, and the melodic minor, ascending and descending. Each chord has only three notes: the root, its third, and its fifth, stacked just as we built them today."
     },
     {
       "duration": 5,
       "id": "tarea-maestro",
       "kind": "title",
       "heading": "Virtual Teacher",
-      "caption": "Root-position triads in close position, no inversions",
+      "caption": "Only the root, its third, and its fifth",
       "narration": "That is your assignment for Lesson 4. Once you have it ready, you can upload it to the Virtual Teacher for review."
     },
     {

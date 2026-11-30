@@ -282,7 +282,7 @@ You'll work on these twelve tonics: C, C-sharp, D, E-flat, E, F, F-sharp, G, A-f
 
 On each tonic, build the chords of the natural major, the harmonic major, the natural minor, the harmonic minor, and the melodic minor, ascending and descending.
 
-Write only three-note triads, in root position and close position, with no inversions.
+Each chord has only three notes: the root, its third, and its fifth, stacked just as we built them today.
 
 That is your assignment for Lesson 4.
 

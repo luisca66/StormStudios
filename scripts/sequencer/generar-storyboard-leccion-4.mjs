@@ -174,7 +174,7 @@ add({ id: "tarea", kind: "title", heading: "Tu tarea", caption: "Un solo archivo
   duration: 17 });
 add({ id: "tarea-tonicas", kind: "title", heading: "Doce tónicas", caption: "Do · Do♯ · Re · Mi♭ · Mi · Fa · Fa♯ · Sol · La♭ · La · Si♭ · Si" });
 add({ id: "tarea-series", kind: "title", heading: "En cada tónica", caption: "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica ascendente y descendente" });
-add({ id: "tarea-maestro", kind: "title", heading: "Maestro Virtual", caption: "Tríadas en estado fundamental y posición cerrada, sin inversiones" });
+add({ id: "tarea-maestro", kind: "title", heading: "Maestro Virtual", caption: "Solo la fundamental, su tercera y su quinta" });
 add({ id: "despedida", kind: "title", heading: "¡Suerte!", caption: "Te veo en la próxima lección",
   duration: 6 });
 

@@ -242,7 +242,7 @@ Vas a trabajar sobre estas doce tónicas: Do, Do sostenido, Re, Mi bemol, Mi, Fa
 
 En cada tónica construye los acordes de la mayor natural, la mayor armónica, la menor natural, la menor armónica y la menor melódica, ascendente y descendente.
 
-Escribe solo tríadas de tres notas, en estado fundamental y posición cerrada, sin inversiones.
+Cada acorde lleva solo tres notas: la fundamental, su tercera y su quinta, superpuestas tal como las construimos hoy.
 
 Esa es tu tarea para esta lección 4.
 

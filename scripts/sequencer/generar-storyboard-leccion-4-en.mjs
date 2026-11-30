@@ -20,7 +20,7 @@ const translations = {
   "En cada tónica": "On each tonic",
   "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica ascendente y descendente": "Natural major · harmonic major · natural minor · harmonic minor · melodic minor ascending and descending",
   "Maestro Virtual": "Virtual Teacher",
-  "Tríadas en estado fundamental y posición cerrada, sin inversiones": "Root-position triads in close position, no inversions",
+  "Solo la fundamental, su tercera y su quinta": "Only the root, its third, and its fifth",
 
   "Las escalas básicas": "The basic scales",
   "Mayor natural · menor natural · menor armónica · menor melódica": "Natural major · natural minor · harmonic minor · melodic minor",

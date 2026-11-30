@@ -1800,14 +1800,14 @@
       "kind": "title",
       "heading": "En cada tónica",
       "caption": "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica ascendente y descendente",
-      "narration": "En cada tónica construye los acordes de la mayor natural, la mayor armónica, la menor natural, la menor armónica y la menor melódica, ascendente y descendente. Escribe solo tríadas de tres notas, en estado fundamental y posición cerrada, sin inversiones."
+      "narration": "En cada tónica construye los acordes de la mayor natural, la mayor armónica, la menor natural, la menor armónica y la menor melódica, ascendente y descendente. Cada acorde lleva solo tres notas: la fundamental, su tercera y su quinta, superpuestas tal como las construimos hoy."
     },
     {
       "duration": 5,
       "id": "tarea-maestro",
       "kind": "title",
       "heading": "Maestro Virtual",
-      "caption": "Tríadas en estado fundamental y posición cerrada, sin inversiones",
+      "caption": "Solo la fundamental, su tercera y su quinta",
       "narration": "Esa es tu tarea para esta lección 4. Cuando la tengas lista la puedes subir al maestro virtual para su revisión."
     },
     {
