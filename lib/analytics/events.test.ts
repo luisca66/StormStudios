@@ -55,7 +55,7 @@ describe("anonymous measurement", () => {
 
 describe("store and notification measurement", () => {
   it("accepts only known store destinations, without personal fields", () => {
-    for (const destination of ["play:apsuper", "appstore:apsuper"]) {
+    for (const destination of ["play:apsuper", "appstore:apsuper", "play:desglose", "appstore:desglose"]) {
       expect(normalizeEvent({ ...base, name: "store_click", destination })).not.toBeNull();
     }
     for (const destination of ["", "play:other", "reader@example.com", "https://play.google.com"]) {

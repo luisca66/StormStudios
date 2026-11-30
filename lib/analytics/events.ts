@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { routing } from "@/i18n/routing";
 import { APPS } from "@/data/apps/apps-catalog";
+import { STORE_DESTINATIONS } from "@/lib/store-links";
 import { LESSON_URL_SLUGS, RESOURCE_SLUGS } from "@/data/seo/localized-slugs";
 import publicPaths from "./public-paths.json";
 import { campaignLabel, referrerDomain } from "./privacy";
@@ -86,7 +87,7 @@ export function normalizeEvent(input: unknown): MeasurementEvent | null {
     (event.destination === "lesson" && lessonPaths.has(path))
   )) return null;
   if (event.name === "contact_success" && !["/es/contacto", "/en/contact"].includes(path)) return null;
-  if (event.name === "store_click" && !["play:apsuper", "appstore:apsuper"].includes(event.destination)) return null;
+  if (event.name === "store_click" && !STORE_DESTINATIONS.includes(event.destination)) return null;
   if (event.name === "notify_success" && !(
     (event.destination === "leccion" && lessonPaths.has(path)) ||
     (event.destination === "catalogo" && ["/es/apps", "/en/apps"].includes(path)) ||
