@@ -22,8 +22,8 @@ export const lesson: LessonConfig = {
 
   videos: [
     {
-      youtubeId: "omBSeuK90e4",
-      embedUrl: "https://www.youtube.com/embed/omBSeuK90e4?si=tWB-Kv3ctWQF3Gjg",
+      youtubeId: "uoDf2GlLoHA",
+      embedUrl: "https://www.youtube.com/embed/uoDf2GlLoHA?si=QxUFl35qL5xZP2Sv",
       youtubeIdEn: "2RaP6z9cRlE",
       embedUrlEn: "https://www.youtube.com/embed/2RaP6z9cRlE?si=yZCikMhV8qElFqpj",
       title: { es: "Acordes de 5a", en: "Triads (Fifth Chords)" },
