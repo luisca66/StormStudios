@@ -1811,12 +1811,19 @@
       "narration": "That is your assignment for Lesson 4. Once you have it ready, you can upload it to the Virtual Teacher for review."
     },
     {
-      "duration": 6,
+      "duration": 5,
       "id": "despedida",
       "kind": "title",
+      "heading": "See you in the next lesson",
+      "caption": "Lesson 4 · Fifth chords",
+      "narration": "I hope you enjoyed your first lesson working with chords. I’ll see you in the next one."
+    },
+    {
+      "duration": 2,
+      "id": "suerte",
+      "kind": "title",
       "heading": "Good luck!",
-      "caption": "See you in the next lesson",
-      "narration": "I hope you enjoyed your first lesson working with chords. I’ll see you in the next one. Good luck!"
+      "narration": "Good luck!"
     }
   ]
 }
