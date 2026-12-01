@@ -1,19 +1,37 @@
 // Same visual sequence and music as ES, aligned to the English ElevenLabs script.
-// Usage: node scripts/sequencer/generar-storyboard-leccion-4-en.mjs <script.docx>
+// Usage: node scripts/sequencer/generar-storyboard-leccion-4-en.mjs [script.guion-v2.txt]
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-import { docxParagraphs, validateAudioMap } from "./video-utils.mjs";
+import { validateAudioMap } from "./video-utils.mjs";
 import { buildAudioMap } from "./mapa-audio.mjs";
 
-const script = path.resolve(process.argv[2] ?? "H:/Website Clases/04 Lección 4/Lesson 4 elevenlabs.docx");
-const paragraphs = docxParagraphs(await readFile(script));
-if (paragraphs.length !== 137) throw new Error(`Expected 137 English paragraphs, got ${paragraphs.length}`);
+const script = path.resolve(process.argv[2] ?? "content/storyboards/en/05-leccion-4.guion-v2.txt");
+const paragraphs = (await readFile(script, "utf8")).trim().split(/\r?\n\s*\r?\n/).map(p => p.trim());
+if (paragraphs.length !== 148) throw new Error(`Expected 148 English paragraphs, got ${paragraphs.length}`);
 const board = JSON.parse(await readFile("content/storyboards/es/05-leccion-4.json", "utf8"));
 board.locale = "en";
 board.title = "Lesson 4 — Fifth Chords";
 board.source = script.replaceAll("\\", "/");
 
 const translations = {
+  "Un solo archivo MIDI": "A single MIDI file",
+  "Doce tónicas": "Twelve tonics",
+  "Do · Do♯ · Re · Mi♭ · Mi · Fa · Fa♯ · Sol · La♭ · La · Si♭ · Si": "C · C♯ · D · E♭ · E · F · F♯ · G · A♭ · A · B♭ · B",
+  "En cada tónica": "On each tonic",
+  "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica ascendente y descendente": "Natural major · harmonic major · natural minor · harmonic minor · melodic minor ascending and descending",
+  "Maestro Virtual": "Virtual Teacher",
+  "Solo la fundamental, su tercera y su quinta": "Only the root, its third, and its fifth",
+
+  "Las escalas básicas": "The basic scales",
+  "Mayor natural · menor natural · menor armónica · menor melódica": "Natural major · natural minor · harmonic minor · melodic minor",
+  "Una escala más: Do mayor armónica": "One more scale: C harmonic major",
+  "La mayor natural con el sexto grado descendido": "The natural major with a lowered sixth degree",
+  "Segunda aumentada": "Augmented second",
+  "La♭ – Si: el intervalo característico de la menor armónica": "A♭ – B: the characteristic interval of the harmonic minor",
+  "2ª aum": "A2",
+  "Cinco escalas": "Five scales",
+  "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica": "Natural major · harmonic major · natural minor · harmonic minor · melodic minor",
+
   "Acordes de quinta": "Fifth chords",
   "Lección 4 · Curso de Armonía · Storm Studios Learning": "Lesson 4 · Harmony Course · Storm Studios Learning",
   "¿Qué es un acorde?": "What is a chord?",
@@ -49,7 +67,6 @@ const translations = {
   "Cada grado, una fundamental": "Each degree becomes a root",
   "Superponemos terceras respetando las notas de la escala": "Stack thirds using the notes of the scale",
   "Tu tarea": "Your assignment",
-  "Construye los acordes de cada escala básica y súbelos al Maestro Virtual": "Build the chords of each basic scale and upload to the Virtual Teacher",
   "¡Suerte!": "Good luck!",
   "Te veo en la próxima lección": "See you in the next lesson",
   "fundamental": "root", "3ª": "3rd", "3ª + 3ª": "3rd + 3rd", "3ª y 5ª": "3rd and 5th",
@@ -75,38 +92,40 @@ for (const still of board.stills) {
 }
 
 // The English script separates degree lists into individual paragraphs.
-// Clip 17 still spans the third and fifth reveals, so split its exact spoken text.
+// Clip 25 still spans the third and fifth reveals, so split its exact spoken text.
 const ranges = [
-  [1,3],[4,5],[6,6],[7,7],[8,8],[9,11],[12,13],[14,15],
-  [16,16],[17,17],[17,18],[19,22],[23,25],[26,26],[27,27],[28,28],[29,29],[30,30],
-  [31,31],[32,34],[35,36],[37,38],[39,40],[41,49],[50,53],
-  [54,55],[56,57],[58,59],[60,61],[62,62],[63,65],[66,66],[67,67],[68,68],
-  [69,71],[72,73],[74,75],[76,77],[78,79],[80,81],[82,83],[84,85],[86,86],
-  [87,90],[91,93],[94,96],[97,98],[99,107],[108,110],[111,113],[114,115],[116,117],
-  [118,119],[120,122],[123,127],[128,130],[131,134],[135,137],
+  [1, 2],[3, 4],[5, 6],[7, 8],[9, 9],[10, 11],[12, 13],
+  [14, 14],[15, 15],[16, 16],[17, 19],[20, 21],[22, 23],[24, 24],
+  [25, 25],[25, 26],[27, 30],[31, 33],[34, 34],[35, 35],[36, 36],
+  [37, 37],[38, 38],[39, 39],[40, 42],[43, 44],[45, 46],[47, 48],
+  [49, 57],[58, 61],[62, 63],[64, 65],[66, 67],[68, 69],[70, 70],
+  [71, 73],[74, 74],[75, 75],[76, 76],[77, 79],[80, 81],[82, 83],
+  [84, 85],[86, 87],[88, 89],[90, 91],[92, 93],[94, 94],[95, 98],
+  [99, 101],[102, 104],[105, 106],[107, 115],[116, 118],[119, 121],[122, 123],
+  [124, 125],[126, 127],[128, 130],[131, 135],[136, 138],[139, 140],[141, 141],[142, 143],[144, 145],[146, 148],
 ];
 if (ranges.length !== board.stills.length) throw new Error("Visual sequence length changed");
-const thirdAndFifth = /^(.*?,)\s*(and a third above E is G\.)$/.exec(paragraphs[16]);
-if (!thirdAndFifth) throw new Error("English clip 17 changed; review the two reveals");
+const thirdAndFifth = /^(.*?,)\s*(and a third above E is G\.)$/.exec(paragraphs[24]);
+if (!thirdAndFifth) throw new Error("English clip 25 changed; review the two reveals");
 board.stills.forEach((still, i) => {
   const [start, end] = ranges[i];
   still.narration = paragraphs.slice(start - 1, end).join(" ");
   if (still.id === "do-tercera") still.narration = thirdAndFifth[1];
-  if (still.id === "do-quinta") still.narration = `${thirdAndFifth[2]} ${paragraphs[17]}`;
+  if (still.id === "do-quinta") still.narration = `${thirdAndFifth[2]} ${paragraphs[25]}`;
 });
 const map = {
   lesson: board.lesson,
   source: {
-    zip: "H:/Website Clases/04 Lección 4/ElevenLabs_Lesson_4.zip",
-    durations: "content/storyboards/en/05-leccion-4.durations.txt", script: board.source,
+    directory: ".local-work/leccion-4-v2-audio-en",
+    durations: ".local-work/leccion-4-v2-audio-en/Duraciones_Video_Secuenciador.txt", script: board.source,
     clipPattern: "{n}_Chapter_1.mp3", clips: paragraphs.length,
   },
-  note: "English narration, same 58 visual steps and music as Spanish. Split clip 17 at the detected pause; partialText preserves the exact subtitles.",
+  note: "English narration, same 66 visual steps and music as Spanish. Split clip 25 at the detected pause; partialText preserves the exact subtitles.",
   stills: buildAudioMap(board, paragraphs),
 };
 for (const entry of map.stills) {
-  if (entry.id === "do-tercera") entry.partialText = { 17: thirdAndFifth[1] };
-  if (entry.id === "do-quinta") entry.partialText = { 17: thirdAndFifth[2] };
+  if (entry.id === "do-tercera") entry.partialText = { 25: thirdAndFifth[1] };
+  if (entry.id === "do-quinta") entry.partialText = { 25: thirdAndFifth[2] };
 }
 validateAudioMap(board, map);
 await mkdir("content/storyboards/en", { recursive: true });

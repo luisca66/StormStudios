@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { concatFile, nearestPause, silenceMidpoints, srtTime, validateAudioMap, xmlParagraphs, partialSubtitle, scriptParagraphs } from "./video-utils.mjs";
 import spanish from "../../content/storyboards/es/05-leccion-4.json";
 import english from "../../content/storyboards/en/05-leccion-4.json";
+import spanishMap from "../../content/storyboards/es/05-leccion-4.audio.json";
 import englishMap from "../../content/storyboards/en/05-leccion-4.audio.json";
 
 describe("lesson video timing and script", () => {
@@ -9,16 +11,27 @@ describe("lesson video timing and script", () => {
     expect(scriptParagraphs(Buffer.from("\uFEFF Hola, Do♭.\r\n\r\nUna tercera.\n"), "guion.TXT")).toEqual(["Hola, Do♭.", "Una tercera."]);
     expect(() => scriptParagraphs(Buffer.from("not a ZIP"), "script.docx")).toThrow();
   });
-  it("preserves Spanish music and the 58 visual steps while covering all English voice clips", () => {
+  it("preserves Spanish music and the 66 visual steps while covering all English voice clips", () => {
+    expect(english.stills).toHaveLength(66);
     expect(english.stills.map(s => s.id)).toEqual(spanish.stills.map(s => s.id));
     for (const key of Object.keys(spanish.projects) as Array<keyof typeof spanish.projects>) {
       expect(english.projects[key].text).toBe(spanish.projects[key].text);
       expect(english.projects[key].setup.key).toBe(spanish.projects[key].setup.key);
       expect(english.projects[key].setup.tempo).toBe(spanish.projects[key].setup.tempo);
     }
-    expect(englishMap.source.clips).toBe(137);
+    expect(englishMap.source.clips).toBe(148);
     expect(() => validateAudioMap(english, englishMap)).not.toThrow();
-    expect(englishMap.stills.find(s => s.id === "do-tercera")?.partialText?.[17]).toBe("A third above C is E,");
+    expect(englishMap.stills.find(s => s.id === "do-tercera")?.partialText?.[25]).toBe("A third above C is E,");
+  });
+  it("covers the revised assignment and all source paragraphs literally in both languages", () => {
+    for (const [locale, board, map, clips] of [["es", spanish, spanishMap, 128], ["en", english, englishMap, 148]] as const) {
+      const paragraphs = scriptParagraphs(readFileSync(`content/storyboards/${locale}/05-leccion-4.guion-v2.txt`), "script.txt");
+      expect(paragraphs).toHaveLength(clips);
+      expect(board.stills.map(s => s.narration).join(" ")).toBe(paragraphs.join(" "));
+      expect(board.stills.slice(-5).map(s => s.id)).toEqual(["tarea", "tarea-tonicas", "tarea-series", "tarea-maestro", "despedida"]);
+      expect(map.source.clips).toBe(clips);
+      expect(() => validateAudioMap(board, map)).not.toThrow();
+    }
   });
   it("uses map text for divided English clips and preserves whole clips and Spanish legacy text", () => {
     const entry = { id: "do-tercera", partialText: { 17: "A third above C is E," } };

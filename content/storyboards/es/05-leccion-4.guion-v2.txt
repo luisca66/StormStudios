@@ -1,0 +1,255 @@
+Hola, bienvenidos de nuevo a Storm Studios Learning.
+
+En las lecciones anteriores estudiamos las escalas y los intervalos.
+
+Ya conoces las escalas básicas: la mayor natural y la menor en sus tres formas: natural, armónica y melódica.
+
+Antes de construir acordes, vamos a sumar una escala más: la escala mayor armónica.
+
+Se forma igual que la escala mayor natural, pero con el sexto grado descendido medio tono.
+
+En Do, el La se convierte en La bemol: Do, Re, Mi, Fa, Sol, La bemol, Si y Do.
+
+Entre La bemol y Si se forma una segunda aumentada, el mismo intervalo que caracteriza a la escala menor armónica.
+
+Es una escala mayor que toma prestado el sexto grado de la escala menor.
+
+Vamos a escucharla.
+
+A partir de hoy, la mayor armónica forma parte de las escalas con las que vamos a trabajar.
+
+Con estas herramientas, hoy comenzamos propiamente el estudio de la armonía, o las armonías.
+
+Primero tenemos que definir qué es un acorde.
+
+Llamamos acorde a toda simultaneidad de sonidos diferentes, dos o más.
+
+Estos son ejemplos de acordes.
+
+La armonía estudia la estructura interválica de los acordes —es decir, cómo se construyen— y las leyes que rigen cómo se enlazan unos acordes con otros.
+
+En el método hablamos de armonías, en plural, porque esos enlaces y sus usos dependen de la época, del género, de la corriente estilística y también del compositor que estamos estudiando.
+
+Vamos a comenzar por la construcción de los acordes.
+
+Más adelante estudiaremos cómo enlazarlos.
+
+Para construir los acordes que vamos a trabajar aquí, partimos de un sonido generador, al que llamamos fundamental, y superponemos intervalos de tercera.
+
+Hoy vamos a superponer dos terceras para construir los llamados acordes de quinta.
+
+Lo haremos sobre cada grado de las escalas básicas, ahora con la mayor armónica incluida; en este caso, sobre las escalas de Do, para comparar cómo cambian sus acordes.
+
+Cada nota de la escala puede servir como fundamental de un acorde.
+
+Para construirlo, vamos a superponer dos terceras utilizando las notas de la misma escala.
+
+Empiezo sobre Do. Una tercera arriba tenemos Mi, y una tercera arriba de Mi tenemos Sol.
+
+Tenemos Do, Mi y Sol.
+
+Con respecto a Do, Mi es la tercera y Sol es la quinta.
+
+Por eso llamamos a esta estructura acorde de quinta.
+
+También se conoce como tríada, porque contiene tres notas diferentes.
+
+Vamos a escucharlo.
+
+Ahora voy a hacer lo mismo sobre Re.
+
+Una tercera arriba de Re tenemos Fa, y una tercera arriba de Fa tenemos La.
+
+Nuestro acorde es Re, Fa y La.
+
+Sobre Mi tenemos Sol y Si.
+
+Sobre Fa tenemos La y Do.
+
+Sobre Sol tenemos Si y Re.
+
+Sobre La tenemos Do y Mi.
+
+Y sobre Si tenemos Re y Fa.
+
+Voy a reproducirlos para escuchar cómo cambia su sonido de un grado al siguiente.
+
+Aunque todos están construidos superponiendo terceras, sus intervalos no son iguales.
+
+En Do, Mi y Sol tenemos una tercera mayor y una quinta justa, medidas desde la fundamental.
+
+Este es un acorde mayor.
+
+En Re, Fa y La tenemos una tercera menor y una quinta justa.
+
+Este es un acorde menor.
+
+Y en Si, Re y Fa tenemos una tercera menor y una quinta disminuida.
+
+Este es un acorde disminuido.
+
+Recordemos que cada nota de la escala es un grado, y por lo tanto, cada acorde es el acorde correspondiente a su grado.
+
+Así podemos decir también: el acorde de primer grado, o el acorde de sexto grado.
+
+La estructura de nuestros acordes queda de la siguiente manera:
+
+Primero mayor, segundo menor, tercero menor, cuarto mayor, quinto mayor, sexto menor y séptimo disminuido.
+
+Esta es la estructura de los acordes de la escala mayor natural.
+
+Ahora vamos a construir los acordes de la escala mayor armónica.
+
+Recuerda que es la mayor natural con el sexto grado descendido: Do, Re, Mi, Fa, Sol, La bemol, Si y Do.
+
+Voy a construir otra vez los acordes, respetando las notas de esta escala.
+
+Ahora, cada vez que aparezca La, tendrá que ser La bemol.
+
+El primer acorde sigue siendo Do, Mi y Sol.
+
+No contiene La, así que no cambia.
+
+El segundo ahora es Re, Fa y La bemol. Su quinta se volvió disminuida: ahora tenemos un acorde disminuido.
+
+El tercero, Mi, Sol y Si, tampoco cambia. Sigue siendo menor.
+
+El cuarto ahora es Fa, La bemol y Do. Antes era mayor y ahora es menor.
+
+El quinto sigue siendo Sol, Si y Re: mayor.
+
+Mira lo que sucede en el sexto: La bemol, Do y Mi.
+
+Desde La bemol hasta Do tenemos una tercera mayor, y desde La bemol hasta Mi tenemos una quinta aumentada.
+
+Aquí aparece el cuarto tipo de acorde: el aumentado.
+
+El séptimo sigue siendo Si, Re y Fa: disminuido.
+
+Vamos a escuchar los acordes de la escala mayor armónica.
+
+Al cambiar una nota de la escala cambiaron tres acordes: los que contienen esa nota.
+
+Continuemos con la escala de Do menor natural: Do, Re, Mi bemol, Fa, Sol, La bemol, Si bemol y Do.
+
+Voy a construir los acordes de la misma manera.
+
+Sobre Do tenemos Mi bemol y Sol.
+
+El primero es menor.
+
+Sobre Re tenemos Fa y La bemol.
+
+El segundo es disminuido.
+
+Sobre Mi bemol tenemos Sol y Si bemol.
+
+El tercero es mayor.
+
+Sobre Fa tenemos La bemol y Do.
+
+El cuarto es menor.
+
+Sobre Sol tenemos Si bemol y Re.
+
+El quinto es menor.
+
+Sobre La bemol tenemos Do y Mi bemol.
+
+El sexto es mayor.
+
+Y sobre Si bemol tenemos Re y Fa.
+
+El séptimo es mayor.
+
+Vamos a escucharlos.
+
+Para construir la escala menor armónica, vamos a elevar el séptimo grado.
+
+Si bemol se convierte en Si natural.
+
+Ahora tenemos Do, Re, Mi bemol, Fa, Sol, La bemol, Si y Do.
+
+Voy a hacer ese cambio también en los acordes que contienen esa nota.
+
+El tercero era Mi bemol, Sol y Si bemol. Ahora es Mi bemol, Sol y Si natural.
+
+Su quinta se vuelve aumentada, así que el acorde es aumentado.
+
+El quinto era Sol, Si bemol y Re.
+
+Ahora es Sol, Si natural y Re.
+
+Su tercera se vuelve mayor: tenemos un acorde mayor.
+
+Y el séptimo ahora es Si natural, Re y Fa: un acorde disminuido.
+
+Los demás acordes conservan las mismas notas.
+
+Entonces tenemos: primero menor, segundo disminuido, tercero aumentado, cuarto menor, quinto mayor, sexto mayor y séptimo disminuido.
+
+Escuchemos.
+
+Por último vamos a elevar también el sexto grado para construir la menor melódica ascendente.
+
+La bemol se convierte en La natural.
+
+La escala queda Do, Re, Mi bemol, Fa, Sol, La, Si y Do.
+
+Vamos a revisar los acordes que cambian.
+
+El segundo ahora es Re, Fa y La.
+
+Su quinta vuelve a ser justa y el acorde es menor.
+
+El cuarto es Fa, La y Do.
+
+Ahora es mayor.
+
+Y el sexto es La, Do y Mi bemol.
+
+Tenemos tercera menor y quinta disminuida: es un acorde disminuido.
+
+El primero sigue siendo menor; el tercero, aumentado; el quinto, mayor; y el séptimo, disminuido.
+
+Vamos a escucharlos.
+
+Cuando la escala menor melódica desciende, recuperamos las notas de la menor natural: Si bemol y La bemol.
+
+Voy a escribir el descenso y construir los acordes con esas notas.
+
+Por eso, al bajar, recuperamos también los acordes que ya encontramos en Do menor natural.
+
+Ahora podemos ver de dónde salen los cuatro tipos de acordes de quinta.
+
+El mayor tiene tercera mayor y quinta justa.
+
+El menor tiene tercera menor y quinta justa.
+
+El disminuido tiene tercera menor y quinta disminuida.
+
+Y el aumentado tiene tercera mayor y quinta aumentada.
+
+Para construirlos sobre una escala, tomamos cada grado como fundamental y superponemos terceras respetando las notas de esa escala.
+
+Por eso es tan importante escribir correctamente las alteraciones. Si cambiamos una nota, podemos cambiar la estructura y el tipo de acorde.
+
+Conserva estos ejemplos sobre Do como referencia.
+
+Tu tarea es construir los acordes sobre cada grado de todas las escalas básicas y entregarlos en un solo archivo MIDI.
+
+Vas a trabajar sobre estas doce tónicas: Do, Do sostenido, Re, Mi bemol, Mi, Fa, Fa sostenido, Sol, La bemol, La, Si bemol y Si.
+
+En cada tónica construye los acordes de la mayor natural, la mayor armónica, la menor natural, la menor armónica y la menor melódica, ascendente y descendente.
+
+Cada acorde lleva solo tres notas: la fundamental, su tercera y su quinta, superpuestas tal como las construimos hoy.
+
+Esa es tu tarea para esta lección 4.
+
+Cuando la tengas lista la puedes subir al maestro virtual para su revisión.
+
+Espero que hayas disfrutado tu primera lección con acordes.
+
+Te veo en la próxima.
+
+¡Suerte!
