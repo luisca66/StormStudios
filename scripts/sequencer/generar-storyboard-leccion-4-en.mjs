@@ -69,6 +69,7 @@ const translations = {
   "Tu tarea": "Your assignment",
   "¡Suerte!": "Good luck!",
   "Te veo en la próxima lección": "See you in the next lesson",
+  "Lección 4 · Acordes de quinta": "Lesson 4 · Fifth chords",
   "fundamental": "root", "3ª": "3rd", "3ª + 3ª": "3rd + 3rd", "3ª y 5ª": "3rd and 5th",
   "3M + 5J": "M3 + P5", "3m + 5J": "m3 + P5", "3m + 5dis": "m3 + dim5", "3M + 5aum": "M3 + aug5",
   "primer grado": "first degree", "sexto grado": "sixth degree",
@@ -84,7 +85,14 @@ function translate(text) {
     .replaceAll("menor melódica ascendente", "ascending melodic minor").replaceAll("menor melódica descendente", "descending melodic minor")
     .replace(/\b(Do|Re|Mi|Fa|Sol|La|Si)\b/g, note => ({ Do: "C", Re: "D", Mi: "E", Fa: "F", Sol: "G", La: "A", Si: "B" })[note]);
 }
-for (const project of Object.values(board.projects)) project.setup.title = translate(project.setup.title);
+const annotationText = { Mayor: "Major", menor: "minor", disminuido: "diminished", aumentado: "augmented" };
+for (const project of Object.values(board.projects)) {
+  project.setup.title = translate(project.setup.title);
+  for (const a of project.annotations ?? []) if (a.kind === "text") {
+    if (!annotationText[a.text]) throw new Error(`Untranslated annotation: ${a.text}`);
+    a.text = annotationText[a.text];
+  }
+}
 for (const still of board.stills) {
   still.heading = translate(still.heading);
   if (still.caption) still.caption = translate(still.caption);
@@ -102,7 +110,7 @@ const ranges = [
   [71, 73],[74, 74],[75, 75],[76, 76],[77, 79],[80, 81],[82, 83],
   [84, 85],[86, 87],[88, 89],[90, 91],[92, 93],[94, 94],[95, 98],
   [99, 101],[102, 104],[105, 106],[107, 115],[116, 118],[119, 121],[122, 123],
-  [124, 125],[126, 127],[128, 130],[131, 135],[136, 138],[139, 140],[141, 141],[142, 143],[144, 145],[146, 148],
+  [124, 125],[126, 127],[128, 130],[131, 135],[136, 138],[139, 140],[141, 141],[142, 143],[144, 145],[146, 147],[148, 148],
 ];
 if (ranges.length !== board.stills.length) throw new Error("Visual sequence length changed");
 const thirdAndFifth = /^(.*?,)\s*(and a third above E is G\.)$/.exec(paragraphs[24]);

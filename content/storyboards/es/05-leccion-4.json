@@ -1811,12 +1811,19 @@
       "narration": "Esa es tu tarea para esta lección 4. Cuando la tengas lista la puedes subir al maestro virtual para su revisión."
     },
     {
-      "duration": 6,
+      "duration": 5,
       "id": "despedida",
       "kind": "title",
+      "heading": "Te veo en la próxima lección",
+      "caption": "Lección 4 · Acordes de quinta",
+      "narration": "Espero que hayas disfrutado tu primera lección con acordes. Te veo en la próxima."
+    },
+    {
+      "duration": 2,
+      "id": "suerte",
+      "kind": "title",
       "heading": "¡Suerte!",
-      "caption": "Te veo en la próxima lección",
-      "narration": "Espero que hayas disfrutado tu primera lección con acordes. Te veo en la próxima. ¡Suerte!"
+      "narration": "¡Suerte!"
     }
   ]
 }

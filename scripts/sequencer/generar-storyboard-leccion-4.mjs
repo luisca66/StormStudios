@@ -175,8 +175,8 @@ add({ id: "tarea", kind: "title", heading: "Tu tarea", caption: "Un solo archivo
 add({ id: "tarea-tonicas", kind: "title", heading: "Doce tónicas", caption: "Do · Do♯ · Re · Mi♭ · Mi · Fa · Fa♯ · Sol · La♭ · La · Si♭ · Si" });
 add({ id: "tarea-series", kind: "title", heading: "En cada tónica", caption: "Mayor natural · mayor armónica · menor natural · menor armónica · menor melódica ascendente y descendente" });
 add({ id: "tarea-maestro", kind: "title", heading: "Maestro Virtual", caption: "Solo la fundamental, su tercera y su quinta" });
-add({ id: "despedida", kind: "title", heading: "¡Suerte!", caption: "Te veo en la próxima lección",
-  duration: 6 });
+add({ id: "despedida", kind: "title", heading: "Te veo en la próxima lección", caption: "Lección 4 · Acordes de quinta", duration: 5 });
+add({ id: "suerte", kind: "title", heading: "¡Suerte!", duration: 2 });
 
 const script = "content/storyboards/es/05-leccion-4.guion-v2.txt";
 const paragraphs = readFileSync(script, "utf8").trim().split(/\r?\n\s*\r?\n/).map(p => p.trim());
@@ -242,7 +242,8 @@ const ranges = {
   "tarea-tonicas": [121, 121],
   "tarea-series": [122, 123],
   "tarea-maestro": [124, 125],
-  "despedida": [126, 128],
+  "despedida": [126, 127],
+  "suerte": [128, 128],
   "escalas-basicas": [3, 4],
   "intro-mayor-arm": [5, 6],
   "intro-segunda-aum": [7, 8],
