@@ -11,8 +11,8 @@ describe("lesson video timing and script", () => {
     expect(scriptParagraphs(Buffer.from("\uFEFF Hola, Do♭.\r\n\r\nUna tercera.\n"), "guion.TXT")).toEqual(["Hola, Do♭.", "Una tercera."]);
     expect(() => scriptParagraphs(Buffer.from("not a ZIP"), "script.docx")).toThrow();
   });
-  it("preserves Spanish music and the 66 visual steps while covering all English voice clips", () => {
-    expect(english.stills).toHaveLength(66);
+  it("preserves Spanish music and the 67 visual steps while covering all English voice clips", () => {
+    expect(english.stills).toHaveLength(67);
     expect(english.stills.map(s => s.id)).toEqual(spanish.stills.map(s => s.id));
     for (const key of Object.keys(spanish.projects) as Array<keyof typeof spanish.projects>) {
       expect(english.projects[key].text).toBe(spanish.projects[key].text);
@@ -28,7 +28,7 @@ describe("lesson video timing and script", () => {
       const paragraphs = scriptParagraphs(readFileSync(`content/storyboards/${locale}/05-leccion-4.guion-v2.txt`), "script.txt");
       expect(paragraphs).toHaveLength(clips);
       expect(board.stills.map(s => s.narration).join(" ")).toBe(paragraphs.join(" "));
-      expect(board.stills.slice(-5).map(s => s.id)).toEqual(["tarea", "tarea-tonicas", "tarea-series", "tarea-maestro", "despedida"]);
+      expect(board.stills.slice(-6).map(s => s.id)).toEqual(["tarea", "tarea-tonicas", "tarea-series", "tarea-maestro", "despedida", "suerte"]);
       expect(map.source.clips).toBe(clips);
       expect(() => validateAudioMap(board, map)).not.toThrow();
     }
