@@ -15,7 +15,7 @@ test("English lesson plays its approved video and publishes the translated conte
   await expect(page.getByRole("heading", { name: "Your assignment", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Play video: Triads (Fifth Chords)", exact: true }).click();
-  await expect(page.locator('iframe[title="Triads (Fifth Chords)"]')).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/2RaP6z9cRlE\?si=yZCikMhV8qElFqpj&autoplay=1/);
+  await expect(page.locator('iframe[title="Triads (Fifth Chords)"]')).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/ck91N4tdGSs\?si=cZ6tj8A3yTdRt415&autoplay=1/);
   await expect(page.locator('iframe[src*="uoDf2GlLoHA"]')).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /index, follow/);
 });
