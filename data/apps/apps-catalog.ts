@@ -1,5 +1,5 @@
 import type { BilingualText } from "@/types/course";
-import { storeLinks } from "@/lib/store-links";
+import { storeLinks, type StoreKey } from "@/lib/store-links";
 
 export type AppEntry = {
   slug: string;
@@ -10,6 +10,8 @@ export type AppEntry = {
   appStoreUrl?: string;
   appStoreUrls?: BilingualText;
   playStoreUrl?: string;
+  // Key in lib/store-links.ts, used for store-click analytics.
+  storeKey?: StoreKey;
   apkUrl?: string;
   apkUrls?: BilingualText;
   kindleManualUrl?: string;
@@ -258,6 +260,9 @@ export const APPS: AppEntry[] = [
     },
     webUrl: "/apps/desglose/jugar",
     gameUrl: "/apps/cosmic-ear/jugar",
+    storeKey: "desglose",
+    appStoreUrls: storeLinks.desglose.enabled ? storeLinks.desglose.appStoreUrls : undefined,
+    playStoreUrl: storeLinks.desglose.enabled ? storeLinks.desglose.playUrl ?? undefined : undefined,
     features: [
       { es: "Modo juego: Cosmic Ear, pilotea una nave 3D y resuelve planetas cantando", en: "Game mode: Cosmic Ear, pilot a 3D ship and clear planets by singing" },
       { es: "Dificultad ajustable (2 a 6 notas)", en: "Adjustable difficulty (2 to 6 notes)" },
@@ -418,7 +423,9 @@ export const APPS: AppEntry[] = [
     webUrl: "/apps/oido-absoluto-multi/jugar",
     gameUrl: "/apps/oido-absoluto-multi/juego",
     gameLabel: { es: "Modo juego 3D", en: "3D game mode" },
+    storeKey: "apSuper",
     appStoreUrls: storeLinks.apSuper.enabled ? storeLinks.apSuper.appStoreUrls : undefined,
+    playStoreUrl: storeLinks.apSuper.enabled ? storeLinks.apSuper.playUrl ?? undefined : undefined,
     features: [
       { es: "Modo juego 3D: Walking AP Multi, explora cinco mundos y abre compuertas reconociendo notas", en: "3D game mode: Walking AP Multi, explore five worlds and unlock gates by recognizing notes" },
       { es: "6 timbres: piano, cello, corno, coro, fagot y guitarra", en: "6 timbres: piano, cello, horn, choir, bassoon and guitar" },

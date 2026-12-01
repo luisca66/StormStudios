@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { APPS, getAppBySlug } from "@/data/apps/apps-catalog";
+import { STORE_ANALYTICS_KEYS } from "@/lib/store-links";
 import { Link } from "@/i18n/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { createPageMetadata, getLocalizedRouteUrls } from "@/lib/seo/page-alternates";
@@ -121,7 +122,7 @@ export default async function AppDetailPage({ params }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-measure="store_click"
-                data-destination="appstore:apsuper"
+                data-destination={app.storeKey ? `appstore:${STORE_ANALYTICS_KEYS[app.storeKey]}` : undefined}
                 className="inline-flex items-center gap-2 px-5 py-3 bg-slate-800 border border-white/20 text-white rounded-xl hover:bg-slate-700 hover:border-white/35 transition font-medium shadow-md"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -148,6 +149,8 @@ export default async function AppDetailPage({ params }: Props) {
                 href={app.playStoreUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-measure="store_click"
+                data-destination={app.storeKey ? `play:${STORE_ANALYTICS_KEYS[app.storeKey]}` : undefined}
                 className="inline-flex items-center gap-2 px-5 py-3 bg-gray-900 text-white rounded-xl hover:bg-gray-700 transition font-medium"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
