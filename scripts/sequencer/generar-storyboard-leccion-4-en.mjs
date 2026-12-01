@@ -84,7 +84,14 @@ function translate(text) {
     .replaceAll("menor melódica ascendente", "ascending melodic minor").replaceAll("menor melódica descendente", "descending melodic minor")
     .replace(/\b(Do|Re|Mi|Fa|Sol|La|Si)\b/g, note => ({ Do: "C", Re: "D", Mi: "E", Fa: "F", Sol: "G", La: "A", Si: "B" })[note]);
 }
-for (const project of Object.values(board.projects)) project.setup.title = translate(project.setup.title);
+const annotationText = { Mayor: "Major", menor: "minor", disminuido: "diminished", aumentado: "augmented" };
+for (const project of Object.values(board.projects)) {
+  project.setup.title = translate(project.setup.title);
+  for (const a of project.annotations ?? []) if (a.kind === "text") {
+    if (!annotationText[a.text]) throw new Error(`Untranslated annotation: ${a.text}`);
+    a.text = annotationText[a.text];
+  }
+}
 for (const still of board.stills) {
   still.heading = translate(still.heading);
   if (still.caption) still.caption = translate(still.caption);

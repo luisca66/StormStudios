@@ -523,25 +523,25 @@
         {
           "measure": 1,
           "beat": 1,
-          "text": "Mayor",
+          "text": "Major",
           "kind": "text"
         },
         {
           "measure": 2,
           "beat": 1,
-          "text": "menor",
+          "text": "minor",
           "kind": "text"
         },
         {
           "measure": 3,
           "beat": 1,
-          "text": "disminuido",
+          "text": "diminished",
           "kind": "text"
         },
         {
           "measure": 4,
           "beat": 1,
-          "text": "aumentado",
+          "text": "augmented",
           "kind": "text"
         }
       ]
