@@ -7,7 +7,7 @@ test("Spanish lesson plays the approved YouTube video", async ({ page }) => {
   await expect(page.getByText("Lección en construcción", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "El Acorde de Sexta" })).toHaveCount(0);
   await page.getByRole("button", { name: "Reproducir video: Acordes de 5a" }).click();
-  await expect(page.locator('iframe[title="Acordes de 5a"]')).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/uoDf2GlLoHA\?si=tWB-Kv3ctWQF3Gjg&autoplay=1/);
+  await expect(page.locator('iframe[title="Acordes de 5a"]')).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/uoDf2GlLoHA\?si=QxUFl35qL5xZP2Sv&autoplay=1/);
 });
 
 test("English lesson plays its approved video and publishes the translated content", async ({ page }) => {
