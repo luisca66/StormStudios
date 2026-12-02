@@ -73,7 +73,7 @@
       "postcss-selector-parser": "6.1.5"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.9"
     },
     "@firebase/firestore": {
       "@grpc/grpc-js": "1.13.6"
@@ -85,6 +85,8 @@
       "postcss": "8.5.28"
     },
     "sharp": ">=0.35.5",
+    "terser": "5.51.4",
+    "ws": "8.23.0",
     "@node-minify/core": {
       "glob": "14.0.6"
     },
