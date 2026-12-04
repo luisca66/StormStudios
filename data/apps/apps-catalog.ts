@@ -374,6 +374,9 @@ export const APPS: AppEntry[] = [
     },
     webUrl: "/apps/grados-mayores/jugar",
     gameUrl: "/apps/grados-mayores/juego",
+    storeKey: "gradosMayores",
+    appStoreUrls: storeLinks.gradosMayores.enabled ? storeLinks.gradosMayores.appStoreUrls : undefined,
+    playStoreUrl: storeLinks.gradosMayores.enabled ? storeLinks.gradosMayores.playUrl ?? undefined : undefined,
     gameLabel: { es: "Modo juego 3D", en: "3D game mode" },
     features: [
       { es: "Modo juego 3D: Expreso Tonal, conduce el tren a la Terminal decidiendo cada grado de oído", en: "3D game mode: Tonal Express, drive the train to the Terminal by recognizing each degree by ear" },

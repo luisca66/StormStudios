@@ -10,7 +10,7 @@ type StoreEntry = {
   appStoreUrls: { es: string; en: string };
 };
 
-export type StoreKey = "apSuper" | "desglose";
+export type StoreKey = "apSuper" | "desglose" | "gradosMayores";
 
 export const storeLinks: Record<StoreKey, StoreEntry> = {
   apSuper: {
@@ -31,8 +31,17 @@ export const storeLinks: Record<StoreKey, StoreEntry> = {
       en: "https://apps.apple.com/us/app/unlocking-chord-ear-training/id6835644742",
     },
   },
+  gradosMayores: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6842634509",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/grados-mayores-o%C3%ADdo-musical/id6842634509",
+      en: "https://apps.apple.com/us/app/major-scale-degrees/id6842634509",
+    },
+  },
 };
 
 // Analytics names for each store link, e.g. "appstore:apsuper", "play:desglose".
-export const STORE_ANALYTICS_KEYS: Record<StoreKey, string> = { apSuper: "apsuper", desglose: "desglose" };
+export const STORE_ANALYTICS_KEYS: Record<StoreKey, string> = { apSuper: "apsuper", desglose: "desglose", gradosMayores: "grados-mayores" };
 export const STORE_DESTINATIONS: string[] = Object.values(STORE_ANALYTICS_KEYS).flatMap((key) => [`play:${key}`, `appstore:${key}`]);
