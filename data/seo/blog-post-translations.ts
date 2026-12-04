@@ -7,6 +7,13 @@ type BlogPostTranslation = {
 
 export const BLOG_POST_TRANSLATIONS: BlogPostTranslation[] = [
   {
+    key: "absolute-vs-relative-pitch",
+    slugs: {
+      es: "2026-12-02-oido-absoluto-y-oido-relativo",
+      en: "2026-12-02-absolute-pitch-vs-relative-pitch",
+    },
+  },
+  {
     key: "storm-sequencer-v5",
     slugs: { es: "2026-11-15-storm-sequencer-v5", en: "2026-11-15-storm-sequencer-v5" },
   },
