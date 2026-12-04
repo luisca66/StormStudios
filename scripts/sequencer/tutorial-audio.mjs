@@ -65,7 +65,7 @@ export async function findPCMOnset(file,expected) {
   const wav=await readFile(file);let data=null;
   for(let offset=12;offset+8<=wav.length;){const size=wav.readUInt32LE(offset+4);if(wav.toString('ascii',offset,offset+4)==='data'){data=wav.subarray(offset+8,offset+8+size);break;}offset+=8+size+(size%2);}
   if(!data)throw new Error('WAV PCM sin datos');
-  const first=Math.max(0,Math.floor((expected-.04)*48000)),last=Math.min(data.length/4,Math.ceil((expected+.3)*48000));
+  const first=Math.max(0,Math.floor((expected-.04)*48000)),last=Math.min(data.length/4,Math.ceil((expected+.5)*48000));
   for(let i=first;i<last-3;i++)if([0,1,2].every(j=>Math.max(Math.abs(data.readInt16LE((i+j)*4)),Math.abs(data.readInt16LE((i+j)*4+2)))>32))return i/48000;
   throw new Error(`No se detecta el inicio real del audio cerca de ${expected} s`);
 }

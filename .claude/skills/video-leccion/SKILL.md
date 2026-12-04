@@ -126,6 +126,8 @@ No se puede «ver» el MP4: se revisa por partes, con `ffprobe`/`ffmpeg`.
 
 - **L4 v2, revisión de Luis (2026-12-01)**: en la versión inglesa, traducir también las anotaciones de texto de los proyectos (no solo heading/caption/labels): «cuatro-tipos» salió con Mayor/menor/disminuido/aumentado; el generador ahora falla si queda una sin traducir. Un título de despedida («¡Suerte!») debe ir en su propio still con su clip, no sobre toda la despedida. Al usar `stills --only`, el manifest queda parcial y `npm run video` vuelve a generar todos los stills.
 
+- **Tutorial v5, ronda 4 (2026-11-28)**: anclar los gestos al alineamiento por palabra y registrar eventos reales del navegador. Separar la aproximación del clic y adaptar los pasos CDP al tiempo disponible: 24 pasos fijos retrasaban los clics con solo 80 ms de preparación. Esperar silencio PCM durante 250 ms antes de cerrar cada captura; conservar el original y aplicar caídas suaves al detener y en fronteras. Revisar también los últimos 80 ms del AAC decodificado.
+
 ## Mejoras pendientes de las herramientas
 
 - El montaje acepta `partialText` en el mapa para clips repartidos; `mapa-audio` ya lo genera automáticamente desde el texto fuente (L4 v2).
