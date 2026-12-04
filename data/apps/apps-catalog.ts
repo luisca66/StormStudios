@@ -417,8 +417,8 @@ export const APPS: AppEntry[] = [
       en: "Practice note recognition with the AP Super method: 147 levels per sequence and six instrument timbres.",
     },
     longDescription: {
-      es: "Oído Absoluto Multi-tímbrico es la versión web gratuita del método AP Super: 147 niveles por secuencia, desde ejercicios preparatorios hasta las 37 notas cromáticas de Mi2 a Mi5. Practica con piano, cello, corno, coro, fagot y guitarra, escucha las notas en el calentamiento y revisa tus estadísticas. El progreso se guarda localmente en este navegador. También puedes encontrar aquí el enlace a AP Super para iPhone en App Store.",
-      en: "Perfect Pitch Multi-timbral is the free web version of the AP Super method: 147 levels per sequence, from preparatory exercises to all 37 chromatic notes from E2 to E5. Practice with piano, cello, horn, choir, bassoon and guitar, explore the notes during warm-up and review your statistics. Progress is saved locally in this browser. You can also find the App Store link to AP Super for iPhone here.",
+      es: "Oído Absoluto Multi-tímbrico es la versión web gratuita del método AP Super: 147 niveles por secuencia, desde ejercicios preparatorios hasta las 37 notas cromáticas de Mi2 a Mi5. Practica con piano, cello, corno, coro, fagot y guitarra, escucha las notas en el calentamiento y revisa tus estadísticas. El progreso se guarda localmente en este navegador. También encontrarás aquí los enlaces a AP Super para iPhone (App Store) y Android (Google Play).",
+      en: "Perfect Pitch Multi-timbral is the free web version of the AP Super method: 147 levels per sequence, from preparatory exercises to all 37 chromatic notes from E2 to E5. Practice with piano, cello, horn, choir, bassoon and guitar, explore the notes during warm-up and review your statistics. Progress is saved locally in this browser. You can also find the links to AP Super for iPhone (App Store) and Android (Google Play) here.",
     },
     webUrl: "/apps/oido-absoluto-multi/jugar",
     gameUrl: "/apps/oido-absoluto-multi/juego",

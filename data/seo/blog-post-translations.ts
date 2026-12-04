@@ -7,6 +7,10 @@ type BlogPostTranslation = {
 
 export const BLOG_POST_TRANSLATIONS: BlogPostTranslation[] = [
   {
+    key: "ap-super-android-desglose-iphone",
+    slugs: { es: "2026-12-06-ap-super-android-y-desglose-iphone", en: "2026-12-06-ap-super-android-and-unlocking-iphone" },
+  },
+  {
     key: "absolute-vs-relative-pitch",
     slugs: {
       es: "2026-12-02-oido-absoluto-y-oido-relativo",

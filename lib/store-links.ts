@@ -1,8 +1,7 @@
 // One place for every store link. Web access stays free.
-// Google Play: AP Super and Desglose are still in closed testing (AP Super production
-// access requested 2026-11-29). When an app is public on Google Play, set its playUrl, e.g.
-// "https://play.google.com/store/apps/details?id=mx.com.stormstudios.apsuper".
-// The playUrl alone turns on the Google Play button, badge and store invitation.
+// Google Play: AP Super is public since 2026-12-01; Desglose is still in closed testing.
+// When an app is public on Google Play, set its playUrl: that alone turns on the
+// Google Play button, badge and store invitation.
 
 type StoreEntry = {
   enabled: boolean;
@@ -16,7 +15,7 @@ export type StoreKey = "apSuper" | "desglose";
 export const storeLinks: Record<StoreKey, StoreEntry> = {
   apSuper: {
     enabled: true,
-    playUrl: null,
+    playUrl: "https://play.google.com/store/apps/details?id=mx.com.stormstudios.apsuper",
     appStoreUrl: "https://apps.apple.com/app/id6833285825",
     appStoreUrls: {
       es: "https://apps.apple.com/mx/app/ap-super-o%C3%ADdo-absoluto/id6833285825",
