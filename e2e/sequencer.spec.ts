@@ -207,6 +207,117 @@ test("piano roll writes, moves, resizes and erases notes with the mouse",async({
   await note.click({button:"right"});await expect(page.locator('[data-roll-note]')).toHaveCount(0);
 });
 
+test("inserting at the cursor leaves a blank measure and shifts the written music", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.goto("/es/sequencer/v4");
+  await page.waitForFunction(() => Boolean(window.stormSequencer));
+  await page.evaluate(() => {
+    const editor = window.stormSequencer!;
+    const score = editor.getScore();
+    for (const measure of score.measures) measure.time = [8, 8];
+    score.measures[2].key = "C#";
+    score.measures[2].keyChange = true;
+    score.measures[3].key = "C#";
+    editor.loadScore(score);
+  });
+  await page.evaluate(() => window.stormSequencer!.loadText("voz melody\ncompas 2\nD4 negra\ncompas 3\n[C#4 E#4 G#4] negra\ncompas 4\nF#4 negra"));
+  const score = page.getByTestId("score-view");
+  await page.getByRole("button", { name: "Ir al compás 3", exact: true }).click();
+  await expect(page.getByLabel("Compás", { exact: true })).toHaveValue("3");
+  await page.getByLabel("Pulso", { exact: true }).fill("3");
+  await page.getByRole("button", { name: "Alteración b", exact: true }).click();
+  await page.getByRole("button", { name: "Añadir compás", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Alteración armadura", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(score.locator('[data-measure="2"] [data-note-id]')).toHaveCount(1);
+  await expect(score.locator('[data-measure="3"] [data-note-id]')).toHaveCount(0);
+  await expect(score.locator('[data-measure="3"] .vf-keysignature')).toHaveCount(0);
+  await expect(score.locator('[data-measure="4"] [data-note-id]')).toHaveCount(1);
+  await expect(score.locator('[data-measure="4"] .vf-keysignature text')).toHaveCount(7);
+  await expect(score.locator('[data-measure="5"] [data-note-id]')).toHaveCount(1);
+  await expect(page.getByLabel("Pulso", { exact: true })).toHaveValue("1");
+  await page.getByRole("button", { name: "Deshacer", exact: true }).click();
+  await expect(score.locator('[data-measure="3"] [data-note-id]')).toHaveCount(1);
+});
+
+test("writing after a key change uses the new signature instead of the previous flat setting", async ({ page }) => {
+  await page.goto("/es/sequencer/v4");
+  await page.waitForFunction(() => Boolean(window.stormSequencer));
+  await page.getByRole("button", { name: "Alteración b", exact: true }).click();
+  await page.getByLabel("Armadura", { exact: true }).selectOption("Cm");
+  const svg = page.getByTestId("score-view").locator('[data-measure="1"] svg');
+  await expect(svg.locator(".vf-keysignature text")).toHaveCount(3);
+  await svg.scrollIntoViewIfNeeded();
+  const point = await svg.evaluate(node => {
+    const svg = node as SVGSVGElement;
+    const topLine = svg.querySelector("g.vf-stave path")!;
+    const [, topY] = topLine.getAttribute("d")!.match(/[-\d.]+/g)!.map(Number);
+    // F4 is seven diatonic steps below the top line of a treble staff.
+    const matrix = svg.getScreenCTM()!;
+    return new DOMPoint(280, topY + 35).matrixTransform(matrix).toJSON();
+  });
+  await page.mouse.click(point.x, point.y);
+  await expect.poll(() => page.evaluate(() => window.stormSequencer!.getScore().voices[0].events[0]?.pitches)).toEqual(["F4"]);
+});
+
+test("piano roll selects a rectangle and adds to it with Control", async ({ page }) => {
+  await page.goto("/es/sequencer/v4");
+  await page.waitForFunction(() => Boolean(window.stormSequencer));
+  await page.evaluate(() => window.stormSequencer!.loadText("voz melody\ncompas 1\nC4 negra; D4 negra; E4 negra"));
+  await page.getByRole("button", { name: "↖ Seleccionar", exact: true }).click();
+  await page.getByRole("button", { name: "Piano Roll", exact: true }).click();
+  const roll = page.getByTestId("piano-roll");
+  const c = roll.getByRole("button", { name: /C4/ });
+  const d = roll.getByRole("button", { name: /D4/ });
+  const e = roll.getByRole("button", { name: /E4/ });
+  await d.scrollIntoViewIfNeeded();
+  const start = (await roll.locator('[data-pitch="D#4"]').boundingBox())!;
+  await page.mouse.move(start.x + 3, start.y + 10);
+  await page.mouse.down();
+  const cBounds = (await c.boundingBox())!;
+  await page.mouse.move(start.x + 93, cBounds.y + 14, { steps: 4 });
+  await expect(roll.getByTestId("roll-marquee")).toBeVisible();
+  await page.mouse.up();
+  await expect(c).toHaveAttribute("aria-pressed", "true");
+  await expect(d).toHaveAttribute("aria-pressed", "true");
+  await expect(e).toHaveAttribute("aria-pressed", "false");
+  await e.click({ modifiers: ["Control"] });
+  await expect(roll.getByRole("button", { pressed: true })).toHaveCount(3);
+  await page.keyboard.press("Control+c");
+  await expect(page.getByRole("button", { name: "Pegar", exact: true })).toBeEnabled();
+});
+
+test("piano roll selects and edits one written pitch of a chord", async ({ page }) => {
+  await page.goto("/es/sequencer/v4");
+  await page.waitForFunction(() => Boolean(window.stormSequencer));
+  await page.evaluate(() => window.stormSequencer!.loadText("voz melody\ncompas 1\n[D4 F4 Ab4] negra"));
+  await page.getByRole("button", { name: "Piano Roll", exact: true }).click();
+  await page.getByRole("button", { name: "↖ Seleccionar", exact: true }).click();
+  const roll = page.getByTestId("piano-roll");
+  const f = roll.getByRole("button", { name: /F4/ });
+  await f.click();
+  await expect(roll.getByRole("button", { pressed: true })).toHaveCount(1);
+  await expect(f).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowUp");
+  const pitches = () => page.evaluate(() => window.stormSequencer!.getScore().voices[0].events[0].pitches);
+  await expect.poll(pitches).toEqual(["D4", "F#4", "Ab4"]);
+
+  const ab = roll.getByRole("button", { name: /Ab4/ });
+  await ab.click({ modifiers: ["Control"] });
+  await expect(roll.getByRole("button", { pressed: true })).toHaveCount(2);
+  await ab.click({ modifiers: ["Control"] });
+  await page.keyboard.press("Delete");
+  await expect.poll(pitches).toEqual(["D4", "Ab4"]);
+
+  await page.getByRole("button", { name: "✎ Escribir", exact: true }).click();
+  await ab.scrollIntoViewIfNeeded();
+  const box = (await ab.boundingBox())!;
+  await page.mouse.move(box.x + 6, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 6, box.y - 16, { steps: 3 });
+  await page.mouse.up();
+  await expect.poll(pitches).toEqual(["D4", "A4"]);
+});
+
 test("SATB is grouped and time-aligned; page mode shows one page while continuous mode shows the line",async({page})=>{
   await page.goto("/es/sequencer/v4");
   await page.getByLabel("Ejemplo",{exact:true}).selectOption("satb-cadencia-autentica");
@@ -217,6 +328,7 @@ test("SATB is grouped and time-aligned; page mode shows one page while continuou
   const aligned=await bar.locator('[data-note-id][data-event-start="0"]').evaluateAll(notes=>notes.map(n=>n.getBoundingClientRect().x));
   expect(Math.max(...aligned)-Math.min(...aligned)).toBeLessThan(3);
   // A page holds two SATB systems of three measures; clef and key open every system, the meter only the first.
+  await page.getByLabel("Compás",{exact:true}).fill("4");
   for(let i=0;i<3;i++)await page.getByRole("button",{name:"Añadir compás",exact:true}).click();
   await page.getByRole("button",{name:"Vista por páginas",exact:true}).click();await expect(score.locator('[data-measure]')).toHaveCount(6);
   await expect(score.locator('[data-measure="4"] .vf-clef')).toHaveCount(4);await expect(score.locator('[data-measure="4"] .vf-timesignature')).toHaveCount(0);

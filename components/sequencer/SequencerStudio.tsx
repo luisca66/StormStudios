@@ -7,6 +7,7 @@ import { exportMidi, exportMusicXml } from "@/lib/sequencer/export";
 import { mapSelectedPitches, movePitch, normalizeSelection, noteKey, parseKey, removeSelectedPitches, resolveSelection, toggleKey } from "@/lib/sequencer/note-selection";
 import { importMusicXml } from "@/lib/sequencer/import-musicxml";
 import { changeTimeSignature, rebarTimeSignature } from "@/lib/sequencer/operations";
+import { insertMeasureAfter } from "@/lib/sequencer/measure-edit";
 import {writeWithMouse,moveWithMouse} from "@/lib/sequencer/mouse-editing";
 import { SequencerAudio, type AudioState } from "@/lib/sequencer/audio-engine";
 import { downloadBlob, exportGraphic } from "@/lib/sequencer/graphics";
@@ -23,6 +24,7 @@ const DURATIONS: Array<[Duration,string,string,string]> = [
   ["8","Octavo","Eighth","♪"], ["16","Dieciseisavo","Sixteenth","𝅘𝅥𝅯"], ["32","Treintaidosavo","Thirty-second","𝅘𝅥𝅰"],
 ];
 const KEYS = ["C","G","D","A","E","B","F#","C#","F","Bb","Eb","Ab","Db","Gb","Cb"];
+const MINOR_KEYS = ["Am","Em","Bm","F#m","C#m","G#m","D#m","A#m","Dm","Gm","Cm","Fm","Bbm","Ebm","Abm"];
 type Draft = { voice: VoiceId; measure: number; beat: number; pitches: string; duration: Duration; dotted: boolean; triplet: boolean; tie: boolean };
 type Selection = { voice: VoiceId; event: NoteEvent };
 const emptyDraft: Draft = { voice:"melody",measure:1,beat:1,pitches:"C4",duration:"q",dotted:false,triplet:false,tie:false };
@@ -296,6 +298,17 @@ export default function SequencerStudio({ locale }: { locale: string }) {
       commitPitchEdit(mapSelectedPitches(score,selected,pitch=>transposePitches([pitch],transpose)[0]),t("Selección transpuesta.","Selection transposed."));
     } catch(error) {setError(error instanceof Error?error.message:"Invalid pitch");}
   };
+  const insertMeasure = () => {
+    try {
+      if (commit(insertMeasureAfter(score, draft.measure - 1), t("Compás vacío insertado.", "Empty measure inserted."))) {
+        patchDraft({beat:1});
+        setSelected([]);
+        setAccidental("key");
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : t("No se pudo insertar el compás.", "Could not insert the measure."));
+    }
+  };
   const duplicateMeasure = () => {
     if(!Number.isInteger(copyTo) || copyTo<1 || copyTo>score.measures.length) {
       setError(t("Elige un compás de destino existente.","Choose an existing destination measure."));return;
@@ -372,7 +385,7 @@ export default function SequencerStudio({ locale }: { locale: string }) {
     const next=clone(score),index=draft.measure-1,old=score.measures[index].key;
     for(let i=index;i<next.measures.length&&(i===index||(!score.measures[i].keyChange&&score.measures[i].key===old));i++)next.measures[i].key=key;
     next.measures[index].keyChange=true;
-    commit(next);
+    if(commit(next))setAccidental("key");
   };
   const changeMeter = (time:[number,number]) => {
     const old=score.measures[draft.measure-1].time.join("/"),end=score.measures.findIndex((m,i)=>i>=draft.measure&&(m.timeChange||m.time.join("/")!==old));
@@ -591,13 +604,13 @@ export default function SequencerStudio({ locale }: { locale: string }) {
             <span className={styles.spacer}/>
             <span className={styles.counter}>{score.measures.length} {t("compases","measures")} · {events.length} {t("eventos","events")}</span>
             <button className={styles.ghost} onClick={()=>keyboard.current?.focus()}><span aria-hidden="true">⌨</span>{t("Escribir con teclado","Write with keyboard")}</button>
-            <button className={styles.ghost} onClick={()=>{const next=clone(score),last=next.measures.at(-1)!;next.measures.push({id:newId(),key:last.key,time:[...last.time]});commit(next);}}><span aria-hidden="true">＋</span>{t("Añadir compás","Add measure")}</button>
+            <button className={styles.ghost} onClick={insertMeasure}><span aria-hidden="true">＋</span>{t("Añadir compás","Add measure")}</button>
           </div>
           <div ref={keyboard} tabIndex={0} role="region" aria-label={t("Escritura con teclado","Keyboard note entry")} className={styles.desk}>
             <div ref={graphic}>
               {view==="staff"?<ScoreView score={score} selected={selected} locale={locale} onSelect={selectNote} mouse={mouse} tick={tick} cursorTick={positionTick} focusVoice="all" layout={scoreLayout} systemSize={SYSTEM_SIZE} pageInfo={{index:displayedPage+1,total:pageCount}} showAnnotations={cipherVisible} onAnnotation={inlineAnnotation} onSelectMany={selectMany} onMeasure={n=>{setSelected([]);patchDraft({measure:n,beat:1});}}
                 from={scoreLayout==="page"?displayedPage*barsPerPage+1:1} to={scoreLayout==="page"?Math.min(score.measures.length,(displayedPage+1)*barsPerPage):score.measures.length}/>:
-                <PianoRoll score={score} selected={selectedIds} mouse={mouse} voiceId={draft.voice} onSelect={selectNote} locale={locale} tick={tick} positionTick={positionTick}/>}
+                <PianoRoll score={score} selected={selected} mouse={mouse} voiceId={draft.voice} onSelect={selectNote} onSelectMany={selectMany} individualPitches locale={locale} tick={tick} positionTick={positionTick}/>}
             </div>
           </div>
           <p className={styles.hint}>{t("Clic para escribir · clic derecho para borrar · arrastra para cambiar altura · Ctrl+clic añade al acorde","Click to write · right-click to delete · drag to change pitch · Ctrl+click adds to chord")}</p>
@@ -765,7 +778,9 @@ export default function SequencerStudio({ locale }: { locale: string }) {
               onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=score.measures.length)patchDraft({measure:n,beat:1});}}/></label>
             <label className={styles.full}>{t("Clave de esta voz","Clef for this voice")}<select aria-label={t("Clave de esta voz","Clef for this voice")} value={clefAt(score,draft.voice,draft.measure)} onChange={e=>changeClef(e.target.value as "treble"|"bass")}><option value="treble">{t("Clave de Sol","Treble clef")}</option><option value="bass">{t("Clave de Fa","Bass clef")}</option></select></label>
             <label>{t("Armadura","Key")}<select aria-label={t("Armadura","Key")} value={score.measures[draft.measure-1]?.key??"C"} onChange={e=>changeKey(e.target.value)}>
-              {KEYS.map(k=><option key={k} value={k}>{k}</option>)}</select></label>
+              <optgroup label={t("Mayor","Major")}>{KEYS.map(k=><option key={k} value={k}>{k}</option>)}</optgroup>
+              <optgroup label={t("Menor","Minor")}>{MINOR_KEYS.map(k=><option key={k} value={k}>{k}</option>)}</optgroup>
+            </select></label>
             <label>{t("Compás rítmico","Time signature")}<select aria-label={t("Compás rítmico","Time signature")} value={meter.join("/")} onChange={e=>{
               changeMeter(e.target.value.split("/").map(Number) as [number,number]);
             }}>
