@@ -84,3 +84,9 @@ Un `sandbox` con `allow-scripts allow-same-origin` sobre contenido del mismo ori
 ### MFA y recuperación de cuentas
 
 No es verificable desde las credenciales disponibles (el token de GitHub no tiene permiso para leer el estado de 2FA) y no se infiere de que una sesión funcione. Queda como comprobación manual del propietario, registrada en el KB privado.
+
+## 3 de diciembre de 2026 — desbloqueo de privacidad de Grados Mayores
+
+El control security bloqueó el PR de contenido por vulnerabilidades preexistentes. Se fijan overrides concretos con sus integridades en el lockfile: minimatch 11.0.9, terser 5.51.4, ws 8.23.0, cross-spawn 7.1.2 y websocket-driver 0.8.2 (este último requiere websocket-extensions >=0.2.0; lockfile resuelve 0.3.0). No se cambian `.npmrc` ni los checks de CI. Las dos últimas versiones son parches urgentes de vulnerabilidades críticas publicados el 29 y el 28 de noviembre; se eligen explícitamente para sustituir las versiones vulnerables, siguiendo el precedente de excepciones urgentes documentado arriba. No se aplica `npm audit fix --force` ni se retrocede el adaptador Cloudflare.
+
+Instalación limpia con Node 24 y npm 11 correcta; auditoría sin vulnerabilidades. Validación completa y CI pendientes al escribir esta entrada.
