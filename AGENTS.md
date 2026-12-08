@@ -6,6 +6,10 @@ Ayúdame a priorizar y organizar qué hacemos para avanzar en orden
 
 Para producir el video de una lección (español e inglés), sigue `.claude/skills/video-leccion/SKILL.md`: guion y audio de ElevenLabs → storyboard → stills → mapa de audio → video → revisión → entrega. Al terminar un video, añade lo aprendido en su sección «Lecciones aprendidas».
 
+## Narración con ElevenLabs
+
+Para generar voz con la voz clonada de Luis (cualquier agente, Gemini incluido), sigue `docs/elevenlabs-para-agentes.md`. La llave vive solo en la variable de entorno `ELEVENLABS_API_KEY`: jamás se imprime, copia ni sube.
+
 ## Redes sociales (lote semanal)
 
 Para preparar el lote semanal, sigue `.claude/skills/lote-redes/SKILL.md`.
