@@ -9,12 +9,12 @@ import {
   type Scene, type Score, type TextIssue, type Voice, type VoiceId,
 } from "./types";
 
-export const MAX_MEASURES = 512;
-export const MAX_EVENTS = 16384;
+export const MAX_MEASURES = 256;
+export const MAX_EVENTS = 8192;
 export const MAX_SCENES = 32;
 export const MAX_CHORD_PITCHES = 12;
-export const MAX_ANNOTATIONS = 4096;
-/** Upper bound for importScore input; a full 16384-event score is far below it. */
+export const MAX_ANNOTATIONS = 2048;
+/** Upper bound for importScore input; a full 8192-event score is far below it. */
 export const MAX_IMPORT_CHARS = 4_000_000;
 
 const DURATIONS: readonly Duration[] = ["w", "h", "q", "8", "16", "32"];
@@ -353,7 +353,7 @@ function uniqueId(value: unknown, path: string, seen: Set<string>): string {
  * voices in VOICE_IDS order, each voice's events ordered by start, and pitches
  * in canonical spelling ordered low to high.
  *
- * Rules: 1..512 measures, at most 16384 events and 32 scenes; ids unique per
+ * Rules: 1..256 measures, at most 8192 events and 32 scenes; ids unique per
  * kind (measures, events across all voices, scenes); every event starts and
  * ends inside one measure (bar crossings must be written as tied events) and
  * events of a voice never overlap. `tie` is only a request: exports honour it

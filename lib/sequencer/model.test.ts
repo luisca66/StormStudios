@@ -275,18 +275,18 @@ describe("validateScore", () => {
 
   it("enforces the size bounds", () => {
     rejects(s => { s.measures = []; });
-    rejects(s => { s.measures = Array.from({ length: 513 }, () => ({ id: newId(), time: [4, 4], key: "C" })); });
+    rejects(s => { s.measures = Array.from({ length: 257 }, () => ({ id: newId(), time: [4, 4], key: "C" })); });
     rejects(s => { s.scenes = Array.from({ length: 33 }, () => ({ ...s.scenes[0], id: newId() })); });
     rejects(s => { s.voices.pop(); });
     rejects(s => { s.voices[1] = { ...s.voices[0], events: [] }; }, /voz repetida/);
 
     const big = createScore("satb");
-    big.measures = Array.from({ length: 512 }, () => ({ id: newId(), time: [4, 4], key: "C" }));
+    big.measures = Array.from({ length: 256 }, () => ({ id: newId(), time: [4, 4], key: "C" }));
     const fill = (count: number) => Array.from({ length: count }, (_, index) => note(index * 120, ["C4"], "32"));
-    big.voices[1].events = fill(16384);
-    expect(validateScore(big).voices[1].events).toHaveLength(16384);
+    big.voices[1].events = fill(8192);
+    expect(validateScore(big).voices[1].events).toHaveLength(8192);
     big.voices[2].events = fill(1);
-    expect(() => validateScore(big)).toThrow(/16384/);
+    expect(() => validateScore(big)).toThrow(/8192/);
   });
 
   it("requires unique ids per kind and rejects reserved delimiters or prefixes", () => {
@@ -418,7 +418,7 @@ describe("importScore", () => {
     expect(() => importScore(legacy({}, { soprano: [[0, old([], "q")]] }))).toThrow(/sin alturas/);
     expect(() => importScore(legacy({}, { drums: [] }))).toThrow(/pista desconocida/);
     expect(() => importScore(legacy({ totalMeasures: 0 }))).toThrow(/totalMeasures/);
-    expect(() => importScore(legacy({ totalMeasures: 513 }))).toThrow(/totalMeasures/);
+    expect(() => importScore(legacy({ totalMeasures: 257 }))).toThrow(/totalMeasures/);
     expect(() => importScore(legacy({ measureSettings: { 0: { time: "4/3", key: "C" } } }))).toThrow();
     expect(() => importScore(legacy({ measureSettings: { 0: { time: "4/4", key: "H" } } }))).toThrow(/tonalidad/);
     expect(() => importScore(JSON.stringify({ projectData: { mode: "trio", tracks: {} }, totalMeasures: 1 }))).toThrow(/modo/);

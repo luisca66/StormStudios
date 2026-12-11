@@ -101,6 +101,6 @@ describe("teclado MIDI", () => {
 describe("pista de acordes: límites", () => {
   it("rechaza progresiones excesivas antes de expandir compases", () => {
     expect(() => writeProgression(createScore(), "I ".repeat(600), 1, 1)).toThrow(/512/);
-    expect(() => writeProgression(createScore(), "I ".repeat(300), 1, 8)).toThrow(/512 compases/);
+    expect(() => writeProgression(createScore(), "I ".repeat(300), 1, 8)).toThrow(/256 compases/);
   });
 });
