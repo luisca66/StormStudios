@@ -138,6 +138,8 @@ export default function SequencerStudio({ locale }: { locale: string }) {
         {id:newId(),start,pitches:[pitch],duration:draft.duration,dotted:draft.dotted,triplet:draft.triplet,tie:draft.tie};
       const next=writeWithMouse(score,voice,event);
       if(commit(next,t("Nota escrita con el mouse.","Note written with the mouse."))) {
+        // An accidental button applies to the next written note only; then the key signature rules again.
+        setAccidental("key");
         const at=locateTick(next,start);setDraft(prev=>({...prev,voice,measure:at.measure,beat:at.beat,pitches:event.pitches.join(" ")}));setSelected([event.id]);
         void audio.current?.preview(next.voices.find(v=>v.id===voice)!,event.pitches,next.masterVolume).catch(()=>setWarning("audio"));
       }
@@ -232,7 +234,9 @@ export default function SequencerStudio({ locale }: { locale: string }) {
     if(commit(next)&&flag==="tie")patchDraft({tie:next.voices.flatMap(v=>v.events).find(e=>selectedIds.includes(e.id))?.tie??false});
   };
   const applyAccidental = (value:MouseEditing["accidental"]) => {
-    setAccidental(value);if(value==="key"||!selected.length)return;
+    // With nothing selected the button arms the next written note; on a selection it alters it and stays on the key signature.
+    if(value==="key"||!selected.length){setAccidental(value);return;}
+    setAccidental("key");
     try{commitPitchEdit(mapSelectedPitches(score,selected,pitch=>{
       const match=pitch.match(/^([A-G])([#b]*)(-?\d+)$/)!;const alteration=value==="#"&&match[2]==="#"?"##":value==="b"&&match[2]==="b"?"bb":value;
       const changed=match[1]+alteration+match[3];pitchToMidi(changed);return changed;
