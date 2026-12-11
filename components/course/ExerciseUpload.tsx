@@ -427,9 +427,12 @@ function FeedbackDisplay({
                   ({unitWord} {v.measure})
                 </span>
               )}
-              <p className="text-red-600 mt-1">
-                {v.message[locale as "es" | "en"]}
-              </p>
+              {/* No repetir el detalle cuando dice lo mismo que el título. */}
+              {v.message[locale as "es" | "en"] !== v.ruleName[locale as "es" | "en"] && (
+                <p className="text-red-600 mt-1">
+                  {v.message[locale as "es" | "en"]}
+                </p>
+              )}
             </div>
           ))}
         </div>
