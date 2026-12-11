@@ -1,4 +1,7 @@
 import { expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseMidiBuffer } from './midi-parser';
 import type { VoiceData } from './midi-parser';
 import { lesson4TriadPattern, TRIAD_ROOTS, TRIAD_VARIANTS, type TriadVariant } from './triads-validator';
 import { validateCompleteLesson4Triads } from './complete-triads-validator';
@@ -72,4 +75,34 @@ it('reports a missing note rather than discarding a recognizable series', () => 
   const errors = validateCompleteLesson4Triads(data);
   expect(errors.some(e => e.rule === 'TRIAD_NOTE_COUNT')).toBe(true);
   expect(errors.some(e => e.rule === 'TRIAD_MISSING_SCALE')).toBe(false);
+}, 30000);
+it('accepts each chord in any octave, as students write to stay on the staff', () => {
+  const data = submission();
+  // Baja una octava acordes sueltos dentro de las series (p. ej. VII y I′).
+  const moved = new Set([6, 7, 13, 100, 205, 333, 470, 575]);
+  for (const voice of ['TENOR', 'ALTO', 'SOPRANO'] as const) data.voices[voice]!.forEach((note, i) => { if (moved.has(i)) note.midi -= 12; });
+  expect(validateCompleteLesson4Triads(data)).toEqual([]);
+}, 30000);
+it('still requires close root position inside each chord', () => {
+  const data = submission();
+  data.voices.SOPRANO![3].midi += 12; // quinta una octava arriba: posición abierta
+  const errors = validateCompleteLesson4Triads(data);
+  expect(errors.filter(e => e.rule === 'TRIAD_WRONG_NOTE').map(e => e.position)).toEqual([4]);
+}, 30000);
+it('reports one item per wrong chord, not one per note', () => {
+  const data = submission();
+  data.voices.TENOR![2].midi += 1; data.voices.ALTO![2].midi += 1;
+  const errors = validateCompleteLesson4Triads(data).filter(e => e.rule === 'TRIAD_WRONG_NOTE');
+  expect(errors).toHaveLength(1);
+  expect(errors[0].titleEs).toContain('2 notas incorrectas');
+}, 30000);
+it("reviews Luis's real homework (free register) and reports only its six genuine slips", () => {
+  const bytes = readFileSync(join(process.cwd(), 'lib/maestro-virtual/__fixtures__/Leccion_4_Luis_registro_libre.mid'));
+  const data = parseMidiBuffer(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+  const errors = validateCompleteLesson4Triads(data);
+  expect(errors.map(e => [e.rule, e.position])).toEqual([
+    ['TRIAD_WRONG_NOTE', 226], ['TRIAD_WRONG_NOTE', 273], ['TRIAD_WRONG_NOTE', 457],
+    ['TRIAD_WRONG_NOTE', 459], ['TRIAD_WRONG_NOTE', 508], ['TRIAD_WRONG_NOTE', 555],
+  ]);
+  expect(errors[2].titleEs).toBe('A · Menor melódica ascendente, grado IIm: 2 notas incorrectas.');
 }, 30000);

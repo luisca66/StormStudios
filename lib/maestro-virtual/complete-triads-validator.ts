@@ -17,11 +17,24 @@ const CANDIDATES: Candidate[] = TRIAD_ROOTS.flatMap(root =>
   })),
 );
 
+/**
+ * Octava de cada acorde: el alumno puede escribir cada acorde en el registro
+ * que le acomode (subir o bajar una octava dentro de la serie). Lo que se
+ * exige es la ortografía, el estado fundamental y la posición cerrada.
+ * La octava se toma de la nota más grave; si es otra nota, solo su error cuenta.
+ */
+function chordOctave(group: Group, expected: Pattern[number], shift: number): number {
+  const lowest = group.notes[0]?.midi;
+  if (lowest === undefined) return shift;
+  return Math.round((lowest - expected.notes[0].midi) / 12) * 12;
+}
+
 function pairCost(group: Group, expected: Pattern[number], shift: number): number {
   let cost = Math.abs(group.notes.length - 3) * 3;
+  const octave = chordOctave(group, expected, shift);
   for (let j = 0; j < Math.min(group.notes.length, 3); j++) {
     const got = group.notes[j], exp = expected.notes[j];
-    if (got.midi !== exp.midi + shift) cost += 2;
+    if (got.midi !== exp.midi + octave) cost += 2;
     else {
       const spelling = parseSpelling(got.spelling);
       if (spelling && !sameSpelling(spelling, parseSpelling(exp.name)!)) cost += 0.5;
@@ -57,14 +70,19 @@ function align(groups: Group[], pattern: Pattern, shift: number, trace = false, 
   return { score: table[8][groups.length], steps };
 }
 
+function matchOf(groups: Group[], candidate: Candidate): Match {
+  // La mediana evita que una fundamental equivocada imponga el registro.
+  const shifts = groups.map((group, i) => group.notes[0].midi - candidate.pattern[Math.min(i, 7)].notes[0].midi).sort((a, b) => a - b);
+  const shift = Math.round(shifts[Math.floor(shifts.length / 2)] / 12) * 12;
+  const score = align(groups, candidate.pattern, shift, false, candidate.variant === 'MELODIC_MINOR_DESC').score;
+  return { candidate, shift, score };
+}
+
 function bestMatches(groups: Group[]): Match[] {
   let best = Infinity;
   const matches: Match[] = [];
   for (const candidate of CANDIDATES) {
-    // La mediana evita que una fundamental equivocada imponga el registro.
-    const shifts = groups.map((group, i) => group.notes[0].midi - candidate.pattern[Math.min(i, 7)].notes[0].midi).sort((a, b) => a - b);
-    const shift = Math.round(shifts[Math.floor(shifts.length / 2)] / 12) * 12;
-    const score = align(groups, candidate.pattern, shift, false, candidate.variant === 'MELODIC_MINOR_DESC').score;
+    const { shift, score } = matchOf(groups, candidate);
     if (score < best - EPSILON) { best = score; matches.length = 0; }
     if (Math.abs(score - best) < EPSILON) matches.push({ candidate, shift, score });
   }
@@ -117,28 +135,48 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
     edges.push(edge); end = edge.start;
   }
   edges.reverse();
+  const keyOf = (c: Candidate) => `${c.root}|${c.variant}`;
+  // Serie reconocida sin ambigüedad: se asigna antes de emitir errores para
+  // poder reasignar duplicados.
+  const chosen: (Match | undefined)[] = edges.map(edge =>
+    edge.matches.length === 1 && edge.matches[0].score <= 16 ? edge.matches[0] : undefined);
   const found = new Map<string, number>();
-  for (const edge of edges) {
+  for (const match of chosen) if (match) found.set(keyOf(match.candidate), (found.get(keyOf(match.candidate)) ?? 0) + 1);
+  // Si una variante aparece dos veces y falta otra muy parecida (por ejemplo,
+  // una menor melódica con un grado mal alterado que se parece más a la
+  // armónica), la copia peor alineada se explica como la variante que falta.
+  for (const [key, count] of [...found]) {
+    if (count < 2) continue;
+    const indexes = chosen.flatMap((m, i) => m && keyOf(m.candidate) === key ? [i] : []).sort((a, b) => chosen[a]!.score - chosen[b]!.score);
+    for (const index of indexes.slice(1)) {
+      const series = groups.slice(edges[index].start, edges[index].start + edges[index].length);
+      const options = CANDIDATES.filter(c => !found.get(keyOf(c))).map(c => matchOf(series, c)).sort((a, b) => a.score - b.score);
+      if (options.length && options[0].score <= Math.min(16, chosen[index]!.score + 4)) {
+        found.set(key, found.get(key)! - 1);
+        found.set(keyOf(options[0].candidate), 1);
+        chosen[index] = options[0];
+      }
+    }
+  }
+  edges.forEach((edge, index) => {
     const matches = edge.matches;
-    if (!matches.length || matches[0].score > 16) {
+    if (!chosen[index] && (!matches.length || matches[0].score > 16)) {
       add('TRIAD_UNRECOGNIZED', edge.start + 1, 'No se pudo reconocer esta serie de acordes.', 'This chord series could not be recognized.',
         `Desde el acorde ${edge.start + 1}: revisa las tres notas simultáneas, las fundamentales y el recorrido por grados.`,
         `From chord ${edge.start + 1}: check the three simultaneous notes, roots and degree sequence.`);
-      continue;
+      return;
     }
-    if (matches.length !== 1) {
+    if (!chosen[index]) {
       const names = matches.map(m => `${m.candidate.root} · ${TRIAD_VARIANTS[m.candidate.variant].es}`).join(' / ');
       const namesEn = matches.map(m => `${m.candidate.root} · ${TRIAD_VARIANTS[m.candidate.variant].en}`).join(' / ');
       add('TRIAD_AMBIGUOUS_SCALE', edge.start + 1, 'La variante de esta serie no es inequívoca.', 'The variant of this series is ambiguous.',
         `Desde el acorde ${edge.start + 1}: las notas coinciden por igual con ${names}. Revisa los grados alterados; no se cuenta como una variante confirmada.`,
         `From chord ${edge.start + 1}: the notes match ${namesEn} equally. Check the altered degrees; this is not counted as a confirmed variant.`);
-      continue;
+      return;
     }
-    const { candidate, shift } = matches[0];
-    const key = `${candidate.root}|${candidate.variant}`;
+    const { candidate, shift } = chosen[index]!;
     const label = `${candidate.root} · ${TRIAD_VARIANTS[candidate.variant].es}`;
     const labelEn = `${candidate.root} · ${TRIAD_VARIANTS[candidate.variant].en}`;
-    found.set(key, (found.get(key) ?? 0) + 1);
     const series = groups.slice(edge.start, edge.start + edge.length);
     const { steps } = align(series, candidate.pattern, shift, true, candidate.variant === 'MELODIC_MINOR_DESC');
     for (const step of steps) {
@@ -164,14 +202,25 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
           `The chord must contain root, third and fifth: ${expected.notes.map(n => n.name).join('–')}, simultaneous and without doubling.`);
         continue;
       }
+      const octave = chordOctave(series[step.actual], expected, shift);
+      // Un solo reporte por acorde, aunque fallen varias notas.
+      const wrong = [0, 1, 2].filter(j => actual[j].midi !== expected.notes[j].midi + octave);
+      if (wrong.length) {
+        const nameEs = (n: ParsedNote) => { const sp = parseSpelling(n.spelling); return sp ? spellingName(sp, 'es') : `MIDI ${n.midi}`; };
+        const nameEn = (n: ParsedNote) => { const sp = parseSpelling(n.spelling); return sp ? spellingName(sp, 'en') : `MIDI ${n.midi}`; };
+        const expEs = expected.notes.map(n => spellingName(parseSpelling(n.name)!, 'es')).join('–');
+        const expEn = expected.notes.map(n => n.name).join('–');
+        const notes = wrong.length === 1 ? 'nota incorrecta' : `${wrong.length} notas incorrectas`;
+        const notesEn = wrong.length === 1 ? 'wrong note' : `${wrong.length} wrong notes`;
+        add('TRIAD_WRONG_NOTE', position, `${title}: ${notes}.`, `${titleEn}: ${notesEn}.`,
+          `Escribiste ${actual.map(nameEs).join('–')}; corresponde ${expEs}, en estado fundamental y posición cerrada.`,
+          `You wrote ${actual.map(nameEn).join('–')}; expected ${expEn}, in close root position.`);
+        continue;
+      }
       for (let j = 0; j < 3; j++) {
-        const got = actual[j], exp = expected.notes[j], midi = exp.midi + shift;
+        const got = actual[j], exp = expected.notes[j];
         const spelling = parseSpelling(got.spelling);
-        if (got.midi !== midi) {
-          add('TRIAD_WRONG_NOTE', position, `${title}: nota incorrecta.`, `${titleEn}: wrong note.`,
-            `Se esperaba ${spellingName(parseSpelling(exp.name)!, 'es')} (MIDI ${midi}) y se recibió ${spelling ? spellingName(spelling, 'es') : 'MIDI ' + got.midi} (MIDI ${got.midi}). Revisa el grado, la octava y el estado fundamental.`,
-            `Expected ${exp.name} (MIDI ${midi}), received ${spelling ? spellingName(spelling, 'en') : 'MIDI ' + got.midi} (MIDI ${got.midi}). Check the degree, octave and root position.`);
-        } else if (!spelling) {
+        if (!spelling) {
           add('TRIAD_MISSING_SPELLING', position, `${title}: falta la grafía.`, `${titleEn}: missing spelling.`,
             'Exporta desde Storm Sequencer para conservar las grafías de las notas.', 'Export from Storm Sequencer to preserve note spellings.');
         } else if (!sameSpelling(spelling, parseSpelling(exp.name)!)) {
@@ -181,7 +230,7 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
         }
       }
     }
-  }
+  });
   for (const candidate of CANDIDATES) {
     const count = found.get(`${candidate.root}|${candidate.variant}`) ?? 0;
     const label = `${candidate.root} · ${TRIAD_VARIANTS[candidate.variant].es}`;
