@@ -8,7 +8,7 @@
  * Aquí solo se lee y se escribe cifrado a mano. Nada de este archivo genera
  * notas: eso es del modo autor (`score-bridge.ts`).
  */
-import { locateTick, measureStart, measureTicks, newId, scoreTicks, validateScore } from "../model";
+import { MAX_MEASURES, locateTick, measureStart, measureTicks, newId, scoreTicks, validateScore } from "../model";
 import { PPQ, type Score } from "../types";
 import { keyModel, parseChordToken, type ChordSpec } from "./chords";
 
@@ -52,7 +52,7 @@ export function setChordAt(score: Score, measure: number, beat: number, text: st
  * hubiera en ese tramo y añade los compases que falten.
  */
 const MAX_PROGRESSION_TOKENS = 512;
-const MAX_SCORE_MEASURES = 128;
+const MAX_SCORE_MEASURES = MAX_MEASURES;
 
 export function writeProgression(score: Score, text: string, startMeasure: number, beats: number): { score: Score; written: number } {
   if (text.length > 8192) throw new Error("La progresión es demasiado larga.");

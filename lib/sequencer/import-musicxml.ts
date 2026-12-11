@@ -1,4 +1,4 @@
-import { createScore, durationTicks, newId, pitchToMidi, validateScore } from "./model";
+import { MAX_MEASURES, createScore, durationTicks, newId, pitchToMidi, validateScore } from "./model";
 import { PPQ, VOICE_IDS, type Duration, type NoteEvent, type Score } from "./types";
 
 /** Uncompressed score-partwise MusicXML. Reject unsupported polyphony instead of losing notes. */
@@ -14,7 +14,7 @@ export function importMusicXml(text: string): Score {
   const parts=[...root.children].filter(e=>e.tagName==="part");
   if(!parts.length||parts.length>4)throw new Error("Importa una melodía o hasta cuatro partes separadas.");
   const count=Math.max(...parts.map(p=>[...p.children].filter(e=>e.tagName==="measure").length));
-  if(count<1||count>128)throw new Error("El MusicXML debe tener entre 1 y 128 compases.");
+  if(count<1||count>MAX_MEASURES)throw new Error(`El MusicXML debe tener entre 1 y ${MAX_MEASURES} compases.`);
   const score=createScore(parts.length===1?"single":"satb");
   score.title=root.querySelector("work-title, movement-title")?.textContent?.trim()||"MusicXML";
   score.measures=Array.from({length:count},()=>({id:newId(),time:[4,4],key:"C"}));
