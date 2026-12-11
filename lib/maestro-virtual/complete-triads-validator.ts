@@ -94,6 +94,23 @@ function bestMatches(groups: Group[]): Match[] {
  * Cada serie conserva el recorrido por grados. Las series incompletas se
  * alinean por sus notas; las coincidencias ambiguas se explican, no se adivinan.
  */
+/** Compás (desde 1) y tiempo (desde 1) de un tick, según los compases del archivo. */
+function locate(tick: number, data: VoiceData): { measure: number; beat: number } {
+  const changes = (data.timeSignatures ?? []).filter(ts => ts.tick <= tick);
+  if (!changes.length || changes[0].tick > 0) changes.unshift({ tick: 0, numerator: 4, denominator: 4 });
+  let measure = 1;
+  for (let i = 0; i < changes.length; i++) {
+    const ts = changes[i];
+    const beatTicks = data.ticksPerBeat * 4 / ts.denominator;
+    const measureTicks = beatTicks * ts.numerator;
+    const end = i + 1 < changes.length ? changes[i + 1].tick : tick;
+    if (i + 1 < changes.length) { measure += Math.ceil((end - ts.tick) / measureTicks); continue; }
+    const offset = tick - ts.tick;
+    return { measure: measure + Math.floor(offset / measureTicks), beat: Math.floor((offset % measureTicks) / beatTicks) + 1 };
+  }
+  return { measure, beat: 1 };
+}
+
 export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
   const errors: TriadError[] = [];
   const add = (rule: string, position: number, es: string, en: string, detailEs = es, detailEn = en) => {
@@ -105,6 +122,13 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
     group.push(note); byTick.set(note.tick, group);
   }
   const groups: Group[] = [...byTick].sort(([a], [b]) => a - b).map(([tick, notes]) => ({ tick, notes: notes.sort((a, b) => a.midi - b.midi) }));
+  // Compás y tiempo de cada acorde, para que el alumno lo encuentre en la partitura.
+  const where = (position: number) => {
+    const group = groups[position - 1];
+    if (!group) return { es: '', en: '' };
+    const { measure, beat } = locate(group.tick, data);
+    return { es: ` (compás ${measure}, tiempo ${beat})`, en: ` (measure ${measure}, beat ${beat})` };
+  };
   if (groups.length > 1200) {
     add('TRIAD_FILE_LIMIT', 0, 'El archivo excede 1200 posiciones de acorde.', 'The file exceeds 1200 chord positions.');
     return errors;
@@ -162,16 +186,16 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
     const matches = edge.matches;
     if (!chosen[index] && (!matches.length || matches[0].score > 16)) {
       add('TRIAD_UNRECOGNIZED', edge.start + 1, 'No se pudo reconocer esta serie de acordes.', 'This chord series could not be recognized.',
-        `Desde el acorde ${edge.start + 1}: revisa las tres notas simultáneas, las fundamentales y el recorrido por grados.`,
-        `From chord ${edge.start + 1}: check the three simultaneous notes, roots and degree sequence.`);
+        `Desde el acorde ${edge.start + 1}${where(edge.start + 1).es}: revisa las tres notas simultáneas, las fundamentales y el recorrido por grados.`,
+        `From chord ${edge.start + 1}${where(edge.start + 1).en}: check the three simultaneous notes, roots and degree sequence.`);
       return;
     }
     if (!chosen[index]) {
       const names = matches.map(m => `${m.candidate.root} · ${TRIAD_VARIANTS[m.candidate.variant].es}`).join(' / ');
       const namesEn = matches.map(m => `${m.candidate.root} · ${TRIAD_VARIANTS[m.candidate.variant].en}`).join(' / ');
       add('TRIAD_AMBIGUOUS_SCALE', edge.start + 1, 'La variante de esta serie no es inequívoca.', 'The variant of this series is ambiguous.',
-        `Desde el acorde ${edge.start + 1}: las notas coinciden por igual con ${names}. Revisa los grados alterados; no se cuenta como una variante confirmada.`,
-        `From chord ${edge.start + 1}: the notes match ${namesEn} equally. Check the altered degrees; this is not counted as a confirmed variant.`);
+        `Desde el acorde ${edge.start + 1}${where(edge.start + 1).es}: las notas coinciden por igual con ${names}. Revisa los grados alterados; no se cuenta como una variante confirmada.`,
+        `From chord ${edge.start + 1}${where(edge.start + 1).en}: the notes match ${namesEn} equally. Check the altered degrees; this is not counted as a confirmed variant.`);
       return;
     }
     const { candidate, shift } = chosen[index]!;
@@ -181,8 +205,9 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
     const { steps } = align(series, candidate.pattern, shift, true, candidate.variant === 'MELODIC_MINOR_DESC');
     for (const step of steps) {
       const position = edge.start + (step.actual ?? 0) + 1;
+      const at = where(position);
       if (step.expected === undefined) {
-        add('TRIAD_EXTRA_CHORD', position, `${label}: acorde adicional.`, `${labelEn}: extra chord.`);
+        add('TRIAD_EXTRA_CHORD', position, `${label}${at.es}: acorde adicional.`, `${labelEn}${at.en}: extra chord.`);
         continue;
       }
       const expected = candidate.pattern[step.expected];
@@ -191,13 +216,16 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
       if (step.actual === undefined) {
         // La bajada puede continuar después de la subida sin repetir I′.
         if (candidate.variant === 'MELODIC_MINOR_DESC' && step.expected === 0) continue;
+        const from = locate(groups[edge.start].tick, data);
         add('TRIAD_MISSING_CHORD', edge.start + 1, `${title}: falta el acorde.`, `${titleEn}: missing chord.`,
-          `Se esperan ${expected.notes.map(n => n.name).join('–')} en esta serie.`, `Expected ${expected.notes.map(n => n.name).join('–')} in this series.`);
+          `Se esperan ${expected.notes.map(n => n.name).join('–')} en la serie que empieza en el compás ${from.measure}, tiempo ${from.beat}.`,
+          `Expected ${expected.notes.map(n => n.name).join('–')} in the series starting at measure ${from.measure}, beat ${from.beat}.`);
         continue;
       }
       const actual = series[step.actual].notes;
+      const placed = `${title}${at.es}`, placedEn = `${titleEn}${at.en}`;
       if (actual.length !== 3) {
-        add('TRIAD_NOTE_COUNT', position, `${title}: ${actual.length} notas; se esperan 3.`, `${titleEn}: ${actual.length} notes; expected 3.`,
+        add('TRIAD_NOTE_COUNT', position, `${placed}: ${actual.length} notas; se esperan 3.`, `${placedEn}: ${actual.length} notes; expected 3.`,
           `El acorde debe tener fundamental, tercera y quinta: ${expected.notes.map(n => n.name).join('–')}, simultáneas y sin duplicaciones.`,
           `The chord must contain root, third and fifth: ${expected.notes.map(n => n.name).join('–')}, simultaneous and without doubling.`);
         continue;
@@ -212,7 +240,7 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
         const expEn = expected.notes.map(n => n.name).join('–');
         const notes = wrong.length === 1 ? 'nota incorrecta' : `${wrong.length} notas incorrectas`;
         const notesEn = wrong.length === 1 ? 'wrong note' : `${wrong.length} wrong notes`;
-        add('TRIAD_WRONG_NOTE', position, `${title}: ${notes}.`, `${titleEn}: ${notesEn}.`,
+        add('TRIAD_WRONG_NOTE', position, `${placed}: ${notes}.`, `${placedEn}: ${notesEn}.`,
           `Escribiste ${actual.map(nameEs).join('–')}; corresponde ${expEs}, en estado fundamental y posición cerrada.`,
           `You wrote ${actual.map(nameEn).join('–')}; expected ${expEn}, in close root position.`);
         continue;
@@ -221,10 +249,10 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
         const got = actual[j], exp = expected.notes[j];
         const spelling = parseSpelling(got.spelling);
         if (!spelling) {
-          add('TRIAD_MISSING_SPELLING', position, `${title}: falta la grafía.`, `${titleEn}: missing spelling.`,
+          add('TRIAD_MISSING_SPELLING', position, `${placed}: falta la grafía.`, `${placedEn}: missing spelling.`,
             'Exporta desde Storm Sequencer para conservar las grafías de las notas.', 'Export from Storm Sequencer to preserve note spellings.');
         } else if (!sameSpelling(spelling, parseSpelling(exp.name)!)) {
-          add('TRIAD_ENHARMONIC', position, `${title}: grafía incorrecta.`, `${titleEn}: wrong spelling.`,
+          add('TRIAD_ENHARMONIC', position, `${placed}: grafía incorrecta.`, `${placedEn}: wrong spelling.`,
             `Escribiste ${spellingName(spelling, 'es')}; corresponde ${spellingName(parseSpelling(exp.name)!, 'es')}.`,
             `You wrote ${spellingName(spelling, 'en')}; expected ${exp.name}.`);
         }

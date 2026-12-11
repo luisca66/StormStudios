@@ -19,8 +19,15 @@ export interface KeyChange {
   key: string;
 }
 
+export interface TimeSignatureChange {
+  tick: number;
+  numerator: number;
+  denominator: number;
+}
+
 export interface VoiceData {
   ticksPerBeat: number;
+  timeSignatures?: TimeSignatureChange[]; // compases del archivo; sin datos se asume 4/4
   keyChanges: KeyChange[];          // historial de cambios de tonalidad
   voices: {
     SOPRANO?: ParsedNote[];
@@ -102,6 +109,7 @@ export function parseMidiBuffer(buffer: ArrayBuffer): VoiceData {
   // channel → notes, plus key change timeline
   const channelNotes: Record<number, ParsedNote[]> = {};
   const keyChanges: KeyChange[] = [];
+  const timeSignatures: TimeSignatureChange[] = [];
   let currentKey = 'C'; // default
   let eventCount = 0;
 
@@ -149,6 +157,12 @@ export function parseMidiBuffer(buffer: ArrayBuffer): VoiceData {
           const key = sfToKey(sf);
           currentKey = key;
           keyChanges.push({ tick: absoluteTick, key });
+        } else if (metaType === 0x58 && metaLen >= 2) {
+          // Time signature: FF 58 04 nn dd cc bb (dd = potencia de 2)
+          const numerator = view.getUint8(pos);
+          const power = view.getUint8(pos + 1);
+          pos += metaLen;
+          if (numerator > 0 && power <= 6) timeSignatures.push({ tick: absoluteTick, numerator, denominator: 2 ** power });
         } else if (metaType === 0x01) {
           // Text meta: el secuenciador Storm Studios incrusta la grafía de cada
           // nota como 'SP:<grafía>' (ej. 'SP:a##') justo antes de su note-on,
@@ -280,7 +294,9 @@ export function parseMidiBuffer(buffer: ArrayBuffer): VoiceData {
     return slice;
   });
 
-  return { ticksPerBeat, keyChanges: sortedKeyChanges, voices, beats };
+  // El secuenciador repite el compás en cada pista: un cambio por tick.
+  const sortedTimeSignatures = [...new Map(timeSignatures.sort((a, b) => a.tick - b.tick).map(ts => [ts.tick, ts])).values()];
+  return { ticksPerBeat, timeSignatures: sortedTimeSignatures, keyChanges: sortedKeyChanges, voices, beats };
 }
 
 // MIDI key signature sf value → key name

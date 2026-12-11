@@ -104,5 +104,17 @@ it("reviews Luis's real homework (free register) and reports only its six genuin
     ['TRIAD_WRONG_NOTE', 226], ['TRIAD_WRONG_NOTE', 273], ['TRIAD_WRONG_NOTE', 457],
     ['TRIAD_WRONG_NOTE', 459], ['TRIAD_WRONG_NOTE', 508], ['TRIAD_WRONG_NOTE', 555],
   ]);
-  expect(errors[2].titleEs).toBe('A · Menor melódica ascendente, grado IIm: 2 notas incorrectas.');
+  expect(errors[2].titleEs).toBe('A · Menor melódica ascendente, grado IIm (compás 117, tiempo 2): 2 notas incorrectas.');
+  expect(errors[1].titleEs).toBe('F · Menor melódica ascendente, grado VI° (compás 70, tiempo 2): nota incorrecta.');
+  expect(errors[5].titleEn).toBe('B · Ascending melodic minor, degree VI° (measure 142, beat 2): wrong note.');
+}, 30000);
+it('locates chords by measure and beat, following time-signature changes', () => {
+  const data = submission();
+  // 4/4 por defecto: acorde 6 = compás 2, tiempo 2.
+  expect(validateCompleteLesson4Triads({ ...data, voices: { ...data.voices, SOPRANO: data.voices.SOPRANO!.map((n, i) => i === 5 ? { ...n, midi: n.midi + 1 } : n) } })
+    .find(e => e.rule === 'TRIAD_WRONG_NOTE')!.titleEs).toContain('(compás 2, tiempo 2)');
+  // Un compás de 3/4 al inicio y 4/4 después: el acorde 6 queda en compás 2, tiempo 3.
+  const changed = { ...data, timeSignatures: [{ tick: 0, numerator: 3, denominator: 4 }, { tick: 384, numerator: 4, denominator: 4 }] };
+  expect(validateCompleteLesson4Triads({ ...changed, voices: { ...data.voices, SOPRANO: data.voices.SOPRANO!.map((n, i) => i === 5 ? { ...n, midi: n.midi + 1 } : n) } })
+    .find(e => e.rule === 'TRIAD_WRONG_NOTE')!.titleEs).toContain('(compás 2, tiempo 3)');
 }, 30000);

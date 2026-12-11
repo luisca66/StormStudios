@@ -422,7 +422,8 @@ function FeedbackDisplay({
               <span className="font-semibold text-red-700">
                 {v.ruleName[locale as "es" | "en"]}
               </span>
-              {v.measure > 0 && (
+              {/* En la Lección 4 el título ya dice compás y tiempo; el número de acorde sobra. */}
+              {v.measure > 0 && feedback.lessonId !== "05-leccion-4" && (
                 <span className="text-red-500 ml-2 text-xs">
                   ({unitWord} {v.measure})
                 </span>
