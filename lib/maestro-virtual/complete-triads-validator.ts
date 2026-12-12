@@ -94,6 +94,9 @@ function bestMatches(groups: Group[]): Match[] {
  * Cada serie conserva el recorrido por grados. Las series incompletas se
  * alinean por sus notas; las coincidencias ambiguas se explican, no se adivinan.
  */
+/** Tónica con símbolos de alteración, como en el enunciado de la tarea (B♭, F♯). */
+const tonic = (root: string) => root.replace(/#/g, '♯').replace(/(?<=^[A-G])b/g, '♭');
+
 /** Compás (desde 1) y tiempo (desde 1) de un tick, según los compases del archivo. */
 function locate(tick: number, data: VoiceData): { measure: number; beat: number } {
   const changes = (data.timeSignatures ?? []).filter(ts => ts.tick <= tick);
@@ -191,16 +194,16 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
       return;
     }
     if (!chosen[index]) {
-      const names = matches.map(m => `${m.candidate.root} · ${TRIAD_VARIANTS[m.candidate.variant].es}`).join(' / ');
-      const namesEn = matches.map(m => `${m.candidate.root} · ${TRIAD_VARIANTS[m.candidate.variant].en}`).join(' / ');
+      const names = matches.map(m => `${tonic(m.candidate.root)} · ${TRIAD_VARIANTS[m.candidate.variant].es}`).join(' / ');
+      const namesEn = matches.map(m => `${tonic(m.candidate.root)} · ${TRIAD_VARIANTS[m.candidate.variant].en}`).join(' / ');
       add('TRIAD_AMBIGUOUS_SCALE', edge.start + 1, 'La variante de esta serie no es inequívoca.', 'The variant of this series is ambiguous.',
         `Desde el acorde ${edge.start + 1}${where(edge.start + 1).es}: las notas coinciden por igual con ${names}. Revisa los grados alterados; no se cuenta como una variante confirmada.`,
         `From chord ${edge.start + 1}${where(edge.start + 1).en}: the notes match ${namesEn} equally. Check the altered degrees; this is not counted as a confirmed variant.`);
       return;
     }
     const { candidate, shift } = chosen[index]!;
-    const label = `${candidate.root} · ${TRIAD_VARIANTS[candidate.variant].es}`;
-    const labelEn = `${candidate.root} · ${TRIAD_VARIANTS[candidate.variant].en}`;
+    const label = `${tonic(candidate.root)} · ${TRIAD_VARIANTS[candidate.variant].es}`;
+    const labelEn = `${tonic(candidate.root)} · ${TRIAD_VARIANTS[candidate.variant].en}`;
     const series = groups.slice(edge.start, edge.start + edge.length);
     const { steps } = align(series, candidate.pattern, shift, true, candidate.variant === 'MELODIC_MINOR_DESC');
     for (const step of steps) {
@@ -261,8 +264,8 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
   });
   for (const candidate of CANDIDATES) {
     const count = found.get(`${candidate.root}|${candidate.variant}`) ?? 0;
-    const label = `${candidate.root} · ${TRIAD_VARIANTS[candidate.variant].es}`;
-    const labelEn = `${candidate.root} · ${TRIAD_VARIANTS[candidate.variant].en}`;
+    const label = `${tonic(candidate.root)} · ${TRIAD_VARIANTS[candidate.variant].es}`;
+    const labelEn = `${tonic(candidate.root)} · ${TRIAD_VARIANTS[candidate.variant].en}`;
     if (!count) add('TRIAD_MISSING_SCALE', 0, `Falta ${label}.`, `Missing ${labelEn}.`);
     else if (count > 1) add('TRIAD_DUPLICATE_SCALE', 0, `${label} aparece ${count} veces.`, `${labelEn} appears ${count} times.`);
   }
