@@ -106,6 +106,7 @@ it("reviews Luis's real homework (free register) and reports only its six genuin
   ]);
   expect(errors[2].titleEs).toBe('A · Menor melódica ascendente, grado IIm (compás 117, tiempo 2): 2 notas incorrectas.');
   expect(errors[1].titleEs).toBe('F · Menor melódica ascendente, grado VI° (compás 70, tiempo 2): nota incorrecta.');
+  expect(errors[4].titleEs).toBe('B♭ · Menor melódica ascendente, grado VI° (compás 130, tiempo 2): nota incorrecta.');
   expect(errors[5].titleEn).toBe('B · Ascending melodic minor, degree VI° (measure 142, beat 2): wrong note.');
 }, 30000);
 it('locates chords by measure and beat, following time-signature changes', () => {
