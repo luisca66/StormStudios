@@ -22,6 +22,7 @@ export default function AppCard({ app, locale }: Props) {
   const categoryLabel = CATEGORY_LABELS[app.category]?.[locale] || app.category;
   const hasAndroidDownload = Boolean(app.apkUrl || app.apkUrls?.[locale as "es" | "en"]);
   const hasAppStore = Boolean(app.appStoreUrl || app.appStoreUrls?.[locale as "es" | "en"]);
+  const hasGooglePlay = Boolean(app.playStoreUrl);
 
   return (
     <Link
@@ -75,6 +76,19 @@ export default function AppCard({ app, locale }: Props) {
                 App Store
               </span>
             )}
+            {hasGooglePlay && (
+              <span
+                className="ss-mono text-xs px-2 py-0.5 rounded-full inline-flex items-center gap-1 text-white bg-slate-800"
+                style={{
+                  border: "1px solid rgba(255,255,255,0.28)",
+                }}
+              >
+                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M3 20.5v-17c0-.83 1-.98 1.4-.38l14.6 8.5c.4.23.4.87 0 1.1L4.4 20.88C4 21.48 3 21.33 3 20.5z" />
+                </svg>
+                Google Play
+              </span>
+            )}
           </div>
           <h3 className="ss-mono text-sm font-medium leading-tight transition-colors duration-200"
             style={{ color: "#f0eeff" }}>
@@ -94,15 +108,6 @@ export default function AppCard({ app, locale }: Props) {
       {/* Footer */}
       <div className="px-6 pb-5 flex gap-2 flex-wrap items-center justify-between">
         <div className="flex gap-2 flex-wrap">
-          {app.playStoreUrl && (
-            <span className="ss-mono text-xs px-2 py-1 rounded-md flex items-center gap-1"
-              style={{ border: "1px solid rgba(255,255,255,0.08)", color: "var(--ss-muted)" }}>
-              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M3 20.5v-17c0-.83 1-.98 1.4-.38l14.6 8.5c.4.23.4.87 0 1.1L4.4 20.88C4 21.48 3 21.33 3 20.5z" />
-              </svg>
-              Play
-            </span>
-          )}
           {hasAndroidDownload && (
             <span className="ss-mono text-xs px-2 py-1 rounded-md"
               style={{ border: "1px solid rgba(255,255,255,0.08)", color: "var(--ss-muted)" }}>
