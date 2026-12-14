@@ -15,6 +15,10 @@
   font-family: var(--font-inter), system-ui, sans-serif; font-size: 14px; padding: 0 24px 40px;
   -webkit-font-smoothing: antialiased;
 }
+/* Pantalla completa para escribir: el estudio ocupa toda la pantalla y se desplaza por dentro. */
+.studio:fullscreen { min-height: 100dvh; overflow-y: auto; }
+/* Sin el menú del sitio, la barra de transporte se pega al borde de arriba. */
+.studio:fullscreen .topbar { top: 0; }
 .studio *, .studio *::before, .studio *::after { box-sizing: border-box; }
 .studio button, .studio input, .studio select, .studio textarea { font: inherit; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

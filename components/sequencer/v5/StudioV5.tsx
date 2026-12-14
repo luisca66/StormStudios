@@ -85,6 +85,8 @@ const ICONS = {
   eraser: <><path d="M8 20h11" /><path d="M5.5 15.5l9-9 5 5-8 8H8z" /></>,
   undo: <><path d="M8 5L3 10l5 5" /><path d="M3 10h11a6 6 0 0 1 0 12h-3" /></>,
   redo: <><path d="M16 5l5 5-5 5" /><path d="M21 10H10a6 6 0 0 0 0 12h3" /></>,
+  expand: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
+  shrink: <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />,
 } as const;
 const Icon = ({ name }: { name: keyof typeof ICONS }) =>
   <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[name]}</svg>;
@@ -104,6 +106,16 @@ export default function StudioV5({ locale }: { locale: string }) {
   const [view, setView] = useState<"staff" | "roll">("staff");
   const [zone, setZone] = useState<Zone>("chords"), [zoneOpen, setZoneOpen] = useState(true);
   const [tempoDraft, setTempoDraft] = useState<string | null>(null);
+  // Pantalla completa real: el estudio ya llena la ventana; esto esconde también las pestañas y la barra del navegador.
+  const studioRef = useRef<HTMLElement>(null), [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    const sync = () => setFullscreen(!!studioRef.current && document.fullscreenElement === studioRef.current);
+    document.addEventListener("fullscreenchange", sync); return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) { void document.exitFullscreen().catch(() => {}); return; }
+    void studioRef.current?.requestFullscreen().catch(() => s.setError(t("El navegador no permitió pantalla completa.", "The browser did not allow fullscreen.")));
+  };
   const [layout, setLayout] = useState<"line" | "page">("line"), [page, setPage] = useState(0);
   const [zoneHeight, setZoneHeight] = useState(196);
   const [midiOn, setMidiOn] = useState(false), [semitones, setSemitones] = useState(2), [copyTo, setCopyTo] = useState(2);
@@ -197,7 +209,7 @@ export default function StudioV5({ locale }: { locale: string }) {
   const single = s.selection.length === 1 ? s.selection[0].event : null;
   const zones: Array<[Zone, string]> = [["chords", t("Pista de acordes", "Chord track")], ["scenes", t("Marcadores", "Markers")], ["events", t("Lista de notas", "Note list")], ["text", t("Entrada por texto", "Text entry")], ...(AUTHOR ? [["author", t("Modo autor", "Author mode")] as [Zone, string]] : [])];
 
-  return <main className={styles.studio} data-testid="studio-v5" data-audio={s.audioState} data-zone={zoneOpen ? "open" : "closed"} inert={!s.ready}>
+  return <main ref={studioRef} className={styles.studio} data-testid="studio-v5" data-audio={s.audioState} data-zone={zoneOpen ? "open" : "closed"} inert={!s.ready}>
     <header className={styles.top}>
       <div className={styles.brand}>
         <Link href="/curso-armonia" className={styles.back} aria-label={t("Volver al curso de armonía", "Back to the harmony course")}>←</Link>
@@ -212,6 +224,8 @@ export default function StudioV5({ locale }: { locale: string }) {
         <button onClick={s.goToEnd} aria-label={t("Ir al final", "Go to end")} title="End"><Icon name="toEnd" /></button>
         <button onClick={() => s.setLoop(!s.loop)} aria-pressed={s.loop} aria-label={t("Repetir", "Loop")} title="L"><Icon name="loop" /></button>
         <button onClick={() => s.setMetronome(!s.metronome)} aria-pressed={s.metronome} aria-label={t("Metrónomo", "Metronome")} title="M"><Icon name="metronome" /></button>
+        <button onClick={toggleFullscreen} aria-pressed={fullscreen} data-testid="fullscreen" aria-label={fullscreen ? t("Salir de pantalla completa", "Exit fullscreen") : t("Pantalla completa", "Fullscreen")}
+          title={fullscreen ? t("Salir de pantalla completa (Esc)", "Exit fullscreen (Esc)") : t("Pantalla completa", "Fullscreen")}><Icon name={fullscreen ? "shrink" : "expand"} /></button>
       </div>
       <div className={styles.lcd} aria-live="off">
         <div><span>{t("Posición", "Position")}</span><b data-testid="lcd-position">{s.cursor.measure}.{Math.floor(s.cursor.beat)}</b></div>

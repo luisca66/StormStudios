@@ -355,6 +355,16 @@ export default function SequencerStudio({ locale }: { locale: string }) {
   const transport = useRef({play,stop,audioState});
   useEffect(()=>{ transport.current={play,stop,audioState}; });
   const studioRef = useRef<HTMLElement>(null);
+  // Fullscreen for writing: the whole studio with its tools, without the site menu or the browser bar.
+  const [fullscreen,setFullscreen]=useState(false);
+  useEffect(()=>{
+    const sync=()=>setFullscreen(!!studioRef.current&&document.fullscreenElement===studioRef.current);
+    document.addEventListener("fullscreenchange",sync);return ()=>document.removeEventListener("fullscreenchange",sync);
+  },[]);
+  const toggleFullscreen=()=>{
+    if(document.fullscreenElement){void document.exitFullscreen().catch(()=>{});return;}
+    void studioRef.current?.requestFullscreen().catch(()=>setError(t("El navegador no permitió pantalla completa.","The browser did not allow fullscreen.")));
+  };
   const shortcuts = useRef<(event:KeyboardEvent)=>void>(()=>{});
   useEffect(()=>{
     const typing=(target:EventTarget|null)=>target instanceof HTMLElement&&!!target.closest("input:not([type=checkbox]):not([type=range]),textarea,select,[contenteditable=true]");
@@ -508,6 +518,7 @@ export default function SequencerStudio({ locale }: { locale: string }) {
           <kbd className={styles.kbd} aria-hidden="true">{t("Espacio","Space")}</kbd>
           <button className={styles.iconToggle} aria-pressed={loop} onClick={()=>setLoop(!loop)} aria-label={t("Repetir reproducción","Loop playback")} title={t("Repetir reproducción","Loop playback")}><Icon name="loop"/></button>
           <button className={styles.iconToggle} aria-pressed={metronome} onClick={()=>setMetronome(!metronome)} aria-label={t("Metrónomo","Metronome")} title={t("Metrónomo","Metronome")}><Icon name="metronome"/></button>
+          <button className={styles.iconToggle} aria-pressed={fullscreen} onClick={toggleFullscreen} data-testid="fullscreen" aria-label={fullscreen?t("Salir de pantalla completa","Exit fullscreen"):t("Pantalla completa","Fullscreen")} title={fullscreen?t("Salir de pantalla completa (Esc)","Exit fullscreen (Esc)"):t("Pantalla completa","Fullscreen")}><Icon name={fullscreen?"shrink":"expand"}/></button>
         </div>
         <div className={styles.lcd}>
           <div className={styles.lcdCell}><small>{t("Posición","Position")}</small><strong data-testid="lcd-position">{monitorLocation.measure}<i>.</i>{Number(monitorLocation.beat.toFixed(2))}</strong></div>
@@ -803,7 +814,7 @@ export default function SequencerStudio({ locale }: { locale: string }) {
   </section>;
 }
 
-type IconName="toStart"|"toEnd"|"play"|"pause"|"stop"|"loop"|"metronome"|"volume"|"screen"|"edit"|"save"|"open"|"new"|"spark"|"storm";
+type IconName="toStart"|"toEnd"|"play"|"pause"|"stop"|"loop"|"metronome"|"volume"|"screen"|"edit"|"save"|"open"|"new"|"spark"|"storm"|"expand"|"shrink";
 function Icon({name}:{name:IconName}){
   const paths:Record<IconName,React.ReactNode>={
     play:<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>,
@@ -820,6 +831,8 @@ function Icon({name}:{name:IconName}){
     new:<><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></>,
     open:<><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></>,
     spark:<path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/>,
+    expand:<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>,
+    shrink:<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>,
     storm:<><path d="M13 2L5 13.5h6L10 22l9-12.5h-6z" fill="currentColor" stroke="none"/></>,
   };
   return <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
