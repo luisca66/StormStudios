@@ -579,3 +579,17 @@ test("chord noteheads support partial click, keyboard edits and marquee selectio
   await page.keyboard.press("Delete");
   await expect.poll(pitches).toEqual([{id:"chord-1",pitches:["C4"]},{id:"chord-2",pitches:["C4"]}]);
 });
+
+test("fullscreen button puts the whole studio in fullscreen and back", async ({ page }) => {
+  await page.goto("/es/sequencer/v4");
+  const studio = page.getByTestId("sequencer-studio"), button = page.getByTestId("fullscreen");
+  await expect(studio).not.toHaveAttribute("inert", "");
+  await button.click();
+  await expect.poll(() => page.evaluate(() => (document.fullscreenElement as HTMLElement | null)?.dataset.testid ?? null)).toBe("sequencer-studio");
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  // The tools stay usable and the studio scrolls inside the fullscreen view.
+  expect(await studio.evaluate(element => getComputedStyle(element).overflowY)).toBe("auto");
+  await button.click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+});

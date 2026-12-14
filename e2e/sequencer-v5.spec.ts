@@ -384,3 +384,14 @@ for (const transpose of [-24, -12, 0, 12, 24]) test(`microphone octave shift ${t
   await page.getByTestId("mic-toggle").click();
   await expect(page.getByTestId("mic-toggle")).toHaveAttribute("data-mic", "off");
 });
+
+test("fullscreen button hides the browser bars and keeps the studio", async ({ page }) => {
+  await open(page);
+  const button = page.getByTestId("fullscreen");
+  await button.click();
+  await expect.poll(() => page.evaluate(() => (document.fullscreenElement as HTMLElement | null)?.dataset.testid ?? null)).toBe("studio-v5");
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await button.click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+});
