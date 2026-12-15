@@ -224,8 +224,6 @@ export default function StudioV5({ locale }: { locale: string }) {
         <button onClick={s.goToEnd} aria-label={t("Ir al final", "Go to end")} title="End"><Icon name="toEnd" /></button>
         <button onClick={() => s.setLoop(!s.loop)} aria-pressed={s.loop} aria-label={t("Repetir", "Loop")} title="L"><Icon name="loop" /></button>
         <button onClick={() => s.setMetronome(!s.metronome)} aria-pressed={s.metronome} aria-label={t("Metrónomo", "Metronome")} title="M"><Icon name="metronome" /></button>
-        <button onClick={toggleFullscreen} aria-pressed={fullscreen} data-testid="fullscreen" aria-label={fullscreen ? t("Salir de pantalla completa", "Exit fullscreen") : t("Pantalla completa", "Fullscreen")}
-          title={fullscreen ? t("Salir de pantalla completa (Esc)", "Exit fullscreen (Esc)") : t("Pantalla completa", "Fullscreen")}><Icon name={fullscreen ? "shrink" : "expand"} /></button>
       </div>
       <div className={styles.lcd} aria-live="off">
         <div><span>{t("Posición", "Position")}</span><b data-testid="lcd-position">{s.cursor.measure}.{Math.floor(s.cursor.beat)}</b></div>
@@ -254,6 +252,8 @@ export default function StudioV5({ locale }: { locale: string }) {
             <Link role="menuitem" href="/sequencer/v4">{t("Abrir en Sequencer v4", "Open in Sequencer v4")}</Link>
           </div>
         </details>
+        <button onClick={toggleFullscreen} aria-pressed={fullscreen} data-testid="fullscreen" className={styles.fullscreen}
+          title={fullscreen ? t("Salir de pantalla completa (Esc)", "Exit fullscreen (Esc)") : t("Pantalla completa", "Fullscreen")}><Icon name={fullscreen ? "shrink" : "expand"} />{fullscreen ? t("Salir", "Exit") : t("Pantalla completa", "Fullscreen")}</button>
         <input ref={fileInput} type="file" hidden accept=".json,.xml,.musicxml,application/json" aria-label={t("Archivo de proyecto", "Project file")}
           onChange={event => { const file = event.target.files?.[0]; if (file) void s.loadFile(file); event.target.value = ""; }} />
       </div>

@@ -103,6 +103,8 @@ export default function SequencerStudio({ locale }: { locale: string }) {
   const selectedIds = useMemo(()=>resolved.map(s=>s.event.id),[resolved]);
   const voices = activeVoices(score);
   const scene = score.scenes.find(s => s.id===sceneId) ?? score.scenes[0];
+  // Presentation lays the scene out like the page view (same as v5): 2 to 4 measures per system, 2 on a vertical 9:16 scene.
+  const sceneSystemSize = !scene ? SYSTEM_SIZE : scene.aspect==="9:16" ? 2 : Math.min(4,Math.max(2,Math.ceil((scene.endMeasure-scene.startMeasure+1)/2)));
   const positionTick = measureStart(score,Math.min(draft.measure,score.measures.length)) + Math.round((draft.beat-1)*PPQ);
 
   const commit = useCallback((next:Score,notice = "") => {
@@ -505,7 +507,8 @@ export default function SequencerStudio({ locale }: { locale: string }) {
   return <section ref={studioRef} inert={!ready} aria-label="Storm Sequencer Studio" className={styles.studio+" "+(presentation?styles.present:"")} onKeyDown={keyboardEvent} data-testid="sequencer-studio" data-audio={audioState}>
     <header className={styles.topbar}>
       <div className={styles.brand}>
-        <a href={es?"/es/curso-armonia":"/en/harmony-course"} className={styles.back}>← {t("Volver al curso de armonía","Back to the harmony course")}</a>
+        <span className={styles.siteLinks}><a href={es?"/es/curso-armonia":"/en/harmony-course"} className={styles.back}>← {t("Volver al curso de armonía","Back to the harmony course")}</a>
+          <button type="button" className={styles.fullscreenLink} aria-pressed={fullscreen} onClick={toggleFullscreen} data-testid="fullscreen" title={fullscreen?t("Salir de pantalla completa (Esc)","Exit fullscreen (Esc)"):t("Pantalla completa","Fullscreen")}><Icon name={fullscreen?"shrink":"expand"}/>{fullscreen?t("Salir de pantalla completa","Exit fullscreen"):t("Pantalla completa","Fullscreen")}</button></span>
         <h1><span className={styles.logoMark} aria-hidden="true"><Icon name="storm"/></span>Storm <em>Sequencer</em> <span className={styles.versionBadge}>v4</span></h1>
         <p className={styles.tagline}>{t("Escribe música. Prepara tu próxima lección.","Write music. Prepare your next lesson.")}</p>
       </div>
@@ -518,7 +521,6 @@ export default function SequencerStudio({ locale }: { locale: string }) {
           <kbd className={styles.kbd} aria-hidden="true">{t("Espacio","Space")}</kbd>
           <button className={styles.iconToggle} aria-pressed={loop} onClick={()=>setLoop(!loop)} aria-label={t("Repetir reproducción","Loop playback")} title={t("Repetir reproducción","Loop playback")}><Icon name="loop"/></button>
           <button className={styles.iconToggle} aria-pressed={metronome} onClick={()=>setMetronome(!metronome)} aria-label={t("Metrónomo","Metronome")} title={t("Metrónomo","Metronome")}><Icon name="metronome"/></button>
-          <button className={styles.iconToggle} aria-pressed={fullscreen} onClick={toggleFullscreen} data-testid="fullscreen" aria-label={fullscreen?t("Salir de pantalla completa","Exit fullscreen"):t("Pantalla completa","Fullscreen")} title={fullscreen?t("Salir de pantalla completa (Esc)","Exit fullscreen (Esc)"):t("Pantalla completa","Fullscreen")}><Icon name={fullscreen?"shrink":"expand"}/></button>
         </div>
         <div className={styles.lcd}>
           <div className={styles.lcdCell}><small>{t("Posición","Position")}</small><strong data-testid="lcd-position">{monitorLocation.measure}<i>.</i>{Number(monitorLocation.beat.toFixed(2))}</strong></div>
@@ -579,6 +581,7 @@ export default function SequencerStudio({ locale }: { locale: string }) {
         <div className={styles.stageHead}><span className={styles.stageKicker}>Storm Studios Learning</span><h2>{scene?.title??score.title}</h2>{scene?.caption&&<p>{scene.caption}</p>}</div>
         <div className={styles.stagePaper}>
           <ScoreView score={score} selected={selected} locale={locale} onSelect={selectNote} tick={tick} showAnnotations={cipherVisible}
+            layout="page" pageTitle={false} systemSize={sceneSystemSize}
             from={scene?.startMeasure??1} to={scene?.endMeasure??score.measures.length} focusVoice={scene?.highlightVoice??"all"}/>
         </div>
         <footer><span>Storm Sequencer</span><span>{score.tempo} BPM</span></footer>

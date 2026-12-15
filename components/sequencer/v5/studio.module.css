@@ -68,6 +68,8 @@
 .lcd b, .studio .lcd input { font-weight: 500; font-size: 17px; line-height: 1.15; color: var(--lcd-text); text-shadow: 0 0 12px #3ee39a55; white-space: nowrap; }
 .studio .lcd input { width: 52px; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; font-family: inherit; }
 .topRight { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+/* Pantalla completa en la esquina, como parte del sitio (igual que el v3). */
+.studio .fullscreen { gap: 5px; white-space: nowrap; }
 .studio .master { flex-direction: row; align-items: center; gap: 6px; color: var(--text-2); }
 .master input { width: 92px; }
 .menu { position: relative; }

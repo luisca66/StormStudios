@@ -72,6 +72,11 @@
 .brand { min-width: 0; }
 .back { color: var(--text-3); font-size: 12px; text-decoration: none; }
 .back:hover { color: var(--text); }
+/* Navegación del sitio: volver al curso y pantalla completa, en la esquina como en el v3. */
+.siteLinks { display: flex; align-items: center; gap: 16px; }
+.studio .siteLinks .fullscreenLink { min-height: 0; padding: 0; gap: 5px; border: 0; background: none; box-shadow: none; color: inherit; font-size: 12px; opacity: .85; }
+.studio .siteLinks .fullscreenLink:hover:not(:disabled) { background: none; opacity: 1; text-decoration: underline; }
+.studio .siteLinks .fullscreenLink .icon { width: 14px; height: 14px; }
 .brand h1 { display: flex; align-items: center; gap: 9px; margin: 3px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
 .brand h1 em { font-family: var(--font-dm-serif), Georgia, serif; font-style: italic; font-weight: 400; font-size: 25px; letter-spacing: 0;
   background: linear-gradient(120deg, #c3bbff, #7fd3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -477,6 +482,7 @@
 .studio .logoMark .icon { width: 21px; height: 21px; }
 .studio .versionBadge { align-self: flex-start; margin-top: 5px; color: #d5dfff; border: 1px solid #7791f3; background: transparent; border-radius: 4px; font: 500 10px var(--font-inter), sans-serif; }
 .studio .back { grid-column: 2; grid-row: 1; color: #d7e1ff; font-size: 12px; text-decoration: none; justify-self: end; }
+.studio .siteLinks { grid-column: 2; grid-row: 1; justify-self: end; color: #d7e1ff; }
 .studio .tagline { grid-column: 1/-1; margin: 3px 0 0 47px; color: #ccd9ff; font-size: 12px; }
 .studio .presentButton { grid-column: 2; grid-row: 1; border-radius: 7px; background: #fff; color: #173ed0; border-color: white; box-shadow: 0 3px 0 #0e2ea4; padding: 10px 20px; }
 .studio .presentButton:hover:not(:disabled) { background: #edfa89; color: #173ed0; border-color: #edfa89; }
