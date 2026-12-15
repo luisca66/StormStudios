@@ -16,17 +16,17 @@ export interface PatronRitmico {
   compases: Compas[];
 }
 
-/** Retorna cuántos tiempos de negra caben en un compás dado. */
+/** Retorna cuántos tiempos de cuarto caben en un compás dado. */
 export function tiemposDelCompas(compas: CompasType): number {
   return parseInt(compas.split('/')[0]);
 }
 
-/** Retorna cuántos tiempos de negra vale una duración (nota o silencio). */
+/** Retorna cuántos tiempos de cuarto vale una duración (nota o silencio). */
 export function tiemposDeDuracion(dur: Duracion): number {
   const mapa: Record<Duracion, number> = {
     w: 4,   wr: 4,
     h: 2,   hr: 2,
-    hd: 3,  hdr: 3,   // blanca con punto = 3 tiempos (ideal para 3/4)
+    hd: 3,  hdr: 3,   // mitad con punto = 3 tiempos (ideal para 3/4)
     q: 1,   qr: 1,
     qd: 1.5, qdr: 1.5,
     '8': 0.5,  '8r': 0.5,

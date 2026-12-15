@@ -48,24 +48,24 @@ function satb(): Score {
   base.measures[3] = { ...base.measures[3], key: "Eb", time: [3, 4] };
   return written(`voz soprano
 compas 1
-F#5 negra; silencio negra; A##4 blanca ligadura
+F#5 cuarto; silencio cuarto; A##4 mitad ligadura
 compas 2
-A##4 negra; B4 negra; Cb5 blanca
+A##4 cuarto; B4 cuarto; Cb5 mitad
 compas 3
-Bb4 blanca puntillo
+Bb4 mitad puntillo
 voz alto
 compas 1
-[D4 F#4] redonda
+[D4 F#4] entera
 voz tenor
 compas 1
-A3 corchea tresillo; B3 corchea tresillo; C#4 corchea tresillo; D4 negra puntillo; silencio corchea; D4 negra
+A3 octavo tresillo; B3 octavo tresillo; C#4 octavo tresillo; D4 cuarto puntillo; silencio octavo; D4 cuarto
 voz bajo
 compas 1
-D3 redonda ligadura
+D3 entera ligadura
 compas 2
-D3 redonda ligadura
+D3 entera ligadura
 compas 3
-Eb3 blanca puntillo`, base);
+Eb3 mitad puntillo`, base);
 }
 
 describe("exportMidi", () => {
@@ -129,16 +129,16 @@ describe("exportMidi", () => {
     base.measures[3].key = "Ab";
     const score = written(`voz soprano
 compas 1
-A4 redonda; C#5 redonda; C5 redonda; Ab4 redonda
+A4 entera; C#5 entera; C5 entera; Ab4 entera
 voz alto
 compas 1
-E4 blanca; E4 blanca; E4 blanca puntillo; G#4 negra; Ab4 negra; Eb4 blanca puntillo; Eb4 redonda
+E4 mitad; E4 mitad; E4 mitad puntillo; G#4 cuarto; Ab4 cuarto; Eb4 mitad puntillo; Eb4 entera
 voz tenor
 compas 1
-C#4 redonda; silencio blanca; B3 blanca; silencio negra; C4 blanca puntillo; C4 redonda
+C#4 entera; silencio mitad; B3 mitad; silencio cuarto; C4 mitad puntillo; C4 entera
 voz bajo
 compas 1
-A2 redonda; E2 blanca; E2 blanca ligadura; E2 negra; Ab2 blanca puntillo; Ab2 redonda`, base);
+A2 entera; E2 mitad; E2 mitad ligadura; E2 cuarto; Ab2 mitad puntillo; Ab2 entera`, base);
     const midi = exportMidi(score);
     expect([...midi.slice(12, 14)]).toEqual([0x03, 0xc0]); // still 960 PPQ
     const data = parse(midi);
@@ -180,14 +180,14 @@ A2 redonda; E2 blanca; E2 blanca ligadura; E2 negra; Ab2 blanca puntillo; Ab2 re
     const base = createScore();
     base.measures[2].key = "F#m";
     base.measures[3].key = "F#m";
-    const data = parse(exportMidi(written("C4 redonda; D4 redonda; C#4 redonda; F#4 redonda", base)));
+    const data = parse(exportMidi(written("C4 entera; D4 entera; C#4 entera; F#4 entera", base)));
     // The parser names a minor key by its relative major.
     expect(data.keyChanges).toEqual([{ tick: 0, key: "C" }, { tick: 7680, key: "A" }]);
     expect(data.voices.SOPRANO!.map(n => n.key)).toEqual(["C", "C", "A", "A"]);
   });
 
   it("uses channel 0 for a single melody and exports muted voices", () => {
-    const score = written("C4 negra; [E4 G4 Bb4] negra; silencio blanca", createScore());
+    const score = written("C4 cuarto; [E4 G4 Bb4] cuarto; silencio mitad", createScore());
     voiceOf(score, "melody").mute = true;
     // Notes in voices outside the mode are not exported.
     voiceOf(score, "alto").events = [note(0, ["C3"], "w")];
@@ -331,7 +331,7 @@ describe("exportMusicXml", () => {
   });
 
   it("exports muted voices, only the mode's voices, and strips characters XML cannot hold", () => {
-    const score = written("C4 redonda", createScore());
+    const score = written("C4 entera", createScore());
     score.title = "A\u0001B 'c'";
     voiceOf(score, "melody").mute = true;
     voiceOf(score, "melody").name = "Voz <principal>";

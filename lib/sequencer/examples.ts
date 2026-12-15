@@ -14,9 +14,9 @@ export const SEQUENCER_EXAMPLES: SequencerExample[] = [
     mode: "single",
     text: `voz melody
 compas 1
-C4 negra; D4 negra; E4 negra; F4 negra
+C4 cuarto; D4 cuarto; E4 cuarto; F4 cuarto
 compas 2
-G4 negra; A4 negra; B4 negra; C5 negra`,
+G4 cuarto; A4 cuarto; B4 cuarto; C5 cuarto`,
   },
   {
     id: "harmonic-cadence-i-iv-v-i",
@@ -25,9 +25,9 @@ G4 negra; A4 negra; B4 negra; C5 negra`,
     mode: "single",
     text: `voz melody
 compas 1
-[C4 E4 G4] blanca; [F4 A4 C5] blanca
+[C4 E4 G4] mitad; [F4 A4 C5] mitad
 compas 2
-[G4 B4 D5] blanca; [C4 E4 G4] blanca`,
+[G4 B4 D5] mitad; [C4 E4 G4] mitad`,
   },
   {
     id: "satb-cadencia-autentica",
@@ -36,44 +36,44 @@ compas 2
     mode: "satb",
     text: `voz soprano
 compas 1
-G4 blanca; F4 blanca
+G4 mitad; F4 mitad
 compas 2
-F4 blanca; E4 blanca
+F4 mitad; E4 mitad
 
 voz alto
 compas 1
-E4 blanca; D4 blanca
+E4 mitad; D4 mitad
 compas 2
-D4 blanca; C4 blanca
+D4 mitad; C4 mitad
 
 voz tenor
 compas 1
-C4 blanca; B3 blanca
+C4 mitad; B3 mitad
 compas 2
-B3 blanca; G3 blanca
+B3 mitad; G3 mitad
 
 voz bass
 compas 1
-C3 blanca; G3 blanca
+C3 mitad; G3 mitad
 compas 2
-G3 blanca; C3 blanca`,
+G3 mitad; C3 mitad`,
   },
   {
     id: "triplets-measure",
-    titleEs: "Tresillos de Corchea y Negras (1 compás)",
+    titleEs: "Tresillos de Octavo y Cuartos (1 compás)",
     titleEn: "Eighth-Note Triplets and Quarter Notes (1 measure)",
     mode: "single",
     text: `voz melody
 compas 1
-C4 corchea tresillo; D4 corchea tresillo; E4 corchea tresillo; F4 corchea tresillo; G4 corchea tresillo; A4 corchea tresillo; B4 negra; C5 negra`,
+C4 octavo tresillo; D4 octavo tresillo; E4 octavo tresillo; F4 octavo tresillo; G4 octavo tresillo; A4 octavo tresillo; B4 cuarto; C5 cuarto`,
   },
   {
     id: "dotted-rhythm-syncopation",
-    titleEs: "Ritmo con Negra con Puntillo, Corchea y Blanca",
+    titleEs: "Ritmo con Cuarto con Puntillo, Octavo y Mitad",
     titleEn: "Dotted Quarter, Eighth, and Half Note Rhythm",
     mode: "single",
     text: `voz melody
 compas 1
-C4 negra puntillo; D4 corchea; E4 blanca`,
+C4 cuarto puntillo; D4 octavo; E4 mitad`,
   },
 ];

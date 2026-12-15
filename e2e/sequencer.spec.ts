@@ -26,7 +26,7 @@ test("agent writes four measures, edits exactly, undoes, switches views and reco
   // Wait for client hydration: filling the server-rendered textarea before React
   // attaches onChange can leave the default eight-note example in React state.
   await page.waitForFunction(() => Boolean(window.stormSequencer));
-  await page.getByLabel("Texto musical").fill("voz melody\ncompas 1\nC4 negra; D4 negra; E4 negra; F4 negra\ncompas 2\nG4 blanca; A4 blanca\ncompas 3\n[C4 E4 G4] redonda\ncompas 4\nsilencio negra; C5 blanca puntillo");
+  await page.getByLabel("Texto musical").fill("voz melody\ncompas 1\nC4 cuarto; D4 cuarto; E4 cuarto; F4 cuarto\ncompas 2\nG4 mitad; A4 mitad\ncompas 3\n[C4 E4 G4] entera\ncompas 4\nsilencio cuarto; C5 mitad puntillo");
   await page.getByRole("button", { name: "Validar texto", exact: true }).click();
   await expect(page.getByTestId("text-validation")).toContainText("0 errores");
   await page.getByRole("button", { name: "Aplicar texto", exact: true }).click();
@@ -67,10 +67,10 @@ for (const example of SEQUENCER_EXAMPLES) {
 test("invalid text is transactional and keyboard entry requires no coordinates", async ({ page }) => {
   await page.goto("/es/sequencer/v4");
   await expect(page.getByTestId("sequencer-studio")).not.toHaveAttribute("inert", "");
-  await page.getByLabel("Texto musical").fill("voz melody\ncompas 1\nH4 negra");
-  await expect(page.getByLabel("Texto musical")).toHaveValue("voz melody\ncompas 1\nH4 negra");
+  await page.getByLabel("Texto musical").fill("voz melody\ncompas 1\nH4 cuarto");
+  await expect(page.getByLabel("Texto musical")).toHaveValue("voz melody\ncompas 1\nH4 cuarto");
   await page.getByRole("button", { name: "Validar texto", exact: true }).click();
-  await expect(page.getByLabel("Texto musical")).toHaveValue("voz melody\ncompas 1\nH4 negra");
+  await expect(page.getByLabel("Texto musical")).toHaveValue("voz melody\ncompas 1\nH4 cuarto");
   await expect(page.getByRole("button", { name: "Aplicar texto", exact: true })).toBeDisabled();
   await expect(page.getByTestId("score-view").locator("[data-note-id]")).toHaveCount(0);
   await page.getByRole("button", { name: "Escribir con teclado", exact: true }).click();
@@ -109,7 +109,7 @@ test("presentation, SVG PNG MIDI MusicXML and WAV exports work locally", async (
 test("MusicXML round trip preserves written chords and time changes keep later notes in their measures", async ({ page }) => {
   await page.goto("/es/sequencer/v4");
   await expect(page.getByTestId("sequencer-studio")).not.toHaveAttribute("inert", "");
-  await page.getByLabel("Texto musical").fill("voz melody\ncompas 1\n[C4 Eb4 G4] blanca; silencio blanca\ncompas 2\nDb4 negra; E4 negra; F4 negra; silencio negra");
+  await page.getByLabel("Texto musical").fill("voz melody\ncompas 1\n[C4 Eb4 G4] mitad; silencio mitad\ncompas 2\nDb4 cuarto; E4 cuarto; F4 cuarto; silencio cuarto");
   await page.getByRole("button", { name: "Validar texto", exact: true }).click();
   await page.getByRole("button", { name: "Aplicar texto", exact: true }).click();
   const pending = page.waitForEvent("download");
@@ -220,7 +220,7 @@ test("inserting at the cursor leaves a blank measure and shifts the written musi
     score.measures[3].key = "C#";
     editor.loadScore(score);
   });
-  await page.evaluate(() => window.stormSequencer!.loadText("voz melody\ncompas 2\nD4 negra\ncompas 3\n[C#4 E#4 G#4] negra\ncompas 4\nF#4 negra"));
+  await page.evaluate(() => window.stormSequencer!.loadText("voz melody\ncompas 2\nD4 cuarto\ncompas 3\n[C#4 E#4 G#4] cuarto\ncompas 4\nF#4 cuarto"));
   const score = page.getByTestId("score-view");
   await page.getByRole("button", { name: "Ir al compás 3", exact: true }).click();
   await expect(page.getByLabel("Compás", { exact: true })).toHaveValue("3");
@@ -262,7 +262,7 @@ test("writing after a key change uses the new signature instead of the previous 
 test("piano roll selects a rectangle and adds to it with Control", async ({ page }) => {
   await page.goto("/es/sequencer/v4");
   await page.waitForFunction(() => Boolean(window.stormSequencer));
-  await page.evaluate(() => window.stormSequencer!.loadText("voz melody\ncompas 1\nC4 negra; D4 negra; E4 negra"));
+  await page.evaluate(() => window.stormSequencer!.loadText("voz melody\ncompas 1\nC4 cuarto; D4 cuarto; E4 cuarto"));
   await page.getByRole("button", { name: "↖ Seleccionar", exact: true }).click();
   await page.getByRole("button", { name: "Piano Roll", exact: true }).click();
   const roll = page.getByTestId("piano-roll");
@@ -289,7 +289,7 @@ test("piano roll selects a rectangle and adds to it with Control", async ({ page
 test("piano roll selects and edits one written pitch of a chord", async ({ page }) => {
   await page.goto("/es/sequencer/v4");
   await page.waitForFunction(() => Boolean(window.stormSequencer));
-  await page.evaluate(() => window.stormSequencer!.loadText("voz melody\ncompas 1\n[D4 F4 Ab4] negra"));
+  await page.evaluate(() => window.stormSequencer!.loadText("voz melody\ncompas 1\n[D4 F4 Ab4] cuarto"));
   await page.getByRole("button", { name: "Piano Roll", exact: true }).click();
   await page.getByRole("button", { name: "↖ Seleccionar", exact: true }).click();
   const roll = page.getByTestId("piano-roll");
@@ -386,7 +386,7 @@ test("staff and piano roll audition each moved pitch before releasing the mouse"
   });
   await page.goto("/es/sequencer/v4");
   await page.waitForFunction(() => Boolean(window.stormSequencer));
-  await page.getByLabel("Texto musical").fill("voz melody\ncompas 1\nC4 negra");
+  await page.getByLabel("Texto musical").fill("voz melody\ncompas 1\nC4 cuarto");
   await page.getByRole("button",{name:"Validar texto",exact:true}).click();await page.getByRole("button",{name:"Aplicar texto",exact:true}).click();
   const svg=page.getByTestId('score-view').locator('svg').first(),note=svg.locator('[data-note-id]');
   await expect(note).toHaveCount(1);
@@ -455,7 +455,7 @@ test("tempo can be typed freely, applies on Enter or blur, clamps to range and E
 test("go to start and go to end move the cursor (buttons and Home/End keys)",async({page})=>{
   await page.goto("/es/sequencer/v4");
   await page.waitForFunction(() => Boolean(window.stormSequencer));
-  await page.evaluate(()=>window.stormSequencer!.loadText("voz melody\ncompas 1\nC4 negra; D4 negra; E4 negra; F4 negra\ncompas 2\nG4 blanca"));
+  await page.evaluate(()=>window.stormSequencer!.loadText("voz melody\ncompas 1\nC4 cuarto; D4 cuarto; E4 cuarto; F4 cuarto\ncompas 2\nG4 mitad"));
   const measure=page.getByLabel("Compás",{exact:true}),beat=page.getByLabel("Pulso",{exact:true});
   await page.getByRole("button",{name:"Ir al final",exact:true}).click();
   await expect(measure).toHaveValue("2");await expect(beat).toHaveValue("3");
@@ -469,7 +469,7 @@ test("go to start and go to end move the cursor (buttons and Home/End keys)",asy
 test("select tool: rubber band picks several notes, Ctrl+D duplicates after them, Ctrl+C/Ctrl+V pastes at the cursor",async({page})=>{
   await page.goto("/es/sequencer/v4");
   await page.waitForFunction(() => Boolean(window.stormSequencer));
-  await page.evaluate(()=>window.stormSequencer!.loadText("voz melody\ncompas 1\nC4 negra; D4 negra; E4 negra; F4 negra"));
+  await page.evaluate(()=>window.stormSequencer!.loadText("voz melody\ncompas 1\nC4 cuarto; D4 cuarto; E4 cuarto; F4 cuarto"));
   await page.getByRole("button",{name:"↖ Seleccionar",exact:true}).click();
   const score=page.getByTestId("score-view"),bar=score.locator('[data-measure="1"] svg').first();
   const box=(await bar.boundingBox())!;
@@ -494,7 +494,7 @@ test("select tool: rubber band picks several notes, Ctrl+D duplicates after them
 test("dragging a note reaches every staff step without skipping (up and down)",async({page})=>{
   await page.goto("/es/sequencer/v4");
   await page.waitForFunction(() => Boolean(window.stormSequencer));
-  await page.evaluate(()=>window.stormSequencer!.loadText("voz melody\ncompas 1\nB4 redonda"));
+  await page.evaluate(()=>window.stormSequencer!.loadText("voz melody\ncompas 1\nB4 entera"));
   const svg=page.getByTestId("score-view").locator("svg").first();
   const bounds=(await svg.boundingBox())!,step=Math.max(7,5*bounds.height/215);
   const expected:Record<number,string>={1:"C5",2:"D5",3:"E5",4:"F5",5:"G5",[-1]:"A4",[-2]:"G4",[-3]:"F4",[-4]:"E4",[-5]:"D4"};
@@ -514,7 +514,7 @@ test("dragging a note reaches every staff step without skipping (up and down)",a
 test("dragging follows the key signature even after an accidental button was used",async({page})=>{
   await page.goto("/es/sequencer/v4");
   await page.waitForFunction(() => Boolean(window.stormSequencer));
-  await page.evaluate(()=>window.stormSequencer!.loadText("voz melody\ncompas 1\nF4 redonda"));
+  await page.evaluate(()=>window.stormSequencer!.loadText("voz melody\ncompas 1\nF4 entera"));
   await page.getByLabel("Armadura",{exact:true}).selectOption("Db");
   await page.getByRole("button",{name:"Alteración natural",exact:true}).click(); // writing mode: naturals
   const svg=page.getByTestId("score-view").locator("svg").first();await svg.scrollIntoViewIfNeeded();

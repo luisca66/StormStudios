@@ -16,7 +16,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nC4 negra; D4 negra; E4 negra; F4 negra\ncompas 2\nG4 negra; A4 negra; B4 negra; C5 negra"
+      "text": "voz melody\ncompas 1\nC4 cuarto; D4 cuarto; E4 cuarto; F4 cuarto\ncompas 2\nG4 cuarto; A4 cuarto; B4 cuarto; C5 cuarto"
     },
     "modo-dorico": {
       "setup": {
@@ -26,7 +26,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nC4 negra; D4 negra; Eb4 negra; F4 negra\ncompas 2\nG4 negra; A4 negra; Bb4 negra; C5 negra"
+      "text": "voz melody\ncompas 1\nC4 cuarto; D4 cuarto; Eb4 cuarto; F4 cuarto\ncompas 2\nG4 cuarto; A4 cuarto; Bb4 cuarto; C5 cuarto"
     },
     "modo-frigio": {
       "setup": {
@@ -36,7 +36,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nC4 negra; Db4 negra; Eb4 negra; F4 negra\ncompas 2\nG4 negra; Ab4 negra; Bb4 negra; C5 negra"
+      "text": "voz melody\ncompas 1\nC4 cuarto; Db4 cuarto; Eb4 cuarto; F4 cuarto\ncompas 2\nG4 cuarto; Ab4 cuarto; Bb4 cuarto; C5 cuarto"
     },
     "modo-lidio": {
       "setup": {
@@ -46,7 +46,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nC4 negra; D4 negra; E4 negra; F#4 negra\ncompas 2\nG4 negra; A4 negra; B4 negra; C5 negra"
+      "text": "voz melody\ncompas 1\nC4 cuarto; D4 cuarto; E4 cuarto; F#4 cuarto\ncompas 2\nG4 cuarto; A4 cuarto; B4 cuarto; C5 cuarto"
     },
     "modo-mixolidio": {
       "setup": {
@@ -56,7 +56,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nC4 negra; D4 negra; E4 negra; F4 negra\ncompas 2\nG4 negra; A4 negra; Bb4 negra; C5 negra"
+      "text": "voz melody\ncompas 1\nC4 cuarto; D4 cuarto; E4 cuarto; F4 cuarto\ncompas 2\nG4 cuarto; A4 cuarto; Bb4 cuarto; C5 cuarto"
     },
     "modo-eolico": {
       "setup": {
@@ -66,7 +66,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nC4 negra; D4 negra; Eb4 negra; F4 negra\ncompas 2\nG4 negra; Ab4 negra; Bb4 negra; C5 negra"
+      "text": "voz melody\ncompas 1\nC4 cuarto; D4 cuarto; Eb4 cuarto; F4 cuarto\ncompas 2\nG4 cuarto; Ab4 cuarto; Bb4 cuarto; C5 cuarto"
     },
     "modo-locrio": {
       "setup": {
@@ -76,7 +76,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nC4 negra; Db4 negra; Eb4 negra; F4 negra\ncompas 2\nGb4 negra; Ab4 negra; Bb4 negra; C5 negra"
+      "text": "voz melody\ncompas 1\nC4 cuarto; Db4 cuarto; Eb4 cuarto; F4 cuarto\ncompas 2\nGb4 cuarto; Ab4 cuarto; Bb4 cuarto; C5 cuarto"
     }
   },
   "stills": [

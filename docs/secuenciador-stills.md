@@ -71,7 +71,7 @@ La ruta se resuelve **desde la carpeta del storyboard**, no desde el directorio 
 ```json
 {
   "setup": { "mode": "single", "title": "Do mayor", "key": "C", "time": [4, 4], "measures": 2, "tempo": 80, "clef": "treble" },
-  "text": "voz melody\ncompas 1\nC4 negra; D4 negra; E4 negra; F4 negra\ncompas 2\nG4 negra; A4 negra; B4 negra; C5 negra",
+  "text": "voz melody\ncompas 1\nC4 cuarto; D4 cuarto; E4 cuarto; F4 cuarto\ncompas 2\nG4 cuarto; A4 cuarto; B4 cuarto; C5 cuarto",
   "annotations": [{ "measure": 1, "beat": 1, "text": "I", "kind": "roman" }]
 }
 ```
@@ -86,7 +86,7 @@ La ruta se resuelve **desde la carpeta del storyboard**, no desde el directorio 
 | `tempo` | Opcional; por defecto 100; sujeto al rango del modelo |
 | `clef` | Opcional: `treble` o `bass`; afecta a melody en modo single |
 
-`text` es obligatorio en esta alternativa. Usa la gramática del editor: `voz melody` (o soprano/alto/tenor/bass), `compas 1`, notas `C4 negra`, acordes `[C4 E4 G4] blanca` y `silencio negra`; separa eventos con `;` o saltos de línea. Las posiciones no pueden exceder los compases preparados. Un error aborta el proyecto e incluye **línea y mensaje**. `annotations` es una lista opcional de `{measure, beat, text, kind}`, con `kind: "roman" | "text"`; se generan ids automáticamente.
+`text` es obligatorio en esta alternativa. Usa la gramática del editor: `voz melody` (o soprano/alto/tenor/bass), `compas 1`, notas `C4 cuarto`, acordes `[C4 E4 G4] mitad` y `silencio cuarto`; separa eventos con `;` o saltos de línea. Las posiciones no pueden exceder los compases preparados. Un error aborta el proyecto e incluye **línea y mensaje**. `annotations` es una lista opcional de `{measure, beat, text, kind}`, con `kind: "roman" | "text"`; se generan ids automáticamente.
 
 ### Campos de cada still
 
@@ -115,7 +115,7 @@ La ruta se resuelve **desde la carpeta del storyboard**, no desde el directorio 
 
 Voces: `melody` en single; `soprano`, `alto`, `tenor`, `bass` en satb. Voces omitidas no se dibujan. El rango de compases, reveal, cursor, highlights y marks deben ser coherentes con las voces y compases visibles.
 
-Todas las posiciones usan **compás desde 1 y pulsos en negras desde 1**, no índices de notas. `beat: 2.5` es la segunda mitad del segundo pulso. En 6/8 hay tres negras: los límites válidos son 1 a 4. `beat` omitido equivale a 1; el límite final del compás se admite para reveal, cursor y endBeat.
+Todas las posiciones usan **compás desde 1 y pulsos en cuartos desde 1**, no índices de notas. `beat: 2.5` es la segunda mitad del segundo pulso. En 6/8 hay tres cuartos: los límites válidos son 1 a 4. `beat` omitido equivale a 1; el límite final del compás se admite para reveal, cursor y endBeat.
 
 Highlight: `{measure, endMeasure?, beat?, endBeat?, voice?, color?, label?}`. `endMeasure` es inclusivo y por defecto igual a measure. Sin beats abarca los compases completos; `endBeat` es exclusivo. Sin voz abarca todas las voces visibles. Las cajas de un rango de varios compases se dividen por compás. El label se dibuja en la primera caja.
 
@@ -139,7 +139,7 @@ await window.stormStage.render(still, scores[still.project] ?? null, storyboard.
 
 `render()` valida, reinicia stageReady a `"0"`, renderiza todos los compases, espera `document.fonts.ready` y frames de pintura, ajusta la partitura al papel y marca `"1"`. Devuelve una promesa que rechaza con el id del still si falla. Las llamadas deben ser secuenciales. La capa fixed cubre header/footer sin modificar el layout del sitio.
 
-El espaciado completo se conserva durante reveal. Las notas posteriores tienen `opacity: 0`; barras de corcheas, tresillos y ligaduras se recortan en el límite revelado. Highlights y cursor interpolan entre las posiciones de notas grabadas por VexFlow; no suponen pulsos equidistantes. La cuadrícula es de dos columnas en paisaje y una en vertical/cuadrado; partituras largas se reducen para caber. Para conservar legibilidad, selecciona pocos compases por still. Encabezados y labels largos no se reescriben automáticamente: revísalos visualmente.
+El espaciado completo se conserva durante reveal. Las notas posteriores tienen `opacity: 0`; barras de octavos, tresillos y ligaduras se recortan en el límite revelado. Highlights y cursor interpolan entre las posiciones de notas grabadas por VexFlow; no suponen pulsos equidistantes. La cuadrícula es de dos columnas en paisaje y una en vertical/cuadrado; partituras largas se reducen para caber. Para conservar legibilidad, selecciona pocos compases por still. Encabezados y labels largos no se reescriben automáticamente: revísalos visualmente.
 
 ## API lista para conectar al editor
 

@@ -725,7 +725,9 @@ function textDuration(token: string): { duration: Duration; dotted: boolean } | 
  *   <note> <value> [puntillo|dotted] [tresillo|triplet] [ligadura|tie]
  * where <note> is one pitch (C4, Bb3, Do#4), a chord ("[C4 E4 G4]" or
  * "C4 E4 G4"), or a rest (silencio, rest, r, []), and <value> is
- * redonda/blanca/negra/corchea/semicorchea/fusa or w/h/q/8/16/32 ("q." is
+ * entera/mitad/cuarto/octavo/dieciseisavo/treintaidosavo (the traditional
+ * redonda/blanca/negra/corchea/semicorchea/fusa are accepted as synonyms),
+ * whole/half/quarter/eighth/sixteenth/thirty-second or w/h/q/8/16/32 ("q." is
  * also dotted).
  *
  * Rules:
@@ -826,7 +828,7 @@ export function parseScoreText(text: string, base: Score): ParseResult {
       }
       const value = tail.length > 0 ? textDuration(tail[0]) : null;
       if (!value) {
-        issues.push({ line, message: `Falta la figura (negra, corchea, q, 8...) en "${item}".` });
+        issues.push({ line, message: `Falta la figura (cuarto, octavo, q, 8...) en "${item}".` });
         continue;
       }
       if (pitchText === "") {
@@ -872,7 +874,7 @@ export function parseScoreText(text: string, base: Score): ParseResult {
       const end = cursor + ticks;
       if (end > bounds[measureIndex + 1] || end > total) {
         const excess = (end - bounds[measureIndex + 1]) / PPQ;
-        issues.push({ line, message: `"${item}" no cabe en el compás ${measureIndex + 1}: se pasa por ${Number(excess.toFixed(3))} tiempos de negra.` });
+        issues.push({ line, message: `"${item}" no cabe en el compás ${measureIndex + 1}: se pasa por ${Number(excess.toFixed(3))} tiempos de cuarto.` });
         blocked = true;
         continue;
       }

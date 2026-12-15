@@ -99,7 +99,7 @@ Escribe cada enlace en una tonalidad mayor distinta; tú escoges cuáles.
 En Storm Sequencer, en modo SATB, escribe los ocho enlaces que acabamos de ver, en el orden que quieras.
 Del primero al cuarto, del cuarto al quinto, del quinto al primero, del segundo al quinto, del quinto al sexto, del sexto al segundo, del primero al séptimo en seis tres, y del cuarto en seis tres al quinto.
 Los acordes que no llevan cifra van en estado fundamental.
-Cada enlace ocupa un compás de cuatro cuartos, con dos blancas en las cuatro voces.
+Cada enlace ocupa un compás de cuatro cuartos, con dos mitades en las cuatro voces.
 Al inicio de cada compás, pon la armadura de su tonalidad.
 En total son dieciséis acordes.
 Exporta el archivo MIDI y súbelo.

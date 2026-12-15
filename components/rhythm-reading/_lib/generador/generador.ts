@@ -2,7 +2,7 @@
  * generador.ts — Generador determinista de ejercicios rítmicos.
  *
  * Estrategia:
- *   1. Aritmética entera en unidades de 1/16 (semicorchea) para evitar
+ *   1. Aritmética entera en unidades de 1/16 (dieciseisavo) para evitar
  *      errores de punto flotante en comparaciones de duración.
  *   2. Precomputación de "conjuntos alcanzables": para k figuras del nivel,
  *      qué totales son exactamente representables. Esto garantiza que el
@@ -18,8 +18,8 @@ import type { ReglaNivel } from './reglas';
 
 // ── Constante: unidad interna ─────────────────────────────────────────────────
 
-/** Multiplicador de beat → unidades enteras (1 semicorchea = 1 unidad). */
-const UNIDAD = 4; // 1 beat = 4 unidades (semicorcheas por negra)
+/** Multiplicador de beat → unidades enteras (1 dieciseisavo = 1 unidad). */
+const UNIDAD = 4; // 1 beat = 4 unidades (dieciseisavos por cuarto)
 
 function durToUnits(dur: Duracion): number {
   return Math.round(tiemposDeDuracion(dur) * UNIDAD);

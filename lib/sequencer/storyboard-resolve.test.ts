@@ -6,7 +6,7 @@ import spanishLesson from "../../content/storyboards/es/06-leccion-5.json";
 import englishLesson from "../../content/storyboards/en/06-leccion-5.json";
 import example from "../../content/storyboards/es/ejemplo-intervalos.json";
 
-const board = (): Storyboard => ({ version: 1, lesson: "test", locale: "es", title: "Test", projects: { main: { setup: { mode: "single", measures: 2 }, text: "C4 negra; D4 negra" } }, stills: [{ id: "one", project: "main" }] });
+const board = (): Storyboard => ({ version: 1, lesson: "test", locale: "es", title: "Test", projects: { main: { setup: { mode: "single", measures: 2 }, text: "C4 cuarto; D4 cuarto" } }, stills: [{ id: "one", project: "main" }] });
 describe("storyboard resolver", () => {
   it("validates both supplied Lesson 5 storyboards, including images and external music", () => {
     for (const lesson of [spanishLesson, englishLesson]) {
@@ -17,7 +17,7 @@ describe("storyboard resolver", () => {
     }
   });
   it("constructs before parsing, preserves setup and annotations", () => {
-    const score = resolveProject({ setup: { mode: "single", measures: 1, time: [3, 4], key: "G", tempo: 72, clef: "bass", title: "Test" }, text: "G2 blanca; A2 negra", annotations: [{ measure: 1, beat: 1, kind: "roman", text: "I" }] });
+    const score = resolveProject({ setup: { mode: "single", measures: 1, time: [3, 4], key: "G", tempo: 72, clef: "bass", title: "Test" }, text: "G2 mitad; A2 cuarto", annotations: [{ measure: 1, beat: 1, kind: "roman", text: "I" }] });
     expect(score.measures).toHaveLength(1);
     expect(score.measures[0]).toMatchObject({ time: [3, 4], key: "G" });
     expect(score.voices[0].clef).toBe("bass");
@@ -28,7 +28,7 @@ describe("storyboard resolver", () => {
     expect(resolveProject({ score })).toEqual(score);
   });
   it("reports text line, project and still", () => {
-    const b = board(); b.projects.main = { setup: { mode: "single", measures: 1 }, text: "voz melody\nX4 negra" };
+    const b = board(); b.projects.main = { setup: { mode: "single", measures: 1 }, text: "voz melody\nX4 cuarto" };
     expect(() => validateStoryboard(b)).toThrow(/Still "one".*project "main".*línea 2/);
   });
   it("requires files to be embedded by CLI", () => expect(() => resolveProject({ file: "saved.json" })).toThrow(/incrustarse/));
