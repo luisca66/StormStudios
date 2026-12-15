@@ -16,7 +16,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nA3 negra; B3 negra; C4 negra; D4 negra\ncompas 2\nE4 negra; F4 negra; G4 negra; A4 negra"
+      "text": "voz melody\ncompas 1\nA3 cuarto; B3 cuarto; C4 cuarto; D4 cuarto\ncompas 2\nE4 cuarto; F4 cuarto; G4 cuarto; A4 cuarto"
     },
     "la-menor-armonica": {
       "setup": {
@@ -26,7 +26,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nA3 negra; B3 negra; C4 negra; D4 negra\ncompas 2\nE4 negra; F4 negra; G#4 negra; A4 negra"
+      "text": "voz melody\ncompas 1\nA3 cuarto; B3 cuarto; C4 cuarto; D4 cuarto\ncompas 2\nE4 cuarto; F4 cuarto; G#4 cuarto; A4 cuarto"
     },
     "la-menor-melodica-asc": {
       "setup": {
@@ -36,7 +36,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nA3 negra; B3 negra; C4 negra; D4 negra\ncompas 2\nE4 negra; F#4 negra; G#4 negra; A4 negra"
+      "text": "voz melody\ncompas 1\nA3 cuarto; B3 cuarto; C4 cuarto; D4 cuarto\ncompas 2\nE4 cuarto; F#4 cuarto; G#4 cuarto; A4 cuarto"
     },
     "la-menor-melodica-desc": {
       "setup": {
@@ -46,7 +46,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nA4 negra; G4 negra; F4 negra; E4 negra\ncompas 2\nD4 negra; C4 negra; B3 negra; A3 negra"
+      "text": "voz melody\ncompas 1\nA4 cuarto; G4 cuarto; F4 cuarto; E4 cuarto\ncompas 2\nD4 cuarto; C4 cuarto; B3 cuarto; A3 cuarto"
     },
     "la-grafia-correcta": {
       "setup": {
@@ -56,7 +56,7 @@
         "time": [4, 4],
         "tempo": 80
       },
-      "text": "voz melody\ncompas 1\nA3 negra; B3 negra; C4 negra; D4 negra\ncompas 2\nE4 negra; F4 negra; Ab4 negra; A4 negra"
+      "text": "voz melody\ncompas 1\nA3 cuarto; B3 cuarto; C4 cuarto; D4 cuarto\ncompas 2\nE4 cuarto; F4 cuarto; Ab4 cuarto; A4 cuarto"
     }
   },
   "stills": [

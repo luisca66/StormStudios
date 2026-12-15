@@ -57,8 +57,8 @@ Después del propedéutico, **Escalas Mayores es la Lección 1** del curso de ar
 
 **Contenido:**
 - ¿Qué determina cuánto dura una nota?
-- Figuras: redonda, blanca, negra, corchea, semicorchea
-- Relación proporcional entre figuras (redonda = 2 blancas = 4 negras...)
+- Figuras: entera, mitad, cuarto, octavo, dieciseisavo
+- Relación proporcional entre figuras (entera = 2 mitades = 4 cuartos...)
 - Silencios correspondientes
 - El compás: agrupación del tiempo
 - Compases simples: 4/4, 3/4, 2/4

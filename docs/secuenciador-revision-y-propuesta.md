@@ -36,7 +36,7 @@ Auditoría reproducible: sequencer-samples-audit.json contiene URL, estado HTTP,
 - No hay entrada secuencial por letras y duraciones, ni editor textual de ejercicios.
 - La información seleccionada no se expone como un inspector de compás, voz, nota, octava y duración.
 - El modelo y la reproducción procesan keys[0]: los acordes dentro de una misma voz requieren ampliar el modelo, no solo un botón.
-- La rejilla de 4 ticks por negra no permite representar tresillos y otras divisiones con precisión.
+- La rejilla de 4 ticks por cuarto no permite representar tresillos y otras divisiones con precisión.
 - Guardado JSON manual; no hay recuperación automática. El formato no tiene versión ni validación robusta al importar.
 - El proyecto guardado omite tempo y volumen. Debe convertirse en un documento completo y reproducible.
 - El MIDI conserva grafía SP: y armaduras, que utiliza el Maestro Virtual. Hay que preservar esa compatibilidad. El exportador actual no escribe cambios de compás.
@@ -65,7 +65,7 @@ No es un complemento para el final: cada función anterior debe ser accesible de
 
 - Botones y campos HTML reales con etiquetas, roles y foco predecibles.
 - Nombres estables y únicos: Reproducir, Detener, Insertar nota, Compás, Posición, Voz, Duración.
-- Lista o tabla accesible sincronizada con el pentagrama: por ejemplo, “Compás 2, soprano, pulso 3, Fa sostenido 4, negra”.
+- Lista o tabla accesible sincronizada con el pentagrama: por ejemplo, “Compás 2, soprano, pulso 3, Fa sostenido 4, cuarto”.
 - Selección que se pueda comprobar visualmente y mediante estado accesible; no depender solo del color.
 - Estados explícitos: cargando sonidos, listo, reproduciendo, detenido, cambios guardados y errores.
 - Entrada por texto con vista previa, validación y botón Aplicar. Gramática documentada y determinista; no interpretar libremente una petición ambigua.
@@ -76,9 +76,9 @@ Ejemplo ilustrativo de entrada propuesta (la gramática aún no está implementa
 
     voz soprano
     compas 1
-    C4 negra; D4 negra; E4 negra; F4 negra
+    C4 cuarto; D4 cuarto; E4 cuarto; F4 cuarto
     compas 2
-    G4 blanca; E4 blanca
+    G4 mitad; E4 mitad
 
 El agente debe ver una previsualización de dos compases completos y un resultado “6 notas, 0 errores”. Si hay un error, se informa línea y causa sin alterar el documento.
 

@@ -40,7 +40,7 @@ describe("mover la selección", () => {
   it("en el editor de teclas, todas se corren el mismo intervalo y la misma distancia", () => {
     const score = melody([note("a", 0, ["C4"]), note("b", 960, ["E4"]), note("c", 1920, ["G4"])]);
     const { score: moved, keys } = moveSelection(score, ["a", "b"], { kind: "keys", semitones: 2, ticks: 960 });
-    // C4 y E4 pasan a D4 y F#4 una negra después; F#4 cae sobre G4 y lo reemplaza, como al escribir.
+    // C4 y E4 pasan a D4 y F#4 un cuarto después; F#4 cae sobre G4 y lo reemplaza, como al escribir.
     expect(notes(moved)).toEqual(["960:D4", "1920:F#4"]);
     expect(keys).toHaveLength(2);
     expect(moved.voices[0].events.filter(e => keys.includes(e.id)).map(e => e.pitches[0])).toEqual(["D4", "F#4"]);

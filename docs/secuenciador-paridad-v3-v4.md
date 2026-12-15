@@ -32,8 +32,8 @@ La v4 debe conservar todas las funciones operables de la v3. Conservar la v3 en 
 | Cancelación de armadura anterior y doble barra en modulación | `addMeasureKeySignature` | Cancelación disponible por VexFlow; faltaba doble barra. |
 | SATB con corchete y barras comunes | `renderQuartet` | Conservado en v4 tras primera corrección. |
 | Plicas SATB: S/T arriba, A/B abajo | `getStemDirectionForTrack` | v4 usaba `autoStem` en todas las voces; diferencia visible. |
-| Redonda, blanca, negra, corchea y semicorchea | `setDuration` | Conservado; v4 añade fusa. |
-| Puntillo para próximas notas | `toggleDottedMode`, `getEffectiveDuration` | Conservado por checkbox; v4 también permite semicorchea con puntillo. No hay evidencia de edición inmediata de duración en v3. |
+| Entera, mitad, cuarto, octavo y dieciseisavo | `setDuration` | Conservado; v4 añade treintaidosavo. |
+| Puntillo para próximas notas | `toggleDottedMode`, `getEffectiveDuration` | Conservado por checkbox; v4 también permite dieciseisavo con puntillo. No hay evidencia de edición inmediata de duración en v3. |
 | Escribir clicando silencios; respeta armadura | `handleMouseDown`, `getNoteFromY` | Conservado; v4 además admite clic en zona vacía y acordes. |
 | Seleccionar nota con clic y oírla mientras se sostiene | `startPreviewSound`, `handleMouseDown` | Inicialmente v4 seleccionaba al soltar sin audición inicial. |
 | Arrastrar altura y oír cambios durante arrastre | `handleGlobalMouseMove`, `updateNotePitch` | Inicialmente v4 solo previsualizaba tras soltar. |
@@ -66,7 +66,7 @@ La v4 debe conservar todas las funciones operables de la v3. Conservar la v3 en 
 | Volumen 0–100%, ajuste sin detener playback | `updateVolumeDisplay` | Rango presente; v4 commit detenía reproducción al cambiarlo. |
 | Metrónomo ON/OFF y BPM visibles | `toggleMetronome`, `updateMetronomeBpmDisplay` | Presente como checkbox/tempo; feedback visual menos inmediato. |
 | Metrónomo respeta denominador y acentúa primera pulsación | `getBeatTicksForTimeSig`, `scheduleMetronomeClicks`, `playMetronomeClick` | v4 inicial clic cada PPQ, sin acento; incorrecto para6/8 y cambios métricos. |
-| Cifrados inline debajo de cada negra, escribir sin abrir panel | `renderCipherInputs` | Datos y panel de anotaciones presentes; faltaba entrada directa alineada a notas. |
+| Cifrados inline debajo de cada cuarto, escribir sin abrir panel | `renderCipherInputs` | Datos y panel de anotaciones presentes; faltaba entrada directa alineada a notas. |
 | Mostrar/ocultar cifrados | `toggleCiphers` | Faltaba conmutador. |
 | Monitor grande de cifrado vigente al mover/reproducir cursor | `updateMonitor`, `chord-monitor` | Faltaba monitor; debe elegir último cifrado no vacío en/antes posición dentro de compás actual. |
 | Guardar y abrir proyecto JSON | `saveProject`, `loadProject` | Conservado; v4 añade autoguardado. |
@@ -85,7 +85,7 @@ Las teclas del Piano Roll v3 son etiquetas visuales; el handler descarta clics s
 
 ## Mejoras v4 que deben conservarse
 
-Entrada textual validada, lista de eventos accesible, acordes, selección múltiple, copiar/pegar, transposición de selección, duplicación de compás, tresillos, fusa, mezclador por voz, mute/solo, loop, escenas y presentación, exportaciones gráficas/audio/MusicXML, importación MusicXML y autoguardado. No sustituir estas mejoras por un iframe v3 dentro de v4.
+Entrada textual validada, lista de eventos accesible, acordes, selección múltiple, copiar/pegar, transposición de selección, duplicación de compás, tresillos, treintaidosavo, mezclador por voz, mute/solo, loop, escenas y presentación, exportaciones gráficas/audio/MusicXML, importación MusicXML y autoguardado. No sustituir estas mejoras por un iframe v3 dentro de v4.
 
 ## Pruebas de aceptación necesarias
 
@@ -95,7 +95,7 @@ Revisión posterior aplicada: se corrigieron las diferencias de cabeceras contin
 - Repetir con Piano Roll, y verificar que undo vuelve al estado anterior con una sola acción.
 - En línea continua contar una clave y una armadura por voz al inicio; modificar tonalidad/métrica/clave a mitad y comprobar aparición puntual y herencia adecuada.
 - Probar todos los botones de alteraciones y sus repeticiones, marca roja y ligadura; guardar/importar JSON antiguo y nuevo, exportar MusicXML y comprobar conservación.
-- Escribir redonda desde el último pulso de un compás y verificar división, ligadura y duración audible total.
+- Escribir entera desde el último pulso de un compás y verificar división, ligadura y duración audible total.
 - Cifrar varios pulsos directamente sobre la partitura, mostrar/ocultar, ver monitor al seleccionar nota y durante reproducción.
 - Reproducir6/8 y transición3/4→6/8; verificar rejilla de pulsos y acento. Cambiar volumen sin parar.
 - En Piano Roll reproducir varios compases y verificar cursor, scroll y referencia de compás; escribir una nota D2 desde proyecto vacío.

@@ -102,7 +102,7 @@ test("the chord track stores plain chord symbols and writes no notes", async ({ 
 test("measures are added at the end, inserted, copied and removed around the cursor", async ({ page }) => {
   await open(page);
   await page.getByRole("tab", { name: "Entrada por texto", exact: true }).click();
-  await page.getByTestId("text-input").fill("voz melody\ncompas 1\nC4 redonda\ncompas 2\nD4 redonda");
+  await page.getByTestId("text-input").fill("voz melody\ncompas 1\nC4 entera\ncompas 2\nD4 entera");
   await page.getByTestId("text-apply").click();
   expect(await melody(page)).toEqual(["C4", "D4"]);
   // "+ Compás" always appends: nothing moves, wherever the cursor is.
@@ -149,7 +149,7 @@ test("page view, markers and presentation", async ({ page }) => {
 test("the key editor selects notes with a rubber band, like the staff", async ({ page }) => {
   await open(page);
   await page.getByRole("tab", { name: "Entrada por texto", exact: true }).click();
-  await page.getByTestId("text-input").fill("voz melody\ncompas 1\nC4 negra; E4 negra; G4 negra; C5 negra\ncompas 2\nD4 redonda");
+  await page.getByTestId("text-input").fill("voz melody\ncompas 1\nC4 cuarto; E4 cuarto; G4 cuarto; C5 cuarto\ncompas 2\nD4 entera");
   await page.getByTestId("text-apply").click();
   await page.getByRole("button", { name: "Teclas", exact: true }).click();
   await page.getByRole("button", { name: "Seleccionar", exact: true }).click();
@@ -180,7 +180,7 @@ test("the key editor selects notes with a rubber band, like the staff", async ({
 test("right-click opens the tool menu at the pointer", async ({ page }) => {
   await open(page);
   await page.getByRole("tab", { name: "Entrada por texto", exact: true }).click();
-  await page.getByTestId("text-input").fill("voz melody\ncompas 1\nC4 negra; E4 negra");
+  await page.getByTestId("text-input").fill("voz melody\ncompas 1\nC4 cuarto; E4 cuarto");
   await page.getByTestId("text-apply").click();
   const staff = page.getByTestId("score-view");
   await staff.click({ button: "right", position: { x: 400, y: 60 } });
@@ -207,7 +207,7 @@ test("right-click opens the tool menu at the pointer", async ({ page }) => {
 test("dragging one selected note moves the whole selection", async ({ page }) => {
   await open(page);
   await page.getByRole("tab", { name: "Entrada por texto", exact: true }).click();
-  await page.getByTestId("text-input").fill("voz melody\ncompas 1\nC4 negra; E4 negra; G4 negra; C5 negra");
+  await page.getByTestId("text-input").fill("voz melody\ncompas 1\nC4 cuarto; E4 cuarto; G4 cuarto; C5 cuarto");
   await page.getByTestId("text-apply").click();
   // Key editor: select three notes, drag one up a whole tone and a quarter to the right.
   await page.getByRole("button", { name: "Teclas", exact: true }).click();
@@ -220,10 +220,10 @@ test("dragging one selected note moves the whole selection", async ({ page }) =>
   const box = (await target.boundingBox())!;
   await page.mouse.move(box.x + 20, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + 20 + 48, box.y + box.height / 2 - 52, { steps: 8 }); // 48 px = negra, 26 px = semitono
+  await page.mouse.move(box.x + 20 + 48, box.y + box.height / 2 - 52, { steps: 8 }); // 48 px = cuarto, 26 px = semitono
   await page.mouse.up();
   const events = (await api(page)).voices.find(v => v.id === "melody")!.events.map(e => `${e.start}:${e.pitches.join("+")}`);
-  // C4 E4 G4 suben un tono y se corren una negra; G4→A4 cae sobre C5 (que no estaba seleccionada) y la reemplaza.
+  // C4 E4 G4 suben un tono y se corren un cuarto; G4→A4 cae sobre C5 (que no estaba seleccionada) y la reemplaza.
   expect(events).toEqual(["960:D4", "1920:F#4", "2880:A4"]);
   await expect(page.locator("[data-roll-note][aria-pressed=true]")).toHaveCount(3);
   // Score: drag one selected note down; the others follow by the same staff steps (key of C: naturals).
@@ -245,7 +245,7 @@ test("dragging one selected note moves the whole selection", async ({ page }) =>
 test("notes move in time on the staff and every edit follows the snap", async ({ page }) => {
   await open(page);
   await page.getByRole("tab", { name: "Entrada por texto", exact: true }).click();
-  await page.getByTestId("text-input").fill("voz melody\ncompas 1\nC4 negra; E4 negra");
+  await page.getByTestId("text-input").fill("voz melody\ncompas 1\nC4 cuarto; E4 cuarto");
   await page.getByTestId("text-apply").click();
   await page.getByTestId("snap").selectOption("960");
   await expect(page.locator("[data-note-id] .vf-notehead").first()).toBeVisible();

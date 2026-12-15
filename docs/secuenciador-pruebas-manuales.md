@@ -39,7 +39,7 @@ V4.0: `/es/sequencer/v4` y `/en/sequencer/v4`. V3 conserva `/es/sequencer` y `/e
 - [ ] **Edición de Propiedades de Nota / Silencio:**
   - [ ] Seleccionar un evento en el inspector o en la cuadrícula.
   - [ ] Modificar tono/alturas (ej. cambiar `C4` a `D4` o añadir acordes `[C4 E4 G4]`).
-  - [ ] Modificar duración (redonda, blanca, negra, corchea, semicorchea, fusa).
+  - [ ] Modificar duración (entera, mitad, cuarto, octavo, dieciseisavo, treintaidosavo).
   - [ ] Alternar modificadores: **Puntillo (dotted)** y **Tresillo (triplet)**.
   - [ ] Alternar ligadura (**tie**).
   - [ ] Convertir evento en silencio (`pitches: []`) y confirmar que se represente como silencio.

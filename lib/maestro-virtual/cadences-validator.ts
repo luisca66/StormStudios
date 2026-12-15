@@ -116,7 +116,7 @@ export function validateLesson9Cadences(data: VoiceData): SatbFeedback[] {
     group.forEach((c, i) => {
       const finalTonic = i === group.length - 1 && identified[i]?.degree === 1;
       if (Object.values(c.notes).some(n => n.durationTicks !== undefined && n.durationTicks !== 2 * beat && !(finalTonic && n.durationTicks === 4 * beat))) {
-        add('CADENCE_DURATION', c.position, 'Usa blancas; el I final también puede ser redonda.', 'Use half notes; the final I may also be a whole note.');
+        add('CADENCE_DURATION', c.position, 'Usa mitades; el I final también puede ser entera.', 'Use half notes; the final I may also be a whole note.');
       }
     });
     const details = (l: 'es' | 'en') => analysis.feedback.filter(f => f.rule === 'SATB_CHORD_INFO').map(f =>

@@ -10,7 +10,7 @@ Fecha: 30 de septiembre de 2026. Demo v4.0: http://localhost:3100/es/sequencer/v
 - Escritura con mouse en pentagrama y Piano Roll, borrado con clic derecho o herramienta Borrar, arrastre para cambiar altura y Ctrl/Cmd+clic para añadir acordes en pentagrama. Piano Roll permite mover en tiempo y altura y redimensionar la duración. Las operaciones se validan y se deshacen.
 - SATB en una partitura conjunta con corchete y alineación rítmica entre las cuatro voces. Vista continua horizontal con seguimiento y vista por páginas con una página visible, navegación manual y cambio automático al reproducir. Detener conserva la página alcanzada.
 - Barra de figuras musicales y botones destacados con los colores azul, violeta, verde, rosa, ámbar y cian de la workstation.
-- Paridad v3: audición al agarrar y arrastrar, sostenida hasta soltar; alteraciones inmediatas y dobles por repetición; ↑/↓ por semitono con sonido, T para ligar y Backspace para borrar; marca roja de ornamento; claves internas por voz/compás y herencia de clave/armadura/métrica hasta otro cambio explícito. Cifrados inline por negra, mostrar/ocultar y monitor del cifrado vigente en el compás actual. Cursor y seguimiento también en Piano Roll, rango inicial D2–C6, volumen durante reproducción y metrónomo según denominador/acento. Inventario: [paridad v3→v4](secuenciador-paridad-v3-v4.md).
+- Paridad v3: audición al agarrar y arrastrar, sostenida hasta soltar; alteraciones inmediatas y dobles por repetición; ↑/↓ por semitono con sonido, T para ligar y Backspace para borrar; marca roja de ornamento; claves internas por voz/compás y herencia de clave/armadura/métrica hasta otro cambio explícito. Cifrados inline por cuarto, mostrar/ocultar y monitor del cifrado vigente en el compás actual. Cursor y seguimiento también en Piano Roll, rango inicial D2–C6, volumen durante reproducción y metrónomo según denominador/acento. Inventario: [paridad v3→v4](secuenciador-paridad-v3-v4.md).
 - Línea continua con clave/armadura/métrica solo al inicio y cuando cambian, cancelación de armadura y doble barra al modular; nombres de voces/corchete solo al inicio, pentagramas unidos y plicas SATB S/T arriba y A/B abajo.
 - Cambio de compás mantiene la posición dentro de cada compás de las notas posteriores, también en voces ocultas. Rechaza notas que no caben; los silencios explícitos que dejan de caber pasan a huecos silenciosos. Rechaza anotaciones que quedan fuera del compás.
 - Cifrados y anotaciones por compás/pulso, con edición y eliminación. Se guardan en JSON, se dibujan en la partitura y viajan a las imágenes y a MusicXML. Los cifrados `cipherData` del JSON anterior se migran.
@@ -33,12 +33,12 @@ Ejemplo de entrada:
 ```text
 voz melody
 compas 1
-[C4 E4 G4] blanca; silencio negra; F#4 negra
+[C4 E4 G4] mitad; silencio cuarto; F#4 cuarto
 compas 2
-G4 corchea tresillo; A4 corchea tresillo; B4 corchea tresillo; C5 blanca puntillo
+G4 octavo tresillo; A4 octavo tresillo; B4 octavo tresillo; C5 mitad puntillo
 ```
 
-Los pulsos del inspector son unidades de negra; en 6/8 hay tres unidades, no seis. Las posiciones fraccionarias permiten subdivisiones precisas. El texto sustituye solo los compases/voces donde escribe eventos; no borra otras voces o anotaciones. Al escribir con mouse o Insertar nota, una nota que cruza una barra se divide y liga automáticamente. En entrada textual se escriben los fragmentos por compás y se activa ligadura en el primero.
+Los pulsos del inspector son unidades de cuarto; en 6/8 hay tres unidades, no seis. Las posiciones fraccionarias permiten subdivisiones precisas. El texto sustituye solo los compases/voces donde escribe eventos; no borra otras voces o anotaciones. Al escribir con mouse o Insertar nota, una nota que cruza una barra se divide y liga automáticamente. En entrada textual se escriben los fragmentos por compás y se activa ligadura en el primero.
 
 ## Verificación realizada y límites
 

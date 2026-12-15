@@ -12,7 +12,7 @@ describe("editor agent API", () => {
     expect(api.version).toBe(1);
     api.getScore().title = "Mutation";
     expect(score.title).not.toBe("Mutation");
-    expect(api.loadText("C4 negra; D4 negra").issues).toEqual([]);
+    expect(api.loadText("C4 cuarto; D4 cuarto").issues).toEqual([]);
     expect(score.voices[0].events).toHaveLength(2);
     expect(api.describe()).toContain("Compás 1 (4/4, C): 2 eventos; 1: C4 q; 2: D4 q");
     const before = structuredClone(score);

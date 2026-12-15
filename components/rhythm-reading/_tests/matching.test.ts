@@ -166,7 +166,7 @@ describe('patronToExpectedMs', () => {
   const BPM = 60; // beat = 1000 ms
   const T0 = 5000;
 
-  it('4 negras en 4/4 → 4 tiempos separados por 1000 ms', () => {
+  it('4 cuartos en 4/4 → 4 tiempos separados por 1000 ms', () => {
     const patron: PatronRitmico = {
       compas: '4/4',
       compases: [['q', 'q', 'q', 'q']],
@@ -175,10 +175,10 @@ describe('patronToExpectedMs', () => {
     expect(result).toEqual([T0, T0 + 1000, T0 + 2000, T0 + 3000]);
   });
 
-  it('blanca + negra en 3/4 → [t0, t0+2000] (inicio de cada nota)', () => {
+  it('mitad + cuarto en 3/4 → [t0, t0+2000] (inicio de cada nota)', () => {
     // La función retorna el tiempo de INICIO de cada nota.
-    // h (blanca) → inicia en T0; q (negra) → inicia en T0+2000.
-    // El final de la negra (T0+3000) no aparece en el array.
+    // h (mitad) → inicia en T0; q (cuarto) → inicia en T0+2000.
+    // El final del cuarto (T0+3000) no aparece en el array.
     const patron: PatronRitmico = {
       compas: '3/4',
       compases: [['h', 'q']],
@@ -187,7 +187,7 @@ describe('patronToExpectedMs', () => {
     expect(result).toEqual([T0, T0 + 2000]);
   });
 
-  it('corcheas a 120 bpm → separadas por 500 ms', () => {
+  it('octavos a 120 bpm → separados por 500 ms', () => {
     const patron: PatronRitmico = {
       compas: '2/4',
       compases: [['8', '8', '8', '8']],
@@ -211,7 +211,7 @@ describe('patronToExpectedMs', () => {
     expect(result).toEqual([T0, T0 + 1000, T0 + 2000]);
   });
 
-  it('semicorchea a 60 bpm dura 250 ms', () => {
+  it('dieciseisavo a 60 bpm dura 250 ms', () => {
     const patron: PatronRitmico = {
       compas: '4/4',
       compases: [['16', '16']],

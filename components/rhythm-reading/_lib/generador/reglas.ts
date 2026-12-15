@@ -70,7 +70,7 @@ export const REGLAS_V1: ReglaNivel[] = [
   },
   {
     nivel: 3,
-    nombre: 'Corcheas',             // EN: Eighth Notes
+    nombre: 'Octavos',              // EN: Eighth Notes
     compasesPermitidos: ['4/4', '3/4'],
     figurasPermitidas: ['h', 'q', '8'],
     longitudCompases: 2,

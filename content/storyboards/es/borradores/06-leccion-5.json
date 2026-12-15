@@ -36,7 +36,7 @@
           "kind": "roman"
         }
       ],
-      "text": "voz soprano\ncompas 1\nC5 blanca; B4 blanca\ncompas 2\nC5 redonda\nvoz alto\ncompas 1\nE4 blanca; D4 blanca\ncompas 2\nE4 redonda\nvoz tenor\ncompas 1\nG3 blanca; G3 blanca\ncompas 2\nG3 redonda\nvoz bass\ncompas 1\nG2 blanca; G2 blanca\ncompas 2\nC3 redonda"
+      "text": "voz soprano\ncompas 1\nC5 mitad; B4 mitad\ncompas 2\nC5 entera\nvoz alto\ncompas 1\nE4 mitad; D4 mitad\ncompas 2\nE4 entera\nvoz tenor\ncompas 1\nG3 mitad; G3 mitad\ncompas 2\nG3 entera\nvoz bass\ncompas 1\nG2 mitad; G2 mitad\ncompas 2\nC3 entera"
     },
     "paso-64": {
       "setup": {
@@ -66,7 +66,7 @@
           "kind": "roman"
         }
       ],
-      "text": "voz soprano\ncompas 1\nE4 blanca; D4 blanca\ncompas 2\nC4 redonda\nvoz alto\ncompas 1\nC4 blanca; B3 blanca\ncompas 2\nC4 redonda\nvoz tenor\ncompas 1\nG3 blanca; G3 blanca\ncompas 2\nG3 redonda\nvoz bass\ncompas 1\nC3 blanca; D3 blanca\ncompas 2\nE3 redonda"
+      "text": "voz soprano\ncompas 1\nE4 mitad; D4 mitad\ncompas 2\nC4 entera\nvoz alto\ncompas 1\nC4 mitad; B3 mitad\ncompas 2\nC4 entera\nvoz tenor\ncompas 1\nG3 mitad; G3 mitad\ncompas 2\nG3 entera\nvoz bass\ncompas 1\nC3 mitad; D3 mitad\ncompas 2\nE3 entera"
     },
     "bordadura-64": {
       "setup": {
@@ -96,7 +96,7 @@
           "kind": "roman"
         }
       ],
-      "text": "voz soprano\ncompas 1\nC5 blanca; C5 blanca\ncompas 2\nC5 redonda\nvoz alto\ncompas 1\nE4 blanca; F4 blanca\ncompas 2\nE4 redonda\nvoz tenor\ncompas 1\nG3 blanca; A3 blanca\ncompas 2\nG3 redonda\nvoz bass\ncompas 1\nC3 blanca; C3 blanca\ncompas 2\nC3 redonda"
+      "text": "voz soprano\ncompas 1\nC5 mitad; C5 mitad\ncompas 2\nC5 entera\nvoz alto\ncompas 1\nE4 mitad; F4 mitad\ncompas 2\nE4 entera\nvoz tenor\ncompas 1\nG3 mitad; A3 mitad\ncompas 2\nG3 entera\nvoz bass\ncompas 1\nC3 mitad; C3 mitad\ncompas 2\nC3 entera"
     },
     "coral-completo": {
       "setup": {
@@ -150,7 +150,7 @@
           "kind": "roman"
         }
       ],
-      "text": "voz soprano\ncompas 1\nC5 blanca; C5 blanca\ncompas 2\nC5 blanca; A4 blanca\ncompas 3\nC5 blanca; B4 blanca\ncompas 4\nC5 redonda\nvoz alto\ncompas 1\nE4 blanca; F4 blanca\ncompas 2\nC4 blanca; D4 blanca\ncompas 3\nE4 blanca; D4 blanca\ncompas 4\nC4 redonda\nvoz tenor\ncompas 1\nG3 blanca; A3 blanca\ncompas 2\nG3 blanca; F3 blanca\ncompas 3\nG3 blanca; G3 blanca\ncompas 4\nE3 redonda\nvoz bass\ncompas 1\nC3 blanca; F2 blanca\ncompas 2\nE3 blanca; D3 blanca\ncompas 3\nG2 blanca; G2 blanca\ncompas 4\nC3 redonda"
+      "text": "voz soprano\ncompas 1\nC5 mitad; C5 mitad\ncompas 2\nC5 mitad; A4 mitad\ncompas 3\nC5 mitad; B4 mitad\ncompas 4\nC5 entera\nvoz alto\ncompas 1\nE4 mitad; F4 mitad\ncompas 2\nC4 mitad; D4 mitad\ncompas 3\nE4 mitad; D4 mitad\ncompas 4\nC4 entera\nvoz tenor\ncompas 1\nG3 mitad; A3 mitad\ncompas 2\nG3 mitad; F3 mitad\ncompas 3\nG3 mitad; G3 mitad\ncompas 4\nE3 entera\nvoz bass\ncompas 1\nC3 mitad; F2 mitad\ncompas 2\nE3 mitad; D3 mitad\ncompas 3\nG2 mitad; G2 mitad\ncompas 4\nC3 entera"
     }
   },
   "stills": [

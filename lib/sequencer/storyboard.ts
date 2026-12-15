@@ -17,7 +17,7 @@ export type StillAspect = "16:9" | "9:16" | "1:1";
 export type StillTheme = "storm" | "paper";
 export type HighlightColor = "amber" | "rose" | "cyan" | "violet" | "green";
 
-/** A score written with the editor's text grammar ("voz soprano / compas 1 / C4 negra; ..."). */
+/** A score written with the editor's text grammar ("voz soprano / compas 1 / C4 cuarto; ..."). */
 export type ScoreSetup = {
   mode: "single" | "satb";
   title?: string;
