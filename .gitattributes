@@ -15,3 +15,4 @@
 public/vendor/** -text
 apps-src/**/*.svg text eol=lf
 public/apps/**/*.svg text eol=lf
+lib/maestro-virtual/__snapshots__/** text eol=lf
