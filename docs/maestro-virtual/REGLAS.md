@@ -200,7 +200,7 @@ Cada paso es un PR y no cambia lo que ve el alumno.
 
 0. **Limpieza** (hecho): retirar el código muerto (H2, H3).
 1. **Pruebas de referencia («fotografías»)** (hecho: `lib/maestro-virtual/referencia.test.ts`, 40 archivos, respuestas en `__snapshots__/referencia/`): guardar la respuesta exacta del Maestro actual para todos los MIDI de prueba de `__fixtures__` y de `H:\Website Clases\`, copiados al repositorio. A partir de aquí, cualquier cambio de respuesta hace fallar las pruebas.
-2. **Catálogo**: mover las reglas existentes a `motor/reglas/` sin cambiar su lógica; los validadores actuales las llaman desde ahí.
+2. **Catálogo** (primera parte hecha: `lib/maestro-virtual/motor/catalogo.ts` lista las 111 reglas con tema, fuente y tipo; `catalogo.test.ts` impide que una regla quede fuera o sobre): mover las reglas existentes a `motor/reglas/` sin cambiar su lógica; los validadores actuales las llaman desde ahí.
 3. **L6 con ficha** (la más simple de cuatro voces); comparar contra las fotografías.
 4. **L8, L9 y L7** con fichas.
 5. **L1–L4** con fichas; de paso se resuelven H6, H8 y H9 (estas sí cambian mensajes y requieren el visto bueno de Luis).
