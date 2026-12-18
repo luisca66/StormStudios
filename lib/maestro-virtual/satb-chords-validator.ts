@@ -19,7 +19,9 @@ import type { ParsedNote, VoiceData } from './midi-parser';
 import { buildScale } from './music-theory-core';
 import { letterIndex, parseSpelling, sameSpelling, spellingName, type Spelling } from './spelling';
 
-export type SatbVoice = 'SOPRANO' | 'ALTO' | 'TENOR' | 'BASS';
+import { FICHA_LECCION_6, type FichaAcordesSatb } from './motor/fichas';
+import { CUARTETO, CUARTETO_SEPARACIONES, CUARTETO_TESITURAS, type OpcionesCuarteto, type SatbVoice } from './motor/parametros';
+export type { SatbVoice };
 export type SatbFeedback = {
   rule: string; severity: 'error' | 'info'; position: number;
   titleEs: string; titleEn: string; detailEs: string; detailEn: string;
@@ -33,20 +35,9 @@ export const VOICE_NAMES: Record<SatbVoice, { es: string; en: string }> = {
   BASS: { es: 'bajo', en: 'bass' },
 };
 
-/** Tesituras del guion de Luis (2025), en números MIDI con Do4 = 60. */
-export const LESSON6_RANGES: Record<SatbVoice, { min: number; max: number; es: string; en: string }> = {
-  SOPRANO: { min: 60, max: 79, es: 'Do4–Sol5', en: 'C4–G5' },
-  ALTO: { min: 55, max: 74, es: 'Sol3–Re5', en: 'G3–D5' },
-  TENOR: { min: 47, max: 67, es: 'Si2–Sol4', en: 'B2–G4' },
-  BASS: { min: 41, max: 59, es: 'Fa2–Si3', en: 'F2–B3' },
-};
-
-/** Separación máxima entre voces vecinas, como número de intervalo (12 = doceava). */
-export const LESSON6_SPACING: { upper: SatbVoice; lower: SatbVoice; max: number; maxSemitones: number }[] = [
-  { upper: 'SOPRANO', lower: 'ALTO', max: 12, maxSemitones: 19 },
-  { upper: 'ALTO', lower: 'TENOR', max: 10, maxSemitones: 16 },
-  { upper: 'TENOR', lower: 'BASS', max: 15, maxSemitones: 24 },
-];
+/** Valores del cuarteto vocal: viven en motor/parametros.ts (nombres antiguos por compatibilidad). */
+export const LESSON6_RANGES = CUARTETO_TESITURAS;
+export const LESSON6_SPACING = CUARTETO_SEPARACIONES;
 
 export const MAJOR_KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb'] as const;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -156,7 +147,9 @@ export function detectKey(chords: Chord[], data: VoiceData): KeyModel {
   return best!.model;
 }
 
-export function validateLesson6SatbChords(data: VoiceData): SatbFeedback[] {
+/** Lección 6, según su ficha: construcción de los acordes y un acorde por grado. */
+export function validateLesson6SatbChords(data: VoiceData, ficha: FichaAcordesSatb = FICHA_LECCION_6): SatbFeedback[] {
+  const n = ficha.tarea.acordes;
   const out: SatbFeedback[] = [];
   const add = (severity: SatbFeedback['severity'], rule: string, position: number, es: string, en: string, detailEs = '', detailEn = '') => {
     out.push({ rule, severity, position, titleEs: es, titleEn: en, detailEs, detailEn });
@@ -167,20 +160,20 @@ export function validateLesson6SatbChords(data: VoiceData): SatbFeedback[] {
   const chords = groupChords(data);
   if (!chords.length) {
     err('SATB_NO_CHORDS', 0, 'El archivo no contiene acordes.', 'The file contains no chords.',
-      'Escribe los 7 acordes en las cuatro voces del secuenciador (soprano, contralto, tenor y bajo).',
-      'Write the 7 chords in the four voices of the sequencer (soprano, alto, tenor and bass).');
+      `Escribe los ${n} acordes en las cuatro voces del secuenciador (soprano, contralto, tenor y bajo).`,
+      `Write the ${n} chords in the four voices of the sequencer (soprano, alto, tenor and bass).`);
     return out;
   }
-  if (chords.length > 64) {
+  if (chords.length > ficha.limiteAcordes) {
     err('SATB_FILE_LIMIT', 0, 'El archivo tiene demasiados acordes.', 'The file has too many chords.',
-      `Se encontraron ${chords.length}; la tarea pide 7.`, `Found ${chords.length}; the assignment asks for 7.`);
+      `Se encontraron ${chords.length}; la tarea pide ${n}.`, `Found ${chords.length}; the assignment asks for ${n}.`);
     return out;
   }
 
   const model = detectKey(chords, data);
   add('info', 'SATB_KEY', 0, `Tonalidad reconocida: ${keyName(model, 'es')} mayor.`, `Detected key: ${keyName(model, 'en')} major.`);
 
-  const analysis = analyzeSatbChords(chords, model);
+  const analysis = analyzeSatbChords(chords, model, ficha.cuarteto);
   out.push(...analysis.feedback);
   const degreeCount = analysis.degreeCount;
 
@@ -194,14 +187,15 @@ export function validateLesson6SatbChords(data: VoiceData): SatbFeedback[] {
     else if (at.length > 1) err('SATB_DUPLICATE_DEGREE', at[1], `El grado ${name('es')} aparece ${at.length} veces.`, `Degree ${name('en')} appears ${at.length} times.`,
       `Acordes ${at.join(', ')}. La tarea pide un acorde de cada grado.`, `Chords ${at.join(', ')}. The assignment asks for one chord per degree.`);
   }
-  if (chords.length !== 7) err('SATB_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; la tarea pide 7.`, `Found ${chords.length} chords; the assignment asks for 7.`,
+  if (chords.length !== n) err('SATB_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; la tarea pide ${n}.`, `Found ${chords.length} chords; the assignment asks for ${n}.`,
     'Un acorde de cada grado de la escala mayor.', 'One chord on each degree of the major scale.');
 
-  return out.sort((a, b) => a.position - b.position);
+  const activas = new Set<string>(ficha.reglas);
+  return out.filter(f => activas.has(f.rule)).sort((a, b) => a.position - b.position);
 }
 
 /** Shared construction checks; assignment counts belong to each lesson. */
-export function analyzeSatbChords(chords: Chord[], model: KeyModel) {
+export function analyzeSatbChords(chords: Chord[], model: KeyModel, opciones: OpcionesCuarteto = CUARTETO) {
   const out: SatbFeedback[] = [];
   const add = (severity: SatbFeedback['severity'], rule: string, position: number, es: string, en: string, detailEs = '', detailEn = '') => {
     out.push({ rule, severity, position, titleEs: es, titleEn: en, detailEs, detailEn });
@@ -290,7 +284,7 @@ export function analyzeSatbChords(chords: Chord[], model: KeyModel) {
 
     // Tesituras, cruces y separaciones.
     for (const voice of SATB_VOICES) {
-      const range = LESSON6_RANGES[voice];
+      const range = opciones.tesituras[voice];
       const midi = n[voice].midi;
       if (midi < range.min || midi > range.max) {
         err('SATB_RANGE', p, `${label}: ${VOICE_NAMES[voice].es} fuera de tesitura.`, `${labelEn}: ${VOICE_NAMES[voice].en} out of range.`,
@@ -298,7 +292,7 @@ export function analyzeSatbChords(chords: Chord[], model: KeyModel) {
           `${noteLabel(n[voice], 'en')} is ${midi < range.min ? 'below' : 'above'} the ${VOICE_NAMES[voice].en} range (${range.en}).`);
       }
     }
-    for (const { upper, lower, max, maxSemitones } of LESSON6_SPACING) {
+    for (const { upper, lower, max, maxSemitones } of opciones.separaciones) {
       const hi = n[upper], lo = n[lower];
       const pair = `${VOICE_NAMES[upper].es} y ${VOICE_NAMES[lower].es}`, pairEn = `${VOICE_NAMES[upper].en} and ${VOICE_NAMES[lower].en}`;
       if (hi.midi < lo.midi) {
