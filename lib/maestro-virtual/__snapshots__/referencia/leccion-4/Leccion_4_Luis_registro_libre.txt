@@ -1,0 +1,23 @@
+passed: false
+errorCount: 6
+es: Hay 6 cosas por corregir.
+en: There are 6 things to correct.
+
+ERROR TRIAD_WRONG_NOTE @226
+  es: E · Menor melódica ascendente, grado VI° (compás 58, tiempo 2): nota incorrecta. | Escribiste Do–Mi–Sol; corresponde Do sostenido–Mi–Sol, en estado fundamental y posición cerrada.
+  en: E · Ascending melodic minor, degree VI° (measure 58, beat 2): wrong note. | You wrote C–E–G; expected C#–E–G, in close root position.
+ERROR TRIAD_WRONG_NOTE @273
+  es: F · Menor melódica ascendente, grado VI° (compás 70, tiempo 2): nota incorrecta. | Escribiste Re bemol–Fa–La bemol; corresponde Re–Fa–La bemol, en estado fundamental y posición cerrada.
+  en: F · Ascending melodic minor, degree VI° (measure 70, beat 2): wrong note. | You wrote D flat–F–A flat; expected D–F–Ab, in close root position.
+ERROR TRIAD_WRONG_NOTE @457
+  es: A · Menor melódica ascendente, grado IIm (compás 117, tiempo 2): 2 notas incorrectas. | Escribiste Si–Re sostenido–Fa; corresponde Si–Re–Fa sostenido, en estado fundamental y posición cerrada.
+  en: A · Ascending melodic minor, degree IIm (measure 117, beat 2): 2 wrong notes. | You wrote B–D sharp–F; expected B–D–F#, in close root position.
+ERROR TRIAD_WRONG_NOTE @459
+  es: A · Menor melódica ascendente, grado IV (compás 117, tiempo 4): 2 notas incorrectas. | Escribiste Re sostenido–Fa–La; corresponde Re–Fa sostenido–La, en estado fundamental y posición cerrada.
+  en: A · Ascending melodic minor, degree IV (measure 117, beat 4): 2 wrong notes. | You wrote D sharp–F–A; expected D–F#–A, in close root position.
+ERROR TRIAD_WRONG_NOTE @508
+  es: B♭ · Menor melódica ascendente, grado VI° (compás 130, tiempo 2): nota incorrecta. | Escribiste Sol bemol–Si bemol–Re bemol; corresponde Sol–Si bemol–Re bemol, en estado fundamental y posición cerrada.
+  en: B♭ · Ascending melodic minor, degree VI° (measure 130, beat 2): wrong note. | You wrote G flat–B flat–D flat; expected G–Bb–Db, in close root position.
+ERROR TRIAD_WRONG_NOTE @555
+  es: B · Menor melódica ascendente, grado VI° (compás 142, tiempo 2): nota incorrecta. | Escribiste Sol–Si–Re; corresponde Sol sostenido–Si–Re, en estado fundamental y posición cerrada.
+  en: B · Ascending melodic minor, degree VI° (measure 142, beat 2): wrong note. | You wrote G–B–D; expected G#–B–D, in close root position.

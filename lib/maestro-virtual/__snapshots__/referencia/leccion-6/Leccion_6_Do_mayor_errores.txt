@@ -1,0 +1,50 @@
+passed: false
+errorCount: 8
+es: Hay 8 cosas por corregir.
+en: There are 8 things to correct.
+
+ERROR SATB_MISSING_DEGREE @0
+  es: Falta el grado III (Mi menor). | Notas del acorde: Mi–Sol–Si.
+  en: Missing degree III (E minor). | Chord notes: E–G–B.
+ERROR SATB_CHORD_COUNT @0
+  es: Se encontraron 6 acordes; la tarea pide 7. | Un acorde de cada grado de la escala mayor.
+  en: Found 6 chords; the assignment asks for 7. | One chord on each degree of the major scale.
+ERROR SATB_MISSING_THIRD @1
+  es: Acorde 1 (I, Do mayor): falta la tercera. | Sin Mi no se sabe si el acorde es mayor o menor. Nunca se suprime la tercera.
+  en: Chord 1 (I, C major): missing third. | Without E the chord's quality is unknown. The third is never omitted.
+ERROR SATB_RANGE @3
+  es: Acorde 3 (IV, Fa mayor): soprano fuera de tesitura. | La5 está por encima de la tesitura de soprano (Do4–Sol5).
+  en: Chord 3 (IV, F major): soprano out of range. | A5 is above the soprano range (C4–G5).
+ERROR SATB_LEADING_TONE_DOUBLED @4
+  es: Acorde 4 (V, Sol mayor): sensible duplicada. | Si es la sensible de Do mayor (la tercera de este acorde) y aparece en soprano y bajo. La sensible no se duplica.
+  en: Chord 4 (V, G major): doubled leading tone. | B is the leading tone of C major (this chord's third) and appears in the soprano and bass. The leading tone is never doubled.
+ERROR SATB_SPACING @5
+  es: Acorde 5 (VI, La menor): demasiada separación entre contralto y tenor. | Hay una 11a (Mi3–La4); el máximo es una 10a.
+  en: Chord 5 (VI, A minor): too much space between alto and tenor. | There is a 11th (E3–A4); the maximum is a 10th.
+ERROR SATB_INCOMPLETE_DIMINISHED @6
+  es: Acorde 6 (VII, Si disminuido): falta la quinta. | Los acordes disminuidos y aumentados siempre se presentan completos; falta Fa.
+  en: Chord 6 (VII, B diminished): missing fifth. | Diminished and augmented chords are always complete; F is missing.
+ERROR SATB_LEADING_TONE_DOUBLED @6
+  es: Acorde 6 (VII, Si disminuido): sensible duplicada. | Si es la sensible de Do mayor (la fundamental de este acorde) y aparece en contralto y tenor. La sensible no se duplica.
+  en: Chord 6 (VII, B diminished): doubled leading tone. | B is the leading tone of C major (this chord's root) and appears in the alto and tenor. The leading tone is never doubled.
+INFO SATB_KEY @0
+  es: Tonalidad reconocida: Do mayor. | 
+  en: Detected key: C major. | 
+INFO SATB_CHORD_INFO @1
+  es: Acorde 1 (I, Do mayor) | Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: fundamental duplicada, sin tercera, quinta duplicada.
+  en: Chord 1 (I, C major) | State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root, no third, doubled fifth.
+INFO SATB_CHORD_INFO @2
+  es: Acorde 2 (II, Re menor) | Estado: primera inversión (6/3). Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 2 (II, D minor) | State: first inversion (6/3). Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @3
+  es: Acorde 3 (IV, Fa mayor) | Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 3 (IV, F major) | State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @4
+  es: Acorde 4 (V, Sol mayor) | Estado: primera inversión (6/3). Posición melódica: de 3a. Disposición: cerrada. Notas: tercera duplicada.
+  en: Chord 4 (V, G major) | State: first inversion (6/3). Melodic position: of the third. Spacing: close. Notes: doubled third.
+INFO SATB_CHORD_INFO @5
+  es: Acorde 5 (VI, La menor) | Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 5 (VI, A minor) | State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @6
+  es: Acorde 6 (VII, Si disminuido) | Estado: primera inversión (6/3). Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada, tercera duplicada, sin quinta.
+  en: Chord 6 (VII, B diminished) | State: first inversion (6/3). Melodic position: of the third. Spacing: close. Notes: doubled root, doubled third, no fifth.

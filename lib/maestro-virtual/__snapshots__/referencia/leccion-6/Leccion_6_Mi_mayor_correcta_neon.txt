@@ -1,0 +1,29 @@
+passed: true
+errorCount: 0
+es: ¡Excelente! Tu ejercicio está correcto.
+en: Excellent! Your exercise is correct.
+
+INFO SATB_KEY @0
+  es: Tonalidad reconocida: Mi mayor. | 
+  en: Detected key: E major. | 
+INFO SATB_CHORD_INFO @1
+  es: Acorde 1 (IV, La mayor) | Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 1 (IV, A major) | State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @2
+  es: Acorde 2 (VII, Re sostenido disminuido) | Estado: primera inversión (6/3). Posición melódica: de 3a. Disposición: cerrada. Notas: tercera duplicada.
+  en: Chord 2 (VII, D sharp diminished) | State: first inversion (6/3). Melodic position: of the third. Spacing: close. Notes: doubled third.
+INFO SATB_CHORD_INFO @3
+  es: Acorde 3 (II, Fa sostenido menor) | Estado: segunda inversión (6/4). Posición melódica: de 5a. Disposición: abierta. Notas: quinta duplicada.
+  en: Chord 3 (II, F sharp minor) | State: second inversion (6/4). Melodic position: of the fifth. Spacing: open. Notes: doubled fifth.
+INFO SATB_CHORD_INFO @4
+  es: Acorde 4 (V, Si mayor) | Estado: fundamental. Posición melódica: de 5a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Chord 4 (V, B major) | State: root position. Melodic position: of the fifth. Spacing: close. Notes: doubled root.
+INFO SATB_CHORD_INFO @5
+  es: Acorde 5 (I, Mi mayor) | Estado: primera inversión (6/3). Posición melódica: de 3a. Disposición: abierta. Notas: tercera duplicada.
+  en: Chord 5 (I, E major) | State: first inversion (6/3). Melodic position: of the third. Spacing: open. Notes: doubled third.
+INFO SATB_CHORD_INFO @6
+  es: Acorde 6 (VI, Do sostenido menor) | Estado: segunda inversión (6/4). Posición melódica: de 8a. Disposición: cerrada. Notas: quinta duplicada.
+  en: Chord 6 (VI, C sharp minor) | State: second inversion (6/4). Melodic position: of the octave. Spacing: close. Notes: doubled fifth.
+INFO SATB_CHORD_INFO @7
+  es: Acorde 7 (III, Sol sostenido menor) | Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Chord 7 (III, G sharp minor) | State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root.

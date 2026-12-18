@@ -1,0 +1,8 @@
+passed: false
+errorCount: 1
+es: Hay 1 cosa por corregir.
+en: There is 1 thing to correct.
+
+ERROR TRIAD_WRONG_NOTE @15
+  es: C · Mayor armónica, grado VII° (compás 2, tiempo 7): 3 notas incorrectas. | Escribiste Sol–La sostenido–Do sostenido; corresponde Si–Re–Fa, en estado fundamental y posición cerrada.
+  en: C · Harmonic major, degree VII° (measure 2, beat 7): 3 wrong notes. | You wrote G–A sharp–C sharp; expected B–D–F, in close root position.

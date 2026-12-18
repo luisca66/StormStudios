@@ -1,0 +1,29 @@
+passed: true
+errorCount: 0
+es: ¡Excelente! Tu ejercicio está correcto.
+en: Excellent! Your exercise is correct.
+
+INFO SATB_KEY @0
+  es: Tonalidad reconocida: Re mayor. | 
+  en: Detected key: D major. | 
+INFO SATB_CHORD_INFO @1
+  es: Acorde 1 (V, La mayor) | Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Chord 1 (V, A major) | State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root.
+INFO SATB_CHORD_INFO @2
+  es: Acorde 2 (I, Re mayor) | Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 2 (I, D major) | State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @3
+  es: Acorde 3 (VII, Do sostenido disminuido) | Estado: primera inversión (6/3). Posición melódica: de 3a. Disposición: cerrada. Notas: tercera duplicada.
+  en: Chord 3 (VII, C sharp diminished) | State: first inversion (6/3). Melodic position: of the third. Spacing: close. Notes: doubled third.
+INFO SATB_CHORD_INFO @4
+  es: Acorde 4 (III, Fa sostenido menor) | Estado: fundamental. Posición melódica: de 8a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Chord 4 (III, F sharp minor) | State: root position. Melodic position: of the octave. Spacing: close. Notes: doubled root.
+INFO SATB_CHORD_INFO @5
+  es: Acorde 5 (VI, Si menor) | Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada, tercera duplicada, sin quinta.
+  en: Chord 5 (VI, B minor) | State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root, doubled third, no fifth.
+INFO SATB_CHORD_INFO @6
+  es: Acorde 6 (II, Mi menor) | Estado: primera inversión (6/3). Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 6 (II, E minor) | State: first inversion (6/3). Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @7
+  es: Acorde 7 (IV, Sol mayor) | Estado: segunda inversión (6/4). Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 7 (IV, G major) | State: second inversion (6/4). Melodic position: of the octave. Spacing: open. Notes: doubled root.

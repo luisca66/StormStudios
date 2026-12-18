@@ -1,0 +1,47 @@
+passed: false
+errorCount: 6
+es: Hay 6 cosas por corregir.
+en: There are 6 things to correct.
+
+ERROR SATB_LEADING_TONE_DOUBLED @2
+  es: Acorde 2 (V, La bemol mayor): sensible duplicada. | Do es la sensible de Re bemol mayor (la tercera de este acorde) y aparece en soprano y tenor. La sensible no se duplica.
+  en: Chord 2 (V, A flat major): doubled leading tone. | C is the leading tone of D flat major (this chord's third) and appears in the soprano and tenor. The leading tone is never doubled.
+ERROR SATB_MISSING_THIRD @3
+  es: Acorde 3 (I, Re bemol mayor): falta la tercera. | Sin Fa no se sabe si el acorde es mayor o menor. Nunca se suprime la tercera.
+  en: Chord 3 (I, D flat major): missing third. | Without F the chord's quality is unknown. The third is never omitted.
+ERROR SATB_RANGE @4
+  es: Acorde 4 (IV, Sol bemol mayor): bajo fuera de tesitura. | Re bemol2 está por debajo de la tesitura de bajo (Fa2–Si3).
+  en: Chord 4 (IV, G flat major): bass out of range. | D flat2 is below the bass range (F2–B3).
+ERROR SATB_SPACING @5
+  es: Acorde 5 (II, Mi bemol menor): demasiada separación entre contralto y tenor. | Hay una 12a (Mi bemol3–Si bemol4); el máximo es una 10a.
+  en: Chord 5 (II, E flat minor): too much space between alto and tenor. | There is a 12th (E flat3–B flat4); the maximum is a 10th.
+ERROR SATB_INCOMPLETE_DIMINISHED @6
+  es: Acorde 6 (VII, Do disminuido): falta la quinta. | Los acordes disminuidos y aumentados siempre se presentan completos; falta Sol bemol.
+  en: Chord 6 (VII, C diminished): missing fifth. | Diminished and augmented chords are always complete; G flat is missing.
+ERROR SATB_VOICE_CROSSING @7
+  es: Acorde 7 (VI, Si bemol menor): cruce de voces entre contralto y tenor. | Tenor (Re bemol4) queda arriba de contralto (Si bemol3).
+  en: Chord 7 (VI, B flat minor): voice crossing between alto and tenor. | The tenor (D flat4) is above the alto (B flat3).
+INFO SATB_KEY @0
+  es: Tonalidad reconocida: Re bemol mayor. | 
+  en: Detected key: D flat major. | 
+INFO SATB_CHORD_INFO @1
+  es: Acorde 1 (III, Fa menor) | Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Chord 1 (III, F minor) | State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root.
+INFO SATB_CHORD_INFO @2
+  es: Acorde 2 (V, La bemol mayor) | Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: tercera duplicada.
+  en: Chord 2 (V, A flat major) | State: root position. Melodic position: of the third. Spacing: open. Notes: doubled third.
+INFO SATB_CHORD_INFO @3
+  es: Acorde 3 (I, Re bemol mayor) | Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental triplicada, sin tercera.
+  en: Chord 3 (I, D flat major) | State: root position. Melodic position: of the octave. Spacing: open. Notes: tripled root, no third.
+INFO SATB_CHORD_INFO @4
+  es: Acorde 4 (IV, Sol bemol mayor) | Estado: segunda inversión (6/4). Posición melódica: de 5a. Disposición: abierta. Notas: quinta duplicada.
+  en: Chord 4 (IV, G flat major) | State: second inversion (6/4). Melodic position: of the fifth. Spacing: open. Notes: doubled fifth.
+INFO SATB_CHORD_INFO @5
+  es: Acorde 5 (II, Mi bemol menor) | Estado: primera inversión (6/3). Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 5 (II, E flat minor) | State: first inversion (6/3). Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @6
+  es: Acorde 6 (VII, Do disminuido) | Estado: primera inversión (6/3). Posición melódica: de 3a. Disposición: abierta. Notas: tercera triplicada, sin quinta.
+  en: Chord 6 (VII, C diminished) | State: first inversion (6/3). Melodic position: of the third. Spacing: open. Notes: tripled third, no fifth.
+INFO SATB_CHORD_INFO @7
+  es: Acorde 7 (VI, Si bemol menor) | Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 7 (VI, B flat minor) | State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root.

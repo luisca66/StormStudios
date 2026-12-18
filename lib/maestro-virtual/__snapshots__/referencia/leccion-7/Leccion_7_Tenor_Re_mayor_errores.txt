@@ -1,0 +1,20 @@
+passed: false
+errorCount: 3
+es: Hay 3 cosas por corregir.
+en: There are 3 things to correct.
+
+ERROR MELODIC_LEADING_TONE_OCTAVE @3
+  es: Notas 2–3: salto de 8a con la sensible. | Do♯4 → Do♯3. Do sostenido es la sensible; no se practica el salto de 8a con ella.
+  en: Notes 2–3: octave leap on the leading tone. | C♯4 → C♯3. C sharp is the leading tone; it does not leap an octave.
+ERROR MELODY_ENHARMONIC @6
+  es: Nota 6: grafía incorrecta. | Escribiste Re bemol; en Re mayor corresponde Do sostenido.
+  en: Note 6: wrong spelling. | You wrote D flat; in D major it is C sharp.
+ERROR MELODIC_DIMINISHED_UNRESOLVED @6
+  es: Notas 5–6: 5a disminuida sin compensar. | Sol3 → Do♯3. Después de una 5a disminuida la voz debe cambiar de dirección y subir en la nota siguiente.
+  en: Notes 5–6: diminished 5th not compensated. | G3 → C♯3. After a diminished 5th the voice must change direction and move up on the next note.
+INFO MELODY_KEY @0
+  es: Voz: tenor. Tonalidad reconocida: Re mayor. | 
+  en: Voice: tenor. Detected key: D major. | 
+INFO MELODY_SUMMARY @9
+  es: Intervalos de la melodía | 2a menor ↓ (grado conjunto) · 8a justa ↓ (salto largo) · 3a menor ↑ (camino corto) · 3a menor ↑ (camino corto) · 5a disminuida ↓ (intervalo disminuido) · 2a mayor ↓ (grado conjunto) · 3a menor ↑ (camino corto)
+  en: Melody intervals | minor 2nd ↓ (step) · perfect octave ↓ (long leap) · minor 3rd ↑ (short path) · minor 3rd ↑ (short path) · diminished 5th ↓ (diminished interval) · major 2nd ↓ (step) · minor 3rd ↑ (short path)

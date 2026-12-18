@@ -1,0 +1,11 @@
+passed: true
+errorCount: 0
+es: ¡Excelente! Tu ejercicio está correcto.
+en: Excellent! Your exercise is correct.
+
+INFO MELODY_KEY @0
+  es: Voz: contralto. Tonalidad reconocida: Sol mayor. | 
+  en: Voice: alto. Detected key: G major. | 
+INFO MELODY_SUMMARY @9
+  es: Intervalos de la melodía | 4a justa ↓ (salto corto) · 2a mayor ↑ (grado conjunto) · 3a mayor ↓ (camino corto) · 3a menor ↓ (camino corto) · 2a mayor ↑ (grado conjunto) · 5a justa ↑ (salto largo) · 2a menor ↑ (grado conjunto)
+  en: Melody intervals | perfect 4th ↓ (short leap) · major 2nd ↑ (step) · major 3rd ↓ (short path) · minor 3rd ↓ (short path) · major 2nd ↑ (step) · perfect 5th ↑ (long leap) · minor 2nd ↑ (step)
