@@ -1,0 +1,20 @@
+passed: true
+errorCount: 0
+es: ¡Excelente! Tu ejercicio está correcto.
+en: Excellent! Your exercise is correct.
+
+INFO CADENCE_KEYS @0
+  es: Tonalidades usadas: La mayor, Fa mayor, Mi mayor, La bemol mayor. | 
+  en: Keys used: A major, F major, E major, A flat major. | 
+INFO CADENCE_INFO @1
+  es: Cadencia 1 (compases 1–2): La mayor, completa VI–V–I. | 1: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: tercera duplicada. 2: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada. 3: Estado: fundamental. Posición melódica: de 8a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Cadence 1 (measures 1–2): A major, complete VI–V–I. | 1: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled third. 2: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root. 3: State: root position. Melodic position: of the octave. Spacing: close. Notes: doubled root.
+INFO CADENCE_INFO @4
+  es: Cadencia 2 (compases 3–3): Fa mayor, auténtica V–I. | 4: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada. 5: Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Cadence 2 (measures 3–3): F major, authentic V–I. | 4: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root. 5: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO CADENCE_INFO @6
+  es: Cadencia 3 (compases 4–5): Mi mayor, ampliada IV6/3–I6/4–V–I. | 6: Estado: primera inversión (6/3). Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada. 7: Estado: segunda inversión (6/4). Posición melódica: de 3a. Disposición: cerrada. Notas: quinta duplicada. 8: Estado: fundamental. Posición melódica: de 5a. Disposición: cerrada. Notas: fundamental duplicada. 9: Estado: fundamental. Posición melódica: de 8a. Disposición: cerrada. Notas: fundamental duplicada. En el I6/4 es habitual duplicar el bajo; las otras duplicaciones permitidas también son válidas.
+  en: Cadence 3 (measures 4–5): E major, extended IV6/3–I6/4–V–I. | 6: State: first inversion (6/3). Melodic position: of the octave. Spacing: open. Notes: doubled root. 7: State: second inversion (6/4). Melodic position: of the third. Spacing: close. Notes: doubled fifth. 8: State: root position. Melodic position: of the fifth. Spacing: close. Notes: doubled root. 9: State: root position. Melodic position: of the octave. Spacing: close. Notes: doubled root.Doubling the bass is usual in I6/4; other permitted doublings are also valid.
+INFO CADENCE_INFO @10
+  es: Cadencia 4 (compases 6–6): La bemol mayor, plagal IV–I. | 10: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada. 11: Estado: fundamental. Posición melódica: de 5a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Cadence 4 (measures 6–6): A flat major, plagal IV–I. | 10: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root. 11: State: root position. Melodic position: of the fifth. Spacing: close. Notes: doubled root.

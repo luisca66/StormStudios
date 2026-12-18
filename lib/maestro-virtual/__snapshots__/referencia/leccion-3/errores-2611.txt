@@ -1,0 +1,11 @@
+passed: false
+errorCount: 2
+es: Hay 2 cosas por corregir.
+en: There are 2 things to correct.
+
+ERROR MINOR_WRONG_NOTE @15
+  es: Lab menor armónica: nota incorrecta en grado VII | Grado VII: pitch class esperado 7, tocado 6. Revisa la armónica de Lab menor.
+  en: Ab minor harmonic: wrong note on degree VII | Degree VII: expected pitch class 7, got 6. Check the harmonic scale of Ab minor.
+ERROR MINOR_WRONG_NOTE @15
+  es: Lab menor melódica↑: nota incorrecta en grado VII | Grado VII: pitch class esperado 7, tocado 6. Revisa la melódica↑ de Lab menor.
+  en: Ab minor melodic↑: wrong note on degree VII | Degree VII: expected pitch class 7, got 6. Check the melodic↑ scale of Ab minor.

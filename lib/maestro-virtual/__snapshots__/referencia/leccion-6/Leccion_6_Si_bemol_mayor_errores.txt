@@ -1,0 +1,50 @@
+passed: false
+errorCount: 7
+es: Hay 7 cosas por corregir.
+en: There are 7 things to correct.
+
+ERROR SATB_LEADING_TONE_DOUBLED @2
+  es: Acorde 2 (V, Fa mayor): sensible duplicada. | La es la sensible de Si bemol mayor (la tercera de este acorde) y aparece en soprano y contralto. La sensible no se duplica.
+  en: Chord 2 (V, F major): doubled leading tone. | A is the leading tone of B flat major (this chord's third) and appears in the soprano and alto. The leading tone is never doubled.
+ERROR SATB_MISSING_THIRD @3
+  es: Acorde 3 (II, Do menor): falta la tercera. | Sin Mi bemol no se sabe si el acorde es mayor o menor. Nunca se suprime la tercera.
+  en: Chord 3 (II, C minor): missing third. | Without E flat the chord's quality is unknown. The third is never omitted.
+ERROR SATB_RANGE @4
+  es: Acorde 4 (IV, Mi bemol mayor): soprano fuera de tesitura. | Si bemol5 está por encima de la tesitura de soprano (Do4–Sol5).
+  en: Chord 4 (IV, E flat major): soprano out of range. | B flat5 is above the soprano range (C4–G5).
+ERROR SATB_SPACING @5
+  es: Acorde 5 (VI, Sol menor): demasiada separación entre contralto y tenor. | Hay una 13a (Re3–Si bemol4); el máximo es una 10a.
+  en: Chord 5 (VI, G minor): too much space between alto and tenor. | There is a 13th (D3–B flat4); the maximum is a 10th.
+ERROR SATB_INCOMPLETE_DIMINISHED @6
+  es: Acorde 6 (VII, La disminuido): falta la quinta. | Los acordes disminuidos y aumentados siempre se presentan completos; falta Mi bemol.
+  en: Chord 6 (VII, A diminished): missing fifth. | Diminished and augmented chords are always complete; E flat is missing.
+ERROR SATB_ENHARMONIC @7
+  es: Acorde 7 (III, Re menor): grafía incorrecta en tenor. | Escribiste Mi sostenido; en Si bemol mayor corresponde Fa.
+  en: Chord 7 (III, D minor): wrong spelling in the tenor. | You wrote E sharp; in B flat major it is F.
+ERROR SATB_VOICE_CROSSING @7
+  es: Acorde 7 (III, Re menor): cruce de voces entre contralto y tenor. | Tenor (Mi sostenido4) queda arriba de contralto (Re4).
+  en: Chord 7 (III, D minor): voice crossing between alto and tenor. | The tenor (E sharp4) is above the alto (D4).
+INFO SATB_KEY @0
+  es: Tonalidad reconocida: Si bemol mayor. | 
+  en: Detected key: B flat major. | 
+INFO SATB_CHORD_INFO @1
+  es: Acorde 1 (I, Si bemol mayor) | Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 1 (I, B flat major) | State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @2
+  es: Acorde 2 (V, Fa mayor) | Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: tercera duplicada.
+  en: Chord 2 (V, F major) | State: root position. Melodic position: of the third. Spacing: open. Notes: doubled third.
+INFO SATB_CHORD_INFO @3
+  es: Acorde 3 (II, Do menor) | Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: fundamental duplicada, sin tercera, quinta duplicada.
+  en: Chord 3 (II, C minor) | State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root, no third, doubled fifth.
+INFO SATB_CHORD_INFO @4
+  es: Acorde 4 (IV, Mi bemol mayor) | Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: quinta duplicada.
+  en: Chord 4 (IV, E flat major) | State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled fifth.
+INFO SATB_CHORD_INFO @5
+  es: Acorde 5 (VI, Sol menor) | Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: quinta duplicada.
+  en: Chord 5 (VI, G minor) | State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled fifth.
+INFO SATB_CHORD_INFO @6
+  es: Acorde 6 (VII, La disminuido) | Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: tercera triplicada, sin quinta.
+  en: Chord 6 (VII, A diminished) | State: root position. Melodic position: of the third. Spacing: open. Notes: tripled third, no fifth.
+INFO SATB_CHORD_INFO @7
+  es: Acorde 7 (III, Re menor) | Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 7 (III, D minor) | State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root.

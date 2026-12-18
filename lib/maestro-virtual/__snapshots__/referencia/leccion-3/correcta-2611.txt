@@ -1,0 +1,5 @@
+passed: true
+errorCount: 0
+es: ¡Excelente! Tu ejercicio está correcto.
+en: Excellent! Your exercise is correct.
+

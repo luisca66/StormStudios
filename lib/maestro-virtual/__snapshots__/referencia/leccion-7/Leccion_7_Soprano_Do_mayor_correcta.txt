@@ -1,0 +1,11 @@
+passed: true
+errorCount: 0
+es: ¡Excelente! Tu ejercicio está correcto.
+en: Excellent! Your exercise is correct.
+
+INFO MELODY_KEY @0
+  es: Voz: soprano. Tonalidad reconocida: Do mayor. | 
+  en: Voice: soprano. Detected key: C major. | 
+INFO MELODY_SUMMARY @9
+  es: Intervalos de la melodía | 2a menor ↓ (grado conjunto) · 2a mayor ↓ (grado conjunto) · 2a mayor ↓ (grado conjunto) · 3a menor ↓ (camino corto) · 2a menor ↑ (grado conjunto) · 3a menor ↓ (camino corto) · 2a mayor ↓ (grado conjunto)
+  en: Melody intervals | minor 2nd ↓ (step) · major 2nd ↓ (step) · major 2nd ↓ (step) · minor 3rd ↓ (short path) · minor 2nd ↑ (step) · minor 3rd ↓ (short path) · major 2nd ↓ (step)

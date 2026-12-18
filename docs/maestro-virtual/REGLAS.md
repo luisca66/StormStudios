@@ -199,7 +199,7 @@ Ejemplo de ficha (L6):
 Cada paso es un PR y no cambia lo que ve el alumno.
 
 0. **Limpieza** (hecho): retirar el código muerto (H2, H3).
-1. **Pruebas de referencia («fotografías»)**: guardar la respuesta exacta del Maestro actual para todos los MIDI de prueba de `__fixtures__` y de `H:\Website Clases\`, copiados al repositorio. A partir de aquí, cualquier cambio de respuesta hace fallar las pruebas.
+1. **Pruebas de referencia («fotografías»)** (hecho: `lib/maestro-virtual/referencia.test.ts`, 40 archivos, respuestas en `__snapshots__/referencia/`): guardar la respuesta exacta del Maestro actual para todos los MIDI de prueba de `__fixtures__` y de `H:\Website Clases\`, copiados al repositorio. A partir de aquí, cualquier cambio de respuesta hace fallar las pruebas.
 2. **Catálogo**: mover las reglas existentes a `motor/reglas/` sin cambiar su lógica; los validadores actuales las llaman desde ahí.
 3. **L6 con ficha** (la más simple de cuatro voces); comparar contra las fotografías.
 4. **L8, L9 y L7** con fichas.
@@ -207,6 +207,8 @@ Cada paso es un PR y no cambia lo que ve el alumno.
 6. **El servidor lee la ficha** y se borran los validadores por lección.
 
 ## 7. Pruebas de referencia
+
+- **Fotografías:** `lib/maestro-virtual/referencia.test.ts` guarda la respuesta exacta del Maestro (resumen, errores y descripciones en ES/EN) para 40 MIDI de prueba (lecciones 1–4 y 6–9; los de `H:` están copiados en `__fixtures__/referencia/`). Un cambio aprobado se registra con `npx vitest run -u` y se revisa en el diff.
 
 - Pruebas automáticas: `lib/maestro-virtual/*.test.ts` (13 archivos) y `app/api/maestro-virtual/check/route.test.ts`.
 - MIDI de prueba en el repositorio: `lib/maestro-virtual/__fixtures__/`.

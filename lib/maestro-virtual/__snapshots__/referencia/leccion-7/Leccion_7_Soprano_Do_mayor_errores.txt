@@ -1,0 +1,26 @@
+passed: false
+errorCount: 5
+es: Hay 5 cosas por corregir.
+en: There are 5 things to correct.
+
+ERROR MELODIC_FORBIDDEN_INTERVAL @3
+  es: Notas 2–3: intervalo no permitido (4a aumentada). | Fa4 → Si4. Los intervalos permitidos son 2a m, 2a M, 3a m, 3a M, 4a J, 5a J, 6a m, 6a M y 8a J; sin aumentados, sin 7as ni intervalos mayores que la 8a.
+  en: Notes 2–3: interval not allowed (augmented 4th). | F4 → B4. The allowed intervals are m2, M2, m3, M3, P4, P5, m6, M6 and P8: no augmented intervals, no 7ths and nothing larger than an octave.
+ERROR MELODIC_REPEATED_NOTE @4
+  es: Notas 3–4: nota repetida. | Si4 → Si4. En este ejercicio cada nota debe moverse a otra distinta.
+  en: Notes 3–4: repeated note. | B4 → B4. In this exercise every note must move to a different one.
+ERROR MELODY_RANGE @7
+  es: Nota 7: fuera de la tesitura de soprano. | La3 está por debajo de la tesitura de soprano (Do4–Sol5).
+  en: Note 7: outside the soprano range. | A3 is below the soprano range (C4–G5).
+ERROR MELODIC_SUCCESSIVE_LEAPS @7
+  es: Notas 6–7: dos saltos seguidos hacia abajo. | Una 4a justa y luego una 4a justa (Sol4 → Re4 → La3) en la misma dirección. Solo se permiten dos saltos seguidos en la misma dirección si son una 4a y una 5a (o una 5a y una 4a).
+  en: Notes 6–7: two successive leaps downward. | A perfect 4th followed by a perfect 4th (G4 → D4 → A3) in the same direction. Two successive leaps in the same direction are allowed only as a 4th and a 5th (or a 5th and a 4th).
+ERROR MELODY_END_TONIC @8
+  es: La melodía no termina en la tónica. | Termina en Mi4; debe terminar en Do, el I grado de Do mayor.
+  en: The melody does not end on the tonic. | It ends on E4; it must end on C, degree I of C major.
+INFO MELODY_KEY @0
+  es: Voz: soprano. Tonalidad reconocida: Do mayor. | 
+  en: Voice: soprano. Detected key: C major. | 
+INFO MELODY_SUMMARY @9
+  es: Intervalos de la melodía | 5a justa ↓ (salto largo) · 4a aumentada ↑ (intervalo no permitido) · unísono = (nota repetida) · 3a mayor ↓ (camino corto) · 4a justa ↓ (salto corto) · 4a justa ↓ (salto corto) · 5a justa ↑ (salto largo)
+  en: Melody intervals | perfect 5th ↓ (long leap) · augmented 4th ↑ (interval not allowed) · unison = (repeated note) · major 3rd ↓ (short path) · perfect 4th ↓ (short leap) · perfect 4th ↓ (short leap) · perfect 5th ↑ (long leap)

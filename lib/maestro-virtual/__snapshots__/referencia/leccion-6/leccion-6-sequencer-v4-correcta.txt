@@ -1,0 +1,29 @@
+passed: true
+errorCount: 0
+es: ¡Excelente! Tu ejercicio está correcto.
+en: Excellent! Your exercise is correct.
+
+INFO SATB_KEY @0
+  es: Tonalidad reconocida: Mi bemol mayor. | 
+  en: Detected key: E flat major. | 
+INFO SATB_CHORD_INFO @1
+  es: Acorde 1 (I, Mi bemol mayor) | Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 1 (I, E flat major) | State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @2
+  es: Acorde 2 (II, Fa menor) | Estado: primera inversión (6/3). Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 2 (II, F minor) | State: first inversion (6/3). Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @3
+  es: Acorde 3 (III, Sol menor) | Estado: segunda inversión (6/4). Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 3 (III, G minor) | State: second inversion (6/4). Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @4
+  es: Acorde 4 (IV, La bemol mayor) | Estado: fundamental. Posición melódica: de 5a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Chord 4 (IV, A flat major) | State: root position. Melodic position: of the fifth. Spacing: close. Notes: doubled root.
+INFO SATB_CHORD_INFO @5
+  es: Acorde 5 (V, Si bemol mayor) | Estado: primera inversión (6/3). Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 5 (V, B flat major) | State: first inversion (6/3). Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @6
+  es: Acorde 6 (VI, Do menor) | Estado: segunda inversión (6/4). Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Chord 6 (VI, C minor) | State: second inversion (6/4). Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO SATB_CHORD_INFO @7
+  es: Acorde 7 (VII, Re disminuido) | Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: quinta duplicada.
+  en: Chord 7 (VII, D diminished) | State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled fifth.

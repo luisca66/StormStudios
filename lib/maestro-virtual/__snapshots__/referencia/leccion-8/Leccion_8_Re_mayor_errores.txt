@@ -1,0 +1,56 @@
+passed: false
+errorCount: 8
+es: Hay 8 cosas por corregir.
+en: There are 8 things to correct.
+
+ERROR LINK_CHORD_COUNT @0
+  es: Se encontraron 14 acordes; la tarea pide 16. | La tarea pide 8 enlaces de dos acordes. Se revisan los enlaces completos.
+  en: Found 14 chords; the assignment asks for 16. | The assignment asks for 8 two-chord links. Complete pairs are reviewed.
+ERROR LINK_MISSING @0
+  es: Faltan enlaces: II–V, IV6/3–V. | Escribe cada enlace asignado una vez, en cualquier orden.
+  en: Missing links: II–V, IV6/3–V. | Write each assigned link once, in any order.
+ERROR HARMONIC_PARALLEL_FIFTHS @2
+  es: Enlace 1 (acordes 1–2): 5as paralelas. | contralto y bajo: 5a justa → 5a justa.
+  en: Link 1 (chords 1–2): parallel fifths. | alto and bass: perfect 5th → perfect 5th.
+ERROR MELODIC_FORBIDDEN_INTERVAL @4
+  es: Enlace 2 (acordes 3–4): 7a menor en tenor. | Usa 2as, 3as, 4a justa, 5a justa, 6as u 8a justa; no saltes una octava con la sensible.
+  en: Link 2 (chords 3–4): minor 7th in the tenor. | Use 2nds, 3rds, perfect 4ths and 5ths, 6ths or perfect octaves; do not leap an octave on the leading tone.
+ERROR HARMONIC_CONTRARY_OCTAVES @4
+  es: Enlace 2 (acordes 3–4): 8as contrarias. | contralto y tenor: 8a justa → unísono.
+  en: Link 2 (chords 3–4): contrary octaves. | alto and tenor: perfect octave → unison.
+ERROR LINK_LEADING_TONE_SOPRANO @6
+  es: Enlace 3 (acordes 5–6): la sensible en soprano debe subir a la tónica. | Si el segundo acorde contiene la tónica, la sensible del soprano sube un semitono (excepto III–IV).
+  en: Link 3 (chords 5–6): the soprano leading tone must rise to the tonic. | When the second chord contains the tonic, the soprano leading tone rises one semitone (except III–IV).
+ERROR LINK_UNASSIGNED @8
+  es: Enlace 4 (acordes 7–8): escribiste II6/3–V. | La tarea pide II–V; respeta los estados indicados (sin cifra: estado fundamental).
+  en: Link 4 (chords 7–8): you wrote II6/3–V. | The assignment asks for II–V; use the specified inversions (no figure: root position).
+ERROR HARMONIC_SIMULTANEOUS_LEAPS @10
+  es: Enlace 5 (acordes 9–10): saltos simultáneos en la misma dirección. | contralto y tenor: 4a justa → 5a justa.
+  en: Link 5 (chords 9–10): simultaneous leaps in the same direction. | alto and tenor: perfect 4th → perfect 5th.
+INFO LINK_KEYS @0
+  es: Tonalidades usadas: Re mayor. | 
+  en: Keys used: D major. | 
+INFO LINK_INFO @1
+  es: Enlace 1 (compás 1): Re mayor, I–IV (Re–Sol). | 1: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: quinta duplicada. 2: Estado: fundamental. Posición melódica: de 8a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Link 1 (measure 1): D major, I–IV (D–G). | 1: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled fifth. 2: State: root position. Melodic position: of the octave. Spacing: close. Notes: doubled root.
+INFO LINK_INFO @3
+  es: Enlace 2 (compás 2): Re mayor, IV–V (Sol–La). | 3: Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: tercera duplicada. 4: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental triplicada, sin quinta.
+  en: Link 2 (measure 2): D major, IV–V (G–A). | 3: State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled third. 4: State: root position. Melodic position: of the third. Spacing: close. Notes: tripled root, no fifth.
+INFO LINK_REPEATED_KEY @3
+  es: Tonalidad repetida: Re mayor. | Enlaces 1, 2, 3, 4, 5, 6, 7. Prueba tonalidades distintas para ampliar la práctica; repetir una tonalidad no se penaliza.
+  en: Repeated key: D major. | Links 1, 2, 3, 4, 5, 6, 7. Try different keys to broaden your practice; repeating a key is not penalized.
+INFO LINK_INFO @5
+  es: Enlace 3 (compás 3): Re mayor, V–I (La–Re). | 5: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental triplicada, sin quinta. 6: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: quinta duplicada.
+  en: Link 3 (measure 3): D major, V–I (A–D). | 5: State: root position. Melodic position: of the third. Spacing: close. Notes: tripled root, no fifth. 6: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled fifth.
+INFO LINK_INFO @7
+  es: Enlace 4 (compás 4): Re mayor, II6/3–V (Mi–La). | 7: Estado: primera inversión (6/3). Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada. 8: Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: quinta duplicada.
+  en: Link 4 (measure 4): D major, II6/3–V (E–A). | 7: State: first inversion (6/3). Melodic position: of the octave. Spacing: open. Notes: doubled root. 8: State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled fifth.
+INFO LINK_INFO @9
+  es: Enlace 5 (compás 5): Re mayor, V–VI (La–Si). | 9: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada. 10: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada, tercera duplicada, sin quinta.
+  en: Link 5 (measure 5): D major, V–VI (A–B). | 9: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root. 10: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root, doubled third, no fifth.
+INFO LINK_INFO @11
+  es: Enlace 6 (compás 6): Re mayor, VI–II (Si–Mi). | 11: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada. 12: Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
+  en: Link 6 (measure 6): D major, VI–II (B–E). | 11: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root. 12: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root.
+INFO LINK_INFO @13
+  es: Enlace 7 (compás 7): Re mayor, I–VII6/3 (Re–Do sostenido). | 13: Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada, tercera duplicada, sin quinta. 14: Estado: primera inversión (6/3). Posición melódica: de 8a. Disposición: abierta. Notas: tercera duplicada.
+  en: Link 7 (measure 7): D major, I–VII6/3 (D–C sharp). | 13: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root, doubled third, no fifth. 14: State: first inversion (6/3). Melodic position: of the octave. Spacing: open. Notes: doubled third.
