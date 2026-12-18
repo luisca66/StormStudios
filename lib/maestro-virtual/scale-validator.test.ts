@@ -98,8 +98,8 @@ describe('validateLesson1Scales — grafía enarmónica', () => {
   it('sin grafía incrustada (MIDI antiguo) no inventa errores de grafía', () => {
     const vd = buildCorrectVoiceData();
     for (const n of vd.voices.SOPRANO!) delete n.spelling;
-    const errors = validateLesson1Scales(vd);
-    expect(errors).toEqual([]);
+    // Solo el aviso de grafías ausentes (D3), ningún error de grafía inventado.
+    expect(validateLesson1Scales(vd).map(e => e.rule)).toEqual(['SCALE_MISSING_SPELLING']);
   });
 });
 

@@ -7,5 +7,5 @@ ERROR MODE_ORDER @1
   es: Posición 1: se esperaba Jónico | En la posición 1 va el modo Jónico, pero tocaste el Mixolidio. El orden es: jónico · dórico · frigio · lidio · mixolidio · eólico · locrio.
   en: Position 1: expected Ionian | Position 1 should be Ionian, but you played Mixolydian. The order is: Ionian · Dorian · Phrygian · Lydian · Mixolydian · Aeolian · Locrian.
 ERROR MODE_WRONG_NOTE @2
-  es: Dórico: nota incorrecta en grado II | Grado II: se esperaba Si y se tocó Si bemol. Revisa el Dórico de La.
-  en: Dorian: wrong note on degree II | Degree II: expected B, got Si bemol. Check the Dorian mode of A.
+  es: Dórico: nota incorrecta en grado II | Grado II: se esperaba Si y escribiste Si bemol. Revisa el Dórico de La.
+  en: Dorian: wrong note on degree II | Degree II: expected B, got B flat. Check the Dorian mode of A.

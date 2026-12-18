@@ -4,5 +4,5 @@ es: Hay 1 cosa por corregir.
 en: There is 1 thing to correct.
 
 ERROR MODE_WRONG_NOTE @6
-  es: Eólico: nota incorrecta en grado III | Grado III: se esperaba Mib y se tocó Mi. Revisa el Eólico de Do.
-  en: Aeolian: wrong note on degree III | Degree III: expected Eb, got Mi. Check the Aeolian mode of C.
+  es: Eólico: nota incorrecta en grado III | Grado III: se esperaba Mib y escribiste Mi. Revisa el Eólico de Do.
+  en: Aeolian: wrong note on degree III | Degree III: expected Eb, got E. Check the Aeolian mode of C.
