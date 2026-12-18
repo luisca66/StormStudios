@@ -11,7 +11,8 @@
  * de cada nota se valida con la grafía incrustada por el secuenciador (SP:…).
  */
 
-import type { VoiceData } from './midi-parser';
+import type { ParsedNote, VoiceData } from './midi-parser';
+import { distancia, leerUnaVoz, nombreNota, notaConOctava, registro, type AvisoArchivo } from './una-voz';
 import { buildScale, type ScaleNote } from './music-theory-core';
 import {
   parseSpelling,
@@ -44,7 +45,10 @@ export type ScaleRuleId =
   | 'SCALE_ENHARMONIC'
   | 'SCALE_DIRECTION'
   | 'SCALE_TONIC_CLOSURE'
-  | 'SCALE_MISSING_KEYSIG';
+  | 'SCALE_MISSING_KEYSIG'
+  | 'SCALE_SEVERAL_VOICES'
+  | 'SCALE_SIMULTANEOUS_NOTES'
+  | 'SCALE_MISSING_SPELLING';
 
 // ── Datos del ejercicio: las 15 tonalidades mayores ───────────────────────────
 // El orden de esta lista ya NO se exige al alumno; solo enumera las 15 escalas
@@ -88,10 +92,7 @@ interface ScaleSegment {
  * Extracts scale segments from VoiceData.
  * Each segment = one key_signature block + its notes.
  */
-function extractSegments(voiceData: VoiceData): ScaleSegment[] {
-  const sopranoNotes = [...(voiceData.voices['SOPRANO'] ?? [])]
-    .sort((a, b) => a.tick - b.tick);
-
+function extractSegments(voiceData: VoiceData, sopranoNotes: ParsedNote[]): ScaleSegment[] {
   if (sopranoNotes.length === 0) return [];
 
   const segments: ScaleSegment[] = [];
@@ -149,7 +150,17 @@ export function validateLesson1Scales(voiceData: VoiceData): ScaleError[] {
     return errors;
   }
 
-  const segments = extractSegments(voiceData);
+  // Lectura de una sola voz: otras voces, notas simultáneas y grafías (D3).
+  const lectura = leerUnaVoz(voiceData);
+  const ARCHIVO: Record<AvisoArchivo['kind'], ScaleRuleId> = {
+    'varias-voces': 'SCALE_SEVERAL_VOICES', 'simultaneas': 'SCALE_SIMULTANEOUS_NOTES', 'sin-grafias': 'SCALE_MISSING_SPELLING',
+  };
+  for (const a of lectura.avisos) {
+    errors.push({ rule: ARCHIVO[a.kind], severity: 'error', position: 0, titleEs: a.es, titleEn: a.en, detailEs: a.detailEs, detailEn: a.detailEn });
+  }
+  if (lectura.detener) return errors;
+
+  const segments = extractSegments(voiceData, lectura.notas);
 
   // ── Rule 1: Total count (titular) ─────────────────────────────────────────
   if (segments.length !== 15) {
@@ -241,13 +252,16 @@ export function validateLesson1Scales(voiceData: VoiceData): ScaleError[] {
     }
 
     // Rule 4: Correct notes (pitch class) + Rule 4b: enharmonic spelling
+    const pcOk: boolean[] = [];
     for (let deg = 0; deg < 8; deg++) {
       const gotPc = ((notes[deg] % 12) + 12) % 12;
       const expNote = expScale.notes[deg];
       const expPc = expNote.pitch;
 
+      pcOk.push(gotPc === expPc);
       if (gotPc !== expPc) {
-        const gotName = gotNoteName(spellings[deg], gotPc);
+        const gotEs = nombreNota(spellings[deg], notes[deg], 'es');
+        const gotEn = nombreNota(spellings[deg], notes[deg], 'en');
         errors.push({
           rule: 'SCALE_WRONG_NOTE',
           severity: 'error',
@@ -255,9 +269,9 @@ export function validateLesson1Scales(voiceData: VoiceData): ScaleError[] {
           degree: DEGREES[deg],
           titleEs: `${nameEs}: nota incorrecta en grado ${DEGREES[deg]}`,
           titleEn: `${nameEn}: wrong note on degree ${DEGREES[deg]}`,
-          detailEs: `Grado ${DEGREES[deg]}: se esperaba ${expNote.nameEs} y se tocó ${gotName}. `
+          detailEs: `Grado ${DEGREES[deg]}: se esperaba ${expNote.nameEs} y escribiste ${gotEs}. `
                   + `Revisa la armadura de ${nameEs}.`,
-          detailEn: `Degree ${DEGREES[deg]}: expected ${expNote.nameEn}, got ${gotName}. `
+          detailEn: `Degree ${DEGREES[deg]}: expected ${expNote.nameEn}, got ${gotEn}. `
                   + `Check the key signature of ${nameEn}.`,
         });
         continue; // altura ya incorrecta: no dupliquemos con error de grafía
@@ -284,46 +298,37 @@ export function validateLesson1Scales(voiceData: VoiceData): ScaleError[] {
       }
     }
 
-    // Rule 5: Ascending direction
-    for (let i = 1; i < 8; i++) {
-      if (notes[i] <= notes[i - 1]) {
+    // Rules 5–6: registro. La escala sube por grados conjuntos de tónica a
+    // tónica; una nota de altura correcta en otra octava se señala en su grado
+    // (el I final, como cierre) sin arrastrar errores a las notas vecinas.
+    const OFFSETS = [0, 2, 4, 5, 7, 9, 11, 12];
+    const { base, fuera } = registro(notes, OFFSETS, pcOk);
+    for (const i of fuera) {
+      const expMidi = base! + OFFSETS[i];
+      const expSp = coreNoteToSpelling(expScale.notes[i]);
+      const wrote = (l: 'es' | 'en') => notaConOctava(spellings[i], notes[i], l);
+      const should = (l: 'es' | 'en') => notaConOctava(expSp, expMidi, l);
+      const from = (l: 'es' | 'en') => notaConOctava(coreNoteToSpelling(expScale.notes[0]), base!, l);
+      const to = (l: 'es' | 'en') => notaConOctava(coreNoteToSpelling(expScale.notes[7]), base! + 12, l);
+      if (i === 7) {
         errors.push({
-          rule: 'SCALE_DIRECTION',
-          severity: 'error',
-          position: pos + 1,
-          degree: DEGREES[i],
-          titleEs: `${nameEs}: dirección incorrecta en grado ${DEGREES[i]}`,
-          titleEn: `${nameEn}: wrong direction on degree ${DEGREES[i]}`,
-          detailEs: `La escala debe tocarse ascendente. La nota ${DEGREES[i]} `
-                  + `(MIDI ${notes[i]}) no es mayor que la anterior (MIDI ${notes[i - 1]}).`,
-          detailEn: `The scale must be played ascending. Note ${DEGREES[i]} `
-                  + `(MIDI ${notes[i]}) is not higher than the previous (MIDI ${notes[i - 1]}).`,
+          rule: 'SCALE_TONIC_CLOSURE', severity: 'error', position: pos + 1, degree: DEGREES[i],
+          titleEs: `${nameEs}: no cierra una octava arriba`,
+          titleEn: `${nameEn}: does not close one octave higher`,
+          detailEs: `Termina en ${wrote('es')}. La escala debe cerrar en ${should('es')}, una octava arriba de la tónica inicial (${from('es')}).`,
+          detailEn: `It ends on ${wrote('en')}. The scale must close on ${should('en')}, one octave above the starting tonic (${from('en')}).`,
+        });
+      } else {
+        errors.push({
+          rule: 'SCALE_DIRECTION', severity: 'error', position: pos + 1, degree: DEGREES[i],
+          titleEs: `${nameEs}: el grado ${DEGREES[i]} está en otra octava`,
+          titleEn: `${nameEn}: degree ${DEGREES[i]} is in the wrong octave`,
+          detailEs: `Escribiste ${wrote('es')}, ${distancia(notes[i] - expMidi, 'es')} de lo que corresponde. La escala sube por grados conjuntos de ${from('es')} a ${to('es')}: el grado ${DEGREES[i]} es ${should('es')}.`,
+          detailEn: `You wrote ${wrote('en')}, ${distancia(notes[i] - expMidi, 'en')}. The scale rises stepwise from ${from('en')} to ${to('en')}: degree ${DEGREES[i]} is ${should('en')}.`,
         });
       }
-    }
-
-    // Rule 6: Tonic closure
-    if (((notes[0] % 12) + 12) % 12 !== ((notes[7] % 12) + 12) % 12) {
-      errors.push({
-        rule: 'SCALE_TONIC_CLOSURE',
-        severity: 'error',
-        position: pos + 1,
-        titleEs: `${nameEs}: no cierra en tónica`,
-        titleEn: `${nameEn}: doesn't close on tonic`,
-        detailEs: `La última nota debe ser la tónica (${expScale.notes[0].nameEs}) en la octava superior.`,
-        detailEn: `The last note must be the tonic (${expScale.notes[0].nameEn}) one octave higher.`,
-      });
     }
   }
 
   return errors;
-}
-
-/** Nombre de la nota tocada para los mensajes de error (usa la grafía del alumno). */
-function gotNoteName(spelling: string | undefined, pc: number): string {
-  const got = parseSpelling(spelling);
-  if (got) return spellingName(got, 'es');
-  // Sin grafía incrustada: nombre cromático aproximado en español.
-  const CHROMATIC_ES = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
-  return CHROMATIC_ES[pc] ?? `(pc ${pc})`;
 }

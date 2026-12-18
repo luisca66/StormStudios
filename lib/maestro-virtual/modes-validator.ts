@@ -12,7 +12,8 @@
  * (qué modos, en qué orden, todos desde la misma tónica) y compara.
  */
 
-import type { VoiceData } from './midi-parser';
+import type { ParsedNote, VoiceData } from './midi-parser';
+import { distancia, leerUnaVoz, nombreNota, notaConOctava, registro, type AvisoArchivo } from './una-voz';
 import { buildScale, MODES, SCALE_FORMULAS, type ScaleNote } from './music-theory-core';
 import {
   parseSpelling,
@@ -44,7 +45,10 @@ export type ModeRuleId =
   | 'MODE_ENHARMONIC'
   | 'MODE_DIRECTION'
   | 'MODE_TONIC_CLOSURE'
-  | 'MODE_BUILD_ERROR';
+  | 'MODE_BUILD_ERROR'
+  | 'MODE_SEVERAL_VOICES'
+  | 'MODE_SIMULTANEOUS_NOTES'
+  | 'MODE_MISSING_SPELLING';
 
 // ── Datos del ejercicio: los 7 modos en orden ─────────────────────────────────
 
@@ -54,6 +58,7 @@ const MODE_SEQUENCE = [
 
 const NOTES_PER_MODE = 8;
 const TOTAL_NOTES = MODE_SEQUENCE.length * NOTES_PER_MODE; // 56
+const pcOf = (midi: number) => ((midi % 12) + 12) % 12;
 
 const DEGREES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', "I'"] as const;
 
@@ -100,7 +105,16 @@ function identifyMode(groupMidi: number[]): string | null {
 export function validateLesson2Modes(voiceData: VoiceData): ModeError[] {
   const errors: ModeError[] = [];
 
-  const soprano = (voiceData.voices['SOPRANO'] ?? []).slice().sort((a, b) => a.tick - b.tick);
+  // Lectura de una sola voz: otras voces, notas simultáneas y grafías (D3).
+  const lectura = leerUnaVoz(voiceData);
+  const ARCHIVO: Record<AvisoArchivo['kind'], ModeRuleId> = {
+    'varias-voces': 'MODE_SEVERAL_VOICES', 'simultaneas': 'MODE_SIMULTANEOUS_NOTES', 'sin-grafias': 'MODE_MISSING_SPELLING',
+  };
+  for (const a of lectura.avisos) {
+    errors.push({ rule: ARCHIVO[a.kind], severity: 'error', position: 0, titleEs: a.es, titleEn: a.en, detailEs: a.detailEs, detailEn: a.detailEn });
+  }
+  if (lectura.detener) return errors;
+  const soprano = lectura.notas;
 
   if (soprano.length === 0) {
     errors.push({
@@ -122,31 +136,62 @@ export function validateLesson2Modes(voiceData: VoiceData): ModeError[] {
   const tonicLabel = tonicSpelling ? spellingName(tonicSpelling, 'es') : CHROMATIC_SHARP[tonicPc];
   const tonicLabelEn = tonicSpelling ? spellingName(tonicSpelling, 'en') : CHROMATIC_SHARP[tonicPc];
 
-  // ── Rule 1: Conteo total ──────────────────────────────────────────────────
-  if (soprano.length !== TOTAL_NOTES) {
-    const diff = TOTAL_NOTES - soprano.length;
+  // ── Agrupar los modos (H8) ────────────────────────────────────────────────
+  // Cada modo sube de la tónica a su octava y el siguiente vuelve a empezar
+  // abajo. Si hay 56 notas y cada grupo de 8 empieza en la tónica, se usan esos
+  // grupos; si no, un modo nuevo empieza donde la línea baja a la tónica (o
+  // cae una 5a o más). Así una nota de más o de menos no desplaza los demás modos.
+  const fixed = soprano.length === TOTAL_NOTES
+    && soprano.every((n, k) => k % NOTES_PER_MODE !== 0 || pcOf(n.midi) === tonicPc);
+  const groups: ParsedNote[][] = [];
+  if (fixed) {
+    for (let k = 0; k < TOTAL_NOTES; k += NOTES_PER_MODE) groups.push(soprano.slice(k, k + NOTES_PER_MODE));
+  } else {
+    soprano.forEach((n, k) => {
+      const prev = soprano[k - 1];
+      const starts = k === 0 || (n.midi <= prev.midi && (pcOf(n.midi) === tonicPc || prev.midi - n.midi >= 7));
+      if (starts) groups.push([n]); else groups[groups.length - 1].push(n);
+    });
+  }
+
+  // Con 7 grupos, el grupo i es el modo i. Si hay otra cantidad, cada grupo se
+  // compara con el modo que forma (si se reconoce) o con el siguiente esperado.
+  const assigned: (typeof MODE_SEQUENCE[number])[] = [];
+  if (groups.length === MODE_SEQUENCE.length) {
+    assigned.push(...MODE_SEQUENCE);
+  } else {
+    let next = 0;
+    for (const g of groups) {
+      if (next >= MODE_SEQUENCE.length) break;
+      const id = identifyMode(g.map(n => n.midi));
+      const idx = id ? MODE_SEQUENCE.indexOf(id as typeof MODE_SEQUENCE[number]) : -1;
+      const use = idx >= next ? idx : next;
+      assigned.push(MODE_SEQUENCE[use]);
+      next = use + 1;
+    }
+    const missing = MODE_SEQUENCE.filter(m => !assigned.includes(m));
+    const extra = groups.length - assigned.length;
+    const listEs = missing.map(modeNameEs).join(', ');
+    const listEn = missing.map(modeNameEn).join(', ');
     errors.push({
       rule: 'MODE_COUNT',
       severity: 'error',
       position: 0,
-      titleEs: `Se encontraron ${soprano.length} notas, se esperan ${TOTAL_NOTES}`,
-      titleEn: `Found ${soprano.length} notes, expected ${TOTAL_NOTES}`,
-      detailEs: diff > 0
-        ? `Faltan ${diff} nota${diff > 1 ? 's' : ''}. Son 7 modos de 8 notas cada uno (${TOTAL_NOTES} en total).`
-        : `Hay ${Math.abs(diff)} nota${Math.abs(diff) > 1 ? 's' : ''} de más. Son 7 modos de 8 notas (${TOTAL_NOTES} en total).`,
-      detailEn: diff > 0
-        ? `Missing ${diff} note${diff > 1 ? 's' : ''}. There are 7 modes of 8 notes each (${TOTAL_NOTES} total).`
-        : `${Math.abs(diff)} extra note${Math.abs(diff) > 1 ? 's' : ''}. There are 7 modes of 8 notes (${TOTAL_NOTES} total).`,
+      titleEs: `Encontré ${groups.length} modo${groups.length === 1 ? '' : 's'}; la tarea pide 7`,
+      titleEn: `Found ${groups.length} mode${groups.length === 1 ? '' : 's'}; the assignment asks for 7`,
+      detailEs: (missing.length ? `Falta${missing.length > 1 ? 'n' : ''}: ${listEs}. ` : '')
+        + (extra > 0 ? `Hay ${extra} grupo${extra > 1 ? 's' : ''} de más. ` : '')
+        + 'Son 7 modos desde la misma tónica, en orden: jónico · dórico · frigio · lidio · mixolidio · eólico · locrio.',
+      detailEn: (missing.length ? `Missing: ${listEn}. ` : '')
+        + (extra > 0 ? `${extra} extra group${extra > 1 ? 's' : ''}. ` : '')
+        + 'There are 7 modes from the same tonic, in order: Ionian · Dorian · Phrygian · Lydian · Mixolydian · Aeolian · Locrian.',
     });
   }
 
-  // ── Validación modo por modo (los grupos completos de 8 que existan) ──────
-  const groupsAvailable = Math.floor(soprano.length / NOTES_PER_MODE);
-  const groupsToCheck = Math.min(groupsAvailable, MODE_SEQUENCE.length);
-
-  for (let i = 0; i < groupsToCheck; i++) {
-    const modeKey = MODE_SEQUENCE[i];
-    const slice = soprano.slice(i * NOTES_PER_MODE, i * NOTES_PER_MODE + NOTES_PER_MODE);
+  for (let g = 0; g < assigned.length; g++) {
+    const modeKey = assigned[g];
+    const i = MODE_SEQUENCE.indexOf(modeKey);
+    const slice = groups[g];
     const groupMidi = slice.map(n => n.midi);
     const groupSpellings = slice.map(n => n.spelling);
     const nameEs = modeNameEs(modeKey);
@@ -165,6 +210,32 @@ export function validateLesson2Modes(voiceData: VoiceData): ModeError[] {
         titleEn: `Could not build ${nameEn} from ${tonicLabelEn}`,
         detailEs: `La tónica elegida (${tonicLabel}) genera alteraciones imposibles para este modo. Elige otra tónica.`,
         detailEn: `The chosen tonic (${tonicLabelEn}) produces impossible accidentals for this mode. Pick another tonic.`,
+      });
+      continue;
+    }
+
+    // Cantidad de notas del modo: localizar la nota que falta o sobra.
+    if (slice.length !== NOTES_PER_MODE) {
+      const exp = expected.map(n => n.pitch), got = groupMidi.map(pcOf);
+      const without = (arr: number[], k: number) => arr.filter((_, j) => j !== k);
+      const same = (a: number[], b: number[]) => a.length === b.length && a.every((v, j) => v === b[j]);
+      let detailEs = `El ${nameEs} tiene ${slice.length} notas; cada modo va de la tónica a su octava: I II III IV V VI VII I'.`;
+      let detailEn = `The ${nameEn} mode has ${slice.length} notes; each mode runs from the tonic to its octave: I II III IV V VI VII I'.`;
+      const lost = got.length === 7 ? exp.findIndex((_, k) => same(without(exp, k), got)) : -1;
+      const added = got.length === 9 ? got.findIndex((_, k) => same(without(got, k), exp)) : -1;
+      if (lost >= 0) {
+        detailEs = `Falta el grado ${DEGREES[lost]} (${expected[lost].nameEs}). Los demás grados del ${nameEs} están bien.`;
+        detailEn = `Degree ${DEGREES[lost]} (${expected[lost].nameEn}) is missing. The other degrees of the ${nameEn} mode are correct.`;
+      } else if (added >= 0) {
+        const extraNote = slice[added];
+        detailEs = `Sobra ${notaConOctava(extraNote.spelling, extraNote.midi, 'es')}, la nota ${added + 1} del ${nameEs}. Sin ella el modo está bien.`;
+        detailEn = `${notaConOctava(extraNote.spelling, extraNote.midi, 'en')}, note ${added + 1} of the ${nameEn} mode, is extra. Without it the mode is correct.`;
+      }
+      errors.push({
+        rule: 'MODE_NOTE_COUNT', severity: 'error', position: i + 1,
+        titleEs: `${nameEs}: ${slice.length} notas (se esperan 8)`,
+        titleEn: `${nameEn}: ${slice.length} notes (expected 8)`,
+        detailEs, detailEn,
       });
       continue;
     }
@@ -207,7 +278,8 @@ export function validateLesson2Modes(voiceData: VoiceData): ModeError[] {
       const expNote = expected[deg];
 
       if (gotPc !== expNote.pitch) {
-        const gotName = gotNoteName(groupSpellings[deg], gotPc);
+        const gotEs = nombreNota(groupSpellings[deg], groupMidi[deg], 'es');
+        const gotEn = nombreNota(groupSpellings[deg], groupMidi[deg], 'en');
         errors.push({
           rule: 'MODE_WRONG_NOTE',
           severity: 'error',
@@ -215,9 +287,9 @@ export function validateLesson2Modes(voiceData: VoiceData): ModeError[] {
           degree: DEGREES[deg],
           titleEs: `${nameEs}: nota incorrecta en grado ${DEGREES[deg]}`,
           titleEn: `${nameEn}: wrong note on degree ${DEGREES[deg]}`,
-          detailEs: `Grado ${DEGREES[deg]}: se esperaba ${expNote.nameEs} y se tocó ${gotName}. `
+          detailEs: `Grado ${DEGREES[deg]}: se esperaba ${expNote.nameEs} y escribiste ${gotEs}. `
                   + `Revisa el ${nameEs} de ${tonicLabel}.`,
-          detailEn: `Degree ${DEGREES[deg]}: expected ${expNote.nameEn}, got ${gotName}. `
+          detailEn: `Degree ${DEGREES[deg]}: expected ${expNote.nameEn}, got ${gotEn}. `
                   + `Check the ${nameEn} mode of ${tonicLabelEn}.`,
         });
         continue;
@@ -243,46 +315,37 @@ export function validateLesson2Modes(voiceData: VoiceData): ModeError[] {
       }
     }
 
-    // Rule 5: Dirección ascendente
-    for (let k = 1; k < NOTES_PER_MODE; k++) {
-      if (groupMidi[k] <= groupMidi[k - 1]) {
+    // Rules 5–6: registro de cada grado (el I final, como cierre).
+    const offsets = [0];
+    for (const step of SCALE_FORMULAS[modeKey]) offsets.push(offsets[offsets.length - 1] + step);
+    const pcOk = groupMidi.map((m, k) => pcOf(m) === expected[k].pitch);
+    const { base, fuera } = registro(groupMidi, offsets, pcOk);
+    const sp = (k: number) => coreNoteToSpelling(expected[k]);
+    for (const k of fuera) {
+      const expMidi = base! + offsets[k];
+      const wrote = (l: 'es' | 'en') => notaConOctava(groupSpellings[k], groupMidi[k], l);
+      const should = (l: 'es' | 'en') => notaConOctava(sp(k), expMidi, l);
+      const from = (l: 'es' | 'en') => notaConOctava(sp(0), base!, l);
+      const to = (l: 'es' | 'en') => notaConOctava(sp(7), base! + 12, l);
+      if (k === NOTES_PER_MODE - 1) {
         errors.push({
-          rule: 'MODE_DIRECTION',
-          severity: 'error',
-          position: i + 1,
-          degree: DEGREES[k],
-          titleEs: `${nameEs}: dirección incorrecta en grado ${DEGREES[k]}`,
-          titleEn: `${nameEn}: wrong direction on degree ${DEGREES[k]}`,
-          detailEs: `Cada modo debe tocarse ascendente. La nota ${DEGREES[k]} `
-                  + `(MIDI ${groupMidi[k]}) no es mayor que la anterior (MIDI ${groupMidi[k - 1]}).`,
-          detailEn: `Each mode must be played ascending. Note ${DEGREES[k]} `
-                  + `(MIDI ${groupMidi[k]}) is not higher than the previous (MIDI ${groupMidi[k - 1]}).`,
+          rule: 'MODE_TONIC_CLOSURE', severity: 'error', position: i + 1, degree: DEGREES[k],
+          titleEs: `${nameEs}: no cierra una octava arriba`,
+          titleEn: `${nameEn}: does not close one octave higher`,
+          detailEs: `Termina en ${wrote('es')}. El ${nameEs} debe cerrar en ${should('es')}, una octava arriba de la tónica (${from('es')}).`,
+          detailEn: `It ends on ${wrote('en')}. The ${nameEn} mode must close on ${should('en')}, one octave above the tonic (${from('en')}).`,
+        });
+      } else {
+        errors.push({
+          rule: 'MODE_DIRECTION', severity: 'error', position: i + 1, degree: DEGREES[k],
+          titleEs: `${nameEs}: el grado ${DEGREES[k]} está en otra octava`,
+          titleEn: `${nameEn}: degree ${DEGREES[k]} is in the wrong octave`,
+          detailEs: `Escribiste ${wrote('es')}, ${distancia(groupMidi[k] - expMidi, 'es')} de lo que corresponde. El modo sube por grados conjuntos de ${from('es')} a ${to('es')}: el grado ${DEGREES[k]} es ${should('es')}.`,
+          detailEn: `You wrote ${wrote('en')}, ${distancia(groupMidi[k] - expMidi, 'en')}. The mode rises stepwise from ${from('en')} to ${to('en')}: degree ${DEGREES[k]} is ${should('en')}.`,
         });
       }
-    }
-
-    // Rule 6: Cierre en la tónica (octava superior)
-    const lastPc = ((groupMidi[NOTES_PER_MODE - 1] % 12) + 12) % 12;
-    if (lastPc !== tonicPc) {
-      errors.push({
-        rule: 'MODE_TONIC_CLOSURE',
-        severity: 'error',
-        position: i + 1,
-        titleEs: `${nameEs}: no cierra en la tónica`,
-        titleEn: `${nameEn}: doesn't close on the tonic`,
-        detailEs: `El ${nameEs} debe terminar en la tónica (${tonicLabel}) una octava arriba.`,
-        detailEn: `The ${nameEn} mode must end on the tonic (${tonicLabelEn}) one octave higher.`,
-      });
     }
   }
 
   return errors;
-}
-
-/** Nombre de la nota tocada para los mensajes (usa la grafía del alumno si la hay). */
-function gotNoteName(spelling: string | undefined, pc: number): string {
-  const got = parseSpelling(spelling);
-  if (got) return spellingName(got, 'es');
-  const CHROMATIC_ES = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
-  return CHROMATIC_ES[pc] ?? `(pc ${pc})`;
 }

@@ -5,7 +5,8 @@
  * Usa key_signature de la relativa mayor para identificar la tonalidad.
  */
 
-import type { VoiceData } from './midi-parser';
+import type { ParsedNote, VoiceData } from './midi-parser';
+import { distancia, leerUnaVoz, nombreNota, notaConOctava, registro, type AvisoArchivo } from './una-voz';
 import {
   parseSpelling,
   spellWithLetter,
@@ -36,7 +37,10 @@ export type MinorScaleRuleId =
   | 'MINOR_WRONG_NOTE'
   | 'MINOR_ENHARMONIC'
   | 'MINOR_DIRECTION'
-  | 'MINOR_MISSING_KEYSIG';
+  | 'MINOR_MISSING_KEYSIG'
+  | 'MINOR_SEVERAL_VOICES'
+  | 'MINOR_SIMULTANEOUS_NOTES'
+  | 'MINOR_MISSING_SPELLING';
 
 // ── Datos de las 15 tonalidades menores ──────────────────────────────────────
 
@@ -123,10 +127,7 @@ interface KeySegment {
   spellings: (string | undefined)[]; // grafía incrustada por nota (paralelo a notes)
 }
 
-function extractSegments(voiceData: VoiceData): KeySegment[] {
-  const sopranoNotes = [...(voiceData.voices['SOPRANO'] ?? [])]
-    .sort((a, b) => a.tick - b.tick);
-
+function extractSegments(voiceData: VoiceData, sopranoNotes: ParsedNote[]): KeySegment[] {
   if (sopranoNotes.length === 0) return [];
 
   const segments: KeySegment[] = [];
@@ -181,7 +182,17 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
     return errors;
   }
 
-  const segments = extractSegments(voiceData);
+  // Lectura de una sola voz: otras voces, notas simultáneas y grafías (D3).
+  const lectura = leerUnaVoz(voiceData);
+  const ARCHIVO: Record<AvisoArchivo['kind'], MinorScaleRuleId> = {
+    'varias-voces': 'MINOR_SEVERAL_VOICES', 'simultaneas': 'MINOR_SIMULTANEOUS_NOTES', 'sin-grafias': 'MINOR_MISSING_SPELLING',
+  };
+  for (const a of lectura.avisos) {
+    errors.push({ rule: ARCHIVO[a.kind], severity: 'error', position: 0, titleEs: a.es, titleEn: a.en, detailEs: a.detailEs, detailEn: a.detailEn });
+  }
+  if (lectura.detener) return errors;
+
+  const segments = extractSegments(voiceData, lectura.notas);
 
   // ── Rule 1: Total count ───────────────────────────────────────────────────
   if (segments.length !== 15) {
@@ -250,6 +261,7 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
     const tonicLetterIdx = letterIndex(actualMinor![0].toLowerCase() as Letter);
 
     // Rules 4 & 5: Validate each sub-segment
+    let ascBase: number | undefined;   // tónica de la melódica ascendente: la bajada parte de su octava
     for (const sub of SUB_SEGMENTS) {
       const subNotes     = notes.slice(sub.offset, sub.offset + sub.noteCount);
       const subSpellings = spellings.slice(sub.offset, sub.offset + sub.noteCount);
@@ -266,8 +278,12 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
         sub.ascending ? tonicLetterIdx + i : tonicLetterIdx + (sub.noteCount - 1 - i);
 
       // Rule 4: Correct notes (pitch class) + Rule 4b: enharmonic spelling
+      const pcOk = gotPCs.map((pc, deg) => pc === expPCs[deg]);
       for (let deg = 0; deg < sub.noteCount; deg++) {
         if (gotPCs[deg] !== expPCs[deg]) {
+          const exp = spellWithLetter(letterIdxAt(deg), expPCs[deg]);
+          const gotEs = nombreNota(subSpellings[deg], subNotes[deg], 'es');
+          const gotEn = nombreNota(subSpellings[deg], subNotes[deg], 'en');
           errors.push({
             rule: 'MINOR_WRONG_NOTE',
             severity: 'error',
@@ -276,10 +292,8 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
             degree: sub.degrees[deg],
             titleEs: `${nameEs} ${sub.labelEs}: nota incorrecta en grado ${sub.degrees[deg]}`,
             titleEn: `${nameEn} ${sub.labelEn}: wrong note on degree ${sub.degrees[deg]}`,
-            detailEs: `Grado ${sub.degrees[deg]}: pitch class esperado ${expPCs[deg]}, tocado ${gotPCs[deg]}. `
-                    + `Revisa la ${sub.labelEs} de ${nameEs}.`,
-            detailEn: `Degree ${sub.degrees[deg]}: expected pitch class ${expPCs[deg]}, got ${gotPCs[deg]}. `
-                    + `Check the ${sub.labelEn} scale of ${nameEn}.`,
+            detailEs: `En el grado ${sub.degrees[deg]} escribiste ${gotEs}; en la ${sub.labelEs} de ${nameEs} va ${spellingName(exp, 'es')}.`,
+            detailEn: `You wrote ${gotEn} on degree ${sub.degrees[deg]}; the ${sub.labelEn} scale of ${nameEn} has ${spellingName(exp, 'en')} there.`,
           });
           continue; // altura ya incorrecta: no dupliquemos con un error de grafía
         }
@@ -306,28 +320,50 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
         }
       }
 
-      // Rule 5: Direction
-      for (let i = 1; i < subNotes.length; i++) {
-        const wrongDir = sub.ascending
-          ? subNotes[i] <= subNotes[i - 1]
-          : subNotes[i] >= subNotes[i - 1];
-
-        if (wrongDir) {
-          errors.push({
-            rule: 'MINOR_DIRECTION',
-            severity: 'error',
-            position: pos + 1,
-            scaleType: sub.labelEs,
-            degree: sub.degrees[i],
-            titleEs: `${nameEs} ${sub.labelEs}: dirección incorrecta en grado ${sub.degrees[i]}`,
-            titleEn: `${nameEn} ${sub.labelEn}: wrong direction on degree ${sub.degrees[i]}`,
-            detailEs: `La escala ${sub.labelEs} debe tocarse ${sub.ascending ? 'ascendente' : 'descendente'}. `
-                    + `Nota ${sub.degrees[i]} (MIDI ${subNotes[i]}) no cumple esta dirección respecto a la anterior (MIDI ${subNotes[i-1]}).`,
-            detailEn: `The ${sub.labelEn} scale must be played ${sub.ascending ? 'ascending' : 'descending'}. `
-                    + `Note ${sub.degrees[i]} (MIDI ${subNotes[i]}) does not follow this direction from the previous (MIDI ${subNotes[i-1]}).`,
-          });
-        }
+      // Rule 5: registro y dirección. Cada forma sube de tónica a tónica; la
+      // bajada melódica parte de la octava de la melódica ascendente.
+      const OFFSETS: Record<ScaleType, number[]> = {
+        natural:      [0, 2, 3, 5, 7, 8, 10, 12],
+        harmonic:     [0, 2, 3, 5, 7, 8, 11, 12],
+        melodic_asc:  [0, 2, 3, 5, 7, 9, 11, 12],
+        melodic_desc: [10, 8, 7, 5, 3, 2, 0],
+      };
+      const offsets = OFFSETS[sub.type];
+      const own = registro(subNotes, offsets, pcOk);
+      const spAt = (k: number) => spellWithLetter(letterIdxAt(k), (tonic + offsets[k]) % 12);
+      const push = (degree: string, es: string, en: string, detailEs: string, detailEn: string) => errors.push({
+        rule: 'MINOR_DIRECTION', severity: 'error', position: pos + 1, scaleType: sub.labelEs, degree,
+        titleEs: `${nameEs} ${sub.labelEs}: ${es}`, titleEn: `${nameEn} ${sub.labelEn}: ${en}`, detailEs, detailEn,
+      });
+      let base = own.base;
+      if (sub.type === 'melodic_desc' && ascBase !== undefined && own.base !== undefined && own.base !== ascBase) {
+        // La bajada entera quedó en otra octava: un solo aviso, en la unión.
+        const top = (l: 'es' | 'en') => notaConOctava(spellWithLetter(tonicLetterIdx + 7, tonic), ascBase! + 12, l);
+        const should = (l: 'es' | 'en') => notaConOctava(spAt(0), ascBase! + offsets[0], l);
+        const wrote = (l: 'es' | 'en') => notaConOctava(subSpellings[0], subNotes[0], l);
+        push(sub.degrees[0], 'la bajada empieza en otra octava', 'the descent starts in the wrong octave',
+          `Después de ${top('es')}, el final de la melódica ascendente, la bajada debe empezar un grado abajo, en ${should('es')}. Escribiste ${wrote('es')}, ${distancia(own.base - ascBase, 'es')}.`,
+          `After ${top('en')}, the end of the ascending melodic scale, the descent must start one step lower, on ${should('en')}. You wrote ${wrote('en')}, ${distancia(own.base - ascBase, 'en')}.`);
+      } else if (sub.type === 'melodic_desc' && ascBase !== undefined) {
+        base = ascBase;
       }
+      const { fuera } = base === undefined ? { fuera: [] as number[] } : registro(subNotes, offsets, pcOk, base);
+      for (const k of fuera) {
+        const expMidi = base! + offsets[k];
+        const wrote = (l: 'es' | 'en') => notaConOctava(subSpellings[k], subNotes[k], l);
+        const should = (l: 'es' | 'en') => notaConOctava(spAt(k), expMidi, l);
+        const closing = sub.ascending && k === sub.noteCount - 1;
+        push(sub.degrees[k],
+          closing ? 'no cierra una octava arriba' : `el grado ${sub.degrees[k]} está en otra octava`,
+          closing ? 'does not close one octave higher' : `degree ${sub.degrees[k]} is in the wrong octave`,
+          closing
+            ? `Termina en ${wrote('es')}. La escala debe cerrar en ${should('es')}, una octava arriba de la tónica inicial.`
+            : `Escribiste ${wrote('es')}, ${distancia(subNotes[k] - expMidi, 'es')} de lo que corresponde: el grado ${sub.degrees[k]} es ${should('es')}. La escala ${sub.ascending ? 'sube' : 'baja'} por grados conjuntos.`,
+          closing
+            ? `It ends on ${wrote('en')}. The scale must close on ${should('en')}, one octave above the starting tonic.`
+            : `You wrote ${wrote('en')}, ${distancia(subNotes[k] - expMidi, 'en')}: degree ${sub.degrees[k]} is ${should('en')}. The scale ${sub.ascending ? 'rises' : 'falls'} stepwise.`);
+      }
+      if (sub.type === 'melodic_asc') ascBase = own.base;
     }
   }
 

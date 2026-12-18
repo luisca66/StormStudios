@@ -42,19 +42,25 @@ export const CATALOGO = {
   SCALE_NOTE_COUNT: e('escalas', '8 notas por escala.', ['enunciado']),
   SCALE_WRONG_NOTE: e('escalas', 'Altura correcta de cada grado.', ['enunciado']),
   SCALE_ENHARMONIC: e('grafia', 'Grafía correcta de cada grado.', ['decision-luis']),
-  SCALE_DIRECTION: e('escalas', 'Escala ascendente.', ['enunciado']),
+  SCALE_DIRECTION: e('escalas', 'Escala ascendente por grados conjuntos: cada grado en su octava.', ['enunciado']),
   SCALE_TONIC_CLOSURE: e('escalas', 'Cierra en la tónica una octava arriba.', ['enunciado']),
+  SCALE_SEVERAL_VOICES: e('archivo', 'Solo hay notas en la voz de soprano.', ['enunciado']),
+  SCALE_SIMULTANEOUS_NOTES: e('archivo', 'Una nota a la vez.', ['enunciado']),
+  SCALE_MISSING_SPELLING: e('grafia', 'El MIDI trae las grafías del secuenciador.', ['decision-luis']),
 
   // ── Lección 2 · modos ──
-  MODE_COUNT: e('tarea', '56 notas: los 7 modos.', ['enunciado']),
-  MODE_NOTE_COUNT: e('escalas', '8 notas por modo.', ['enunciado']),
+  MODE_COUNT: e('tarea', 'Están los 7 modos; nombra los que faltan.', ['enunciado']),
+  MODE_NOTE_COUNT: e('escalas', '8 notas por modo; localiza la nota que falta o sobra.', ['enunciado']),
   MODE_ORDER: e('tarea', 'Modos en orden, de jónico a locrio.', ['enunciado']),
   MODE_WRONG_TONIC: e('tarea', 'Todos los modos desde la misma tónica.', ['enunciado']),
   MODE_BUILD_ERROR: e('tarea', 'La tónica permite construir el modo.', ['tecnica']),
   MODE_WRONG_NOTE: e('escalas', 'Altura correcta de cada grado.', ['enunciado']),
   MODE_ENHARMONIC: e('grafia', 'Grafía correcta de cada grado.', ['decision-luis']),
-  MODE_DIRECTION: e('escalas', 'Modo ascendente.', ['enunciado']),
+  MODE_DIRECTION: e('escalas', 'Modo ascendente por grados conjuntos: cada grado en su octava.', ['enunciado']),
   MODE_TONIC_CLOSURE: e('escalas', 'Cierra en la tónica una octava arriba.', ['enunciado']),
+  MODE_SEVERAL_VOICES: e('archivo', 'Solo hay notas en la voz de soprano.', ['enunciado']),
+  MODE_SIMULTANEOUS_NOTES: e('archivo', 'Una nota a la vez.', ['enunciado']),
+  MODE_MISSING_SPELLING: e('grafia', 'El MIDI trae las grafías del secuenciador.', ['decision-luis']),
 
   // ── Lección 3 · escalas menores ──
   MINOR_MISSING_KEYSIG: e('archivo', 'El archivo trae armaduras.', ['tecnica']),
@@ -63,7 +69,10 @@ export const CATALOGO = {
   MINOR_NOTE_COUNT: e('escalas', '31 notas por tonalidad (natural, armónica, melódica ↑ y ↓).', ['enunciado']),
   MINOR_WRONG_NOTE: e('escalas', 'Altura correcta de cada grado.', ['enunciado']),
   MINOR_ENHARMONIC: e('grafia', 'Grafía correcta de cada grado.', ['decision-luis']),
-  MINOR_DIRECTION: e('escalas', 'Dirección de cada forma de la escala.', ['enunciado']),
+  MINOR_DIRECTION: e('escalas', 'Dirección y octava de cada grado; la bajada melódica parte del final de la subida.', ['enunciado', 'medrano-p7']),
+  MINOR_SEVERAL_VOICES: e('archivo', 'Solo hay notas en la voz de soprano.', ['enunciado']),
+  MINOR_SIMULTANEOUS_NOTES: e('archivo', 'Una nota a la vez.', ['enunciado']),
+  MINOR_MISSING_SPELLING: e('grafia', 'El MIDI trae las grafías del secuenciador.', ['decision-luis']),
 
   // ── Lección 4 · tríadas ──
   TRIAD_FILE_LIMIT: e('archivo', 'Tamaño máximo del archivo.', ['tecnica']),

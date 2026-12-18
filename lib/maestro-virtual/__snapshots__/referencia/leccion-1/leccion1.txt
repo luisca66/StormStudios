@@ -1,5 +1,8 @@
-passed: true
-errorCount: 0
-es: ¡Excelente! Tu ejercicio está correcto.
-en: Excellent! Your exercise is correct.
+passed: false
+errorCount: 1
+es: Hay 1 cosa por corregir.
+en: There is 1 thing to correct.
 
+ERROR SCALE_MISSING_SPELLING @0
+  es: No puedo comprobar cómo escribiste las notas. | El archivo no trae la grafía de todas las notas (por ejemplo, si escribiste Fa♯ o Sol♭). Vuelve a exportar el MIDI desde Storm Sequencer.
+  en: I cannot check how you spelled the notes. | The file does not include the spelling of every note (for example, whether you wrote F♯ or G♭). Export the MIDI again from Storm Sequencer.

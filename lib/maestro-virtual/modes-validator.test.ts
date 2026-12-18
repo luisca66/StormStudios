@@ -66,15 +66,18 @@ describe('validateLesson2Modes — modos paralelos desde la misma tónica', () =
     expect(errors.some(e => e.rule === 'MODE_WRONG_NOTE')).toBe(true);
   });
 
-  it('detecta conteo incorrecto (faltan notas)', () => {
+  it('detecta y localiza la nota que falta (H8)', () => {
     const vd = buildModesVoiceData('C');
-    vd.voices.SOPRANO!.pop(); // 55 notas
-    expect(validateLesson2Modes(vd).some(e => e.rule === 'MODE_COUNT')).toBe(true);
+    vd.voices.SOPRANO!.pop(); // 55 notas: falta el I' del locrio
+    const errors = validateLesson2Modes(vd);
+    expect(errors.map(e => `${e.rule}@${e.position}`)).toEqual(['MODE_NOTE_COUNT@7']);
+    expect(errors[0].detailEs).toMatch(/Falta el grado I'/);
   });
 
   it('sin grafía incrustada no inventa errores de grafía', () => {
     const vd = buildModesVoiceData('D');
     for (const n of vd.voices.SOPRANO!) delete n.spelling;
-    expect(validateLesson2Modes(vd)).toEqual([]);
+    // Solo el aviso de grafías ausentes (D3), ningún error de grafía inventado.
+    expect(validateLesson2Modes(vd).map(e => e.rule)).toEqual(['MODE_MISSING_SPELLING']);
   });
 });
