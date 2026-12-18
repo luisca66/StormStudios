@@ -3,7 +3,7 @@ import type { VoiceData } from './midi-parser';
 import { FICHA_LECCION_8, type FichaEnlacesSatb } from './motor/fichas';
 import { analyzeSatbChords, detectKey, groupChords, identifySatbChord, MAJOR_KEY_MODELS, SATB_VOICES, VOICE_NAMES, type Chord, type KeyModel, type SatbFeedback, type SatbVoice } from './satb-chords-validator';
 import { parseSpelling, sameSpelling, spellingName, spellingToPc } from './spelling';
-import { checkHarmonicMotion, checkMelodicLine, intervalName, type Pitch } from './voice-leading';
+import { checkHarmonicMotion, checkMelodicLine, sensibleSopranoSinResolver, type Pitch } from './voice-leading';
 import { chordSymbol, type ProgressionChord } from './harmonic-material';
 import { textoArmonico, textoMelodico } from './mensajes-movimiento';
 
@@ -156,8 +156,8 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
     }
     const s0 = before.SOPRANO, s1 = after.SOPRANO;
     const tonicPc = spellingToPc(model.tonic);
-    const containsTonic = Object.values(second.notes).some(n => n.midi % 12 === tonicPc);
-    if (s0 && s1 && s0.midi % 12 === model.leadingPc && containsTonic && !(a?.degree === 3 && b?.degree === 4) && !(s1.midi === s0.midi + 1 && s1.midi % 12 === tonicPc)) {
+    const nextPcs = Object.values(second.notes).map(n => n.midi % 12);
+    if (sensibleSopranoSinResolver(s0, s1, { leadingPc: model.leadingPc, tonicPc, nextPcs, IIIaIV: a?.degree === 3 && b?.degree === 4 })) {
       add('LINK_LEADING_TONE_SOPRANO', p, `${at}: la sensible en soprano debe subir a la tónica.`, `${atEn}: the soprano leading tone must rise to the tonic.`, 'Si el segundo acorde contiene la tónica, la sensible del soprano sube un semitono (excepto III–IV).', 'When the second chord contains the tonic, the soprano leading tone rises one semitone (except III–IV).');
     }
   }

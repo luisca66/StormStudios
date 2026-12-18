@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseSpelling } from './spelling';
-import { checkHarmonicMotion, checkMelodicLine, classifyMelodic, intervalBetween, intervalName, type Pitch } from './voice-leading';
+import { checkHarmonicMotion, checkMelodicLine, classifyMelodic, intervalBetween, intervalName, type Pitch, sensibleSopranoSinResolver } from './voice-leading';
 
 const PC: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
 /** 'F#4' → Pitch (Do4 = 60). */
@@ -106,6 +106,22 @@ describe('movimientos armónicos', () => {
     expect(harm('- - C4 C3', '- - G4 G2')).toEqual(['HARMONIC_CONTRARY_OCTAVES:TB']);
     expect(harm('G4 - - C3', 'C5 - - F2')).toEqual(['HARMONIC_CONTRARY_FIFTHS:SB']);
     expect(harm('- - G3 C3', '- - C4 F2')).toEqual([]); // tenor–bajo no son extremas
+  });
+  it('sensible en soprano (H4): sube a la tónica si el acorde siguiente la tiene, salvo III–IV', () => {
+    const B4 = { midi: 71, spelling: { letter: 'b' as const, alter: 0 } };
+    const at = (midi: number, letter: 'c' | 'a' | 'd') => ({ midi, spelling: { letter, alter: 0 } });
+    const opts = { leadingPc: 11, tonicPc: 0, nextPcs: [0, 4, 7], IIIaIV: false };
+    expect(sensibleSopranoSinResolver(B4, at(72, 'c'), opts)).toBe(false); // sube a Do5
+    expect(sensibleSopranoSinResolver(B4, at(69, 'a'), opts)).toBe(true); // baja
+    expect(sensibleSopranoSinResolver(B4, at(84, 'c'), opts)).toBe(true); // sube a otra octava
+    expect(sensibleSopranoSinResolver(B4, at(69, 'a'), { ...opts, nextPcs: [2, 5, 9] })).toBe(false); // sin tónica
+    expect(sensibleSopranoSinResolver(B4, at(69, 'a'), { ...opts, IIIaIV: true })).toBe(false); // III–IV
+  });
+  it('5as contrarias extremas prohibidas aunque una no sea justa (decisión de Luis, 18-dic-2026)', () => {
+    // VII → III en Do mayor: bajo Si2 → Mi2, soprano Fa4 → Si4 (5a dis → 5a J por movimiento contrario).
+    expect(harm('F4 - - B2', 'B4 - - E2')).toEqual(['HARMONIC_CONTRARY_FIFTHS:SB']);
+    expect(harm('B4 - - E2', 'F4 - - B2')).toEqual(['HARMONIC_CONTRARY_FIFTHS:SB']); // 5a J → 5a dis
+    expect(harm('- F4 - B2', '- B4 - E2')).toEqual([]); // contralto–bajo: voces no extremas
   });
   it('una voz quieta no forma paralelas', () => {
     expect(harm('- - G3 C3', '- - G3 G2')).toEqual([]);

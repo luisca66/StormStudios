@@ -5,7 +5,7 @@ import { analyzeSatbChords, detectKey, groupChords, identifySatbChord, MAJOR_KEY
 import { activeKey, pitches } from './satb-links-validator';
 import { chordSymbol, type ProgressionChord } from './harmonic-material';
 import { parseSpelling, sameSpelling, spellingName, spellingToPc } from './spelling';
-import { checkHarmonicMotion, checkMelodicLine } from './voice-leading';
+import { checkHarmonicMotion, checkMelodicLine, sensibleSopranoSinResolver } from './voice-leading';
 import { textoArmonico, textoMelodico } from './mensajes-movimiento';
 
 const TYPES = ['authentic', 'plagal', 'complete', 'extended'] as const;
@@ -156,8 +156,8 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
       }
       const s0 = lines[i].SOPRANO, s1 = lines[i + 1].SOPRANO;
       const tonic = spellingToPc(model.tonic);
-      if (s0 && s1 && s0.midi % 12 === model.leadingPc && Object.values(group[i + 1].notes).some(n => n.midi % 12 === tonic)
-        && !(identified[i]?.degree === 3 && identified[i + 1]?.degree === 4) && s1.midi !== s0.midi + 1) {
+      if (sensibleSopranoSinResolver(s0, s1, { leadingPc: model.leadingPc, tonicPc: tonic, nextPcs: Object.values(group[i + 1].notes).map(n => n.midi % 12),
+        IIIaIV: identified[i]?.degree === 3 && identified[i + 1]?.degree === 4 })) {
         add('CADENCE_LEADING_TONE_SOPRANO', group[i + 1].position, 'La sensible del soprano debe subir a la tónica.', 'The soprano leading tone must rise to the tonic.',
           'Si el siguiente acorde contiene la tónica, sube un semitono (excepto III–IV).', 'If the next chord contains the tonic, rise one semitone (except III–IV).');
       }
