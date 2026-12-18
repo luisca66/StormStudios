@@ -1,17 +1,11 @@
-import { validateLesson8SatbLinks } from '@/lib/maestro-virtual/satb-links-validator';
-import { validateLesson9Cadences } from '@/lib/maestro-virtual/cadences-validator';
 import { NextRequest, NextResponse } from 'next/server';
 import { createHash, randomBytes } from 'node:crypto';
 import { getClientIp } from '@/lib/http/client-ip';
 import { passesEdgeRateLimit } from '@/lib/http/edge-rate-limit';
 import { parseMidiBuffer } from '@/lib/maestro-virtual/midi-parser';
-import { validateLesson1Scales } from '@/lib/maestro-virtual/scale-validator';
-import { validateMinorScales } from '@/lib/maestro-virtual/minor-scale-validator';
-import { validateLesson2Modes } from '@/lib/maestro-virtual/modes-validator';
-import { validateCompleteLesson4Triads } from '@/lib/maestro-virtual/complete-triads-validator';
-import { validateLesson6SatbChords } from '@/lib/maestro-virtual/satb-chords-validator';
-import { validateLesson7MelodicLine } from '@/lib/maestro-virtual/melodic-lines-validator';
 import { getLessonConfig } from '@/data/course/lessons/lesson-configs';
+import { fichaDe } from '@/lib/maestro-virtual/motor/fichas';
+import { revisar } from '@/lib/maestro-virtual/motor/motor';
 import type { FeedbackDescription, FeedbackItem } from '@/types/course';
 
 const MAX_MIDI_FILE_BYTES = 2 * 1024 * 1024;
@@ -184,15 +178,9 @@ async function readBoundedBody(request: NextRequest): Promise<BoundedBodyResult>
 /**
  * POST /api/maestro-virtual/check
  *
- * Recibe un archivo MIDI vía FormData, lo parsea y ejecuta el validador
- * indicado por `lessonConfig.validator`:
- *   - 'major-scales' → validateLesson1Scales  (escalas mayores)
- *   - 'modes'        → validateLesson2Modes    (modos paralelos)
- *   - 'minor-scales' → validateMinorScales     (escalas menores)
- *   - 'triads'       → validateCompleteLesson4Triads (ejercicio completo, orden libre)
- *   - 'satb-chords'  → validateLesson6SatbChords (construcción, sin enlaces)
- *   - 'melodic-lines' → validateLesson7MelodicLine (una melodía por voz)
- *   - 'satb'         → 501 hasta que su motor de reglas esté listo
+ * Recibe un archivo MIDI vía FormData, lo parsea y lo revisa con el motor
+ * único según la ficha de la lección (lib/maestro-virtual/motor/fichas.ts).
+ * Una lección registrada sin ficha responde 501.
  *
  * Devuelve MaestroFeedback compatible con ExerciseUpload.tsx.
  */
@@ -287,20 +275,12 @@ export async function POST(request: NextRequest) {
       return invalidRequest('invalid_midi');
     }
 
-    // ── Enrutar al validador correcto (explícito, según lesson-configs) ─────
-    let rawErrors;
-    switch (lessonConfig.validator) {
-      case 'major-scales': rawErrors = validateLesson1Scales(voiceData); break;
-      case 'modes':        rawErrors = validateLesson2Modes(voiceData);  break;
-      case 'minor-scales': rawErrors = validateMinorScales(voiceData); break;
-      case 'triads': rawErrors = validateCompleteLesson4Triads(voiceData); break;
-      case 'satb-links': rawErrors = validateLesson8SatbLinks(voiceData); break;
-      case 'cadences': rawErrors = validateLesson9Cadences(voiceData); break;
-      case 'satb-chords': rawErrors = validateLesson6SatbChords(voiceData); break;
-      case 'melodic-lines': rawErrors = validateLesson7MelodicLine(voiceData); break;
-      default:
-        return invalidRequest('validator_unavailable', 501);
+    // ── Revisar con el motor único, según la ficha de la lección ─────────────
+    const ficha = fichaDe(lessonConfig.id);
+    if (!ficha) {
+      return invalidRequest('validator_unavailable', 501);
     }
+    const rawErrors = revisar(voiceData, ficha);
 
     // ── Traducir al formato MaestroFeedback ────────────────────────────────
     const violations: FeedbackItem[] = [];

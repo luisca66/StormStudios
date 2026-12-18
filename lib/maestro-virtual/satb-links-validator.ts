@@ -1,5 +1,6 @@
 /** Lesson 8: independent pairs of SATB chords, never movements between pairs. */
 import type { VoiceData } from './midi-parser';
+import { FICHA_LECCION_8, type FichaEnlacesSatb } from './motor/fichas';
 import { analyzeSatbChords, detectKey, groupChords, identifySatbChord, MAJOR_KEY_MODELS, SATB_VOICES, VOICE_NAMES, type Chord, type KeyModel, type SatbFeedback, type SatbVoice } from './satb-chords-validator';
 import { parseSpelling, sameSpelling, spellingName, spellingToPc } from './spelling';
 import { checkHarmonicMotion, checkMelodicLine, intervalName, type Pitch } from './voice-leading';
@@ -78,17 +79,18 @@ function resolvePairs(chords: Chord[], data: VoiceData): PairReading[] {
   return readings;
 }
 
-export function validateLesson8SatbLinks(data: VoiceData): SatbFeedback[] {
+export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSatb = FICHA_LECCION_8): SatbFeedback[] {
+  const n = ficha.tarea.acordes;
   const out: SatbFeedback[] = [];
   const add = (rule: string, position: number, titleEs: string, titleEn: string, detailEs = '', detailEn = '', severity: SatbFeedback['severity'] = 'error') =>
     out.push({ rule, position, titleEs, titleEn, detailEs, detailEn, severity });
   const chords = groupChords(data);
-  if (chords.length > 64) {
-    add('SATB_FILE_LIMIT', 0, 'El archivo tiene demasiados acordes.', 'The file has too many chords.', `Se encontraron ${chords.length}; la tarea pide 16.`, `Found ${chords.length}; the assignment asks for 16.`);
+  if (chords.length > ficha.limiteAcordes) {
+    add('SATB_FILE_LIMIT', 0, 'El archivo tiene demasiados acordes.', 'The file has too many chords.', `Se encontraron ${chords.length}; la tarea pide ${n}.`, `Found ${chords.length}; the assignment asks for ${n}.`);
     return out;
   }
   if (!chords.length) add('SATB_NO_CHORDS', 0, 'El archivo no contiene acordes.', 'The file contains no chords.', 'Escribe 8 enlaces de dos acordes en las cuatro voces.', 'Write 8 two-chord links in the four voices.');
-  if (chords.length !== 16) add('LINK_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; la tarea pide 16.`, `Found ${chords.length} chords; the assignment asks for 16.`,
+  if (chords.length !== n) add('LINK_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; la tarea pide ${n}.`, `Found ${chords.length} chords; the assignment asks for ${n}.`,
     chords.length % 2 ? 'El número es impar: el último acorde queda sin pareja. Se revisan los enlaces completos.' : 'La tarea pide 8 enlaces de dos acordes. Se revisan los enlaces completos.',
     chords.length % 2 ? 'The count is odd: the last chord has no partner. Complete pairs are reviewed.' : 'The assignment asks for 8 two-chord links. Complete pairs are reviewed.');
   const seen = new Set<number>();
@@ -109,13 +111,13 @@ export function validateLesson8SatbLinks(data: VoiceData): SatbFeedback[] {
         'Pon la armadura de la tonalidad al inicio del compás. Este enlace no se cuenta como confirmado.',
         'Set the key signature at the beginning of the measure. This link is not counted as confirmed.');
       // Reporta solo defectos de construcción compartidos por todas las lecturas.
-      const analyses = reading.candidates.map(c => analyzeSatbChords(reading.pair, c.model).feedback.filter(f => f.severity === 'error'));
+      const analyses = reading.candidates.map(c => analyzeSatbChords(reading.pair, c.model, ficha.cuarteto).feedback.filter(f => f.severity === 'error'));
       const common = analyses[0].filter(f => analyses.every(a => a.some(other => other.rule === f.rule && other.position === f.position && other.detailEs === f.detailEs)));
       out.push(...common.map(f => ({ ...f, titleEs: `Acorde ${f.position}: revisa la construcción.`, titleEn: `Chord ${f.position}: check its construction.` })));
       continue;
     }
     const model = reading.selected?.model ?? reading.fallback!;
-    const analysis = analyzeSatbChords(reading.pair, model);
+    const analysis = analyzeSatbChords(reading.pair, model, ficha.cuarteto);
     out.push(...analysis.feedback.filter(f => f.severity === 'error'));
     usedKeys.set(model, [...(usedKeys.get(model) ?? []), index + 1]);
     const a = identifySatbChord(first, model), b = identifySatbChord(second, model);
@@ -169,7 +171,7 @@ export function validateLesson8SatbLinks(data: VoiceData): SatbFeedback[] {
   if (chords.length % 2) {
     const final = chords.at(-1)!;
     const model = activeKey(data, final.tick) ?? detectKey([final], data);
-    out.push(...analyzeSatbChords([final], model).feedback.filter(f => f.severity === 'error'));
+    out.push(...analyzeSatbChords([final], model, ficha.cuarteto).feedback.filter(f => f.severity === 'error'));
   }
   if (usedKeys.size) add('LINK_KEYS', 0, `Tonalidades usadas: ${[...usedKeys.keys()].map(m => modelName(m, 'es')).join(', ')}.`, `Keys used: ${[...usedKeys.keys()].map(m => modelName(m, 'en')).join(', ')}.`, '', '', 'info');
   for (const [model, indices] of usedKeys) if (indices.length > 1) {
