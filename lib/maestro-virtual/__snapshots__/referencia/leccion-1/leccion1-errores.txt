@@ -4,5 +4,5 @@ es: Hay 1 cosa por corregir.
 en: There is 1 thing to correct.
 
 ERROR SCALE_ENHARMONIC @1
-  es: Do Mayor: grafía incorrecta en grado VII | Grado VII: escribiste La doble sostenido pero en Do Mayor corresponde Si. Suenan igual (son enarmónicas) pero la grafía correcta de la escala es Si.
-  en: C Major: wrong spelling on degree VII | Degree VII: you wrote A double sharp but C Major requires B. They sound the same (enharmonic) but the correct scale spelling is B.
+  es: Do mayor: grafía incorrecta en grado VII | Grado VII: escribiste La doble sostenido pero en Do mayor corresponde Si. Suenan igual (son enarmónicas) pero la grafía correcta de la escala es Si.
+  en: C major: wrong spelling on degree VII | Degree VII: you wrote A double sharp but C major requires B. They sound the same (enharmonic) but the correct scale spelling is B.

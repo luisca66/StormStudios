@@ -10,17 +10,17 @@ ERROR SATB_MISSING_THIRD @3
   es: Acorde 3 (I, Re bemol mayor): falta la tercera. | Sin Fa no se sabe si el acorde es mayor o menor. Nunca se suprime la tercera.
   en: Chord 3 (I, D flat major): missing third. | Without F the chord's quality is unknown. The third is never omitted.
 ERROR SATB_RANGE @4
-  es: Acorde 4 (IV, Sol bemol mayor): bajo fuera de tesitura. | Re bemol2 está por debajo de la tesitura de bajo (Fa2–Si3).
-  en: Chord 4 (IV, G flat major): bass out of range. | D flat2 is below the bass range (F2–B3).
+  es: Acorde 4 (IV, Sol bemol mayor): bajo fuera de tesitura. | Re♭2 está por debajo de la tesitura de bajo (Fa2–Si3).
+  en: Chord 4 (IV, G flat major): bass out of range. | D♭2 is below the bass range (F2–B3).
 ERROR SATB_SPACING @5
-  es: Acorde 5 (II, Mi bemol menor): demasiada separación entre contralto y tenor. | Hay una 12a (Mi bemol3–Si bemol4); el máximo es una 10a.
-  en: Chord 5 (II, E flat minor): too much space between alto and tenor. | There is a 12th (E flat3–B flat4); the maximum is a 10th.
+  es: Acorde 5 (II, Mi bemol menor): demasiada separación entre contralto y tenor. | Hay una 12a (Mi♭3–Si♭4); el máximo es una 10a.
+  en: Chord 5 (II, E flat minor): too much space between alto and tenor. | The alto and tenor are a 12th apart (E♭3–B♭4); the maximum is a 10th.
 ERROR SATB_INCOMPLETE_DIMINISHED @6
   es: Acorde 6 (VII, Do disminuido): falta la quinta. | Los acordes disminuidos y aumentados siempre se presentan completos; falta Sol bemol.
   en: Chord 6 (VII, C diminished): missing fifth. | Diminished and augmented chords are always complete; G flat is missing.
 ERROR SATB_VOICE_CROSSING @7
-  es: Acorde 7 (VI, Si bemol menor): cruce de voces entre contralto y tenor. | Tenor (Re bemol4) queda arriba de contralto (Si bemol3).
-  en: Chord 7 (VI, B flat minor): voice crossing between alto and tenor. | The tenor (D flat4) is above the alto (B flat3).
+  es: Acorde 7 (VI, Si bemol menor): cruce de voces entre contralto y tenor. | Tenor (Re♭4) queda arriba de contralto (Si♭3).
+  en: Chord 7 (VI, B flat minor): voice crossing between alto and tenor. | The tenor (D♭4) is above the alto (B♭3).
 INFO SATB_KEY @0
   es: Tonalidad reconocida: Re bemol mayor. | 
   en: Detected key: D flat major. | 

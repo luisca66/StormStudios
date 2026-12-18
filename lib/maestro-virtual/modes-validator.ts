@@ -224,8 +224,8 @@ export function validateLesson2Modes(voiceData: VoiceData): ModeError[] {
       const lost = got.length === 7 ? exp.findIndex((_, k) => same(without(exp, k), got)) : -1;
       const added = got.length === 9 ? got.findIndex((_, k) => same(without(got, k), exp)) : -1;
       if (lost >= 0) {
-        detailEs = `Falta el grado ${DEGREES[lost]} (${expected[lost].nameEs}). Los demás grados del ${nameEs} están bien.`;
-        detailEn = `Degree ${DEGREES[lost]} (${expected[lost].nameEn}) is missing. The other degrees of the ${nameEn} mode are correct.`;
+        detailEs = `Falta el grado ${DEGREES[lost]} (${spellingName(coreNoteToSpelling(expected[lost]), 'es')}). Los demás grados del ${nameEs} están bien.`;
+        detailEn = `Degree ${DEGREES[lost]} (${spellingName(coreNoteToSpelling(expected[lost]), 'en')}) is missing. The other degrees of the ${nameEn} mode are correct.`;
       } else if (added >= 0) {
         const extraNote = slice[added];
         detailEs = `Sobra ${notaConOctava(extraNote.spelling, extraNote.midi, 'es')}, la nota ${added + 1} del ${nameEs}. Sin ella el modo está bien.`;
@@ -287,9 +287,9 @@ export function validateLesson2Modes(voiceData: VoiceData): ModeError[] {
           degree: DEGREES[deg],
           titleEs: `${nameEs}: nota incorrecta en grado ${DEGREES[deg]}`,
           titleEn: `${nameEn}: wrong note on degree ${DEGREES[deg]}`,
-          detailEs: `Grado ${DEGREES[deg]}: se esperaba ${expNote.nameEs} y escribiste ${gotEs}. `
+          detailEs: `Grado ${DEGREES[deg]}: se esperaba ${spellingName(coreNoteToSpelling(expNote), 'es')} y escribiste ${gotEs}. `
                   + `Revisa el ${nameEs} de ${tonicLabel}.`,
-          detailEn: `Degree ${DEGREES[deg]}: expected ${expNote.nameEn}, got ${gotEn}. `
+          detailEn: `Degree ${DEGREES[deg]}: expected ${spellingName(coreNoteToSpelling(expNote), 'en')}, got ${gotEn}. `
                   + `Check the ${nameEn} mode of ${tonicLabelEn}.`,
         });
         continue;

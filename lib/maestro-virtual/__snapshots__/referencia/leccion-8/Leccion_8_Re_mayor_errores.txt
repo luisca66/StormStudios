@@ -10,14 +10,14 @@ ERROR LINK_MISSING @0
   es: Faltan enlaces: II–V, IV6/3–V. | Escribe cada enlace asignado una vez, en cualquier orden.
   en: Missing links: II–V, IV6/3–V. | Write each assigned link once, in any order.
 ERROR HARMONIC_PARALLEL_FIFTHS @2
-  es: Enlace 1 (acordes 1–2): 5as paralelas. | contralto y bajo: 5a justa → 5a justa.
-  en: Link 1 (chords 1–2): parallel fifths. | alto and bass: perfect 5th → perfect 5th.
+  es: Enlace 1 (acordes 1–2): Contralto y bajo: quintas paralelas. | Re3–La3 → Sol3–Re4 (5a justa → 5a justa). Dos quintas justas seguidas en la misma dirección están prohibidas; solo se permiten si alguna no es justa.
+  en: Link 1 (chords 1–2): Alto and bass: parallel fifths. | D3–A3 → G3–D4 (perfect 5th → perfect 5th). Two perfect fifths in a row in the same direction are forbidden; they are allowed only if one of them is not perfect.
 ERROR MELODIC_FORBIDDEN_INTERVAL @4
-  es: Enlace 2 (acordes 3–4): 7a menor en tenor. | Usa 2as, 3as, 4a justa, 5a justa, 6as u 8a justa; no saltes una octava con la sensible.
-  en: Link 2 (chords 3–4): minor 7th in the tenor. | Use 2nds, 3rds, perfect 4ths and 5ths, 6ths or perfect octaves; do not leap an octave on the leading tone.
+  es: Enlace 2 (acordes 3–4): Tenor: 7a menor no permitida. | El tenor sube una 7a menor (Si2–La3). Una voz solo puede hacer 2as, 3as, 4a justa, 5a justa, 6as u 8a justa.
+  en: Link 2 (chords 3–4): Tenor: minor 7th not allowed. | The tenor rises a minor 7th (B2–A3). A voice may only move by 2nds, 3rds, a perfect 4th or 5th, 6ths or a perfect octave.
 ERROR HARMONIC_CONTRARY_OCTAVES @4
-  es: Enlace 2 (acordes 3–4): 8as contrarias. | contralto y tenor: 8a justa → unísono.
-  en: Link 2 (chords 3–4): contrary octaves. | alto and tenor: perfect octave → unison.
+  es: Enlace 2 (acordes 3–4): Contralto y tenor: octavas por movimiento contrario. | Si2–Si3 → La3–La3 (8a justa → unísono). Dos voces no pueden pasar de octava (o unísono) a octava, ni siquiera por movimiento contrario: cambia la nota de una de ellas.
+  en: Link 2 (chords 3–4): Alto and tenor: octaves by contrary motion. | B2–B3 → A3–A3 (perfect octave → unison). Two voices may not move from an octave (or unison) to another octave, not even by contrary motion: change the note of one of them.
 ERROR LINK_LEADING_TONE_SOPRANO @6
   es: Enlace 3 (acordes 5–6): la sensible en soprano debe subir a la tónica. | Si el segundo acorde contiene la tónica, la sensible del soprano sube un semitono (excepto III–IV).
   en: Link 3 (chords 5–6): the soprano leading tone must rise to the tonic. | When the second chord contains the tonic, the soprano leading tone rises one semitone (except III–IV).
@@ -25,8 +25,8 @@ ERROR LINK_UNASSIGNED @8
   es: Enlace 4 (acordes 7–8): escribiste II6/3–V. | La tarea pide II–V; respeta los estados indicados (sin cifra: estado fundamental).
   en: Link 4 (chords 7–8): you wrote II6/3–V. | The assignment asks for II–V; use the specified inversions (no figure: root position).
 ERROR HARMONIC_SIMULTANEOUS_LEAPS @10
-  es: Enlace 5 (acordes 9–10): saltos simultáneos en la misma dirección. | contralto y tenor: 4a justa → 5a justa.
-  en: Link 5 (chords 9–10): simultaneous leaps in the same direction. | alto and tenor: perfect 4th → perfect 5th.
+  es: Enlace 5 (acordes 9–10): Contralto y tenor: saltos simultáneos en la misma dirección. | La contralto sube una 4a justa (La3–Re4) y el tenor sube una 5a justa (Mi3–Si3) al mismo tiempo. Dos voces solo pueden saltar juntas en la misma dirección si ambas hacen 4a justa.
+  en: Link 5 (chords 9–10): Alto and tenor: simultaneous leaps in the same direction. | The alto rises a perfect 4th (A3–D4) while the tenor rises a perfect 5th (E3–B3). When two voices leap in the same direction, both leaps must be perfect fourths.
 INFO LINK_KEYS @0
   es: Tonalidades usadas: Re mayor. | 
   en: Keys used: D major. | 

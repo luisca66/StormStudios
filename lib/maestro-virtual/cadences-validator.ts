@@ -5,7 +5,8 @@ import { analyzeSatbChords, detectKey, groupChords, identifySatbChord, MAJOR_KEY
 import { activeKey, pitches } from './satb-links-validator';
 import { chordSymbol, type ProgressionChord } from './harmonic-material';
 import { parseSpelling, sameSpelling, spellingName, spellingToPc } from './spelling';
-import { checkHarmonicMotion, checkMelodicLine, intervalName } from './voice-leading';
+import { checkHarmonicMotion, checkMelodicLine } from './voice-leading';
+import { textoArmonico, textoMelodico } from './mensajes-movimiento';
 
 const TYPES = ['authentic', 'plagal', 'complete', 'extended'] as const;
 type CadenceType = typeof TYPES[number];
@@ -115,18 +116,24 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
         'El I6/4 solo corresponde antes de V–I en la ampliada.', 'I6/4 belongs immediately before V–I in the extended cadence.');
     });
     if (first.tick % (4 * beat) !== 0) add('CADENCE_START_MEASURE', p, 'Cada cadencia empieza en un compás nuevo.', 'Each cadence starts in a new measure.');
-    group.forEach((c, i) => {
+    // Duraciones: un solo aviso por cadencia, con los acordes afectados.
+    const wrongLength = group.filter((c, i) => {
       const finalTonic = i === group.length - 1 && identified[i]?.degree === 1;
-      if (Object.values(c.notes).some(n => n.durationTicks !== undefined && n.durationTicks !== 2 * beat && !(finalTonic && n.durationTicks === 4 * beat))) {
-        add('CADENCE_DURATION', c.position, 'Usa mitades; el I final también puede ser entera.', 'Use half notes; the final I may also be a whole note.');
-      }
+      return Object.values(c.notes).some(n => n.durationTicks !== undefined && n.durationTicks !== 2 * beat && !(finalTonic && n.durationTicks === 4 * beat));
     });
+    if (wrongLength.length) {
+      const which = wrongLength.map(c => c.position).join(', ');
+      add('CADENCE_DURATION', wrongLength[0].position, `Cadencia ${index + 1}: usa mitades.`, `Cadence ${index + 1}: use half notes.`,
+        `${wrongLength.length > 1 ? 'Los acordes' : 'El acorde'} ${which} no ${wrongLength.length > 1 ? 'duran' : 'dura'} una mitad. Cada acorde dura una mitad; el I final también puede ser entera.`,
+        `${wrongLength.length > 1 ? 'Chords' : 'Chord'} ${which} ${wrongLength.length > 1 ? 'are' : 'is'} not a half note. Each chord is a half note; the final I may also be a whole note.`);
+    }
     const details = (l: 'es' | 'en') => analysis.feedback.filter(f => f.rule === 'SATB_CHORD_INFO').map(f =>
       `${f.position}: ${l === 'es' ? f.detailEs : f.detailEn}`).join(' ') + (identified.some(c => c?.inversion === 2 && c.degree === 1)
         ? (l === 'es' ? ' En el I6/4 es habitual duplicar el bajo; las otras duplicaciones permitidas también son válidas.' : 'Doubling the bass is usual in I6/4; other permitted doublings are also valid.') : '');
-    const measures = `${Math.floor(first.tick / (4 * beat)) + 1}–${Math.floor(last.tick / (4 * beat)) + 1}`;
-    add('CADENCE_INFO', p, `Cadencia ${index + 1} (compases ${measures}): ${keyName(model, 'es')}, ${type ? NAMES[type][0] : 'no reconocida'} ${symbol}.`,
-      `Cadence ${index + 1} (measures ${measures}): ${keyName(model, 'en')}, ${type ? NAMES[type][1] : 'unrecognized'} ${symbol}.`, details('es'), details('en'), 'info');
+    const m0 = Math.floor(first.tick / (4 * beat)) + 1, m1 = Math.floor(last.tick / (4 * beat)) + 1;
+    const measures = m0 === m1 ? `${m0}` : `${m0}–${m1}`;
+    add('CADENCE_INFO', p, `Cadencia ${index + 1} (${m0 === m1 ? 'compás' : 'compases'} ${measures}): ${keyName(model, 'es')}, ${type ? NAMES[type][0] : 'no reconocida'} ${symbol}.`,
+      `Cadence ${index + 1} (${m0 === m1 ? 'measure' : 'measures'} ${measures}): ${keyName(model, 'en')}, ${type ? NAMES[type][1] : 'unrecognized'} ${symbol}.`, details('es'), details('en'), 'info');
     const lines = group.map(c => pitches(c, model));
     for (const voice of SATB_VOICES) {
       // Missing or polyphonic attacks break the line, rather than creating invented intervals.
@@ -134,21 +141,19 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
         if (!lines[start][voice]) { start++; continue; }
         let end = start + 1;
         while (end < lines.length && lines[end][voice]) end++;
-        for (const issue of checkMelodicLine(lines.slice(start, end).map(l => l[voice]!), { leadingPc: model.leadingPc, allowRepeat: true })) {
-          add(issue.rule, group[start + issue.index + 1].position,
-            `${VOICE_NAMES[voice].es}: revisa ${intervalName(issue.interval, 'es')}.`, `${VOICE_NAMES[voice].en}: check ${intervalName(issue.interval, 'en')}.`,
-            'Revisa el movimiento melódico completo de esta cadencia, incluida la compensación de intervalos disminuidos y los saltos sucesivos.',
-            'Check the complete melodic line of this cadence, including compensation of diminished intervals and successive leaps.');
+        const line = lines.slice(start, end).map(l => l[voice]!);
+        for (const issue of checkMelodicLine(line, { leadingPc: model.leadingPc, allowRepeat: true })) {
+          const t = textoMelodico(issue, line, VOICE_NAMES[voice]);
+          add(issue.rule, group[start + issue.index + 1].position, `Cadencia ${index + 1}: ${t.titleEs}`, `Cadence ${index + 1}: ${t.titleEn}`, t.detailEs, t.detailEn);
         }
         start = end;
       }
     }
     for (let i = 0; i + 1 < lines.length; i++) {
-      for (const issue of checkHarmonicMotion(SATB_VOICES, lines[i], lines[i + 1])) add(issue.rule, group[i + 1].position,
-        `Revisa el movimiento entre ${VOICE_NAMES[issue.upper].es} y ${VOICE_NAMES[issue.lower].es}.`,
-        `Check the motion between ${VOICE_NAMES[issue.upper].en} and ${VOICE_NAMES[issue.lower].en}.`,
-        `${intervalName(issue.before, 'es')} → ${intervalName(issue.after, 'es')}: evita paralelas, contrarias prohibidas y saltos simultáneos en la misma dirección (salvo dos cuartas justas).`,
-        `${intervalName(issue.before, 'en')} → ${intervalName(issue.after, 'en')}: avoid parallel and forbidden contrary motion, and simultaneous leaps in the same direction (except two perfect fourths).`);
+      for (const issue of checkHarmonicMotion(SATB_VOICES, lines[i], lines[i + 1])) {
+        const t = textoArmonico(issue, lines[i], lines[i + 1], VOICE_NAMES);
+        add(issue.rule, group[i + 1].position, `Cadencia ${index + 1}: ${t.titleEs}`, `Cadence ${index + 1}: ${t.titleEn}`, t.detailEs, t.detailEn);
+      }
       const s0 = lines[i].SOPRANO, s1 = lines[i + 1].SOPRANO;
       const tonic = spellingToPc(model.tonic);
       if (s0 && s1 && s0.midi % 12 === model.leadingPc && Object.values(group[i + 1].notes).some(n => n.midi % 12 === tonic)

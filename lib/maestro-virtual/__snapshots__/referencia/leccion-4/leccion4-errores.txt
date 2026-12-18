@@ -4,8 +4,8 @@ es: Hay 2 cosas por corregir.
 en: There are 2 things to correct.
 
 ERROR TRIAD_MISSING_SCALE @0
-  es: Falta B · Menor melódica descendente. | Falta B · Menor melódica descendente.
-  en: Missing B · Descending melodic minor. | Missing B · Descending melodic minor.
+  es: Falta B · Menor melódica descendente. | Escribe esta serie completa: sus acordes en orden por grados, en posición fundamental y cerrada.
+  en: Missing B · Descending melodic minor. | Write this whole series: its chords in order by degree, in close root position.
 ERROR TRIAD_WRONG_NOTE @11
   es: C · Mayor armónica, grado IIIm (compás 3, tiempo 3): nota incorrecta. | Escribiste Mi–Sol sostenido–Si; corresponde Mi–Sol–Si, en estado fundamental y posición cerrada.
   en: C · Harmonic major, degree IIIm (measure 3, beat 3): wrong note. | You wrote E–G sharp–B; expected E–G–B, in close root position.

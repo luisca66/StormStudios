@@ -128,7 +128,7 @@ describe('validateLesson1Scales — orden libre y completitud', () => {
 
   it('reporta la escala faltante (Mib) si solo hay 14', () => {
     const errors = validateLesson1Scales(buildForKeys(LESSON1_ORDER.filter(k => k !== 'Eb')));
-    expect(errors.some(e => e.rule === 'SCALE_MISSING_KEY' && e.titleEs.includes('Mib'))).toBe(true);
+    expect(errors.some(e => e.rule === 'SCALE_MISSING_KEY' && e.titleEs.includes('Mi bemol mayor'))).toBe(true);
   });
 
   it('reporta duplicado si una escala aparece dos veces', () => {

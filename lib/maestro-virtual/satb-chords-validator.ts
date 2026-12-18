@@ -17,7 +17,7 @@
  */
 import type { ParsedNote, VoiceData } from './midi-parser';
 import { buildScale } from './music-theory-core';
-import { letterIndex, parseSpelling, sameSpelling, spellingName, type Spelling } from './spelling';
+import { letterIndex, parseSpelling, sameSpelling, spellingName, spellingSymbol, type Spelling } from './spelling';
 
 import { FICHA_LECCION_6, type FichaAcordesSatb } from './motor/fichas';
 import { CUARTETO, CUARTETO_SEPARACIONES, CUARTETO_TESITURAS, type OpcionesCuarteto, type SatbVoice } from './motor/parametros';
@@ -80,9 +80,9 @@ const keyName = (model: KeyModel, locale: 'es' | 'en') => spellingName(model.ton
 /** Nombre con octava científica (Do4 = MIDI 60), según la grafía escrita si existe. */
 function noteLabel(note: ParsedNote, locale: 'es' | 'en'): string {
   const spelling = parseSpelling(note.spelling);
-  if (!spelling) return `MIDI ${note.midi}`;
+  if (!spelling) return ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'][note.midi % 12] + (Math.floor(note.midi / 12) - 1);
   const octave = Math.floor((note.midi - spelling.alter) / 12) - 1;
-  return spellingName(spelling, locale) + octave;
+  return spellingSymbol(spelling, locale) + octave;
 }
 
 /** Número de intervalo (3 = tercera, 12 = doceava) entre dos notas, por grafía o, si falta, por semitonos. */
@@ -187,7 +187,9 @@ export function validateLesson6SatbChords(data: VoiceData, ficha: FichaAcordesSa
     else if (at.length > 1) err('SATB_DUPLICATE_DEGREE', at[1], `El grado ${name('es')} aparece ${at.length} veces.`, `Degree ${name('en')} appears ${at.length} times.`,
       `Acordes ${at.join(', ')}. La tarea pide un acorde de cada grado.`, `Chords ${at.join(', ')}. The assignment asks for one chord per degree.`);
   }
-  if (chords.length !== n) err('SATB_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; la tarea pide ${n}.`, `Found ${chords.length} chords; the assignment asks for ${n}.`,
+  // El conteo solo se avisa si no lo explica ya un grado faltante o repetido.
+  const degreeIssue = out.some(f => f.rule === 'SATB_MISSING_DEGREE' || f.rule === 'SATB_DUPLICATE_DEGREE');
+  if (chords.length !== n && !degreeIssue) err('SATB_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; la tarea pide ${n}.`, `Found ${chords.length} chords; the assignment asks for ${n}.`,
     'Un acorde de cada grado de la escala mayor.', 'One chord on each degree of the major scale.');
 
 
@@ -306,7 +308,7 @@ export function analyzeSatbChords(chords: Chord[], model: KeyModel, opciones: Op
       if (tooWide) {
         err('SATB_SPACING', p, `${label}: demasiada separación entre ${pair}.`, `${labelEn}: too much space between ${pairEn}.`,
           `Hay una ${ordinal(interval, 'es')} (${noteLabel(lo, 'es')}–${noteLabel(hi, 'es')}); el máximo es una ${ordinal(max, 'es')}.`,
-          `There is a ${ordinal(interval, 'en')} (${noteLabel(lo, 'en')}–${noteLabel(hi, 'en')}); the maximum is a ${ordinal(max, 'en')}.`);
+          `The ${pairEn} are ${/^(8|11|18)/.test(String(interval)) ? 'an' : 'a'} ${ordinal(interval, 'en')} apart (${noteLabel(lo, 'en')}–${noteLabel(hi, 'en')}); the maximum is ${/^(8|11|18)/.test(String(max)) ? 'an' : 'a'} ${ordinal(max, 'en')}.`);
       }
     }
 

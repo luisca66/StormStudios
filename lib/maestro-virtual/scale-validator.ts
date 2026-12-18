@@ -76,8 +76,8 @@ function coreNoteToSpelling(n: ScaleNote): Spelling {
 
 /** Nombre legible de la escala mayor (ej. 'Sib Mayor' / 'Bb Major'). */
 function scaleNames(key: string): { es: string; en: string } {
-  const tonic = buildScale(key, 'MAJOR').notes[0];
-  return { es: `${tonic.nameEs} Mayor`, en: `${tonic.nameEn} Major` };
+  const tonic = coreNoteToSpelling(buildScale(key, 'MAJOR').notes[0]);
+  return { es: `${spellingName(tonic, 'es')} mayor`, en: `${spellingName(tonic, 'en')} major` };
 }
 
 // ── Parser de segmentos ───────────────────────────────────────────────────────
@@ -191,7 +191,7 @@ export function validateLesson1Scales(voiceData: VoiceData): ScaleError[] {
         rule: 'SCALE_UNKNOWN_KEY',
         severity: 'error',
         position: 0,
-        titleEs: `Tonalidad inesperada: ${key}`,
+        titleEs: `Armadura inesperada: ${key}`,
         titleEn: `Unexpected key: ${key}`,
         detailEs: `${key} no es una de las 15 escalas mayores del ejercicio. Revisa la armadura.`,
         detailEn: `${key} is not one of the 15 major scales of this exercise. Check the key signature.`,
@@ -269,9 +269,9 @@ export function validateLesson1Scales(voiceData: VoiceData): ScaleError[] {
           degree: DEGREES[deg],
           titleEs: `${nameEs}: nota incorrecta en grado ${DEGREES[deg]}`,
           titleEn: `${nameEn}: wrong note on degree ${DEGREES[deg]}`,
-          detailEs: `Grado ${DEGREES[deg]}: se esperaba ${expNote.nameEs} y escribiste ${gotEs}. `
+          detailEs: `Grado ${DEGREES[deg]}: se esperaba ${spellingName(coreNoteToSpelling(expNote), 'es')} y escribiste ${gotEs}. `
                   + `Revisa la armadura de ${nameEs}.`,
-          detailEn: `Degree ${DEGREES[deg]}: expected ${expNote.nameEn}, got ${gotEn}. `
+          detailEn: `Degree ${DEGREES[deg]}: expected ${spellingName(coreNoteToSpelling(expNote), 'en')}, got ${gotEn}. `
                   + `Check the key signature of ${nameEn}.`,
         });
         continue; // altura ya incorrecta: no dupliquemos con error de grafía
