@@ -1,12 +1,15 @@
 # Verificación de la Lección 8 — v2
 
+> Nota (dic. 2026, H10): el Maestro ya no da puntuación numérica (PR #91); esta verificación histórica se actualizó a aprobado / número de errores. Los conteos de errores son los actuales.
+
+
 Fecha: 2026-10-07. Una tonalidad mayor por enlace. Implementado sobre c3bb8f0; la lección sigue en construction, sin MDX ni publicación.
 
 ## Reconocimiento
 
 Se toma la armadura vigente al primer acorde de cada pareja cuando identifica un enlace asignado. Si no sirve, se buscan lecturas en las 15 tonalidades mayores, se desempata por grafías y se resuelve solo si queda una lectura que cubra un enlace faltante. Las lecturas firmes se consideran antes de resolver las ambiguas, para que el orden de las parejas no cambie la decisión.
 
-Si ninguna lectura es inequívoca, LINK_AMBIGUOUS_KEY es un error y el enlace no cuenta como confirmado. Solo se reportan defectos de construcción comunes a las lecturas posibles. LINK_KEYS resume las tonalidades; LINK_REPEATED_KEY es informativo y no reduce el score. Las reglas melódicas, armónicas y de sensible usan la tonalidad local. No se revisa nada entre parejas.
+Si ninguna lectura es inequívoca, LINK_AMBIGUOUS_KEY es un error y el enlace no cuenta como confirmado. Solo se reportan defectos de construcción comunes a las lecturas posibles. LINK_KEYS resume las tonalidades; LINK_REPEATED_KEY es informativo y no cuenta como error. Las reglas melódicas, armónicas y de sensible usan la tonalidad local. No se revisa nada entre parejas.
 
 ## Notas exactas del video
 
@@ -27,28 +30,28 @@ No se modificó ninguna nota del encargo v2. Los ocho enlaces cumplen construcci
 
 `POST http://localhost:3028/api/maestro-virtual/check`, FormData midi + lessonId; todos devolvieron HTTP 200.
 
-| MIDI | passed | score | Descripciones |
+| MIDI | passed | errores | Descripciones |
 | --- | --- | --- | --- |
-| Leccion_6_Do_mayor_correcta.mid | true | 100 | 8 |
-| Leccion_6_Do_mayor_errores.mid | false | 0 | 7 |
-| Leccion_6_Re_mayor_desordenada_correcta.mid | true | 100 | 8 |
-| Leccion_7_Bajo_Sib_mayor_correcta.mid | true | 100 | 2 |
-| Leccion_7_Contralto_Sol_mayor_correcta.mid | true | 100 | 2 |
-| Leccion_7_Soprano_Do_mayor_correcta.mid | true | 100 | 2 |
-| Leccion_7_Soprano_Do_mayor_errores.mid | false | 25 | 2 |
-| Leccion_7_Tenor_Re_mayor_correcta.mid | true | 100 | 2 |
-| Leccion_7_Tenor_Re_mayor_errores.mid | false | 55 | 2 |
-| Leccion_8_Do_mayor_correcta.mid | true | 100 | 10 |
-| Leccion_8_Re_mayor_errores.mid | false | 0 | 9 |
-| Leccion_8_sin_armaduras_ambiguo.mid | true | 100 | 9 |
-| Leccion_8_tonalidades_variadas_correcta.mid | true | 100 | 9 |
-| sin-ninguna-armadura.mid (control adicional) | false | 55 | 7 |
+| Leccion_6_Do_mayor_correcta.mid | true | 0 | 8 |
+| Leccion_6_Do_mayor_errores.mid | false | 7 | 7 |
+| Leccion_6_Re_mayor_desordenada_correcta.mid | true | 0 | 8 |
+| Leccion_7_Bajo_Sib_mayor_correcta.mid | true | 0 | 2 |
+| Leccion_7_Contralto_Sol_mayor_correcta.mid | true | 0 | 2 |
+| Leccion_7_Soprano_Do_mayor_correcta.mid | true | 0 | 2 |
+| Leccion_7_Soprano_Do_mayor_errores.mid | false | 5 | 2 |
+| Leccion_7_Tenor_Re_mayor_correcta.mid | true | 0 | 2 |
+| Leccion_7_Tenor_Re_mayor_errores.mid | false | 3 | 2 |
+| Leccion_8_Do_mayor_correcta.mid | true | 0 | 10 |
+| Leccion_8_Re_mayor_errores.mid | false | 8 | 9 |
+| Leccion_8_sin_armaduras_ambiguo.mid | true | 0 | 9 |
+| Leccion_8_tonalidades_variadas_correcta.mid | true | 0 | 9 |
+| sin-ninguna-armadura.mid (control adicional) | false | 3 | 7 |
 
 ### Archivo con solo la armadura inicial de Sol
 
-Leccion_8_sin_armaduras_ambiguo.mid conserva exactamente las notas variadas y solo key_signature G en tick 0. Devuelve passed=true, score=100, sin errores de construcción ni LINK_AMBIGUOUS_KEY. La lectura musical es ambigua por sí sola, pero las prioridades del encargo sí deciden: Sol vigente confirma enlace 1 como I–IV en Sol; al estar I–IV cubierto, enlace 3 Do–Fa completa V–I en Fa.
+Leccion_8_sin_armaduras_ambiguo.mid conserva exactamente las notas variadas y solo key_signature G en tick 0. Devuelve passed=true, sin errores de construcción ni LINK_AMBIGUOUS_KEY. La lectura musical es ambigua por sí sola, pero las prioridades del encargo sí deciden: Sol vigente confirma enlace 1 como I–IV en Sol; al estar I–IV cubierto, enlace 3 Do–Fa completa V–I en Fa.
 
-Control adicional eliminando también Sol inicial: passed=false, score=55; LINK_MISSING@0, LINK_AMBIGUOUS_KEY@2 y LINK_AMBIGUOUS_KEY@6. No hay errores SATB de construcción y solo se confirman seis enlaces. Sol–Do admite I–IV en Sol o V–I en Do; Do–Fa admite I–IV en Do o V–I en Fa. Los dos enlaces quedan sin confirmar porque ambas asignaciones faltan. Este control se verifica por prueba unitaria, prueba de ruta y POST real.
+Control adicional eliminando también Sol inicial: passed=false, 3 errores: LINK_MISSING@0, LINK_AMBIGUOUS_KEY@2 y LINK_AMBIGUOUS_KEY@6. No hay errores SATB de construcción y solo se confirman seis enlaces. Sol–Do admite I–IV en Sol o V–I en Do; Do–Fa admite I–IV en Do o V–I en Fa. Los dos enlaces quedan sin confirmar porque ambas asignaciones faltan. Este control se verifica por prueba unitaria, prueba de ruta y POST real.
 
 ### Re mayor incorrecto
 
@@ -67,7 +70,7 @@ Conserva exactamente los ocho errores de v1. Posición = segundo acorde del enla
 
 ## Regresión y comprobaciones
 
-La respuesta completa de los tres MIDIs de Lección 6 coincide exactamente con c3bb8f0 (incluidos mensajes y posiciones). Los POST de Lección 7 mantienen 100 para los cuatro correctos y 25/55 para los incorrectos, con las mismas reglas y posiciones.
+La respuesta completa de los tres MIDIs de Lección 6 coincide exactamente con c3bb8f0 (incluidos mensajes y posiciones). Los POST de Lección 7 aprueban los cuatro correctos y señalan 5 y 3 errores en los incorrectos, con las mismas reglas y posiciones.
 
 - npm run lint: aprobado, 0 errores; una advertencia previa de generar-figuras-leccion-7.mjs.
 - npx tsc --noEmit: aprobado.

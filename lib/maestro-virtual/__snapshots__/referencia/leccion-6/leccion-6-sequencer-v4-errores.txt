@@ -4,8 +4,8 @@ es: Hay 1 cosa por corregir.
 en: There is 1 thing to correct.
 
 ERROR SATB_RANGE @1
-  es: Acorde 1 (I, Mi bemol mayor): bajo fuera de tesitura. | Mi bemol2 está por debajo de la tesitura de bajo (Fa2–Si3).
-  en: Chord 1 (I, E flat major): bass out of range. | E flat2 is below the bass range (F2–B3).
+  es: Acorde 1 (I, Mi bemol mayor): bajo fuera de tesitura. | Mi♭2 está por debajo de la tesitura de bajo (Fa2–Si3).
+  en: Chord 1 (I, E flat major): bass out of range. | E♭2 is below the bass range (F2–B3).
 INFO SATB_KEY @0
   es: Tonalidad reconocida: Mi bemol mayor. | 
   en: Detected key: E flat major. | 

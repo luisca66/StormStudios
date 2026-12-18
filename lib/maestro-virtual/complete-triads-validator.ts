@@ -1,5 +1,6 @@
 import type { ParsedNote, VoiceData } from './midi-parser';
 import { parseSpelling, sameSpelling, spellingName } from './spelling';
+import { nombreNota } from './una-voz';
 import { nameToPitch } from './music-theory-core';
 import { lesson4TriadPattern, TRIAD_ROOTS, TRIAD_VARIANTS, type TriadVariant, type TriadError } from './triads-validator';
 
@@ -237,8 +238,8 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
       // Un solo reporte por acorde, aunque fallen varias notas.
       const wrong = [0, 1, 2].filter(j => actual[j].midi !== expected.notes[j].midi + octave);
       if (wrong.length) {
-        const nameEs = (n: ParsedNote) => { const sp = parseSpelling(n.spelling); return sp ? spellingName(sp, 'es') : `MIDI ${n.midi}`; };
-        const nameEn = (n: ParsedNote) => { const sp = parseSpelling(n.spelling); return sp ? spellingName(sp, 'en') : `MIDI ${n.midi}`; };
+        const nameEs = (n: ParsedNote) => { const sp = parseSpelling(n.spelling); return sp ? spellingName(sp, 'es') : nombreNota(undefined, n.midi, 'es'); };
+        const nameEn = (n: ParsedNote) => { const sp = parseSpelling(n.spelling); return sp ? spellingName(sp, 'en') : nombreNota(undefined, n.midi, 'en'); };
         const expEs = expected.notes.map(n => spellingName(parseSpelling(n.name)!, 'es')).join('–');
         const expEn = expected.notes.map(n => n.name).join('–');
         const notes = wrong.length === 1 ? 'nota incorrecta' : `${wrong.length} notas incorrectas`;
@@ -266,7 +267,7 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
     const count = found.get(`${candidate.root}|${candidate.variant}`) ?? 0;
     const label = `${tonic(candidate.root)} · ${TRIAD_VARIANTS[candidate.variant].es}`;
     const labelEn = `${tonic(candidate.root)} · ${TRIAD_VARIANTS[candidate.variant].en}`;
-    if (!count) add('TRIAD_MISSING_SCALE', 0, `Falta ${label}.`, `Missing ${labelEn}.`);
+    if (!count) add('TRIAD_MISSING_SCALE', 0, `Falta ${label}.`, `Missing ${labelEn}.`, 'Escribe esta serie completa: sus acordes en orden por grados, en posición fundamental y cerrada.', 'Write this whole series: its chords in order by degree, in close root position.');
     else if (count > 1) add('TRIAD_DUPLICATE_SCALE', 0, `${label} aparece ${count} veces.`, `${labelEn} appears ${count} times.`);
   }
   // Todas las faltantes deben aparecer incluso si el endpoint resume errores.

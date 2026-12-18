@@ -81,7 +81,8 @@ describe('Lección 6 — acordes en el cuarteto vocal', () => {
     expect(rules).toContain('SATB_MISSING_THIRD');
     expect(rules).toContain('SATB_INCOMPLETE_DIMINISHED');
     expect(rules).toContain('SATB_MISSING_DEGREE');
-    expect(rules).toContain('SATB_CHORD_COUNT');
+    // El grado faltante ya explica que hay 6 acordes: no se repite como conteo.
+    expect(rules).not.toContain('SATB_CHORD_COUNT');
     expect(rules.filter(r => r === 'SATB_LEADING_TONE_DOUBLED')).toHaveLength(2);
     const missing = errors(submission(chords)).find(f => f.rule === 'SATB_MISSING_DEGREE')!;
     expect(missing.titleEs).toBe('Falta el grado III (Mi menor).');
@@ -119,7 +120,7 @@ describe('Lección 6 — acordes en el cuarteto vocal', () => {
     expect(d.filter(f => f.severity === 'error')).toEqual([]);
     expect(d[0].titleEs).toBe('Tonalidad reconocida: Re mayor.');
     expect(check('Leccion_6_Do_mayor_errores.mid').filter(f => f.severity === 'error').map(f => f.rule).sort()).toEqual([
-      'SATB_CHORD_COUNT', 'SATB_INCOMPLETE_DIMINISHED', 'SATB_LEADING_TONE_DOUBLED', 'SATB_LEADING_TONE_DOUBLED',
+      'SATB_INCOMPLETE_DIMINISHED', 'SATB_LEADING_TONE_DOUBLED', 'SATB_LEADING_TONE_DOUBLED',
       'SATB_MISSING_DEGREE', 'SATB_MISSING_THIRD', 'SATB_RANGE', 'SATB_SPACING',
     ]);
   });

@@ -51,8 +51,11 @@ describe('Lesson 9 cadences', () => {
   it('rejects V6/3 in the authentic cadence and explains the final inversions', () => {
     const d = fixture();
     d.voices.BASS![0] = { ...d.voices.BASS![0], midi: 47, pitch: 11, spelling: 'b' };
-    expect(rules(d)).toEqual(expect.arrayContaining(['CADENCE_FINAL_INVERSION', 'CADENCE_UNRECOGNIZED', 'CADENCE_MISSING']));
+    expect(rules(d)).toEqual(expect.arrayContaining(['CADENCE_FINAL_INVERSION', 'CADENCE_MISSING']));
     expect(errors(d).find(f => f.rule === 'CADENCE_FINAL_INVERSION')!.detailEs).toContain('V6/3–I');
+    // Un solo error: la cadencia se explica por la inversión, no además como «no reconocida».
+    expect(rules(d)).not.toContain('CADENCE_UNRECOGNIZED');
+    expect(errors(d).find(f => f.rule === 'CADENCE_FINAL_INVERSION')!.detailEs).toContain('sería una cadencia auténtica');
   });
   it('rejects a weak I6/4 and quarter-note durations', () => {
     const d = fixture([3], ['C']);

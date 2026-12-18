@@ -10,11 +10,11 @@ ERROR SATB_MISSING_THIRD @3
   es: Acorde 3 (II, Do menor): falta la tercera. | Sin Mi bemol no se sabe si el acorde es mayor o menor. Nunca se suprime la tercera.
   en: Chord 3 (II, C minor): missing third. | Without E flat the chord's quality is unknown. The third is never omitted.
 ERROR SATB_RANGE @4
-  es: Acorde 4 (IV, Mi bemol mayor): soprano fuera de tesitura. | Si bemol5 está por encima de la tesitura de soprano (Do4–Sol5).
-  en: Chord 4 (IV, E flat major): soprano out of range. | B flat5 is above the soprano range (C4–G5).
+  es: Acorde 4 (IV, Mi bemol mayor): soprano fuera de tesitura. | Si♭5 está por encima de la tesitura de soprano (Do4–Sol5).
+  en: Chord 4 (IV, E flat major): soprano out of range. | B♭5 is above the soprano range (C4–G5).
 ERROR SATB_SPACING @5
-  es: Acorde 5 (VI, Sol menor): demasiada separación entre contralto y tenor. | Hay una 13a (Re3–Si bemol4); el máximo es una 10a.
-  en: Chord 5 (VI, G minor): too much space between alto and tenor. | There is a 13th (D3–B flat4); the maximum is a 10th.
+  es: Acorde 5 (VI, Sol menor): demasiada separación entre contralto y tenor. | Hay una 13a (Re3–Si♭4); el máximo es una 10a.
+  en: Chord 5 (VI, G minor): too much space between alto and tenor. | The alto and tenor are a 13th apart (D3–B♭4); the maximum is a 10th.
 ERROR SATB_INCOMPLETE_DIMINISHED @6
   es: Acorde 6 (VII, La disminuido): falta la quinta. | Los acordes disminuidos y aumentados siempre se presentan completos; falta Mi bemol.
   en: Chord 6 (VII, A diminished): missing fifth. | Diminished and augmented chords are always complete; E flat is missing.
@@ -22,8 +22,8 @@ ERROR SATB_ENHARMONIC @7
   es: Acorde 7 (III, Re menor): grafía incorrecta en tenor. | Escribiste Mi sostenido; en Si bemol mayor corresponde Fa.
   en: Chord 7 (III, D minor): wrong spelling in the tenor. | You wrote E sharp; in B flat major it is F.
 ERROR SATB_VOICE_CROSSING @7
-  es: Acorde 7 (III, Re menor): cruce de voces entre contralto y tenor. | Tenor (Mi sostenido4) queda arriba de contralto (Re4).
-  en: Chord 7 (III, D minor): voice crossing between alto and tenor. | The tenor (E sharp4) is above the alto (D4).
+  es: Acorde 7 (III, Re menor): cruce de voces entre contralto y tenor. | Tenor (Mi♯4) queda arriba de contralto (Re4).
+  en: Chord 7 (III, D minor): voice crossing between alto and tenor. | The tenor (E♯4) is above the alto (D4).
 INFO SATB_KEY @0
   es: Tonalidad reconocida: Si bemol mayor. | 
   en: Detected key: B flat major. | 

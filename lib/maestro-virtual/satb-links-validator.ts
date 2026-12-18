@@ -3,8 +3,9 @@ import type { VoiceData } from './midi-parser';
 import { FICHA_LECCION_8, type FichaEnlacesSatb } from './motor/fichas';
 import { analyzeSatbChords, detectKey, groupChords, identifySatbChord, MAJOR_KEY_MODELS, SATB_VOICES, VOICE_NAMES, type Chord, type KeyModel, type SatbFeedback, type SatbVoice } from './satb-chords-validator';
 import { parseSpelling, sameSpelling, spellingName, spellingToPc } from './spelling';
-import { checkHarmonicMotion, checkMelodicLine, intervalName, type Pitch } from './voice-leading';
+import { checkHarmonicMotion, checkMelodicLine, sensibleSopranoSinResolver, type Pitch } from './voice-leading';
 import { chordSymbol, type ProgressionChord } from './harmonic-material';
+import { textoArmonico, textoMelodico } from './mensajes-movimiento';
 
 export const LESSON8_LINKS: { from: ProgressionChord; to: ProgressionChord }[] = [
   [1, 4, 0, 0], [4, 5, 0, 0], [5, 1, 0, 0], [2, 5, 0, 0],
@@ -145,25 +146,18 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
     for (const voice of SATB_VOICES) {
       if (!before[voice] || !after[voice]) continue;
       for (const issue of checkMelodicLine([before[voice]!, after[voice]!], { leadingPc: model.leadingPc, allowRepeat: true })) {
-        add(issue.rule, p, `${at}: ${intervalName(issue.interval, 'es')} en ${VOICE_NAMES[voice].es}.`, `${atEn}: ${intervalName(issue.interval, 'en')} in the ${VOICE_NAMES[voice].en}.`,
-          issue.rule === 'MELODIC_DIMINISHED_UNRESOLVED' ? 'En un enlace suelto no hay nota siguiente que compense el intervalo disminuido con un cambio de dirección.' : 'Usa 2as, 3as, 4a justa, 5a justa, 6as u 8a justa; no saltes una octava con la sensible.',
-          issue.rule === 'MELODIC_DIMINISHED_UNRESOLVED' ? 'An isolated link has no following note to compensate the diminished interval by reversing direction.' : 'Use 2nds, 3rds, perfect 4ths and 5ths, 6ths or perfect octaves; do not leap an octave on the leading tone.');
+        const t = textoMelodico(issue, [before[voice]!, after[voice]!], VOICE_NAMES[voice], true);
+        add(issue.rule, p, `${at}: ${t.titleEs}`, `${atEn}: ${t.titleEn}`, t.detailEs, t.detailEn);
       }
     }
     for (const issue of checkHarmonicMotion(SATB_VOICES, before, after)) {
-      const descriptions: Record<string, [string, string]> = {
-        HARMONIC_PARALLEL_OCTAVES: ['8as paralelas', 'parallel octaves'], HARMONIC_CONTRARY_OCTAVES: ['8as contrarias', 'contrary octaves'],
-        HARMONIC_PARALLEL_FIFTHS: ['5as paralelas', 'parallel fifths'], HARMONIC_CONTRARY_FIFTHS: ['5as contrarias entre voces extremas', 'contrary fifths in the outer voices'],
-        HARMONIC_SIMULTANEOUS_LEAPS: ['saltos simultáneos en la misma dirección', 'simultaneous leaps in the same direction'],
-      };
-      add(issue.rule, p, `${at}: ${descriptions[issue.rule][0]}.`, `${atEn}: ${descriptions[issue.rule][1]}.`,
-        `${VOICE_NAMES[issue.upper].es} y ${VOICE_NAMES[issue.lower].es}: ${intervalName(issue.before, 'es')} → ${intervalName(issue.after, 'es')}.`,
-        `${VOICE_NAMES[issue.upper].en} and ${VOICE_NAMES[issue.lower].en}: ${intervalName(issue.before, 'en')} → ${intervalName(issue.after, 'en')}.`);
+      const t = textoArmonico(issue, before, after, VOICE_NAMES);
+      add(issue.rule, p, `${at}: ${t.titleEs}`, `${atEn}: ${t.titleEn}`, t.detailEs, t.detailEn);
     }
     const s0 = before.SOPRANO, s1 = after.SOPRANO;
     const tonicPc = spellingToPc(model.tonic);
-    const containsTonic = Object.values(second.notes).some(n => n.midi % 12 === tonicPc);
-    if (s0 && s1 && s0.midi % 12 === model.leadingPc && containsTonic && !(a?.degree === 3 && b?.degree === 4) && !(s1.midi === s0.midi + 1 && s1.midi % 12 === tonicPc)) {
+    const nextPcs = Object.values(second.notes).map(n => n.midi % 12);
+    if (sensibleSopranoSinResolver(s0, s1, { leadingPc: model.leadingPc, tonicPc, nextPcs, IIIaIV: a?.degree === 3 && b?.degree === 4 })) {
       add('LINK_LEADING_TONE_SOPRANO', p, `${at}: la sensible en soprano debe subir a la tónica.`, `${atEn}: the soprano leading tone must rise to the tonic.`, 'Si el segundo acorde contiene la tónica, la sensible del soprano sube un semitono (excepto III–IV).', 'When the second chord contains the tonic, the soprano leading tone rises one semitone (except III–IV).');
     }
   }

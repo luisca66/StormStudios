@@ -59,21 +59,21 @@ interface MinorKeyData {
 }
 
 const MINOR_DATA: Record<MinorKeyRoot, MinorKeyData> = {
-  'Am':  { tonic:9,  rel:'C',  es:'La menor',   en:'A minor'  },
-  'Em':  { tonic:4,  rel:'G',  es:'Mi menor',   en:'E minor'  },
-  'Bm':  { tonic:11, rel:'D',  es:'Si menor',   en:'B minor'  },
-  'F#m': { tonic:6,  rel:'A',  es:'Fa# menor',  en:'F# minor' },
-  'C#m': { tonic:1,  rel:'E',  es:'Do# menor',  en:'C# minor' },
-  'G#m': { tonic:8,  rel:'B',  es:'Sol# menor', en:'G# minor' },
-  'D#m': { tonic:3,  rel:'F#', es:'Re# menor',  en:'D# minor' },
-  'A#m': { tonic:10, rel:'C#', es:'La# menor',  en:'A# minor' },
-  'Dm':  { tonic:2,  rel:'F',  es:'Re menor',   en:'D minor'  },
-  'Gm':  { tonic:7,  rel:'Bb', es:'Sol menor',  en:'G minor'  },
-  'Cm':  { tonic:0,  rel:'Eb', es:'Do menor',   en:'C minor'  },
-  'Fm':  { tonic:5,  rel:'Ab', es:'Fa menor',   en:'F minor'  },
-  'Bbm': { tonic:10, rel:'Db', es:'Sib menor',  en:'Bb minor' },
-  'Ebm': { tonic:3,  rel:'Gb', es:'Mib menor',  en:'Eb minor' },
-  'Abm': { tonic:8,  rel:'Cb', es:'Lab menor',  en:'Ab minor' },
+  'Am':  { tonic:9,  rel:'C',  es:'La menor', en:'A minor'  },
+  'Em':  { tonic:4,  rel:'G',  es:'Mi menor', en:'E minor'  },
+  'Bm':  { tonic:11, rel:'D',  es:'Si menor', en:'B minor'  },
+  'F#m': { tonic:6,  rel:'A',  es:'Fa sostenido menor', en:'F sharp minor' },
+  'C#m': { tonic:1,  rel:'E',  es:'Do sostenido menor', en:'C sharp minor' },
+  'G#m': { tonic:8,  rel:'B',  es:'Sol sostenido menor', en:'G sharp minor' },
+  'D#m': { tonic:3,  rel:'F#', es:'Re sostenido menor', en:'D sharp minor' },
+  'A#m': { tonic:10, rel:'C#', es:'La sostenido menor', en:'A sharp minor' },
+  'Dm':  { tonic:2,  rel:'F',  es:'Re menor', en:'D minor'  },
+  'Gm':  { tonic:7,  rel:'Bb', es:'Sol menor', en:'G minor'  },
+  'Cm':  { tonic:0,  rel:'Eb', es:'Do menor', en:'C minor'  },
+  'Fm':  { tonic:5,  rel:'Ab', es:'Fa menor', en:'F minor'  },
+  'Bbm': { tonic:10, rel:'Db', es:'Si bemol menor', en:'B flat minor' },
+  'Ebm': { tonic:3,  rel:'Gb', es:'Mi bemol menor', en:'E flat minor' },
+  'Abm': { tonic:8,  rel:'Cb', es:'La bemol menor', en:'A flat minor' },
 };
 
 // Relative major → minor key (used to identify segments from key_signature)

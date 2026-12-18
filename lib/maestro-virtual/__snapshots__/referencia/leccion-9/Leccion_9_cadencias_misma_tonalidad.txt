@@ -7,11 +7,11 @@ INFO CADENCE_KEYS @0
   es: Tonalidades usadas: Do mayor. | 
   en: Keys used: C major. | 
 INFO CADENCE_INFO @1
-  es: Cadencia 1 (compases 1–1): Do mayor, auténtica V–I. | 1: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada. 2: Estado: fundamental. Posición melódica: de 8a. Disposición: cerrada. Notas: fundamental duplicada.
-  en: Cadence 1 (measures 1–1): C major, authentic V–I. | 1: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root. 2: State: root position. Melodic position: of the octave. Spacing: close. Notes: doubled root.
+  es: Cadencia 1 (compás 1): Do mayor, auténtica V–I. | 1: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada. 2: Estado: fundamental. Posición melódica: de 8a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Cadence 1 (measure 1): C major, authentic V–I. | 1: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root. 2: State: root position. Melodic position: of the octave. Spacing: close. Notes: doubled root.
 INFO CADENCE_INFO @3
-  es: Cadencia 2 (compases 2–2): Do mayor, plagal IV–I. | 3: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada. 4: Estado: fundamental. Posición melódica: de 5a. Disposición: cerrada. Notas: fundamental duplicada.
-  en: Cadence 2 (measures 2–2): C major, plagal IV–I. | 3: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root. 4: State: root position. Melodic position: of the fifth. Spacing: close. Notes: doubled root.
+  es: Cadencia 2 (compás 2): Do mayor, plagal IV–I. | 3: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada. 4: Estado: fundamental. Posición melódica: de 5a. Disposición: cerrada. Notas: fundamental duplicada.
+  en: Cadence 2 (measure 2): C major, plagal IV–I. | 3: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root. 4: State: root position. Melodic position: of the fifth. Spacing: close. Notes: doubled root.
 INFO CADENCE_REPEATED_KEY @3
   es: Tonalidad repetida: Do mayor. | Cadencias 1, 2, 3, 4. Prueba tonalidades distintas; repetir no se penaliza.
   en: Repeated key: C major. | Cadences 1, 2, 3, 4. Try different keys; repetition is not penalized.

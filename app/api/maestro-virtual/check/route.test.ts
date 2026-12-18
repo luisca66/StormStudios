@@ -260,14 +260,14 @@ describe('Lesson 6 SATB chord review', () => {
     expect(feedback.descriptions![1].message.en).toContain('State:');
   });
 
-  it('counts only the eight errors and also returns the analysis', async () => {
+  it('counts only the seven errors and also returns the analysis', async () => {
     const response = await POST(request('Leccion_6_Do_mayor_errores.mid'));
     expect(response.status).toBe(200);
     const feedback: MaestroFeedback = await response.json();
-    expect(feedback).toMatchObject({ passed: false, errorCount: 8 });
-    expect(feedback.violations).toHaveLength(8);
+    expect(feedback).toMatchObject({ passed: false, errorCount: 7 });
+    expect(feedback.violations).toHaveLength(7);
     expect(feedback.violations.every(item => item.severity === 'error')).toBe(true);
-    expect(feedback.summary.es).toContain('Hay 8 cosas por corregir');
+    expect(feedback.summary.es).toContain('Hay 7 cosas por corregir');
     expect(feedback.descriptions!.length).toBeGreaterThan(0);
   });
 

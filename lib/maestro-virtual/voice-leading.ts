@@ -192,8 +192,11 @@ export function checkHarmonicMotion<V extends string>(
     const base = { upper, lower, before: h0, after: h1 };
     if (isOctaveClass(h0) && isOctaveClass(h1)) {
       issues.push({ rule: parallel ? 'HARMONIC_PARALLEL_OCTAVES' : 'HARMONIC_CONTRARY_OCTAVES', ...base });
-    } else if (isFifthClass(h0) && isFifthClass(h1) && h0.quality === 'P' && h1.quality === 'P') {
-      if (parallel) issues.push({ rule: 'HARMONIC_PARALLEL_FIFTHS', ...base });
+    } else if (isFifthClass(h0) && isFifthClass(h1)) {
+      // p. 14: las 5as paralelas se permiten si alguna no es justa (§2); las
+      // contrarias, solo en voces no extremas (§3). Entre soprano y bajo rige la
+      // regla general (§1) aunque alguna no sea justa (decisión de Luis, 18-dic-2026).
+      if (parallel) { if (h0.quality === 'P' && h1.quality === 'P') issues.push({ rule: 'HARMONIC_PARALLEL_FIFTHS', ...base }); }
       else if (extremes.has(upper) && extremes.has(lower)) issues.push({ rule: 'HARMONIC_CONTRARY_FIFTHS', ...base });
     }
     if (parallel) {
@@ -205,4 +208,18 @@ export function checkHarmonicMotion<V extends string>(
     }
   }
   return issues;
+}
+
+/**
+ * Sensible en soprano (Medrano p. 17 §7, H4): debe subir un semitono a la tónica
+ * si el acorde siguiente contiene la tónica, salvo en el enlace III–IV.
+ * Devuelve true si la regla se rompe. Compartida por L8 y L9.
+ */
+export function sensibleSopranoSinResolver(
+  s0: Pitch | undefined, s1: Pitch | undefined,
+  opts: { leadingPc: number; tonicPc: number; nextPcs: number[]; IIIaIV: boolean },
+): boolean {
+  if (!s0 || !s1 || ((s0.midi % 12) + 12) % 12 !== opts.leadingPc) return false;
+  if (opts.IIIaIV || !opts.nextPcs.includes(opts.tonicPc)) return false;
+  return s1.midi !== s0.midi + 1;
 }

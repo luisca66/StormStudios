@@ -112,7 +112,7 @@ Cada regla tiene un identificador (el que aparece en el código), lo que revisa,
 |---|---|---|---|
 | `HARMONIC_PARALLEL_OCTAVES`, `HARMONIC_CONTRARY_OCTAVES` | Sin 8as (ni unísonos) paralelas o contrarias entre cualquier par de voces. | Medrano p. 14, movimientos armónicos §1 | L8, L9 |
 | `HARMONIC_PARALLEL_FIFTHS` | Sin 5as justas paralelas; se permiten si una de las dos no es justa. | Medrano p. 14 §1–2 | L8, L9 |
-| `HARMONIC_CONTRARY_FIFTHS` | 5as contrarias prohibidas solo entre voces extremas (S–B). | Medrano p. 14 §3 | L8, L9 |
+| `HARMONIC_CONTRARY_FIFTHS` | 5as contrarias prohibidas entre voces extremas (S–B), aunque alguna no sea justa (D6); permitidas en voces interiores. | Medrano p. 14 §§1 y 3; D6 | L8, L9 |
 | `HARMONIC_SIMULTANEOUS_LEAPS` | No dos saltos simultáneos en la misma dirección, salvo dos 4as justas. | Medrano p. 15 §4 | L8, L9 |
 | `LINK_LEADING_TONE_SOPRANO`, `CADENCE_LEADING_TONE_SOPRANO` | Si el soprano tiene la sensible y el acorde siguiente contiene la tónica, sube un semitono (excepto III–IV). | Medrano p. 17 §7 | L8, L9 |
 
@@ -150,6 +150,7 @@ No se «corrigen» para que coincidan con otra fuente. D1 y D2 vienen de las fig
 | D3 | Grafía | En papel la grafía siempre está escrita; un MIDI normal no la guarda. | Siempre se revisa; el MIDI debe venir del secuenciador de Storm Studios. |
 | D4 | Registro en L4 | — | Cada acorde en cualquier octava. |
 | D5 | Nota repetida | La tabla de intervalos melódicos (p. 13) no la menciona; al repetir acorde «no existe técnica de enlace» (p. 16). | Prohibida en las melodías de práctica de L7; permitida en L8 y L9. |
+| D6 | 5as contrarias con una no justa | La p. 14 permite 5as *paralelas* si alguna no es justa (§2) y 5as *contrarias* en voces no extremas (§3); no dice nada de 5as contrarias extremas con una no justa. | Rige la regla general (§1): prohibidas entre soprano y bajo aunque alguna no sea justa. Decisión de Luis, 18-dic-2026. |
 
 ## 6. Hallazgos para la migración a un solo motor
 
@@ -158,14 +159,14 @@ Ninguno afecta hoy al alumno. Son el punto de partida para unificar.
 - **H1 · Las «reglas activas» no se usan.** *Resuelto:* ahora salen de la ficha de cada lección y el motor solo deja pasar esas reglas. `lesson-configs.ts` lista las reglas de cada lección, pero el servidor no las lee: cada validador decide por su cuenta. Los archivos `data/course/lessons/NN-leccion-N.ts` tienen además un `activeRules: []` vacío. Es el lugar natural para las fichas del motor único.
 - **H2 · Motor de reglas sin terminar.** *Resuelto:* se retiró el esqueleto `rule-engine.ts`. El tipo `'satb'` queda solo para probar que un validador sin ruta responde 501.
 - **H3 · Segundo juego de reglas SATB sin uso y en conflicto.** *Resuelto:* se retiró de `music-theory-core.ts` (`VOICE_RANGES`, `MAX_VOICE_SPACING`, `analyzeSATBChord`, `validateSATBVoicing`, `validateMelodicMovement`, `validateHarmonicMovement` y tablas melódicas), que tenía tesituras antiguas (S Do4–La5, A Sol3–Mi5, T Do3–La4, B Mi2–Do4) y una separación A–T de una octava. Ningún validador lo usaba.
-- **H4 · Regla de la sensible en soprano escrita dos veces** (L8 y L9), con código distinto y el mismo efecto.
+- **H4 · Regla de la sensible en soprano escrita dos veces** (L8 y L9), con código distinto y el mismo efecto. *Resuelto:* una sola función, `sensibleSopranoSinResolver` en `voice-leading.ts`.
 - **H5 · La Tabla general de enlaces ya está programada pero sin uso.** `checkProgression` (enlaces permitidos y continuaciones obligatorias, Medrano pp. 15–17) no se llama en ninguna lección. Servirá para corales.
-- **H6 · L1–L3 no avisan si faltan las grafías.** Aceptan en silencio un MIDI sin grafías, mientras que L4 y L6–L9 lo marcan. En L1–L2, el mensaje en inglés de «nota incorrecta» usa el nombre español de la nota tocada.
+- **H6 · L1–L3 no avisan si faltan las grafías.** Aceptan en silencio un MIDI sin grafías, mientras que L4 y L6–L9 lo marcan. En L1–L2, el mensaje en inglés de «nota incorrecta» usa el nombre español de la nota tocada. *Resuelto:* L1–L3 avisan una vez por archivo si faltan grafías (D3) y nombran las notas en el idioma del mensaje.
 - **H7 · Seis formas distintas de reconocer la tonalidad:** por armadura (L1, L3), por la primera nota (L2), por ajuste de acordes (L6), por ajuste melódico (L7), por enlace (L8) y por cadencia (L9). Un motor único tendría una sola, con las variantes como opciones.
-- **H8 · L2 corta cada 8 notas.** Una nota de más o de menos desplaza todos los modos siguientes. L4 ya resolvió este problema con un alineamiento tolerante.
+- **H8 · L2 corta cada 8 notas.** Una nota de más o de menos desplaza todos los modos siguientes. L4 ya resolvió este problema con un alineamiento tolerante. *Resuelto:* los modos se agrupan por su forma; la nota que falta o sobra se localiza en su modo y los demás quedan intactos.
 - **H9 · L3 no usa el motor de teoría**: tiene sus propias tablas de intervalos.
-- **H10 · `leccion-8-verificacion.md` todavía habla de «score»**, de antes de quitar la puntuación numérica.
-- **H11 · Reglas de Medrano que aún no están programadas:** el coral empieza y termina en I fundamental, con anacrusa opcional de V (p. 16 §4); los 6/4 no se emplean libremente (p. 16 §2); y los casos especiales del modo menor (p. 17), por ejemplo que en III–VI la sensible sube a la tónica en cualquier voz, o que II y III van completos en menor. Entrarán con los corales y el modo menor.
+- **H10 · `leccion-8-verificacion.md` todavía habla de «score»**, de antes de quitar la puntuación numérica. *Resuelto:* el documento informa aprobado y número de errores.
+- **H11 · Reglas de Medrano que aún no están programadas:** el coral empieza y termina en I fundamental, con anacrusa opcional de V (p. 17 §4); los 6/4 no se emplean libremente (p. 16 §2); y los casos especiales del modo menor (p. 17), por ejemplo que en III–VI la sensible sube a la tónica en cualquier voz, o que II y III van completos en menor. Entrarán con los corales y el modo menor.
 
 ### Diseño del motor único
 
@@ -214,3 +215,7 @@ Cada paso es un PR y no cambia lo que ve el alumno.
 - MIDI de prueba en el repositorio: `lib/maestro-virtual/__fixtures__/`.
 - Tareas de prueba de Luis, por lección: `H:\Website Clases\NN Lección N\`. Por ejemplo, para L6: `Leccion_6_La_mayor_correcta` (sin errores) y `Leccion_6_Si_bemol_mayor_errores` (7 errores, uno por regla).
 - Prueba en vivo: `POST https://www.stormstudios.com.mx/api/maestro-virtual/check` con `midi`, `lessonId` (por ejemplo `07-leccion-6`) y `locale`.
+
+## 8. Continuación tras la revisión de Astra (dic. 2026)
+
+Ver `CONTINUIDAD-POST-ASTRA.md`: hallazgos confirmados y descartados, correcciones de las fases 1–4, pruebas nuevas, cambios en las respuestas al alumno y decisiones pendientes de Luis.
