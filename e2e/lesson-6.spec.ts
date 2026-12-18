@@ -24,7 +24,8 @@ for (const locale of ["es", "en"] as const) {
 
     await page.getByRole("button", { name: es ? "Subir otro archivo" : "Upload another file" }).click();
     await page.locator('input[type="file"]').setInputFiles(join(process.cwd(), "lib/maestro-virtual/__fixtures__/Leccion_6_Do_mayor_errores.mid"));
-    await expect(page.getByText(es ? "Hay 8 cosas por corregir." : "There are 8 things to correct.", { exact: true })).toBeVisible();
+    // 7 errores: «falta el III» ya explica que hay 6 acordes (sin aviso de conteo aparte).
+    await expect(page.getByText(es ? "Hay 7 cosas por corregir." : "There are 7 things to correct.", { exact: true })).toBeVisible();
     const errors = page.getByRole("heading", { name: es ? "Errores a corregir" : "Errors to correct" });
     await expect(errors).toBeVisible();
     await expect(heading).toBeVisible();
