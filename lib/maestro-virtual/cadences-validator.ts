@@ -68,6 +68,21 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
     return out;
   }
   if (!chords.length) add('CADENCE_NO_CHORDS', 0, 'El archivo no contiene acordes.', 'The file contains no chords.');
+  // La tarea se escribe en 4/4: pulsos fuertes, compases y duraciones se miden así.
+  const other = (data.timeSignatures ?? []).find(t => t.numerator !== 4 || t.denominator !== 4);
+  if (other) {
+    add('CADENCE_TIME_SIGNATURE', 0, `El archivo está en ${other.numerator}/${other.denominator}; la tarea se escribe en 4/4.`,
+      `The file is in ${other.numerator}/${other.denominator}; the assignment is written in 4/4.`,
+      'Cambia el compás a 4/4 en Storm Sequencer y vuelve a enviar la tarea. Sin el compás correcto no puedo revisar en qué tiempo cae cada acorde.',
+      'Change the time signature to 4/4 in Storm Sequencer and submit again. Without the right meter I cannot check which beat each chord falls on.');
+    return out;
+  }
+  // Sin la duración de alguna nota no se puede comprobar que cada acorde dure una mitad.
+  if (chords.some(c => Object.values(c.notes).some(note => note.durationTicks === undefined))) {
+    add('CADENCE_DURATION', 0, 'No puedo medir la duración de todas las notas.', 'I cannot measure the length of every note.',
+      'Vuelve a exportar el MIDI desde Storm Sequencer para que cada nota tenga su duración.',
+      'Export the MIDI again from Storm Sequencer so every note has its length.');
+  }
   if (chords.length !== n) add('CADENCE_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; se esperan ${n}.`, `Found ${chords.length} chords; expected ${n}.`, 'Escribe 4 cadencias: 2 + 2 + 3 + 4 acordes.', 'Write 4 cadences: 2 + 2 + 3 + 4 chords.');
   const seen = new Set<CadenceType>();
   const keys = new Map<KeyModel, { number: number; position: number }[]>();
@@ -99,15 +114,22 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
     const symbol = identified.map(c => c ? chordSymbol(c) : '?').join('–');
     const analysis = analyzeSatbChords(group, model, ficha.cuarteto);
     out.push(...analysis.feedback.filter(f => f.severity === 'error'));
-    if (!type) add('CADENCE_UNRECOGNIZED', p, `Cadencia ${index + 1}: ${symbol} no corresponde a un tipo asignado.`, `Cadence ${index + 1}: ${symbol} does not match an assigned type.`,
+    // Si el único problema es que los dos últimos acordes están invertidos, se
+    // explica una sola vez (CADENCE_FINAL_INVERSION) y no como cadencia no reconocida.
+    const rooted = identified.map((c, i) => (c && i >= identified.length - 2 ? { ...c, inversion: 0 } : c));
+    const onlyInversion = !type ? cadenceType(rooted) : undefined;
+    const wouldBe = onlyInversion ? NAMES[onlyInversion] : undefined;
+    if (!type && !onlyInversion) add('CADENCE_UNRECOGNIZED', p, `Cadencia ${index + 1}: ${symbol} no corresponde a un tipo asignado.`, `Cadence ${index + 1}: ${symbol} does not match an assigned type.`,
       'Auténtica V–I; plagal IV–I; completa IV/IV6/3/II/II6/3/VI–V–I; ampliada IV/IV6/3/II/II6/3–I6/4–V–I. Los dos últimos acordes van en estado fundamental.',
       'Authentic V–I; plagal IV–I; complete IV/IV6/3/II/II6/3/VI–V–I; extended IV/IV6/3/II/II6/3–I6/4–V–I. The final two chords must be in root position.');
-    else {
+    else if (type) {
       if (seen.has(type)) add('CADENCE_DUPLICATE', p, `Cadencia ${NAMES[type][0]} repetida.`, `Repeated ${NAMES[type][1]} cadence.`);
       seen.add(type);
     }
     if (identified.slice(-2).some(c => c && c.inversion !== 0)) add('CADENCE_FINAL_INVERSION', last.position,
-      'Los dos últimos acordes deben estar en estado fundamental.', 'The final two chords must be in root position.', `Cifrado escrito: ${symbol}.`, `Written figures: ${symbol}.`);
+      'Los dos últimos acordes deben estar en estado fundamental.', 'The final two chords must be in root position.',
+      `Cifrado escrito: ${symbol}.${wouldBe ? ` Con ambos en estado fundamental sería una cadencia ${wouldBe[0]}.` : ''}`,
+      `Written figures: ${symbol}.${wouldBe ? ` With both in root position it would be ${/^[aeiou]/.test(wouldBe[1]) ? 'an' : 'a'} ${wouldBe[1]} cadence.` : ''}`);
     identified.forEach((c, i) => {
       if (c?.degree !== 1 || c.inversion !== 2) return;
       if (group[i].tick % (2 * beat) !== 0) add('CADENCE_SIX_FOUR_WEAK_BEAT', group[i].position,

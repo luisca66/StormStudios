@@ -1,17 +1,14 @@
 passed: false
-errorCount: 7
-es: Hay 7 cosas por corregir.
-en: There are 7 things to correct.
+errorCount: 6
+es: Hay 6 cosas por corregir.
+en: There are 6 things to correct.
 
 ERROR CADENCE_MISSING @0
   es: Faltan cadencias: plagal. | Escribe una de cada tipo en cualquier orden.
   en: Missing cadences: plagal. | Write one of each type in any order.
-ERROR CADENCE_UNRECOGNIZED @1
-  es: Cadencia 1: V6/3–I no corresponde a un tipo asignado. | Auténtica V–I; plagal IV–I; completa IV/IV6/3/II/II6/3/VI–V–I; ampliada IV/IV6/3/II/II6/3–I6/4–V–I. Los dos últimos acordes van en estado fundamental.
-  en: Cadence 1: V6/3–I does not match an assigned type. | Authentic V–I; plagal IV–I; complete IV/IV6/3/II/II6/3/VI–V–I; extended IV/IV6/3/II/II6/3–I6/4–V–I. The final two chords must be in root position.
 ERROR CADENCE_FINAL_INVERSION @2
-  es: Los dos últimos acordes deben estar en estado fundamental. | Cifrado escrito: V6/3–I.
-  en: The final two chords must be in root position. | Written figures: V6/3–I.
+  es: Los dos últimos acordes deben estar en estado fundamental. | Cifrado escrito: V6/3–I. Con ambos en estado fundamental sería una cadencia auténtica.
+  en: The final two chords must be in root position. | Written figures: V6/3–I. With both in root position it would be an authentic cadence.
 ERROR CADENCE_LEADING_TONE_SOPRANO @4
   es: La sensible del soprano debe subir a la tónica. | Si el siguiente acorde contiene la tónica, sube un semitono (excepto III–IV).
   en: The soprano leading tone must rise to the tonic. | If the next chord contains the tonic, rise one semitone (except III–IV).
