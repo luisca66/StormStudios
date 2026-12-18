@@ -5,6 +5,8 @@
  * (ruteo explícito, no por coincidencia de substring en el id).
  */
 
+import { FICHA_LECCION_6 } from '@/lib/maestro-virtual/motor/fichas';
+
 export type ValidatorKind = 'major-scales' | 'minor-scales' | 'modes' | 'triads' | 'satb' | 'satb-chords' | 'melodic-lines' | 'satb-links' | 'cadences';
 
 export interface ValidatorConfig {
@@ -79,15 +81,7 @@ const VALIDATOR_CONFIGS: Record<string, ValidatorConfig> = {
     id: '07-leccion-6',
     validator: 'satb-chords',
     voiceCount: 4,
-    activeRules: [
-      'SATB_NO_CHORDS', 'SATB_FILE_LIMIT', 'SATB_KEY',
-      'SATB_VOICE_NOTES', 'SATB_MISSING_VOICE', 'SATB_UNRECOGNIZED',
-      'SATB_FOREIGN_NOTE', 'SATB_ENHARMONIC', 'SATB_MISSING_SPELLING',
-      'SATB_MISSING_ROOT', 'SATB_MISSING_THIRD', 'SATB_INCOMPLETE_DIMINISHED',
-      'SATB_LEADING_TONE_DOUBLED', 'SATB_RANGE', 'SATB_VOICE_CROSSING',
-      'SATB_SPACING', 'SATB_CHORD_INFO', 'SATB_MISSING_DEGREE',
-      'SATB_DUPLICATE_DEGREE', 'SATB_CHORD_COUNT',
-    ],
+    activeRules: [...FICHA_LECCION_6.reglas],
   },
   // Lección 7: una melodía por archivo, en cualquiera de las voces SATB.
   '08-leccion-7': {
