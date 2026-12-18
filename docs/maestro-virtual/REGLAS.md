@@ -1,6 +1,6 @@
 # Reglas del Maestro Virtual
 
-Versión 1 · 17 de diciembre de 2026 · inventario hecho sobre `main` (`525a67b`).
+Versión 2 · 18 de diciembre de 2026 · inventario hecho sobre `main` (`525a67b`).
 
 Este documento dice **qué revisa el Maestro Virtual en cada lección y de dónde sale cada regla**. Es la referencia para revisar el Maestro, ya sea un agente o una persona, y el punto de partida para migrarlo a un solo motor (sección 6).
 
@@ -156,8 +156,8 @@ No se «corrigen» para que coincidan con otra fuente. D1 y D2 vienen de las fig
 Ninguno afecta hoy al alumno. Son el punto de partida para unificar.
 
 - **H1 · Las «reglas activas» no se usan.** `lesson-configs.ts` lista las reglas de cada lección, pero el servidor no las lee: cada validador decide por su cuenta. Los archivos `data/course/lessons/NN-leccion-N.ts` tienen además un `activeRules: []` vacío. Es el lugar natural para las fichas del motor único.
-- **H2 · Motor de reglas sin terminar.** `rule-engine.ts` es un esqueleto que no hace nada, y el tipo de validador `'satb'` no tiene ruta en el servidor.
-- **H3 · Segundo juego de reglas SATB sin uso y en conflicto.** `music-theory-core.ts` tiene `VOICE_RANGES`, `MAX_VOICE_SPACING`, `validateSATBVoicing`, `validateMelodicMovement` y `validateHarmonicMovement`, con tesituras antiguas (S Do4–La5, A Sol3–Mi5, T Do3–La4, B Mi2–Do4) y una separación A–T de una octava, que no coinciden con el PDF de 2024. Ningún validador del sitio los usa, pero un agente podría tomarlos como referencia. Hay que retirarlos o alinearlos con D1–D2.
+- **H2 · Motor de reglas sin terminar.** *Resuelto:* se retiró el esqueleto `rule-engine.ts`. El tipo `'satb'` queda solo para probar que un validador sin ruta responde 501.
+- **H3 · Segundo juego de reglas SATB sin uso y en conflicto.** *Resuelto:* se retiró de `music-theory-core.ts` (`VOICE_RANGES`, `MAX_VOICE_SPACING`, `analyzeSATBChord`, `validateSATBVoicing`, `validateMelodicMovement`, `validateHarmonicMovement` y tablas melódicas), que tenía tesituras antiguas (S Do4–La5, A Sol3–Mi5, T Do3–La4, B Mi2–Do4) y una separación A–T de una octava. Ningún validador lo usaba.
 - **H4 · Regla de la sensible en soprano escrita dos veces** (L8 y L9), con código distinto y el mismo efecto.
 - **H5 · La Tabla general de enlaces ya está programada pero sin uso.** `checkProgression` (enlaces permitidos y continuaciones obligatorias, Medrano pp. 15–17) no se llama en ninguna lección. Servirá para corales.
 - **H6 · L1–L3 no avisan si faltan las grafías.** Aceptan en silencio un MIDI sin grafías, mientras que L4 y L6–L9 lo marcan. En L1–L2, el mensaje en inglés de «nota incorrecta» usa el nombre español de la nota tocada.
@@ -167,13 +167,44 @@ Ninguno afecta hoy al alumno. Son el punto de partida para unificar.
 - **H10 · `leccion-8-verificacion.md` todavía habla de «score»**, de antes de quitar la puntuación numérica.
 - **H11 · Reglas de Medrano que aún no están programadas:** el coral empieza y termina en I fundamental, con anacrusa opcional de V (p. 16 §4); los 6/4 no se emplean libremente (p. 16 §2); y los casos especiales del modo menor (p. 17), por ejemplo que en III–VI la sensible sube a la tónica en cualquier voz, o que II y III van completos en menor. Entrarán con los corales y el modo menor.
 
-### Arquitectura propuesta
+### Diseño del motor único
 
-1. **Catálogo único de reglas**: cada regla de la sección 3 escrita una sola vez, con su identificador, sus mensajes ES/EN y sus parámetros (por ejemplo, tesituras).
-2. **Ficha por lección** (datos, no código): qué pide la tarea (conteos, orden, tipos), cómo se reconoce la tonalidad, qué reglas se activan y con qué valores.
-3. **Un motor** que lee el MIDI, aplica la ficha y explica los errores siempre igual.
+Todo vivirá en `lib/maestro-virtual/motor/`:
 
-**Migración**, lección por lección: con cada cambio, los MIDI de prueba de `lib/maestro-virtual/__fixtures__/` y de `H:\Website Clases\` deben dar exactamente los mismos errores que antes, salvo las diferencias que Luis apruebe.
+| Pieza | Contenido |
+|---|---|
+| `reglas/` | Una regla por archivo, tal como en la sección 3: identificador, ámbito (nota, acorde, enlace, línea o tarea), parámetros, comprobación y mensajes ES/EN. Las reglas que ya existen se mueven sin cambiar su lógica. |
+| `lecturas.ts` | Cómo se agrupa el archivo: segmentos por armadura (L1, L3), bloques de notas (L2), series de tríadas con alineamiento tolerante (L4), acordes (L6), una melodía (L7), parejas (L8), cadencias (L9). |
+| `tonalidad.ts` | Un solo reconocedor de tonalidad con estrategias (armadura, primera nota, ajuste de acordes, ajuste melódico); sustituye las seis formas actuales (H7). |
+| `fichas/` | Una ficha por lección, solo datos: lectura, estrategia de tonalidad, lo que pide la tarea (conteos, orden, tipos) y reglas activas con sus valores. Sustituye a `activeRules` de `lesson-configs.ts` (H1). |
+| `motor.ts` | Lee el MIDI, aplica la ficha y devuelve errores y descripciones en el formato actual del servidor. |
+
+Ejemplo de ficha (L6):
+
+```ts
+{
+  lectura: 'acordes',
+  tonalidad: 'ajuste-de-acordes',
+  tarea: { acordes: 7, gradosMayores: 'uno-de-cada', orden: 'libre' },
+  reglas: {
+    'grafia': {}, 'construccion-satb': {},
+    'tesitura': { S: 'Do4–Sol5', A: 'Sol3–Re5', T: 'Si2–Sol4', B: 'Fa2–Si3' },
+    'separacion': { SA: 12, AT: 10, TB: 15 },
+  },
+}
+```
+
+### Plan de migración
+
+Cada paso es un PR y no cambia lo que ve el alumno.
+
+0. **Limpieza** (hecho): retirar el código muerto (H2, H3).
+1. **Pruebas de referencia («fotografías»)**: guardar la respuesta exacta del Maestro actual para todos los MIDI de prueba de `__fixtures__` y de `H:\Website Clases\`, copiados al repositorio. A partir de aquí, cualquier cambio de respuesta hace fallar las pruebas.
+2. **Catálogo**: mover las reglas existentes a `motor/reglas/` sin cambiar su lógica; los validadores actuales las llaman desde ahí.
+3. **L6 con ficha** (la más simple de cuatro voces); comparar contra las fotografías.
+4. **L8, L9 y L7** con fichas.
+5. **L1–L4** con fichas; de paso se resuelven H6, H8 y H9 (estas sí cambian mensajes y requieren el visto bueno de Luis).
+6. **El servidor lee la ficha** y se borran los validadores por lección.
 
 ## 7. Pruebas de referencia
 
