@@ -155,7 +155,7 @@ No se «corrigen» para que coincidan con otra fuente. D1 y D2 vienen de las fig
 
 Ninguno afecta hoy al alumno. Son el punto de partida para unificar.
 
-- **H1 · Las «reglas activas» no se usan.** `lesson-configs.ts` lista las reglas de cada lección, pero el servidor no las lee: cada validador decide por su cuenta. Los archivos `data/course/lessons/NN-leccion-N.ts` tienen además un `activeRules: []` vacío. Es el lugar natural para las fichas del motor único.
+- **H1 · Las «reglas activas» no se usan.** *Resuelto:* ahora salen de la ficha de cada lección y el motor solo deja pasar esas reglas. `lesson-configs.ts` lista las reglas de cada lección, pero el servidor no las lee: cada validador decide por su cuenta. Los archivos `data/course/lessons/NN-leccion-N.ts` tienen además un `activeRules: []` vacío. Es el lugar natural para las fichas del motor único.
 - **H2 · Motor de reglas sin terminar.** *Resuelto:* se retiró el esqueleto `rule-engine.ts`. El tipo `'satb'` queda solo para probar que un validador sin ruta responde 501.
 - **H3 · Segundo juego de reglas SATB sin uso y en conflicto.** *Resuelto:* se retiró de `music-theory-core.ts` (`VOICE_RANGES`, `MAX_VOICE_SPACING`, `analyzeSATBChord`, `validateSATBVoicing`, `validateMelodicMovement`, `validateHarmonicMovement` y tablas melódicas), que tenía tesituras antiguas (S Do4–La5, A Sol3–Mi5, T Do3–La4, B Mi2–Do4) y una separación A–T de una octava. Ningún validador lo usaba.
 - **H4 · Regla de la sensible en soprano escrita dos veces** (L8 y L9), con código distinto y el mismo efecto.
@@ -202,9 +202,9 @@ Cada paso es un PR y no cambia lo que ve el alumno.
 1. **Pruebas de referencia («fotografías»)** (hecho: `lib/maestro-virtual/referencia.test.ts`, 40 archivos, respuestas en `__snapshots__/referencia/`): guardar la respuesta exacta del Maestro actual para todos los MIDI de prueba de `__fixtures__` y de `H:\Website Clases\`, copiados al repositorio. A partir de aquí, cualquier cambio de respuesta hace fallar las pruebas.
 2. **Catálogo** (primera parte hecha: `lib/maestro-virtual/motor/catalogo.ts` lista las 111 reglas con tema, fuente y tipo; `catalogo.test.ts` impide que una regla quede fuera o sobre): mover las reglas existentes a `motor/reglas/` sin cambiar su lógica; los validadores actuales las llaman desde ahí.
 3. **L6 con ficha** (hecho: `motor/fichas.ts` define `FICHA_LECCION_6` con la tarea, el límite, las tesituras y separaciones de `motor/parametros.ts` y las reglas activas; solo esas llegan al alumno. `lesson-configs.ts` toma de ahí sus `activeRules`. Las 40 respuestas de referencia no cambiaron.)
-4. **L8, L9 y L7** con fichas.
-5. **L1–L4** con fichas; de paso se resuelven H6, H8 y H9 (estas sí cambian mensajes y requieren el visto bueno de Luis).
-6. **El servidor lee la ficha** y se borran los validadores por lección.
+4. **L8, L9 y L7** con fichas (hecho: número de acordes o notas, límite, valores del cuarteto, nota repetida en L7 y reglas activas).
+5. **L1–L4** con fichas (hecho: fichas con su lectura y reglas activas, sin cambiar mensajes). Pendiente: H6, H8 y H9, que sí cambian mensajes y requieren el visto bueno de Luis.
+6. **El servidor lee la ficha** (hecho: `route.ts` llama a `revisar(datos, fichaDe(lección))` de `motor/motor.ts`; una lección sin ficha responde 501). Los antiguos validadores por lección quedan como **lecturas** del motor: cada una agrupa el archivo a su modo (escalas, modos, series, acordes, melodía, enlaces, cadencias) y llama a las reglas comunes. Pendiente, sin prisa: mudar la lógica de esas lecturas a `motor/lecturas/` y unificar el reconocimiento de tonalidad (H7) y la sensible del soprano (H4); las fotografías de §7 garantizan que nada cambie para el alumno.
 
 ## 7. Pruebas de referencia
 

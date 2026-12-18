@@ -190,8 +190,8 @@ export function validateLesson6SatbChords(data: VoiceData, ficha: FichaAcordesSa
   if (chords.length !== n) err('SATB_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; la tarea pide ${n}.`, `Found ${chords.length} chords; the assignment asks for ${n}.`,
     'Un acorde de cada grado de la escala mayor.', 'One chord on each degree of the major scale.');
 
-  const activas = new Set<string>(ficha.reglas);
-  return out.filter(f => activas.has(f.rule)).sort((a, b) => a.position - b.position);
+
+  return out.sort((a, b) => a.position - b.position);
 }
 
 /** Shared construction checks; assignment counts belong to each lesson. */

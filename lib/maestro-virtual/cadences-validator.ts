@@ -1,5 +1,6 @@
 /** Lesson 9 — Medrano PDF p. 20. Independent cadences in 4/4. */
 import type { VoiceData } from './midi-parser';
+import { FICHA_LECCION_9, type FichaCadencias } from './motor/fichas';
 import { analyzeSatbChords, detectKey, groupChords, identifySatbChord, MAJOR_KEY_MODELS, SATB_VOICES, VOICE_NAMES, type Chord, type KeyModel, type SatbFeedback } from './satb-chords-validator';
 import { activeKey, pitches } from './satb-links-validator';
 import { chordSymbol, type ProgressionChord } from './harmonic-material';
@@ -55,17 +56,18 @@ function segment(chords: Chord[], data: VoiceData): Chord[][] {
   return groups;
 }
 
-export function validateLesson9Cadences(data: VoiceData): SatbFeedback[] {
+export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias = FICHA_LECCION_9): SatbFeedback[] {
+  const n = ficha.tarea.acordes;
   const out: SatbFeedback[] = [];
   const add = (rule: string, position: number, titleEs: string, titleEn: string, detailEs = '', detailEn = '', severity: SatbFeedback['severity'] = 'error') =>
     out.push({ rule, position, titleEs, titleEn, detailEs, detailEn, severity });
   const chords = groupChords(data), beat = data.ticksPerBeat;
-  if (chords.length > 64) {
-    add('CADENCE_FILE_LIMIT', 0, 'El archivo tiene demasiados acordes.', 'The file has too many chords.', `Se encontraron ${chords.length}; la tarea pide 11.`, `Found ${chords.length}; the assignment asks for 11.`);
+  if (chords.length > ficha.limiteAcordes) {
+    add('CADENCE_FILE_LIMIT', 0, 'El archivo tiene demasiados acordes.', 'The file has too many chords.', `Se encontraron ${chords.length}; la tarea pide ${n}.`, `Found ${chords.length}; the assignment asks for ${n}.`);
     return out;
   }
   if (!chords.length) add('CADENCE_NO_CHORDS', 0, 'El archivo no contiene acordes.', 'The file contains no chords.');
-  if (chords.length !== 11) add('CADENCE_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; se esperan 11.`, `Found ${chords.length} chords; expected 11.`, 'Escribe 4 cadencias: 2 + 2 + 3 + 4 acordes.', 'Write 4 cadences: 2 + 2 + 3 + 4 chords.');
+  if (chords.length !== n) add('CADENCE_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; se esperan ${n}.`, `Found ${chords.length} chords; expected ${n}.`, 'Escribe 4 cadencias: 2 + 2 + 3 + 4 acordes.', 'Write 4 cadences: 2 + 2 + 3 + 4 chords.');
   const seen = new Set<CadenceType>();
   const keys = new Map<KeyModel, { number: number; position: number }[]>();
   for (const [index, group] of segment(chords, data).entries()) {
@@ -83,7 +85,7 @@ export function validateLesson9Cadences(data: VoiceData): SatbFeedback[] {
         add('CADENCE_AMBIGUOUS_KEY', p, `Cadencia ${index + 1}: tonalidad ambigua.`, `Cadence ${index + 1}: ambiguous key.`,
           `Lecturas posibles: ${preferred.map(m => keyName(m, 'es')).join(', ')}. Pon la armadura al inicio; no se cuenta como confirmada.`,
           `Possible readings: ${preferred.map(m => keyName(m, 'en')).join(', ')}. Set the opening key signature; this cadence is not counted as confirmed.`);
-        const analyses = preferred.map(m => analyzeSatbChords(group, m).feedback.filter(f => f.severity === 'error'));
+        const analyses = preferred.map(m => analyzeSatbChords(group, m, ficha.cuarteto).feedback.filter(f => f.severity === 'error'));
         out.push(...analyses[0].filter(f => analyses.every(a => a.some(other =>
           other.rule === f.rule && other.position === f.position && other.detailEs === f.detailEs))));
         continue;
@@ -94,7 +96,7 @@ export function validateLesson9Cadences(data: VoiceData): SatbFeedback[] {
     const identified = group.map(c => identifySatbChord(c, model));
     const type = cadenceType(identified);
     const symbol = identified.map(c => c ? chordSymbol(c) : '?').join('–');
-    const analysis = analyzeSatbChords(group, model);
+    const analysis = analyzeSatbChords(group, model, ficha.cuarteto);
     out.push(...analysis.feedback.filter(f => f.severity === 'error'));
     if (!type) add('CADENCE_UNRECOGNIZED', p, `Cadencia ${index + 1}: ${symbol} no corresponde a un tipo asignado.`, `Cadence ${index + 1}: ${symbol} does not match an assigned type.`,
       'Auténtica V–I; plagal IV–I; completa IV/IV6/3/II/II6/3/VI–V–I; ampliada IV/IV6/3/II/II6/3–I6/4–V–I. Los dos últimos acordes van en estado fundamental.',

@@ -14,15 +14,16 @@
  * Las reglas armónicas no aplican: hay una sola voz.
  */
 import type { ParsedNote, VoiceData } from './midi-parser';
+import { FICHA_LECCION_7, type FichaMelodia } from './motor/fichas';
 import { buildScale } from './music-theory-core';
-import { LESSON6_RANGES, MAJOR_KEYS, SATB_VOICES, VOICE_NAMES, type SatbFeedback, type SatbVoice } from './satb-chords-validator';
+import { MAJOR_KEYS, SATB_VOICES, VOICE_NAMES, type SatbFeedback, type SatbVoice } from './satb-chords-validator';
 import { parseSpelling, sameSpelling, spellingName, spellingSymbol, spellingToPc, type Spelling } from './spelling';
 import {
   MELODIC_CLASS_NAMES, checkMelodicLine, classifyMelodic, intervalBetween, intervalName,
   type Interval, type MelodicIssue, type Pitch,
 } from './voice-leading';
 
-export const LESSON7_NOTE_COUNT = 8;
+export const LESSON7_NOTE_COUNT = FICHA_LECCION_7.tarea.notas;
 
 type KeyModel = { key: string; scale: Spelling[]; tonic: Spelling; leadingPc: number };
 
@@ -58,7 +59,8 @@ function detectKey(notes: ParsedNote[], data: VoiceData): KeyModel {
   return best!.model;
 }
 
-export function validateLesson7MelodicLine(data: VoiceData): SatbFeedback[] {
+export function validateLesson7MelodicLine(data: VoiceData, ficha: FichaMelodia = FICHA_LECCION_7): SatbFeedback[] {
+  const notaCount = ficha.tarea.notas;
   const out: SatbFeedback[] = [];
   const add = (severity: SatbFeedback['severity'], rule: string, position: number, es: string, en: string, detailEs = '', detailEn = '') =>
     out.push({ rule, severity, position, titleEs: es, titleEn: en, detailEs, detailEn });
@@ -82,9 +84,9 @@ export function validateLesson7MelodicLine(data: VoiceData): SatbFeedback[] {
   const voice: SatbVoice = used[0];
   const vEs = VOICE_NAMES[voice].es, vEn = VOICE_NAMES[voice].en;
   const notes = [...data.voices[voice]!].sort((a, b) => a.tick - b.tick || a.midi - b.midi);
-  if (notes.length > 64) {
+  if (notes.length > ficha.limiteNotas) {
     err('MELODY_FILE_LIMIT', 0, 'El archivo tiene demasiadas notas.', 'The file has too many notes.',
-      `Se encontraron ${notes.length}; la tarea pide ${LESSON7_NOTE_COUNT}.`, `Found ${notes.length}; the assignment asks for ${LESSON7_NOTE_COUNT}.`);
+      `Se encontraron ${notes.length}; la tarea pide ${notaCount}.`, `Found ${notes.length}; the assignment asks for ${notaCount}.`);
     return out;
   }
 
@@ -104,9 +106,9 @@ export function validateLesson7MelodicLine(data: VoiceData): SatbFeedback[] {
   add('info', 'MELODY_KEY', 0, `Voz: ${vEs}. Tonalidad reconocida: ${keyName(model, 'es')} mayor.`,
     `Voice: ${vEn}. Detected key: ${keyName(model, 'en')} major.`);
 
-  if (notes.length !== LESSON7_NOTE_COUNT) {
-    err('MELODY_NOTE_COUNT', 0, `La melodía tiene ${notes.length} notas; la tarea pide ${LESSON7_NOTE_COUNT}.`,
-      `The melody has ${notes.length} notes; the assignment asks for ${LESSON7_NOTE_COUNT}.`,
+  if (notes.length !== notaCount) {
+    err('MELODY_NOTE_COUNT', 0, `La melodía tiene ${notes.length} notas; la tarea pide ${notaCount}.`,
+      `The melody has ${notes.length} notes; the assignment asks for ${notaCount}.`,
       'Ocho cuartos: dos compases de 4/4, empezando y terminando en la tónica.',
       'Eight quarter notes: two 4/4 measures, starting and ending on the tonic.');
   }
@@ -156,7 +158,7 @@ export function validateLesson7MelodicLine(data: VoiceData): SatbFeedback[] {
   }
 
   // Tesitura.
-  const range = LESSON6_RANGES[voice];
+  const range = ficha.cuarteto.tesituras[voice];
   line.forEach((p, i) => {
     if (p.midi < range.min || p.midi > range.max) {
       err('MELODY_RANGE', i + 1, `Nota ${i + 1}: fuera de la tesitura de ${vEs}.`, `Note ${i + 1}: outside the ${vEn} range.`,
@@ -166,7 +168,7 @@ export function validateLesson7MelodicLine(data: VoiceData): SatbFeedback[] {
   });
 
   // Movimientos melódicos.
-  for (const issue of checkMelodicLine(line, { leadingPc: model.leadingPc, allowRepeat: false })) {
+  for (const issue of checkMelodicLine(line, { leadingPc: model.leadingPc, allowRepeat: ficha.notaRepetida })) {
     const a = issue.index, from = line[a], to = line[a + 1];
     const pos = a + 2;
     const span = `Notas ${a + 1}–${a + 2}`, spanEn = `Notes ${a + 1}–${a + 2}`;
