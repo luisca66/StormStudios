@@ -43,8 +43,8 @@ export function leerUnaVoz(data: VoiceData): { notas: ParsedNote[]; avisos: Avis
     avisos.push({
       kind: 'varias-voces',
       es: 'Hay notas fuera de la voz de soprano.', en: 'There are notes outside the soprano voice.',
-      detailEs: `Encontré notas en ${list('es')}. Esta tarea se escribe en un solo pentagrama, una nota a la vez: borra las notas de las otras voces.`,
-      detailEn: `Found notes in the ${list('en')}. This assignment is written on a single staff, one note at a time: delete the notes in the other voices.`,
+      detailEs: `Encontré notas en ${list('es')}. Esta tarea se escribe únicamente en el pentagrama de soprano, una nota a la vez: borra las notas de las otras voces.`,
+      detailEn: `Found notes in the ${list('en')}. This assignment is written only on the soprano staff, one note at a time: delete the notes in the other voices.`,
     });
   }
 

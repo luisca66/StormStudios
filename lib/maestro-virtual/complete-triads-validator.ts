@@ -124,7 +124,7 @@ export function validateCompleteLesson4Triads(data: VoiceData): TriadError[] {
   const otras = (['ALTO', 'TENOR', 'BASS'] as const).filter(v => data.voices[v]?.length);
   if (otras.length) {
     const nombres = { ALTO: ['contralto', 'alto'], TENOR: ['tenor', 'tenor'], BASS: ['bajo', 'bass'] } as const;
-    add('TRIAD_SEVERAL_VOICES', 0, 'La tarea se escribe en un solo pentagrama.', 'The assignment is written on a single staff.',
+    add('TRIAD_SEVERAL_VOICES', 0, 'La tarea se escribe únicamente en el pentagrama de soprano.', 'The assignment is written only on the soprano staff.',
       `Hay notas en el pentagrama de ${otras.map(v => nombres[v][0]).join(', ')}. Escribe todo en el del soprano y usa Ctrl + clic para poner juntas las notas de cada acorde.`,
       `There are notes on the ${otras.map(v => nombres[v][1]).join(', ')} staff. Write everything on the soprano staff and use Ctrl + click to stack the notes of each chord.`);
   }

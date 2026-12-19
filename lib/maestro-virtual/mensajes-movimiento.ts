@@ -17,6 +17,8 @@ const ARTICLE: Record<string, string> = { soprano: 'la soprano', contralto: 'la 
 const conArticulo = (v: { es: string }) => ARTICLE[v.es] ?? v.es;
 /** «una 4a justa», «un unísono». */
 const unIv = (name: string) => (name.startsWith('unísono') ? `un ${name}` : `una ${name}`);
+/** «a unison», «an augmented 4th», «a perfect octave». */
+const aIv = (name: string) => (/^(augmented|unison)/.test(name) ? (name.startsWith('unison') ? `a ${name}` : `an ${name}`) : `a ${name}`);
 const pair = (lo: Pitch, hi: Pitch, l: Locale) => `${notaPitch(lo, l)}–${notaPitch(hi, l)}`;
 const moveEs = (a: Pitch, b: Pitch) => (b.midi > a.midi ? 'sube' : b.midi < a.midi ? 'baja' : 'repite');
 const moveEn = (a: Pitch, b: Pitch) => (b.midi > a.midi ? 'rises' : b.midi < a.midi ? 'falls' : 'repeats');
@@ -36,8 +38,8 @@ export function textoArmonico<V extends string>(issue: HarmonicIssue<V>, before:
       return {
         titleEs: `${voicesEs}: ${parallel ? 'octavas paralelas' : 'octavas por movimiento contrario'}.`,
         titleEn: `${voicesEn}: ${parallel ? 'parallel octaves' : 'octaves by contrary motion'}.`,
-        detailEs: `${path('es')} (${ivs('es')}). Dos voces no pueden pasar de octava (o unísono) a octava${parallel ? '' : ', ni siquiera por movimiento contrario'}: cambia la nota de una de ellas.`,
-        detailEn: `${path('en')} (${ivs('en')}). Two voices may not move from an octave (or unison) to another octave${parallel ? '' : ', not even by contrary motion'}: change the note of one of them.`,
+        detailEs: `${path('es')}. ${cap(U.es)} y ${L.es} pasan de ${unIv(intervalName(issue.before, 'es'))} a ${unIv(intervalName(issue.after, 'es'))}${parallel ? ': dos voces no pueden seguir en octavas (o unísonos)' : ' por movimiento contrario, y eso tampoco se permite'}. Cambia una de las dos notas de llegada.`,
+        detailEn: `${path('en')}. The ${U.en} and ${L.en} move from ${aIv(intervalName(issue.before, 'en'))} to ${aIv(intervalName(issue.after, 'en'))}${parallel ? ': two voices may not stay in octaves (or unisons)' : ' in contrary motion, which is not allowed either'}. Change one of the two arrival notes.`,
       };
     }
     case 'HARMONIC_PARALLEL_FIFTHS':
@@ -47,10 +49,10 @@ export function textoArmonico<V extends string>(issue: HarmonicIssue<V>, before:
         titleEs: `${voicesEs}: ${parallel ? 'quintas paralelas' : 'quintas por movimiento contrario entre las voces extremas'}.`,
         titleEn: `${voicesEn}: ${parallel ? 'parallel fifths' : 'fifths by contrary motion in the outer voices'}.`,
         detailEs: `${path('es')} (${ivs('es')}${compound ? ', quintas compuestas' : ''}). ${parallel
-          ? 'Dos quintas justas seguidas en la misma dirección están prohibidas; solo se permiten si alguna no es justa.'
+          ? 'Las quintas paralelas se prohíben cuando las dos son justas, como aquí.'
           : 'Entre soprano y bajo no se permiten quintas por movimiento contrario; en las voces interiores sí.'}`,
         detailEn: `${path('en')} (${ivs('en')}${compound ? ', compound fifths' : ''}). ${parallel
-          ? 'Two perfect fifths in a row in the same direction are forbidden; they are allowed only if one of them is not perfect.'
+          ? 'Parallel fifths are forbidden when both are perfect, as here.'
           : 'Fifths by contrary motion are not allowed between soprano and bass; they are allowed in the inner voices.'}`,
       };
     }

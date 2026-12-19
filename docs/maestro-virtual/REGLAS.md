@@ -60,7 +60,7 @@ Cada regla tiene un identificador (el que aparece en el código), lo que revisa,
 | Regla | Revisa | Fuente | Lecciones |
 |---|---|---|---|
 | `SCALE_ENHARMONIC`, `MODE_ENHARMONIC`, `MINOR_ENHARMONIC`, `TRIAD_ENHARMONIC`, `SATB_ENHARMONIC`, `MELODY_ENHARMONIC` | La nota suena bien pero está mal escrita (Mi♯ en lugar de Fa). | Decisión de diseño de Luis: «en armonía, Fa♯ y Sol♭ no son lo mismo» | L1–L4, L6–L9 |
-| `TRIAD_MISSING_SPELLING`, `SATB_MISSING_SPELLING`, `MELODY_MISSING_SPELLING` | El MIDI trae grafías, es decir, viene del secuenciador de Storm Studios. | Misma decisión | L4, L6–L9 (L1–L3 no lo revisan; ver H6) |
+| `SCALE_MISSING_SPELLING`, `MODE_MISSING_SPELLING`, `MINOR_MISSING_SPELLING`, `TRIAD_MISSING_SPELLING`, `SATB_MISSING_SPELLING`, `MELODY_MISSING_SPELLING` | El MIDI trae grafías, es decir, viene del secuenciador de Storm Studios. Es error: sin grafías la tarea no aprueba (a diferencia del aviso de ritmo, D7). | Misma decisión (D3) | L1–L4, L6–L9 |
 
 ### 3.3 Escalas y modos (una voz)
 
@@ -120,8 +120,8 @@ Cada regla tiene un identificador (el que aparece en el código), lo que revisa,
 
 | Regla | Revisa | Fuente | Lección |
 |---|---|---|---|
-| `LINK_*` | 8 enlaces asignados de dos acordes (I–IV, IV–V, V–I, II–V, V–VI, VI–II, I–VII6/3, IV6/3–V), una tonalidad mayor por enlace, en cualquier orden. Sin revisión entre enlaces. Tonalidad ambigua sin armadura: se explica y no se cuenta. Repetir tonalidad: solo aviso. | Medrano pp. 15–17 y Tabla general de enlaces; enunciado L8 | L8 |
-| `CADENCE_*` | 4 cadencias (auténtica V–I, plagal IV–I, completa, ampliada con I6/4), 2 + 2 + 3 + 4 = 11 acordes; cada una empieza en compás nuevo; mitades (el I final puede ser entera); dos últimos acordes en estado fundamental; I6/4 en tiempo 1 o 3 y solo antes de V–I en la ampliada. | Medrano PDF p. 20; cuaderno vol. I pp. 15–16 | L9 |
+| `LINK_*` | 8 enlaces asignados de dos acordes (I–IV, IV–V, V–I, II–V, V–VI, VI–II, I–VII6/3, IV6/3–V), una tonalidad mayor por enlace, en cualquier orden. Sin revisión entre enlaces. Tonalidad ambigua sin armadura: se explica y no se cuenta. Repetir tonalidad es error (D9). La armadura rige en los dos acordes del enlace, desde el inicio del compás (D8). Si una sola nota ajena a la armadura convierte el enlace en otro de otra tonalidad y corregirla recupera el enlace que falta, se señala esa nota (`LINK_NOTE_AGAINST_KEY`) y no sus consecuencias; si el ejercicio no permite decidir, se dan las dos lecturas. | Medrano pp. 15–17 y Tabla general de enlaces; enunciado L8 | L8 |
+| `CADENCE_*` | 4 cadencias (auténtica V–I, plagal IV–I, completa, ampliada con I6/4), 2 + 2 + 3 + 4 = 11 acordes; cada una empieza en compás nuevo; mitades, iguales en las cuatro voces y sin que ninguna siga sonando cuando entra el acorde siguiente (el I final puede ser entera); dos últimos acordes en estado fundamental; I6/4 en tiempo 1 o 3 y solo antes de V–I en la ampliada. | Medrano PDF p. 20; cuaderno vol. I pp. 15–16 | L9 |
 
 ## 4. Fichas por lección
 
@@ -152,10 +152,10 @@ No se «corrigen» para que coincidan con otra fuente. D1 y D2 vienen de las fig
 | D5 | Nota repetida | La tabla de intervalos melódicos (p. 13) no la menciona; al repetir acorde «no existe técnica de enlace» (p. 16). | Prohibida en las melodías de práctica de L7; permitida en L8 y L9. |
 | D6 | 5as contrarias con una no justa | La p. 14 permite 5as *paralelas* si alguna no es justa (§2) y 5as *contrarias* en voces no extremas (§3); no dice nada de 5as contrarias extremas con una no justa. | Rige la regla general (§1): prohibidas entre soprano y bajo aunque alguna no sea justa. Decisión de Luis, 18-dic-2026. |
 
-| D7 | Ritmo en L6–L8 | Los enunciados piden enteras (L6), cuartos (L7) y dos mitades por compás (L8), en 4/4. | Un ritmo distinto da un aviso que no cuenta como error (`SATB_RHYTHM`, `MELODY_RHYTHM`, `LINK_RHYTHM`). Decisión de Luis, 18-dic-2026. |
-| D8 | Armaduras en L8 | El enunciado pide la armadura de su tonalidad al inicio de cada compás. | Si un enlace reconocido no está en la tonalidad de la armadura vigente, es error (`LINK_KEY_SIGNATURE`). Decisión de Luis, 18-dic-2026. |
+| D7 | Ritmo en L6–L8 | Los enunciados piden enteras (L6), cuartos (L7) y dos mitades por compás (L8), en 4/4. | Un ritmo distinto da un aviso que no cuenta como error (`SATB_RHYTHM`, `MELODY_RHYTHM`, `LINK_RHYTHM`): dice qué encontró (silencios, ataques adelantados, figuras de otra duración, compás) con compás y tiempo. Si el archivo no trae duraciones, avisa que no pudo comprobarlas. Decisión de Luis, 18-dic-2026. |
+| D8 | Armaduras en L8 | El enunciado pide la armadura de su tonalidad al inicio de cada compás. | Si un enlace reconocido no está en la tonalidad de la armadura vigente en sus dos acordes, es error (`LINK_KEY_SIGNATURE`): falta, llega tarde o cambia dentro del enlace. Decisión de Luis, 18-dic-2026. |
 | D9 | Tonalidad repetida | L8 pide «una tonalidad mayor distinta» por enlace; L9 tiene cuatro cadencias. | Error en L8 y L9 (`LINK_REPEATED_KEY`, `CADENCE_REPEATED_KEY`). Decisión de Luis, 18-dic-2026. |
-| D10 | Un solo pentagrama | La tarea y el video de L1–L4 piden un solo pentagrama. | Notas en otra voz son error en L1–L3 y también en L4 (`TRIAD_SEVERAL_VOICES`, que revisa igual los acordes). Decisión de Luis, 18-dic-2026. |
+| D10 | Un solo pentagrama | La tarea y el video de L1–L4 piden un solo pentagrama: el de soprano. | Notas en otra voz son error en L1–L3 y también en L4 (`TRIAD_SEVERAL_VOICES`, que revisa igual los acordes). Decisión de Luis, 18-dic-2026. |
 ## 6. Hallazgos para la migración a un solo motor
 
 Ninguno afecta hoy al alumno. Son el punto de partida para unificar.
@@ -166,13 +166,13 @@ Ninguno afecta hoy al alumno. Son el punto de partida para unificar.
 - **H4 · Regla de la sensible en soprano escrita dos veces** (L8 y L9), con código distinto y el mismo efecto. *Resuelto:* una sola función, `sensibleSopranoSinResolver` en `voice-leading.ts`.
 - **H5 · La Tabla general de enlaces ya está programada pero sin uso.** `checkProgression` (enlaces permitidos y continuaciones obligatorias, Medrano pp. 15–17) no se llama en ninguna lección. Servirá para corales.
 - **H6 · L1–L3 no avisan si faltan las grafías.** Aceptan en silencio un MIDI sin grafías, mientras que L4 y L6–L9 lo marcan. En L1–L2, el mensaje en inglés de «nota incorrecta» usa el nombre español de la nota tocada. *Resuelto:* L1–L3 avisan una vez por archivo si faltan grafías (D3) y nombran las notas en el idioma del mensaje.
-- **H7 · Seis formas distintas de reconocer la tonalidad:** por armadura (L1, L3), por la primera nota (L2), por ajuste de acordes (L6), por ajuste melódico (L7), por enlace (L8) y por cadencia (L9). Un motor único tendría una sola, con las variantes como opciones.
+- **H7 · Seis formas distintas de reconocer la tonalidad:** por armadura (L1, L3), por la primera nota (L2), por ajuste de acordes (L6), por ajuste melódico (L7), por enlace (L8) y por cadencia (L9). Un motor único tendría una sola, con las variantes como opciones. *Resuelto (como recomendó Astra, sin forzar una sola manera):* cada lección conserva su lectura, y los criterios compartidos viven en `motor/tonalidad.ts`: armadura vigente (L8, L9), grafías como prueba de la tonalidad (L6–L9) y desempate por prioridades (L6, L7). L2 toma ahora la tónica de la nota que más se repite (segunda revisión de Astra).
 - **H8 · L2 corta cada 8 notas.** Una nota de más o de menos desplaza todos los modos siguientes. L4 ya resolvió este problema con un alineamiento tolerante. *Resuelto:* los modos se agrupan por su forma; la nota que falta o sobra se localiza en su modo y los demás quedan intactos.
-- **H9 · L3 no usa el motor de teoría**: tiene sus propias tablas de intervalos.
+- **H9 · L3 no usa el motor de teoría**: tiene sus propias tablas de intervalos. *Resuelto:* L3 toma grafías y distancias de `buildScale` (`minorScale`); comprobado nota por nota en las 15 tonalidades y las 4 formas (`minor-scale-core.test.ts`).
 - **H10 · `leccion-8-verificacion.md` todavía habla de «score»**, de antes de quitar la puntuación numérica. *Resuelto:* el documento informa aprobado y número de errores.
-- **H11 · Reglas de Medrano que aún no están programadas:** el coral empieza y termina en I fundamental, con anacrusa opcional de V (p. 17 §4); los 6/4 no se emplean libremente (p. 16 §2); y los casos especiales del modo menor (p. 17), por ejemplo que en III–VI la sensible sube a la tónica en cualquier voz, o que II y III van completos en menor. Entrarán con los corales y el modo menor. *Resuelto (como recomendó Astra, sin forzar una sola manera):* cada lección conserva su lectura, y los criterios compartidos viven en `motor/tonalidad.ts`: armadura vigente (L8, L9), grafías como prueba de la tonalidad (L6–L9) y desempate por prioridades (L6, L7).
+- **H11 · Reglas de Medrano que aún no están programadas:** el coral empieza y termina en I fundamental, con anacrusa opcional de V (p. 17 §4); los 6/4 no se emplean libremente (p. 16 §2); y los casos especiales del modo menor (p. 17), por ejemplo que en III–VI la sensible sube a la tónica en cualquier voz, o que II y III van completos en menor. Entrarán con los corales y el modo menor.
 
-### Diseño del motor único *Resuelto:* L3 toma grafías y distancias de `buildScale` (`minorScale`); comprobado nota por nota en las 15 tonalidades y las 4 formas (`minor-scale-core.test.ts`).
+### Diseño del motor único
 
 Todo vivirá en `lib/maestro-virtual/motor/`:
 
@@ -215,11 +215,11 @@ Cada paso es un PR y no cambia lo que ve el alumno.
 
 - **Fotografías:** `lib/maestro-virtual/referencia.test.ts` guarda la respuesta exacta del Maestro (resumen, errores y descripciones en ES/EN) para 40 MIDI de prueba (lecciones 1–4 y 6–9; los de `H:` están copiados en `__fixtures__/referencia/`). Un cambio aprobado se registra con `npx vitest run -u` y se revisa en el diff.
 
-- Pruebas automáticas: `lib/maestro-virtual/*.test.ts` (13 archivos) y `app/api/maestro-virtual/check/route.test.ts`.
+- Pruebas automáticas: `lib/maestro-virtual/**/*.test.ts` y `app/api/maestro-virtual/check/route.test.ts`. Con `npx vitest run lib/maestro-virtual app/api/maestro-virtual data/course lib/sequencer`: **845 pruebas en 41 archivos** (19-dic-2026). Las variaciones sistemáticas de la segunda revisión de Astra están en `variantes-astra2.test.ts`.
 - MIDI de prueba en el repositorio: `lib/maestro-virtual/__fixtures__/`.
 - Tareas de prueba de Luis, por lección: `H:\Website Clases\NN Lección N\`. Por ejemplo, para L6: `Leccion_6_La_mayor_correcta` (sin errores) y `Leccion_6_Si_bemol_mayor_errores` (7 errores, uno por regla).
 - Prueba en vivo: `POST https://www.stormstudios.com.mx/api/maestro-virtual/check` con `midi`, `lessonId` (por ejemplo `07-leccion-6`) y `locale`.
 
 ## 8. Continuación tras la revisión de Astra (dic. 2026)
 
-Ver `CONTINUIDAD-POST-ASTRA.md`: hallazgos confirmados y descartados, correcciones de las fases 1–4, pruebas nuevas, cambios en las respuestas al alumno y decisiones pendientes de Luis.
+Ver `CONTINUIDAD-POST-ASTRA.md` (primera revisión: fases 1–4 y las decisiones D6–D10 de Luis) y `CONTINUIDAD-POST-ASTRA-2.md` (segunda revisión). El catálogo tiene hoy **127 reglas**.

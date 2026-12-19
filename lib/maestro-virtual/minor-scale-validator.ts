@@ -123,9 +123,13 @@ interface SubSegment {
 const SUB_SEGMENTS: SubSegment[] = [
   { type:'natural',      labelEs:'natural',   labelEn:'natural',   noteCount:8, degrees:DEGREES_ASC,  ascending:true,  offset:0  },
   { type:'harmonic',     labelEs:'armónica',  labelEn:'harmonic',  noteCount:8, degrees:DEGREES_ASC,  ascending:true,  offset:8  },
-  { type:'melodic_asc',  labelEs:'melódica↑', labelEn:'melodic↑',  noteCount:8, degrees:DEGREES_ASC,  ascending:true,  offset:16 },
-  { type:'melodic_desc', labelEs:'melódica↓', labelEn:'melodic↓',  noteCount:7, degrees:DEGREES_DESC, ascending:false, offset:24 },
+  { type:'melodic_asc',  labelEs:'melódica ascendente', labelEn:'ascending melodic',  noteCount:8, degrees:DEGREES_ASC,  ascending:true,  offset:16 },
+  { type:'melodic_desc', labelEs:'melódica descendente', labelEn:'descending melodic',  noteCount:7, degrees:DEGREES_DESC, ascending:false, offset:24 },
 ];
+
+/** «A♭ harmonic minor»: in English the form goes before «minor». */
+const enScale = (nameEn: string, sub: { labelEn: string }) => nameEn.replace(/ minor$/, ` ${sub.labelEn} minor`);
+
 
 // ── Parser ────────────────────────────────────────────────────────────────────
 
@@ -258,7 +262,7 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
         titleEn: `${nameEn}: ${notes.length} notes (expected 31)`,
         detailEs: `Cada tonalidad debe tener: natural (8) + armónica (8) + melódica↑ (8) + melódica↓ (7) = 31 notas. `
                 + `${nameEs} tiene ${notes.length}.`,
-        detailEn: `Each key must have: natural (8) + harmonic (8) + melodic↑ (8) + melodic↓ (7) = 31 notes. `
+        detailEn: `Each key must have: natural (8) + harmonic (8) + ascending melodic (8) + descending melodic (7) = 31 notes. `
                 + `${nameEn} has ${notes.length}.`,
       });
       continue;
@@ -291,9 +295,9 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
             scaleType: sub.labelEs,
             degree: sub.degrees[deg],
             titleEs: `${nameEs} ${sub.labelEs}: nota incorrecta en grado ${sub.degrees[deg]}`,
-            titleEn: `${nameEn} ${sub.labelEn}: wrong note on degree ${sub.degrees[deg]}`,
+            titleEn: `${enScale(nameEn, sub)}: wrong note on degree ${sub.degrees[deg]}`,
             detailEs: `En el grado ${sub.degrees[deg]} escribiste ${gotEs}; en la ${sub.labelEs} de ${nameEs} va ${spellingName(exp, 'es')}.`,
-            detailEn: `You wrote ${gotEn} on degree ${sub.degrees[deg]}; the ${sub.labelEn} scale of ${nameEn} has ${spellingName(exp, 'en')} there.`,
+            detailEn: `You wrote ${gotEn} on degree ${sub.degrees[deg]}; the ${enScale(nameEn, sub)} scale has ${spellingName(exp, 'en')} there.`,
           });
           continue; // altura ya incorrecta: no dupliquemos con un error de grafía
         }
@@ -310,11 +314,11 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
               scaleType: sub.labelEs,
               degree: sub.degrees[deg],
               titleEs: `${nameEs} ${sub.labelEs}: grafía incorrecta en grado ${sub.degrees[deg]}`,
-              titleEn: `${nameEn} ${sub.labelEn}: wrong spelling on degree ${sub.degrees[deg]}`,
+              titleEn: `${enScale(nameEn, sub)}: wrong spelling on degree ${sub.degrees[deg]}`,
               detailEs: `Grado ${sub.degrees[deg]}: escribiste ${spellingName(got, 'es')} pero corresponde ${spellingName(exp, 'es')}. `
                       + `Suenan igual (enarmónicas) pero la grafía correcta de la ${sub.labelEs} de ${nameEs} es ${spellingName(exp, 'es')}.`,
               detailEn: `Degree ${sub.degrees[deg]}: you wrote ${spellingName(got, 'en')} but it should be ${spellingName(exp, 'en')}. `
-                      + `They sound the same (enharmonic) but the correct spelling of the ${sub.labelEn} scale of ${nameEn} is ${spellingName(exp, 'en')}.`,
+                      + `They sound the same (enharmonic) but the correct spelling in the ${enScale(nameEn, sub)} scale is ${spellingName(exp, 'en')}.`,
             });
           }
         }
@@ -326,7 +330,7 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
       const spAt = (k: number) => expected[k];
       const push = (degree: string, es: string, en: string, detailEs: string, detailEn: string) => errors.push({
         rule: 'MINOR_DIRECTION', severity: 'error', position: pos + 1, scaleType: sub.labelEs, degree,
-        titleEs: `${nameEs} ${sub.labelEs}: ${es}`, titleEn: `${nameEn} ${sub.labelEn}: ${en}`, detailEs, detailEn,
+        titleEs: `${nameEs} ${sub.labelEs}: ${es}`, titleEn: `${enScale(nameEn, sub)}: ${en}`, detailEs, detailEn,
       });
       // La bajada melódica se mide siempre desde la tónica de llegada de la subida
       // (no por mayoría): así una nota bien escrita nunca recibe una corrección.

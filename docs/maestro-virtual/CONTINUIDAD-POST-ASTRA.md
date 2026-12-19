@@ -1,11 +1,7 @@
 # Continuidad tras la revisión de Astra
 
 18 de diciembre de 2026 · Claude. Parte de `REVISION-ASTRA.md` (revisión de `2436f4c`).
-Trabajo en cuatro PRs apilados, **ninguno integrado: esperan la autorización de Luis**:
-[#128](https://github.com/luisca66/StormStudios/pull/128) fase 1 →
-[#129](https://github.com/luisca66/StormStudios/pull/129) fase 2 →
-[#130](https://github.com/luisca66/StormStudios/pull/130) fase 3 →
-fase 4 y esta documentación (PR siguiente). Se integran en ese orden.
+**Todo integrado y publicado** con autorización de Luis: fase 1 en [#128](https://github.com/luisca66/StormStudios/pull/128); fases 2–4 en [#132](https://github.com/luisca66/StormStudios/pull/132) (reúne #129–#131); decisiones de Luis en [#133](https://github.com/luisca66/StormStudios/pull/133); grafía corregida de L7, «connection» en L8 y H9 en [#134](https://github.com/luisca66/StormStudios/pull/134); H7 en [#135](https://github.com/luisca66/StormStudios/pull/135). La segunda revisión de Astra sigue en `CONTINUIDAD-POST-ASTRA-2.md`.
 
 ## 1. Hallazgos confirmados
 
@@ -28,7 +24,7 @@ Todos se reprodujeron con una prueba **antes** de corregirlos (`variantes-una-vo
 
 - **Grafía corregida en L7 (tenor en Re).** Astra sugiere no presentar como falta adicional una grafía que el Maestro ya corrigió para medir el intervalo. Discrepo en parte: escribir Re♭ donde va Do♯ es una falta real (D3) y debe contarse. Lo que sí conviene, y queda pendiente menor, es que el mensaje de la 5a disminuida diga «con la grafía corregida, Sol–Do♯…».
 - **Una sola voz en L1–L3 como error.** Astra lo describe como problema; lo implementé como error porque la tarea pide un solo pentagrama. Ninguna de las 40 tareas reales tenía notas en otras voces. Si Luis prefiere un aviso que no reste, es un cambio de una línea (ver decisiones).
-- **H9 y H7.** Astra recomienda H9 «después» y H7 «sin prisa»; coincido y no los hice todavía (ver §7). Las correcciones urgentes de L3 (unión y mensajes) no esperaron esa reorganización.
+- **H9 y H7.** Astra recomendaba H9 «después» y H7 «sin prisa»; quedaron para el final y ya están resueltos (#134, #135; ver §7). Las correcciones urgentes de L3 (unión y mensajes) no esperaron esa reorganización.
 
 ## 3. Correcciones por fase
 
@@ -42,7 +38,7 @@ Todos se reprodujeron con una prueba **antes** de corregirlos (`variantes-una-vo
 - `variantes-una-voz.test.ts`: **25 casos** sobre tareas correctas reales de L1–L3. Cada caso dice qué se sembró, dónde, qué regla debe aparecer y que **ninguna otra** aparezca. Cubre: octava desplazada (grado intermedio, cierre, bajada entera), notas omitidas y añadidas en tres modos distintos, modo completo ausente, grafías ausentes (todas y una), notas en otra voz, notas simultáneas, tarea entera una octava arriba (no debe haber errores) y limpieza de mensajes (sin números internos ni nombres españoles en inglés).
 - `variantes-cadencias.test.ts`: 4 casos de compás y duración en L9.
 - `voice-leading.test.ts`: quintas contrarias extremas con una no justa (y en voces interiores, permitidas); sensible con tónica presente/ausente, III–IV, soprano que baja y que sube a otra octava.
-- Total: **623 pruebas en 37 archivos** (antes 592 en 35).
+- Total al cerrar esta etapa: 623 pruebas en 37 archivos (antes 592 en 35). Hoy: **845 pruebas en 41 archivos** (ver `CONTINUIDAD-POST-ASTRA-2.md`).
 
 Las variantes se generan en memoria a partir de los MIDI reales; no hace falta un archivo por caso y la lista de errores esperados queda junto a cada caso.
 
@@ -65,9 +61,9 @@ Cada cambio de las 40 respuestas de referencia se revisó a mano antes de acepta
 
 Ninguna tarea correcta dejó de aprobar, salvo `leccion1.mid` por la falta de grafías.
 
-## 6. Decisiones pendientes de Luis
+## 6. Decisiones que se le presentaron a Luis
 
-Cada una con ejemplo y mi recomendación. Nada de esto cambió en el código.
+Ya decididas: ver «Lo que decidió Luis» abajo. Se conserva la propuesta original de cada una.
 
 1. **Ritmo y compás en L6–L8.** Hoy no se califican: una tarea de L6 con octavos en 3/4 aprueba aunque la tarea pide enteras en 4/4. *Recomiendo* un aviso informativo que no cuente como error: «Los acordes están bien. Revisa también el ritmo: la tarea pide enteras en 4/4.»
 2. **Armaduras deducidas en L8.** `Leccion_8_sin_armaduras_ambiguo.mid` solo tiene Sol mayor al inicio y aprueba con ocho tonalidades deducidas. *Recomiendo* informar qué tonalidad dedujo el Maestro en cada enlace y pedir la armadura donde la tonalidad cambie, sin exigir repetir una armadura vigente.
@@ -100,9 +96,9 @@ Respuestas de referencia que cambian con estas decisiones (revisadas una por una
 
 ## 7. Estado del motor único y próximos pasos
 
-- Las ocho lecciones se revisan desde su ficha (`motor/fichas.ts`) con `revisar()`; el catálogo tiene **121 reglas** (10 nuevas: una voz, notas simultáneas y grafías en L1–L3, y compás de L9).
+- Las ocho lecciones se revisan desde su ficha (`motor/fichas.ts`) con `revisar()`. El catálogo tenía 121 reglas al cerrar las fases 1–4, 126 tras las decisiones de Luis y hoy **127** (`LINK_NOTE_AGAINST_KEY`, segunda revisión).
 - Lo común ya compartido: construcción a cuatro voces, movimiento melódico y armónico, sensible en soprano (H4), grafías, lectura de una voz (`una-voz.ts`) y textos de movimiento (`mensajes-movimiento.ts`).
 - **H9 resuelto:** L3 toma sus escalas de `buildScale`; coinciden nota por nota con el cálculo anterior en las 15 tonalidades y las 4 formas, dobles alteraciones incluidas. Ninguna respuesta al alumno cambió.
 - **H7 resuelto:** `motor/tonalidad.ts` reúne la armadura vigente, el conteo de grafías y el desempate por prioridades; cada lección conserva su manera de leer la tarea. Ninguna respuesta al alumno cambió.
-- **Pendiente H11:** reglas para corales y modo menor (pp. 15–17), después de resolver la decisión 6.
+- **Pendiente H11:** reglas para corales y modo menor (pp. 15–17). Entran después de escribir y confirmar el capítulo del libro, junto con la revisión de la Tabla general de enlaces (decisión 6).
 - *Hecho:* L7 dice «Con la grafía corregida (nota N)» cuando un intervalo se mide con la grafía corregida, y los mensajes en inglés de L8 dicen «connection», como la lección.
