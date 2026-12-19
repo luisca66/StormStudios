@@ -17,6 +17,7 @@ import * as melodias from '../melodic-lines-validator';
 import * as enlaces from '../satb-links-validator';
 import * as cadencias from '../cadences-validator';
 import type { Ficha } from './fichas';
+import { avisoRitmo } from '../ritmo';
 
 /** Formato común de lo que se le dice al alumno (errores y descripciones). */
 export type Hallazgo = {
@@ -32,9 +33,9 @@ function leer(data: VoiceData, ficha: Ficha): Hallazgo[] {
     case 'modos': return modos.validateLesson2Modes(data);
     case 'escalas-menores': return escalasMenores.validateMinorScales(data);
     case 'series-de-triadas': return triadas.validateCompleteLesson4Triads(data);
-    case 'acordes-satb': return acordes.validateLesson6SatbChords(data, ficha);
-    case 'melodia': return melodias.validateLesson7MelodicLine(data, ficha);
-    case 'enlaces-satb': return enlaces.validateLesson8SatbLinks(data, ficha);
+    case 'acordes-satb': return [...acordes.validateLesson6SatbChords(data, ficha), ...avisoRitmo(data, ficha.lectura, ficha.ritmo)];
+    case 'melodia': return [...melodias.validateLesson7MelodicLine(data, ficha), ...avisoRitmo(data, ficha.lectura, ficha.ritmo)];
+    case 'enlaces-satb': return [...enlaces.validateLesson8SatbLinks(data, ficha), ...avisoRitmo(data, ficha.lectura, ficha.ritmo)];
     case 'cadencias': return cadencias.validateLesson9Cadences(data, ficha);
   }
 }

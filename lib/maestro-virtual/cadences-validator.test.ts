@@ -44,9 +44,9 @@ describe('Lesson 9 cadences', () => {
   it('segments four cadences sharing a single unchanged signature', () => {
     const d = fixture(undefined, ['C']);
     expect(d.keyChanges).toHaveLength(1);
-    expect(errors(d)).toEqual([]);
+    // Las cuatro se reconocen; solo falta cambiar de tonalidad (decisión de Luis: es error).
+    expect(errors(d).map(f => f.rule)).toEqual(['CADENCE_REPEATED_KEY']);
     expect(validateLesson9Cadences(d).filter(f => f.rule === 'CADENCE_INFO')).toHaveLength(4);
-    expect(validateLesson9Cadences(d)).toContainEqual(expect.objectContaining({ rule: 'CADENCE_REPEATED_KEY', severity: 'info' }));
   });
   it('rejects V6/3 in the authentic cadence and explains the final inversions', () => {
     const d = fixture();

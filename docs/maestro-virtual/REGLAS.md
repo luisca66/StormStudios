@@ -152,6 +152,10 @@ No se «corrigen» para que coincidan con otra fuente. D1 y D2 vienen de las fig
 | D5 | Nota repetida | La tabla de intervalos melódicos (p. 13) no la menciona; al repetir acorde «no existe técnica de enlace» (p. 16). | Prohibida en las melodías de práctica de L7; permitida en L8 y L9. |
 | D6 | 5as contrarias con una no justa | La p. 14 permite 5as *paralelas* si alguna no es justa (§2) y 5as *contrarias* en voces no extremas (§3); no dice nada de 5as contrarias extremas con una no justa. | Rige la regla general (§1): prohibidas entre soprano y bajo aunque alguna no sea justa. Decisión de Luis, 18-dic-2026. |
 
+| D7 | Ritmo en L6–L8 | Los enunciados piden enteras (L6), cuartos (L7) y dos mitades por compás (L8), en 4/4. | Un ritmo distinto da un aviso que no cuenta como error (`SATB_RHYTHM`, `MELODY_RHYTHM`, `LINK_RHYTHM`). Decisión de Luis, 18-dic-2026. |
+| D8 | Armaduras en L8 | El enunciado pide la armadura de su tonalidad al inicio de cada compás. | Si un enlace reconocido no está en la tonalidad de la armadura vigente, es error (`LINK_KEY_SIGNATURE`). Decisión de Luis, 18-dic-2026. |
+| D9 | Tonalidad repetida | L8 pide «una tonalidad mayor distinta» por enlace; L9 tiene cuatro cadencias. | Error en L8 y L9 (`LINK_REPEATED_KEY`, `CADENCE_REPEATED_KEY`). Decisión de Luis, 18-dic-2026. |
+| D10 | Un solo pentagrama | La tarea y el video de L1–L4 piden un solo pentagrama. | Notas en otra voz son error en L1–L3 y también en L4 (`TRIAD_SEVERAL_VOICES`, que revisa igual los acordes). Decisión de Luis, 18-dic-2026. |
 ## 6. Hallazgos para la migración a un solo motor
 
 Ninguno afecta hoy al alumno. Son el punto de partida para unificar.

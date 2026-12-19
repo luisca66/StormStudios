@@ -40,31 +40,37 @@ describe('Lesson 8 SATB link review', () => {
     form.append('locale', locale);
     return new NextRequest('http://localhost/api/maestro-virtual/check', { method: 'POST', body: form, headers: { origin: 'http://localhost', 'x-forwarded-for': '198.51.100.78' } });
   }
-  it.each([
-    ['Leccion_8_Do_mayor_correcta.mid', 'es', 'Tonalidades usadas: Do mayor.'],
-    ['Leccion_8_tonalidades_variadas_correcta.mid', 'en', 'Keys used: G major, D major, F major, B flat major, A major, E flat major, C major, E major.'],
-  ])('accepts %s with bilingual descriptions', async (fixture, locale, title) => {
-    const response = await POST(request(fixture, locale));
+  it('accepts eight links in eight keys with bilingual descriptions', async () => {
+    const response = await POST(request('Leccion_8_tonalidades_variadas_correcta.mid', 'en'));
     expect(response.status).toBe(200);
     const feedback: MaestroFeedback = await response.json();
     expect(feedback).toMatchObject({ lessonId: '09-leccion-8', passed: true, errorCount: 0, violations: [], suggestions: [] });
-    expect(feedback.descriptions).toHaveLength(fixture.includes('Do_mayor') ? 10 : 9);
-    expect(feedback.descriptions![0].ruleName[locale as 'es' | 'en']).toBe(title);
+    expect(feedback.descriptions).toHaveLength(9);
+    expect(feedback.descriptions![0].ruleName.en).toBe('Keys used: G major, D major, F major, B flat major, A major, E flat major, C major, E major.');
     expect(feedback.descriptions!.filter(d => d.ruleId === 'LINK_INFO')).toHaveLength(8);
-    expect(feedback.descriptions!.filter(d => d.ruleId === 'LINK_REPEATED_KEY')).toHaveLength(fixture.includes('Do_mayor') ? 1 : 0);
   });
-  it('resolves the initial-G-only MIDI without false construction errors', async () => {
+  it('counts eight links in C major as one error: the assignment asks for a different key in each', async () => {
+    const response = await POST(request('Leccion_8_Do_mayor_correcta.mid', 'es'));
+    const feedback: MaestroFeedback = await response.json();
+    expect(feedback).toMatchObject({ passed: false, errorCount: 1 });
+    expect(feedback.violations.map(v => v.ruleId)).toEqual(['LINK_REPEATED_KEY']);
+    expect(feedback.descriptions!.filter(d => d.ruleId === 'LINK_INFO')).toHaveLength(8);
+  });
+  it('reads the initial-G-only MIDI without false construction errors and asks for the missing key signatures', async () => {
     const response = await POST(request('Leccion_8_sin_armaduras_ambiguo.mid', 'es'));
     const feedback: MaestroFeedback = await response.json();
-    expect(feedback).toMatchObject({ passed: true, errorCount: 0, violations: [] });
+    expect(feedback).toMatchObject({ passed: false, errorCount: 7 });
+    expect(new Set(feedback.violations.map(v => v.ruleId))).toEqual(new Set(['LINK_KEY_SIGNATURE']));
     expect(feedback.descriptions!.find(d => d.measure === 5 && d.ruleId === 'LINK_INFO')!.ruleName.es).toContain('Fa mayor, V–I');
   });
   it('reports unresolved key ambiguity by POST without guessing construction errors', async () => {
     const response = await POST(request('Leccion_8_sin_armaduras_ambiguo.mid', 'es', true));
     expect(response.status).toBe(200);
     const feedback: MaestroFeedback = await response.json();
-    expect(feedback).toMatchObject({ passed: false, errorCount: 3 });
-    expect(feedback.violations.map(v => [v.ruleId, v.measure])).toEqual([
+    expect(feedback).toMatchObject({ passed: false });
+    // Sin ninguna armadura, cada enlace confirmado la pide (6) además de las 3 dudas.
+    expect(feedback.violations.filter(v => v.ruleId === 'LINK_KEY_SIGNATURE')).toHaveLength(6);
+    expect(feedback.violations.filter(v => v.ruleId !== 'LINK_KEY_SIGNATURE').map(v => [v.ruleId, v.measure])).toEqual([
       ['LINK_MISSING', 0], ['LINK_AMBIGUOUS_KEY', 2], ['LINK_AMBIGUOUS_KEY', 6],
     ]);
     expect(feedback.descriptions!.filter(d => d.ruleId === 'LINK_INFO')).toHaveLength(6);
@@ -75,7 +81,7 @@ describe('Lesson 8 SATB link review', () => {
     const feedback: MaestroFeedback = await response.json();
     expect(feedback).toMatchObject({ passed: false, errorCount: LESSON8_EXPECTED_ERRORS.length });
     expect(feedback.violations.map(v => [v.ruleId, v.measure])).toEqual(LESSON8_EXPECTED_ERRORS);
-    expect(feedback.descriptions).toHaveLength(9);
+    expect(feedback.descriptions).toHaveLength(8);
   });
 });
 

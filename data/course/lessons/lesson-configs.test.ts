@@ -25,7 +25,7 @@ describe('getLessonConfig', () => {
     const config = getLessonConfig('08-leccion-7');
     expect(config).toMatchObject({ validator: 'melodic-lines', voiceCount: 1 });
     const emittedRules = new Set(
-      ['melodic-lines-validator.ts', 'voice-leading.ts'].flatMap(file =>
+      ['melodic-lines-validator.ts', 'voice-leading.ts', 'ritmo.ts'].flatMap(file =>
         [...readFileSync(new URL(`../../../lib/maestro-virtual/${file}`, import.meta.url), 'utf8')
           .matchAll(/'(MELODY_[A-Z_]+|MELODIC_[A-Z_]+)'/g)].map(match => match[1])
       )

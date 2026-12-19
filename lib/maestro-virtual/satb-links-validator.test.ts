@@ -8,6 +8,8 @@ import { parseSpelling, spellingName } from './spelling';
 
 const load = (name = 'Leccion_8_Do_mayor_correcta.mid') => parseMidiBuffer(new Uint8Array(readFileSync(new URL(`./__fixtures__/${name}`, import.meta.url))).buffer);
 const errors = (d: VoiceData) => validateLesson8SatbLinks(d).filter(f => f.severity === 'error');
+/** Errores ajenos a la elección de tonalidades (tonalidad repetida, armadura faltante). */
+const sinTonalidades = (d: VoiceData) => errors(d).filter(f => f.rule !== 'LINK_REPEATED_KEY' && f.rule !== 'LINK_KEY_SIGNATURE');
 const subset = (d: VoiceData, indices: number[]) => ({ ...d, voices: Object.fromEntries(SATB_VOICES.map(v => [v, indices.map((i, j) => ({ ...d.voices[v]![i], tick: j * 256 }))])) });
 
 import { LESSON8_EXPECTED_ERRORS } from './__fixtures__/lesson8-expected-errors';
@@ -36,23 +38,29 @@ describe('Lesson 8 independent SATB links', () => {
     ]);
     expect(feedback.some(f => f.rule === 'LINK_REPEATED_KEY')).toBe(false);
   });
-  it('warns about repeated keys as information without counting as an error', () => {
+  it('counts a repeated key as an error: the assignment asks for a different key in each link', () => {
     const feedback = validateLesson8SatbLinks(load());
-    expect(errors(load())).toEqual([]);
-    expect(feedback.find(f => f.rule === 'LINK_REPEATED_KEY')).toMatchObject({ severity: 'info', position: 3 });
+    expect(errors(load()).map(f => [f.rule, f.position])).toEqual([['LINK_REPEATED_KEY', 3]]);
+    expect(feedback.find(f => f.rule === 'LINK_REPEATED_KEY')!.detailEs).toContain('tonalidad mayor distinta');
     expect(feedback.find(f => f.rule === 'LINK_KEYS')!.titleEs).toBe('Tonalidades usadas: Do mayor.');
   });
   it('resolves the initial-G-only fixture by the armature and remaining assignment', () => {
     const d = load('Leccion_8_sin_armaduras_ambiguo.mid');
     expect(d.keyChanges).toEqual([{ tick: 0, key: 'G' }]);
-    expect(errors(d)).toEqual([]);
+    expect(sinTonalidades(d)).toEqual([]);
+    // Cada enlace que no está en Sol necesita su armadura (decisión de Luis).
+    const missing = errors(d).filter(f => f.rule === 'LINK_KEY_SIGNATURE');
+    expect(missing.map(f => f.position)).toEqual([4, 6, 8, 10, 12, 14, 16]);
+    expect(missing[1].titleEs).toBe('Enlace 3: está en Fa mayor, pero la armadura vigente es la de Sol mayor.');
+    expect(missing[1].detailEn).toBe('Set the key signature of F major at the start of this measure.');
     const info = validateLesson8SatbLinks(d).filter(f => f.rule === 'LINK_INFO');
     expect(info[0].titleEs).toContain('Sol mayor, I–IV');
     expect(info[2].titleEs).toContain('Fa mayor, V–I');
   });
   it('does not guess when both assigned readings are missing, or invent construction errors', () => {
     const d = load('Leccion_8_sin_armaduras_ambiguo.mid'); d.keyChanges = [];
-    const feedback = errors(d);
+    const feedback = sinTonalidades(d);
+    expect(errors(d).filter(f => f.rule === 'LINK_KEY_SIGNATURE').every(f => f.titleEs.endsWith('no hay armadura.'))).toBe(true);
     expect(feedback.map(f => [f.rule, f.position])).toEqual([
       ['LINK_MISSING', 0], ['LINK_AMBIGUOUS_KEY', 2], ['LINK_AMBIGUOUS_KEY', 6],
     ]);
@@ -64,7 +72,7 @@ describe('Lesson 8 independent SATB links', () => {
   });
   it('resolves remaining readings independently of pair order, even before the confirming link', () => {
     const d = subset(load('Leccion_8_sin_armaduras_ambiguo.mid'), [4, 5, 0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
-    expect(errors(d)).toEqual([]);
+    expect(sinTonalidades(d)).toEqual([]);
     expect(validateLesson8SatbLinks(d).find(f => f.rule === 'LINK_INFO')!.titleEs).toContain('Fa mayor, V–I');
   });
   it('reports ambiguity when neither candidate fills a missing assignment', () => {
@@ -108,7 +116,7 @@ describe('Lesson 8 independent SATB links', () => {
   });
   it.each(['Leccion_8_Do_mayor_correcta.mid', 'Leccion_8_tonalidades_variadas_correcta.mid'])('accepts %s and audits every voice pair', name => {
     const d = load(name), feedback = validateLesson8SatbLinks(d);
-    expect(errors(d)).toEqual([]);
+    expect(sinTonalidades(d)).toEqual([]);
     expect(feedback.filter(f => f.rule === 'LINK_INFO')).toHaveLength(8);
     expect(feedback.filter(f => f.rule === 'LINK_INFO').every(f => f.detailEs.includes('Estado:') && f.detailEn.includes('Melodic position:'))).toBe(true);
     expect(d.ticksPerBeat).toBe(128);
@@ -150,7 +158,7 @@ describe('Lesson 8 independent SATB links', () => {
   it('does not evaluate movements across pair boundaries or rhythm', () => {
     const d = load();
     for (const notes of Object.values(d.voices)) notes!.forEach((n, i) => n.tick = i * i * 101);
-    expect(errors(d)).toEqual([]);
+    expect(sinTonalidades(d)).toEqual([]);
     const chord = (index: number) => Object.fromEntries(SATB_VOICES.map(v => [v, { midi: d.voices[v]![index].midi, spelling: parseSpelling(d.voices[v]![index].spelling)! }]));
     expect([1, 3, 5, 7, 9, 11, 13].some(i => checkHarmonicMotion(SATB_VOICES, chord(i), chord(i + 1)).length > 0)).toBe(true);
   });

@@ -1,8 +1,29 @@
-passed: true
-errorCount: 0
-es: ¡Excelente! Tu ejercicio está correcto.
-en: Excellent! Your exercise is correct.
+passed: false
+errorCount: 7
+es: Hay 7 cosas por corregir.
+en: There are 7 things to correct.
 
+ERROR LINK_KEY_SIGNATURE @4
+  es: Enlace 2: está en Re mayor, pero la armadura vigente es la de Sol mayor. | Pon la armadura de Re mayor al inicio de este compás.
+  en: Link 2: it is in D major, but the key signature in force is G major. | Set the key signature of D major at the start of this measure.
+ERROR LINK_KEY_SIGNATURE @6
+  es: Enlace 3: está en Fa mayor, pero la armadura vigente es la de Sol mayor. | Pon la armadura de Fa mayor al inicio de este compás.
+  en: Link 3: it is in F major, but the key signature in force is G major. | Set the key signature of F major at the start of this measure.
+ERROR LINK_KEY_SIGNATURE @8
+  es: Enlace 4: está en Si bemol mayor, pero la armadura vigente es la de Sol mayor. | Pon la armadura de Si bemol mayor al inicio de este compás.
+  en: Link 4: it is in B flat major, but the key signature in force is G major. | Set the key signature of B flat major at the start of this measure.
+ERROR LINK_KEY_SIGNATURE @10
+  es: Enlace 5: está en La mayor, pero la armadura vigente es la de Sol mayor. | Pon la armadura de La mayor al inicio de este compás.
+  en: Link 5: it is in A major, but the key signature in force is G major. | Set the key signature of A major at the start of this measure.
+ERROR LINK_KEY_SIGNATURE @12
+  es: Enlace 6: está en Mi bemol mayor, pero la armadura vigente es la de Sol mayor. | Pon la armadura de Mi bemol mayor al inicio de este compás.
+  en: Link 6: it is in E flat major, but the key signature in force is G major. | Set the key signature of E flat major at the start of this measure.
+ERROR LINK_KEY_SIGNATURE @14
+  es: Enlace 7: está en Do mayor, pero la armadura vigente es la de Sol mayor. | Pon la armadura de Do mayor al inicio de este compás.
+  en: Link 7: it is in C major, but the key signature in force is G major. | Set the key signature of C major at the start of this measure.
+ERROR LINK_KEY_SIGNATURE @16
+  es: Enlace 8: está en Mi mayor, pero la armadura vigente es la de Sol mayor. | Pon la armadura de Mi mayor al inicio de este compás.
+  en: Link 8: it is in E major, but the key signature in force is G major. | Set the key signature of E major at the start of this measure.
 INFO LINK_KEYS @0
   es: Tonalidades usadas: Sol mayor, Re mayor, Fa mayor, Si bemol mayor, La mayor, Mi bemol mayor, Do mayor, Mi mayor. | 
   en: Keys used: G major, D major, F major, B flat major, A major, E flat major, C major, E major. | 
