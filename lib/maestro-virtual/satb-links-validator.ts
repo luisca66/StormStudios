@@ -229,7 +229,10 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
         const info = analysis.feedback.find(f => f.rule === 'SATB_CHORD_INFO' && f.position === c.position);
         return info ? `${c.position}: ${locale === 'es' ? info.detailEs : info.detailEn}` : '';
       }).join(' ');
-      add('LINK_INFO', first.position, `Enlace ${index + 1} (compás ${index + 1}): ${modelName(model, 'es')}, ${name} (${spellingName(a.root, 'es')}–${spellingName(b.root, 'es')}).`, `Connection ${index + 1} (measure ${index + 1}): ${modelName(model, 'en')}, ${name} (${spellingName(a.root, 'en')}–${spellingName(b.root, 'en')}).`, details('es'), details('en'), 'info');
+      // Compases reales del enlace (no se supone que el enlace N esté en el compás N).
+      const bar = 4 * data.ticksPerBeat, m0 = Math.floor(first.tick / bar) + 1, m1 = Math.floor(second.tick / bar) + 1;
+      const whereEs = m0 === m1 ? `compás ${m0}` : `compases ${m0}–${m1}`, whereEn = m0 === m1 ? `measure ${m0}` : `measures ${m0}–${m1}`;
+      add('LINK_INFO', first.position, `Enlace ${index + 1} (${whereEs}): ${modelName(model, 'es')}, ${name} (${spellingName(a.root, 'es')}–${spellingName(b.root, 'es')}).`, `Connection ${index + 1} (${whereEn}): ${modelName(model, 'en')}, ${name} (${spellingName(a.root, 'en')}–${spellingName(b.root, 'en')}).`, details('es'), details('en'), 'info');
     } else add('LINK_UNRECOGNIZED', p, `${at}: no se puede identificar el enlace.`, `${atEn}: the connection cannot be identified.`, 'Corrige la construcción de ambos acordes para reconocer sus grados y estados.', 'Correct both chords so their degrees and inversions can be recognized.');
     const before = pitches(first, model), after = pitches(second, model);
     for (const voice of SATB_VOICES) {

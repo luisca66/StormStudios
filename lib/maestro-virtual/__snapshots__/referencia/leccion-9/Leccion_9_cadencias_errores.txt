@@ -16,8 +16,8 @@ ERROR HARMONIC_PARALLEL_FIFTHS @6
   es: Cadencia 3: Soprano y bajo: quintas paralelas. | Sol3–Re5 → La3–Mi5 (12a justa → 12a justa, quintas compuestas). Dos quintas justas seguidas en la misma dirección están prohibidas; solo se permiten si alguna no es justa.
   en: Cadence 3: Soprano and bass: parallel fifths. | G3–D5 → A3–E5 (perfect 12th → perfect 12th, compound fifths). Two perfect fifths in a row in the same direction are forbidden; they are allowed only if one of them is not perfect.
 ERROR CADENCE_DURATION @8
-  es: Cadencia 4: usa mitades. | Los acordes 8, 9 no duran una mitad. Cada acorde dura una mitad; el I final también puede ser entera.
-  en: Cadence 4: use half notes. | Chords 8, 9 are not a half note. Each chord is a half note; the final I may also be a whole note.
+  es: Cadencia 4: usa mitades. | Los acordes 8 y 9 deben durar una mitad cada uno, igual en las cuatro voces; el I final también puede ser entera.
+  en: Cadence 4: use half notes. | Chords 8 and 9 should each last a half note, the same in all four voices; the final I may also be a whole note.
 ERROR CADENCE_SIX_FOUR_WEAK_BEAT @9
   es: El I6/4 debe caer en tiempo 1 o 3. | 
   en: I6/4 must fall on beat 1 or 3. | 

@@ -136,16 +136,28 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
         'El I6/4 solo corresponde antes de V–I en la ampliada.', 'I6/4 belongs immediately before V–I in the extended cadence.');
     });
     if (first.tick % (4 * beat) !== 0) add('CADENCE_START_MEASURE', p, 'Cada cadencia empieza en un compás nuevo.', 'Each cadence starts in a new measure.');
-    // Duraciones: un solo aviso por cadencia, con los acordes afectados.
+    // Duraciones: un solo aviso por cadencia, con los acordes afectados. Las
+    // cuatro voces de cada acorde duran lo mismo (una mitad; el I final puede
+    // ser entera) y ninguna sigue sonando cuando entra el acorde siguiente.
+    const invading: number[] = [];
     const wrongLength = group.filter((c, i) => {
       const finalTonic = i === group.length - 1 && identified[i]?.degree === 1;
-      return Object.values(c.notes).some(n => n.durationTicks !== undefined && n.durationTicks !== 2 * beat && !(finalTonic && n.durationTicks === 4 * beat));
+      const lengths = Object.values(c.notes).flatMap(n => n.durationTicks === undefined ? [] : [n.durationTicks]);
+      if (!lengths.length) return false;
+      const next = chords[chords.indexOf(c) + 1];
+      if (next && c.tick + Math.max(...lengths) > next.tick) invading.push(c.position);
+      const uniform = lengths.every(d => d === lengths[0]);
+      const allowed = lengths[0] === 2 * beat || (finalTonic && lengths[0] === 4 * beat);
+      return !uniform || !allowed || invading.includes(c.position);
     });
     if (wrongLength.length) {
-      const which = wrongLength.map(c => c.position).join(', ');
-      add('CADENCE_DURATION', wrongLength[0].position, `Cadencia ${index + 1}: usa mitades.`, `Cadence ${index + 1}: use half notes.`,
-        `${wrongLength.length > 1 ? 'Los acordes' : 'El acorde'} ${which} no ${wrongLength.length > 1 ? 'duran' : 'dura'} una mitad. Cada acorde dura una mitad; el I final también puede ser entera.`,
-        `${wrongLength.length > 1 ? 'Chords' : 'Chord'} ${which} ${wrongLength.length > 1 ? 'are' : 'is'} not a half note. Each chord is a half note; the final I may also be a whole note.`);
+      const list = (ps: number[], l: 'es' | 'en') => ps.length > 1 ? `${ps.slice(0, -1).join(', ')} ${l === 'es' ? 'y' : 'and'} ${ps.at(-1)}` : `${ps[0]}`;
+      const ps = wrongLength.map(c => c.position), many = ps.length > 1;
+      add('CADENCE_DURATION', ps[0], `Cadencia ${index + 1}: usa mitades.`, `Cadence ${index + 1}: use half notes.`,
+        `${many ? `Los acordes ${list(ps, 'es')} deben durar una mitad cada uno` : `El acorde ${ps[0]} debe durar una mitad`}, igual en las cuatro voces; el I final también puede ser entera.`
+          + (invading.length ? ` En ${invading.length > 1 ? `los acordes ${list(invading, 'es')}` : `el acorde ${invading[0]}`}, una voz sigue sonando cuando entra el acorde siguiente.` : ''),
+        `${many ? `Chords ${list(ps, 'en')} should each last a half note` : `Chord ${ps[0]} should last a half note`}, the same in all four voices; the final I may also be a whole note.`
+          + (invading.length ? ` In ${invading.length > 1 ? `chords ${list(invading, 'en')}` : `chord ${invading[0]}`}, a voice is still sounding when the next chord comes in.` : ''));
     }
     const details = (l: 'es' | 'en') => analysis.feedback.filter(f => f.rule === 'SATB_CHORD_INFO').map(f =>
       `${f.position}: ${l === 'es' ? f.detailEs : f.detailEn}`).join(' ') + (identified.some(c => c?.inversion === 2 && c.degree === 1)

@@ -11,6 +11,9 @@ import { parseMidiBuffer, type ParsedNote, type VoiceData } from './midi-parser'
 import { validateLesson2Modes } from './modes-validator';
 import { validateMinorScales } from './minor-scale-validator';
 import { validateLesson8SatbLinks } from './satb-links-validator';
+import { validateLesson9Cadences } from './cadences-validator';
+import { avisoRitmo } from './ritmo';
+import { FICHA_LECCION_6, FICHA_LECCION_7, FICHA_LECCION_8 } from './motor/fichas';
 
 type Feedback = { rule: string; severity: string; position: number; degree?: string; titleEs: string; titleEn: string; detailEs: string; detailEn: string };
 
@@ -154,5 +157,73 @@ describe('L8 · armadura en los dos acordes y una nota contra la armadura', () =
     const f = run(solo).filter(x => x.rule === 'LINK_KEY_SIGNATURE');
     expect(f).toHaveLength(1);
     expect(f[0].detailEs).toMatch(/^Pon la armadura de Fa mayor al inicio de este compás\. También puede ser una nota: Con Si4, como pide la armadura, es I–IV en Sol mayor\. Si eso querías, revisa el Si♭4 de soprano \(acorde 1\)\.$/);
+  });
+});
+
+describe('Ritmo L6–L8: silencios, ataques y compases reales (D7: solo aviso)', () => {
+  const file = (name: string) => {
+    const b = readFileSync(join(process.cwd(), 'lib/maestro-virtual/__fixtures__', name));
+    return parseMidiBuffer(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+  };
+  /** Recorre todo lo que empieza en `desde` o después (notas y armaduras). */
+  const shiftFrom = (d: VoiceData, desde: number, ticks: number) => {
+    for (const v of Object.values(d.voices)) for (const n of v ?? []) if (n.tick >= desde) n.tick += ticks;
+    for (const k of d.keyChanges) if (k.tick >= desde) k.tick += ticks;
+  };
+
+  it('las tareas correctas no reciben aviso', () => {
+    expect(avisoRitmo(file('Leccion_6_Do_mayor_correcta.mid'), 'acordes-satb', FICHA_LECCION_6.ritmo)).toEqual([]);
+    expect(avisoRitmo(file('Leccion_7_Soprano_Do_mayor_correcta.mid'), 'melodia', FICHA_LECCION_7.ritmo)).toEqual([]);
+    expect(avisoRitmo(file('Leccion_8_tonalidades_variadas_correcta.mid'), 'enlaces-satb', FICHA_LECCION_8.ritmo)).toEqual([]);
+  });
+  it('L6: un compás vacío entre los acordes 1 y 2', () => {
+    const d = file('Leccion_6_Do_mayor_correcta.mid'); const bar = 4 * d.ticksPerBeat; shiftFrom(d, bar, bar);
+    const [a] = avisoRitmo(d, 'acordes-satb', FICHA_LECCION_6.ritmo);
+    expect(a.severity).toBe('info');
+    expect(a.detailEs).toMatch(/^Hay un silencio entre el acorde 1 \(compás 1, tiempo 1\) y el acorde 2 \(compás 3, tiempo 1\)\. La tarea pide/);
+  });
+  it('L7: silencio de cuarto después de la primera nota', () => {
+    const d = file('Leccion_7_Soprano_Do_mayor_correcta.mid'); shiftFrom(d, d.ticksPerBeat, d.ticksPerBeat);
+    const [a] = avisoRitmo(d, 'melodia', FICHA_LECCION_7.ritmo);
+    expect(a.detailEs).toMatch(/^Hay un silencio entre la nota 1 \(compás 1, tiempo 1\) y la nota 2 \(compás 1, tiempo 3\)\./);
+    expect(a.detailEn).toMatch(/^There is a rest between note 1 \(measure 1, beat 1\) and note 2 \(measure 1, beat 3\)\./);
+  });
+  it('L8: silencio de mitad tras el primer acorde → aviso y compases reales del enlace', () => {
+    const d = file('Leccion_8_tonalidades_variadas_correcta.mid'); shiftFrom(d, 2 * d.ticksPerBeat, 2 * d.ticksPerBeat);
+    const [a] = avisoRitmo(d, 'enlaces-satb', FICHA_LECCION_8.ritmo);
+    expect(a.detailEs).toMatch(/^Hay un silencio entre el acorde 1 \(compás 1, tiempo 1\) y el acorde 2 \(compás 2, tiempo 1\)\./);
+    const info = (validateLesson8SatbLinks(d) as Feedback[]).filter(x => x.rule === 'LINK_INFO').map(x => x.titleEs);
+    expect(info[0]).toMatch(/^Enlace 1 \(compases 1–2\):/);
+    expect(info[1]).toMatch(/^Enlace 2 \(compases 2–3\):/);
+  });
+  it('duración desconocida: se dice que no se pudo comprobar, sin acusar', () => {
+    const d = file('Leccion_6_Do_mayor_correcta.mid');
+    for (const v of Object.values(d.voices)) for (const n of v ?? []) n.durationTicks = undefined;
+    const avisos = avisoRitmo(d, 'acordes-satb', FICHA_LECCION_6.ritmo);
+    expect(avisos.map(x => x.titleEs)).toEqual(['No pude comprobar la duración de todas las notas.']);
+    expect(avisos.every(x => x.severity === 'info')).toBe(true);
+  });
+});
+
+describe('L9: las cuatro voces de cada acorde duran lo mismo', () => {
+  const b = readFileSync(join(process.cwd(), 'lib/maestro-virtual/__fixtures__/referencia/leccion-9/Leccion_9_cadencias_correcta.mid'));
+  const ok = parseMidiBuffer(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+  const run = (d: VoiceData) => errors(validateLesson9Cadences(d) as Feedback[]);
+  it('la tarea correcta aprueba', () => {
+    expect(run(ok)).toEqual([]);
+  });
+  it('caso de Astra: la soprano del acorde 2 dura una entera y las otras voces una mitad', () => {
+    const d: VoiceData = structuredClone(ok);
+    const s = [...d.voices.SOPRANO!].sort((x, y) => x.tick - y.tick);
+    s[1].durationTicks = 4 * d.ticksPerBeat;
+    const f = run(d);
+    expect(f.map(x => `${x.rule}@${x.position}`)).toEqual(['CADENCE_DURATION@2']);
+    expect(f[0].detailEs).toBe('El acorde 2 debe durar una mitad, igual en las cuatro voces; el I final también puede ser entera. En el acorde 2, una voz sigue sonando cuando entra el acorde siguiente.');
+  });
+  it('el I final de la última cadencia puede ser entera en las cuatro voces', () => {
+    const d: VoiceData = structuredClone(ok);
+    const last = Math.max(...Object.values(d.voices).flatMap(v => (v ?? []).map(n => n.tick)));
+    for (const v of Object.values(d.voices)) for (const n of v ?? []) if (n.tick === last) n.durationTicks = 4 * d.ticksPerBeat;
+    expect(run(d)).toEqual([]);
   });
 });
