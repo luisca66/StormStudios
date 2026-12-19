@@ -102,7 +102,7 @@ Respuestas de referencia que cambian con estas decisiones (revisadas una por una
 
 - Las ocho lecciones se revisan desde su ficha (`motor/fichas.ts`) con `revisar()`; el catálogo tiene **121 reglas** (10 nuevas: una voz, notas simultáneas y grafías en L1–L3, y compás de L9).
 - Lo común ya compartido: construcción a cuatro voces, movimiento melódico y armónico, sensible en soprano (H4), grafías, lectura de una voz (`una-voz.ts`) y textos de movimiento (`mensajes-movimiento.ts`).
-- **Pendiente H9:** pasar las menores (L3) al cálculo común de escalas, tras comprobar las 15 tonalidades, las cuatro formas y los dobles sostenidos. Las fotografías y las variantes protegen el cambio.
+- **H9 resuelto:** L3 toma sus escalas de `buildScale`; coinciden nota por nota con el cálculo anterior en las 15 tonalidades y las 4 formas, dobles alteraciones incluidas. Ninguna respuesta al alumno cambió.
 - **Pendiente H7:** compartir los criterios de desempate de tonalidad sin forzar una sola manera (en L2 la primera nota define la tónica; en L8 cada enlace y en L9 cada cadencia tienen su contexto).
 - **Pendiente H11:** reglas para corales y modo menor (pp. 15–17), después de resolver la decisión 6.
-- Mensaje de L7 sobre la grafía corregida antes de la 5a disminuida (§2).
+- *Hecho:* L7 dice «Con la grafía corregida (nota N)» cuando un intervalo se mide con la grafía corregida, y los mensajes en inglés de L8 dicen «connection», como la lección.

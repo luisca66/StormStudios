@@ -172,7 +172,7 @@ Ninguno afecta hoy al alumno. Son el punto de partida para unificar.
 - **H10 · `leccion-8-verificacion.md` todavía habla de «score»**, de antes de quitar la puntuación numérica. *Resuelto:* el documento informa aprobado y número de errores.
 - **H11 · Reglas de Medrano que aún no están programadas:** el coral empieza y termina en I fundamental, con anacrusa opcional de V (p. 17 §4); los 6/4 no se emplean libremente (p. 16 §2); y los casos especiales del modo menor (p. 17), por ejemplo que en III–VI la sensible sube a la tónica en cualquier voz, o que II y III van completos en menor. Entrarán con los corales y el modo menor.
 
-### Diseño del motor único
+### Diseño del motor único *Resuelto:* L3 toma grafías y distancias de `buildScale` (`minorScale`); comprobado nota por nota en las 15 tonalidades y las 4 formas (`minor-scale-core.test.ts`).
 
 Todo vivirá en `lib/maestro-virtual/motor/`:
 
