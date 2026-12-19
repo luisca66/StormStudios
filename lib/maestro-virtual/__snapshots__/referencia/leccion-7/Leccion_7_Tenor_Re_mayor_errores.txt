@@ -10,8 +10,8 @@ ERROR MELODY_ENHARMONIC @6
   es: Nota 6: grafía incorrecta. | Escribiste Re bemol; en Re mayor corresponde Do sostenido.
   en: Note 6: wrong spelling. | You wrote D flat; in D major it is C sharp.
 ERROR MELODIC_DIMINISHED_UNRESOLVED @6
-  es: Notas 5–6: 5a disminuida sin compensar. | Sol3 → Do♯3. Después de una 5a disminuida la voz debe cambiar de dirección y subir en la nota siguiente.
-  en: Notes 5–6: diminished 5th not compensated. | G3 → C♯3. After a diminished 5th the voice must change direction and move up on the next note.
+  es: Notas 5–6: 5a disminuida sin compensar. | Con la grafía corregida (nota 6): Sol3 → Do♯3. Después de una 5a disminuida la voz debe cambiar de dirección y subir en la nota siguiente.
+  en: Notes 5–6: diminished 5th not compensated. | With the corrected spelling (note 6): G3 → C♯3. After a diminished 5th the voice must change direction and move up on the next note.
 INFO MELODY_KEY @0
   es: Voz: tenor. Tonalidad reconocida: Re mayor. | 
   en: Voice: tenor. Detected key: D major. | 

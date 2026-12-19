@@ -9,12 +9,13 @@ import type { ParsedNote, VoiceData } from './midi-parser';
 import { distancia, leerUnaVoz, nombreNota, notaConOctava, registro, type AvisoArchivo } from './una-voz';
 import {
   parseSpelling,
-  spellWithLetter,
   sameSpelling,
   spellingName,
-  letterIndex,
+  spellingToPc,
   type Letter,
+  type Spelling,
 } from './spelling';
+import { buildScale } from './music-theory-core';
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -85,15 +86,22 @@ const REL_TO_MINOR: Record<string, MinorKeyRoot> = Object.fromEntries(
 
 type ScaleType = 'natural' | 'harmonic' | 'melodic_asc' | 'melodic_desc';
 
-const INTERVALS: Record<ScaleType, number[]> = {
-  natural:      [0,2,3,5,7,8,10,0],
-  harmonic:     [0,2,3,5,7,8,11,0],
-  melodic_asc:  [0,2,3,5,7,9,11,0],
-  melodic_desc: [0,10,8,7,5,3,2,0],   // from octave tonic downward
-};
+const CORE_TYPE = { natural: 'NATURAL_MINOR', harmonic: 'HARMONIC_MINOR', melodic_asc: 'MELODIC_MINOR' } as const;
+const ALTER: Record<string, number> = { '': 0, '#': 1, '##': 2, 'b': -1, 'bb': -2 };
 
-function minorPCs(tonic: number, type: ScaleType): number[] {
-  return INTERVALS[type].map(i => (tonic + i) % 12);
+/**
+ * Grafías y distancias a la tónica de cada forma, tomadas del motor común de
+ * teoría (`buildScale`, H9). Ascendentes: I…I′ (8 notas). Melódica descendente:
+ * VII…I (7 notas), la natural bajando desde la octava sin repetir la tónica.
+ */
+export function minorScale(key: MinorKeyRoot, type: ScaleType): { spellings: Spelling[]; offsets: number[] } {
+  const scale = buildScale(key.slice(0, -1), CORE_TYPE[type === 'melodic_desc' ? 'natural' : type]);
+  const notes = scale.notes.map(n => ({
+    spelling: { letter: n.letter.toLowerCase() as Letter, alter: ALTER[n.alteration] },
+    offset: n.semitoneFromRoot,
+  }));
+  const ordered = type === 'melodic_desc' ? notes.reverse().slice(1) : notes;
+  return { spellings: ordered.map(n => n.spelling), offsets: ordered.map(n => n.offset) };
 }
 
 const DEGREES_ASC  = ['I','II','III','IV','V','VI','VII',"I'"] as const;
@@ -257,8 +265,6 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
     }
 
     if (!data) continue;
-    const tonic = data.tonic;
-    const tonicLetterIdx = letterIndex(actualMinor![0].toLowerCase() as Letter);
 
     // Rules 4 & 5: Validate each sub-segment
     let ascBase: number | undefined;   // tónica de la melódica ascendente: la bajada parte de su octava
@@ -267,21 +273,15 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
       const subSpellings = spellings.slice(sub.offset, sub.offset + sub.noteCount);
       const gotPCs       = subNotes.map(n => n % 12);
 
-      // Expected PCs (for melodic_desc, skip the initial tonic)
-      let expPCs = minorPCs(tonic, sub.type);
-      if (sub.type === 'melodic_desc') expPCs = expPCs.slice(1);
-
-      // Índice de letra esperado por posición: las escalas usan letras
-      // consecutivas. Ascendente: tónica + posición. Descendente (melódica↓):
-      // se baja desde la tónica de la octava, así que tónica + (n-1 - posición).
-      const letterIdxAt = (i: number) =>
-        sub.ascending ? tonicLetterIdx + i : tonicLetterIdx + (sub.noteCount - 1 - i);
+      // Notas esperadas, del motor común de teoría.
+      const { spellings: expected, offsets } = minorScale(actualMinor!, sub.type);
+      const expPCs = expected.map(spellingToPc);
 
       // Rule 4: Correct notes (pitch class) + Rule 4b: enharmonic spelling
       const pcOk = gotPCs.map((pc, deg) => pc === expPCs[deg]);
       for (let deg = 0; deg < sub.noteCount; deg++) {
         if (gotPCs[deg] !== expPCs[deg]) {
-          const exp = spellWithLetter(letterIdxAt(deg), expPCs[deg]);
+          const exp = expected[deg];
           const gotEs = nombreNota(subSpellings[deg], subNotes[deg], 'es');
           const gotEn = nombreNota(subSpellings[deg], subNotes[deg], 'en');
           errors.push({
@@ -301,7 +301,7 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
         // Rule 4b: misma altura pero ¿grafía enarmónica correcta? (ej. Mi# vs Fa)
         const got = parseSpelling(subSpellings[deg]);
         if (got) {
-          const exp = spellWithLetter(letterIdxAt(deg), expPCs[deg]);
+          const exp = expected[deg];
           if (!sameSpelling(got, exp)) {
             errors.push({
               rule: 'MINOR_ENHARMONIC',
@@ -322,15 +322,8 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
 
       // Rule 5: registro y dirección. Cada forma sube de tónica a tónica; la
       // bajada melódica parte de la octava de la melódica ascendente.
-      const OFFSETS: Record<ScaleType, number[]> = {
-        natural:      [0, 2, 3, 5, 7, 8, 10, 12],
-        harmonic:     [0, 2, 3, 5, 7, 8, 11, 12],
-        melodic_asc:  [0, 2, 3, 5, 7, 9, 11, 12],
-        melodic_desc: [10, 8, 7, 5, 3, 2, 0],
-      };
-      const offsets = OFFSETS[sub.type];
       const own = registro(subNotes, offsets, pcOk);
-      const spAt = (k: number) => spellWithLetter(letterIdxAt(k), (tonic + offsets[k]) % 12);
+      const spAt = (k: number) => expected[k];
       const push = (degree: string, es: string, en: string, detailEs: string, detailEn: string) => errors.push({
         rule: 'MINOR_DIRECTION', severity: 'error', position: pos + 1, scaleType: sub.labelEs, degree,
         titleEs: `${nameEs} ${sub.labelEs}: ${es}`, titleEn: `${nameEn} ${sub.labelEn}: ${en}`, detailEs, detailEn,
@@ -338,7 +331,7 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
       let base = own.base;
       if (sub.type === 'melodic_desc' && ascBase !== undefined && own.base !== undefined && own.base !== ascBase) {
         // La bajada entera quedó en otra octava: un solo aviso, en la unión.
-        const top = (l: 'es' | 'en') => notaConOctava(spellWithLetter(tonicLetterIdx + 7, tonic), ascBase! + 12, l);
+        const top = (l: 'es' | 'en') => notaConOctava(minorScale(actualMinor!, 'melodic_asc').spellings[7], ascBase! + 12, l);
         const should = (l: 'es' | 'en') => notaConOctava(spAt(0), ascBase! + offsets[0], l);
         const wrote = (l: 'es' | 'en') => notaConOctava(subSpellings[0], subNotes[0], l);
         push(sub.degrees[0], 'la bajada empieza en otra octava', 'the descent starts in the wrong octave',
