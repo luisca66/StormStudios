@@ -1,8 +1,11 @@
-passed: true
-errorCount: 0
-es: ¡Excelente! Tu ejercicio está correcto.
-en: Excellent! Your exercise is correct.
+passed: false
+errorCount: 1
+es: Hay 1 cosa por corregir.
+en: There is 1 thing to correct.
 
+ERROR LINK_REPEATED_KEY @3
+  es: Tonalidad repetida: Do mayor. | Enlaces 1, 2, 3, 4, 5, 6, 7, 8. La tarea pide cada enlace en una tonalidad mayor distinta.
+  en: Repeated key: C major. | Links 1, 2, 3, 4, 5, 6, 7, 8. The assignment asks for each link in a different major key.
 INFO LINK_KEYS @0
   es: Tonalidades usadas: Do mayor. | 
   en: Keys used: C major. | 
@@ -12,9 +15,6 @@ INFO LINK_INFO @1
 INFO LINK_INFO @3
   es: Enlace 2 (compás 2): Do mayor, IV–V (Fa–Sol). | 3: Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: fundamental duplicada. 4: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada.
   en: Link 2 (measure 2): C major, IV–V (F–G). | 3: State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root. 4: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root.
-INFO LINK_REPEATED_KEY @3
-  es: Tonalidad repetida: Do mayor. | Enlaces 1, 2, 3, 4, 5, 6, 7, 8. Prueba tonalidades distintas para ampliar la práctica; repetir una tonalidad no se penaliza.
-  en: Repeated key: C major. | Links 1, 2, 3, 4, 5, 6, 7, 8. Try different keys to broaden your practice; repeating a key is not penalized.
 INFO LINK_INFO @5
   es: Enlace 3 (compás 3): Do mayor, V–I (Sol–Do). | 5: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada. 6: Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
   en: Link 3 (measure 3): C major, V–I (G–C). | 5: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root. 6: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root.

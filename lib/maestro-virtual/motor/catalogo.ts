@@ -77,6 +77,7 @@ export const CATALOGO = {
   // ── Lección 4 · tríadas ──
   TRIAD_FILE_LIMIT: e('archivo', 'Tamaño máximo del archivo.', ['tecnica']),
   TRIAD_MISSING_SCALE: e('tarea', 'Están las 72 series.', ['enunciado']),
+  TRIAD_SEVERAL_VOICES: e('archivo', 'Todo en un solo pentagrama (el del soprano).', ['enunciado', 'decision-luis']),
   TRIAD_DUPLICATE_SCALE: e('tarea', 'Ninguna serie se repite.', ['enunciado']),
   TRIAD_UNRECOGNIZED: e('tarea', 'La serie se reconoce.', ['decision-luis']),
   TRIAD_AMBIGUOUS_SCALE: e('tarea', 'La serie no es ambigua; si lo es, se explica y no se cuenta.', ['decision-luis']),
@@ -111,6 +112,7 @@ export const CATALOGO = {
   SATB_MISSING_DEGREE: e('tarea', 'Están los 7 grados.', ['enunciado']),
   SATB_DUPLICATE_DEGREE: e('tarea', 'Ningún grado se repite.', ['enunciado']),
   SATB_CHORD_COUNT: e('tarea', 'Hay 7 acordes.', ['enunciado']),
+  SATB_RHYTHM: e('tarea', 'Aviso si el ritmo no es el de la tarea (enteras en 4/4); no cuenta como error.', ['enunciado', 'decision-luis'], 'info'),
 
   // ── Lección 7 · melodías ──
   MELODY_NO_NOTES: e('archivo', 'El archivo trae notas.', ['tecnica']),
@@ -119,6 +121,7 @@ export const CATALOGO = {
   MELODY_SIMULTANEOUS_NOTES: e('archivo', 'Una nota a la vez.', ['tecnica']),
   MELODY_KEY: e('melodico', 'Voz y tonalidad reconocidas.', ['tecnica'], 'info'),
   MELODY_NOTE_COUNT: e('tarea', '8 notas.', ['enunciado']),
+  MELODY_RHYTHM: e('tarea', 'Aviso si el ritmo no es el de la tarea (cuartos en 4/4); no cuenta como error.', ['enunciado', 'decision-luis'], 'info'),
   MELODY_FOREIGN_NOTE: e('melodico', 'Solo notas de la escala mayor.', ['enunciado']),
   MELODY_ENHARMONIC: e('grafia', 'Grafía correcta de cada nota.', ['decision-luis']),
   MELODY_MISSING_SPELLING: e('grafia', 'El MIDI trae las grafías del secuenciador.', ['decision-luis']),
@@ -145,7 +148,9 @@ export const CATALOGO = {
   LINK_CHORD_COUNT: e('tarea', 'Hay 16 acordes (8 enlaces).', ['enunciado']),
   LINK_KEYS: e('enlaces', 'Tonalidades usadas.', ['enunciado'], 'info'),
   LINK_AMBIGUOUS_KEY: e('enlaces', 'La tonalidad del enlace no es ambigua.', ['decision-luis']),
-  LINK_REPEATED_KEY: e('enlaces', 'Aviso de tonalidad repetida (no se penaliza).', ['enunciado'], 'info'),
+  LINK_REPEATED_KEY: e('enlaces', 'Cada enlace en una tonalidad mayor distinta.', ['enunciado', 'decision-luis']),
+  LINK_KEY_SIGNATURE: e('enlaces', 'La armadura vigente corresponde a la tonalidad del enlace.', ['enunciado', 'decision-luis']),
+  LINK_RHYTHM: e('tarea', 'Aviso si el ritmo no es el de la tarea (dos mitades por compás de 4/4); no cuenta como error.', ['enunciado', 'decision-luis'], 'info'),
   LINK_UNASSIGNED: e('tarea', 'El enlace es uno de los 8 asignados, con sus estados.', ['enunciado']),
   LINK_DUPLICATE: e('tarea', 'Ningún enlace se repite.', ['enunciado']),
   LINK_MISSING: e('tarea', 'Están los 8 enlaces.', ['enunciado']),
@@ -169,7 +174,7 @@ export const CATALOGO = {
   CADENCE_DURATION: e('cadencias', 'Mitades; el I final puede ser entera. Toda nota debe tener duración medible.', ['enunciado']),
   CADENCE_INFO: e('cadencias', 'Descripción de cada cadencia.', ['medrano-p12', 'medrano-p13', 'medrano-p20'], 'info'),
   CADENCE_KEYS: e('cadencias', 'Tonalidades usadas.', ['enunciado'], 'info'),
-  CADENCE_REPEATED_KEY: e('cadencias', 'Aviso de tonalidad repetida (no se penaliza).', ['enunciado'], 'info'),
+  CADENCE_REPEATED_KEY: e('cadencias', 'Cada cadencia en una tonalidad distinta.', ['decision-luis']),
   CADENCE_LEADING_TONE_SOPRANO: e('armonico', 'La sensible del soprano sube a la tónica si el acorde siguiente la contiene (salvo III–IV).', ['medrano-p17']),
 
   // ── Tabla general de enlaces (programada, aún sin lección) ──

@@ -1,8 +1,11 @@
-passed: true
-errorCount: 0
-es: ¡Excelente! Tu ejercicio está correcto.
-en: Excellent! Your exercise is correct.
+passed: false
+errorCount: 1
+es: Hay 1 cosa por corregir.
+en: There is 1 thing to correct.
 
+ERROR CADENCE_REPEATED_KEY @3
+  es: Tonalidad repetida: Do mayor. | Cadencias 1, 2, 3, 4. Escribe cada cadencia en una tonalidad distinta.
+  en: Repeated key: C major. | Cadences 1, 2, 3, 4. Write each cadence in a different key.
 INFO CADENCE_KEYS @0
   es: Tonalidades usadas: Do mayor. | 
   en: Keys used: C major. | 
@@ -12,9 +15,6 @@ INFO CADENCE_INFO @1
 INFO CADENCE_INFO @3
   es: Cadencia 2 (compás 2): Do mayor, plagal IV–I. | 3: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada. 4: Estado: fundamental. Posición melódica: de 5a. Disposición: cerrada. Notas: fundamental duplicada.
   en: Cadence 2 (measure 2): C major, plagal IV–I. | 3: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root. 4: State: root position. Melodic position: of the fifth. Spacing: close. Notes: doubled root.
-INFO CADENCE_REPEATED_KEY @3
-  es: Tonalidad repetida: Do mayor. | Cadencias 1, 2, 3, 4. Prueba tonalidades distintas; repetir no se penaliza.
-  en: Repeated key: C major. | Cadences 1, 2, 3, 4. Try different keys; repetition is not penalized.
 INFO CADENCE_INFO @5
   es: Cadencia 3 (compases 3–4): Do mayor, completa II–V–I. | 5: Estado: fundamental. Posición melódica: de 8a. Disposición: cerrada. Notas: fundamental duplicada. 6: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada. 7: Estado: fundamental. Posición melódica: de 8a. Disposición: cerrada. Notas: fundamental duplicada.
   en: Cadence 3 (measures 3–4): C major, complete II–V–I. | 5: State: root position. Melodic position: of the octave. Spacing: close. Notes: doubled root. 6: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root. 7: State: root position. Melodic position: of the octave. Spacing: close. Notes: doubled root.

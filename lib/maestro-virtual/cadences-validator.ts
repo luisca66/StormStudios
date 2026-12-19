@@ -188,8 +188,8 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
   if (keys.size) add('CADENCE_KEYS', 0, `Tonalidades usadas: ${[...keys.keys()].map(m => keyName(m, 'es')).join(', ')}.`, `Keys used: ${[...keys.keys()].map(m => keyName(m, 'en')).join(', ')}.`, '', '', 'info');
   for (const [model, uses] of keys) if (uses.length > 1) add('CADENCE_REPEATED_KEY', uses[1].position,
     `Tonalidad repetida: ${keyName(model, 'es')}.`, `Repeated key: ${keyName(model, 'en')}.`,
-    `Cadencias ${uses.map(u => u.number).join(', ')}. Prueba tonalidades distintas; repetir no se penaliza.`,
-    `Cadences ${uses.map(u => u.number).join(', ')}. Try different keys; repetition is not penalized.`, 'info');
+    `Cadencias ${uses.map(u => u.number).join(', ')}. Escribe cada cadencia en una tonalidad distinta.`,
+    `Cadences ${uses.map(u => u.number).join(', ')}. Write each cadence in a different key.`);
   const missing = TYPES.filter(t => !seen.has(t));
   if (missing.length) add('CADENCE_MISSING', 0, `Faltan cadencias: ${missing.map(t => NAMES[t][0]).join(', ')}.`, `Missing cadences: ${missing.map(t => NAMES[t][1]).join(', ')}.`, 'Escribe una de cada tipo en cualquier orden.', 'Write one of each type in any order.');
   return out.sort((a, b) => a.position - b.position);

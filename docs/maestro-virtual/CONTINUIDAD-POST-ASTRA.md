@@ -78,6 +78,26 @@ Cada una con ejemplo y mi recomendación. Nada de esto cambió en el código.
 7. **Enunciado de L1.** *Recomiendo* decir expresamente que se cambie la armadura al iniciar cada escala (el Maestro separa las escalas por armadura).
 8. **L7: las cuatro entregas.** No se comprueba que el alumno entregue las cuatro voces distintas; cada archivo se revisa solo. *Recomiendo* dejarlo así.
 
+### Lo que decidió Luis (18-dic-2026)
+
+| # | Decisión | Estado |
+|---|---|---|
+| 1 | Ritmo en L6–L8: aviso que no cuenta como error | Programado (D7) |
+| 2 | Armadura faltante en un enlace de L8 que cambia de tonalidad: error | Programado (D8) |
+| 3 | Tonalidad repetida: error en L8 (el enunciado ya pedía tonalidades distintas) y en L9 | Programado (D9) |
+| 4 | Notas en otra voz en L1–L3: sigue siendo error | Sin cambios |
+| 5 | L4 en varias voces: error, como piden la tarea y el video | Programado (D10) |
+| 6 | Tabla general de enlaces | Se revisa con Luis al escribir el capítulo de corales |
+| 7 | Enunciado de L1: «Cambia la armadura al iniciar cada escala» | Programado (ES/EN) |
+| 8 | L7: cada archivo se revisa solo | Sin cambios |
+
+Respuestas de referencia que cambian con estas decisiones (revisadas una por una):
+- `Leccion_8_Do_mayor_correcta` y `Leccion_8_Re_mayor_errores`: todos los enlaces en una tonalidad → un error de tonalidad repetida.
+- `Leccion_8_sin_armaduras_ambiguo`: solo la armadura de Sol al inicio → 7 errores de armadura, uno por enlace que no está en Sol, con la armadura que falta.
+- `Leccion_9_cadencias_misma_tonalidad`: cuatro cadencias en Do → un error de tonalidad repetida.
+- Los dos MIDI sintéticos de L4 de octubre repartían las notas en tres voces; se pasaron a una sola voz y su respuesta no cambia. Las tareas reales de L4 ya usaban una sola voz.
+- Ninguna tarea correcta real de L6–L8 recibe aviso de ritmo.
+
 ## 7. Estado del motor único y próximos pasos
 
 - Las ocho lecciones se revisan desde su ficha (`motor/fichas.ts`) con `revisar()`; el catálogo tiene **121 reglas** (10 nuevas: una voz, notas simultáneas y grafías en L1–L3, y compás de L9).

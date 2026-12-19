@@ -1,7 +1,7 @@
 passed: false
-errorCount: 8
-es: Hay 8 cosas por corregir.
-en: There are 8 things to correct.
+errorCount: 9
+es: Hay 9 cosas por corregir.
+en: There are 9 things to correct.
 
 ERROR LINK_CHORD_COUNT @0
   es: Se encontraron 14 acordes; la tarea pide 16. | La tarea pide 8 enlaces de dos acordes. Se revisan los enlaces completos.
@@ -12,6 +12,9 @@ ERROR LINK_MISSING @0
 ERROR HARMONIC_PARALLEL_FIFTHS @2
   es: Enlace 1 (acordes 1–2): Contralto y bajo: quintas paralelas. | Re3–La3 → Sol3–Re4 (5a justa → 5a justa). Dos quintas justas seguidas en la misma dirección están prohibidas; solo se permiten si alguna no es justa.
   en: Link 1 (chords 1–2): Alto and bass: parallel fifths. | D3–A3 → G3–D4 (perfect 5th → perfect 5th). Two perfect fifths in a row in the same direction are forbidden; they are allowed only if one of them is not perfect.
+ERROR LINK_REPEATED_KEY @3
+  es: Tonalidad repetida: Re mayor. | Enlaces 1, 2, 3, 4, 5, 6, 7. La tarea pide cada enlace en una tonalidad mayor distinta.
+  en: Repeated key: D major. | Links 1, 2, 3, 4, 5, 6, 7. The assignment asks for each link in a different major key.
 ERROR MELODIC_FORBIDDEN_INTERVAL @4
   es: Enlace 2 (acordes 3–4): Tenor: 7a menor no permitida. | El tenor sube una 7a menor (Si2–La3). Una voz solo puede hacer 2as, 3as, 4a justa, 5a justa, 6as u 8a justa.
   en: Link 2 (chords 3–4): Tenor: minor 7th not allowed. | The tenor rises a minor 7th (B2–A3). A voice may only move by 2nds, 3rds, a perfect 4th or 5th, 6ths or a perfect octave.
@@ -36,9 +39,6 @@ INFO LINK_INFO @1
 INFO LINK_INFO @3
   es: Enlace 2 (compás 2): Re mayor, IV–V (Sol–La). | 3: Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: tercera duplicada. 4: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental triplicada, sin quinta.
   en: Link 2 (measure 2): D major, IV–V (G–A). | 3: State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled third. 4: State: root position. Melodic position: of the third. Spacing: close. Notes: tripled root, no fifth.
-INFO LINK_REPEATED_KEY @3
-  es: Tonalidad repetida: Re mayor. | Enlaces 1, 2, 3, 4, 5, 6, 7. Prueba tonalidades distintas para ampliar la práctica; repetir una tonalidad no se penaliza.
-  en: Repeated key: D major. | Links 1, 2, 3, 4, 5, 6, 7. Try different keys to broaden your practice; repeating a key is not penalized.
 INFO LINK_INFO @5
   es: Enlace 3 (compás 3): Re mayor, V–I (La–Re). | 5: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental triplicada, sin quinta. 6: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: quinta duplicada.
   en: Link 3 (measure 3): D major, V–I (A–D). | 5: State: root position. Melodic position: of the third. Spacing: close. Notes: tripled root, no fifth. 6: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled fifth.

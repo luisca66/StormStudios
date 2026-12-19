@@ -121,6 +121,13 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
     const analysis = analyzeSatbChords(reading.pair, model, ficha.cuarteto);
     out.push(...analysis.feedback.filter(f => f.severity === 'error'));
     usedKeys.set(model, [...(usedKeys.get(model) ?? []), index + 1]);
+    // La tarea pide la armadura de cada tonalidad al inicio de su compás (decisión de Luis: es error).
+    const signature = activeKey(data, first.tick);
+    if (reading.selected && signature !== model) add('LINK_KEY_SIGNATURE', p,
+      `Enlace ${index + 1}: está en ${modelName(model, 'es')}, pero ${signature ? `la armadura vigente es la de ${modelName(signature, 'es')}` : 'no hay armadura'}.`,
+      `Link ${index + 1}: it is in ${modelName(model, 'en')}, but ${signature ? `the key signature in force is ${modelName(signature, 'en')}` : 'there is no key signature'}.`,
+      `Pon la armadura de ${modelName(model, 'es')} al inicio de este compás.`,
+      `Set the key signature of ${modelName(model, 'en')} at the start of this measure.`);
     const a = identifySatbChord(first, model), b = identifySatbChord(second, model);
     const at = `Enlace ${index + 1} (acordes ${first.position}–${p})`;
     const atEn = `Link ${index + 1} (chords ${first.position}–${p})`;
@@ -170,8 +177,8 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
   if (usedKeys.size) add('LINK_KEYS', 0, `Tonalidades usadas: ${[...usedKeys.keys()].map(m => modelName(m, 'es')).join(', ')}.`, `Keys used: ${[...usedKeys.keys()].map(m => modelName(m, 'en')).join(', ')}.`, '', '', 'info');
   for (const [model, indices] of usedKeys) if (indices.length > 1) {
     add('LINK_REPEATED_KEY', (indices[1] - 1) * 2 + 1, `Tonalidad repetida: ${modelName(model, 'es')}.`, `Repeated key: ${modelName(model, 'en')}.`,
-      `Enlaces ${indices.join(', ')}. Prueba tonalidades distintas para ampliar la práctica; repetir una tonalidad no se penaliza.`,
-      `Links ${indices.join(', ')}. Try different keys to broaden your practice; repeating a key is not penalized.`, 'info');
+      `Enlaces ${indices.join(', ')}. La tarea pide cada enlace en una tonalidad mayor distinta.`,
+      `Links ${indices.join(', ')}. The assignment asks for each link in a different major key.`);
   }
   const missing = LESSON8_LINKS.filter((_, i) => !seen.has(i)).map(l => linkName(l.from, l.to));
   if (missing.length) add('LINK_MISSING', 0, `Faltan enlaces: ${missing.join(', ')}.`, `Missing links: ${missing.join(', ')}.`, 'Escribe cada enlace asignado una vez, en cualquier orden.', 'Write each assigned link once, in any order.');

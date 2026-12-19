@@ -10,6 +10,7 @@
  */
 import { CATALOGO, type ReglaId } from './catalogo';
 import { CUARTETO, type OpcionesCuarteto } from './parametros';
+import type { Ritmo } from '../ritmo';
 
 export type Lectura =
   | 'escalas-mayores'    // L1: un bloque por armadura
@@ -32,17 +33,20 @@ export type FichaAcordesSatb = Base<'acordes-satb'> & {
   tarea: { acordes: number; grados: 'uno-de-cada' };
   limiteAcordes: number;
   cuarteto: OpcionesCuarteto;
+  ritmo: Ritmo;
 };
 export type FichaMelodia = Base<'melodia'> & {
   tarea: { notas: number; empiezaYTerminaEnTonica: true };
   limiteNotas: number;
   cuarteto: OpcionesCuarteto;
   notaRepetida: boolean;
+  ritmo: Ritmo;
 };
 export type FichaEnlacesSatb = Base<'enlaces-satb'> & {
   tarea: { acordes: number };
   limiteAcordes: number;
   cuarteto: OpcionesCuarteto;
+  ritmo: Ritmo;
 };
 export type FichaCadencias = Base<'cadencias'> & {
   tarea: { acordes: number };
@@ -79,9 +83,10 @@ export const FICHA_LECCION_6: FichaAcordesSatb = {
   tarea: { acordes: 7, grados: 'uno-de-cada' },
   limiteAcordes: 64,
   cuarteto: CUARTETO,
+  ritmo: { pulsos: 4, es: 'enteras (un acorde por compás)', en: 'whole notes (one chord per measure)' },
   reglas: [
     'SATB_NO_CHORDS', 'SATB_FILE_LIMIT', 'SATB_KEY', ...CONSTRUCCION_SATB,
-    'SATB_CHORD_INFO', 'SATB_MISSING_DEGREE', 'SATB_DUPLICATE_DEGREE', 'SATB_CHORD_COUNT',
+    'SATB_CHORD_INFO', 'SATB_MISSING_DEGREE', 'SATB_DUPLICATE_DEGREE', 'SATB_CHORD_COUNT', 'SATB_RHYTHM',
   ],
 };
 
@@ -92,6 +97,7 @@ export const FICHA_LECCION_7: FichaMelodia = {
   limiteNotas: 64,
   cuarteto: CUARTETO,
   notaRepetida: false,
+  ritmo: { pulsos: 1, es: 'cuartos', en: 'quarter notes' },
   reglas: [...vigentes('MELODY_'), ...vigentes('MELODIC_')],
 };
 
@@ -101,6 +107,7 @@ export const FICHA_LECCION_8: FichaEnlacesSatb = {
   tarea: { acordes: 16 },
   limiteAcordes: 64,
   cuarteto: CUARTETO,
+  ritmo: { pulsos: 2, es: 'dos mitades por compás', en: 'two half notes per measure' },
   reglas: [
     'SATB_NO_CHORDS', 'SATB_FILE_LIMIT', ...CONSTRUCCION_SATB, ...vigentes('LINK_'),
     'MELODIC_FORBIDDEN_INTERVAL', 'MELODIC_LEADING_TONE_OCTAVE', 'MELODIC_DIMINISHED_UNRESOLVED',
