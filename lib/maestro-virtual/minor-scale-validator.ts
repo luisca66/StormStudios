@@ -6,7 +6,7 @@
  */
 
 import type { ParsedNote, VoiceData } from './midi-parser';
-import { distancia, leerUnaVoz, nombreNota, notaConOctava, registro, type AvisoArchivo } from './una-voz';
+import { armaduraEnCadaNota, distancia, leerUnaVoz, nombreNota, notaConOctava, registro, type AvisoArchivo } from './una-voz';
 import {
   parseSpelling,
   sameSpelling,
@@ -146,17 +146,11 @@ function extractSegments(voiceData: VoiceData, sopranoNotes: ParsedNote[]): KeyS
   let currentKey = voiceData.keyChanges[0]?.key ?? 'C';
   let currentNotes: number[] = [];
   let currentSpellings: (string | undefined)[] = [];
-  const keyChangeAtTick = new Map<number, string>();
-
-  for (const keyChange of voiceData.keyChanges) {
-    // Conserva la semántica de Array#find: el primer cambio en el tick gana.
-    if (!keyChangeAtTick.has(keyChange.tick)) {
-      keyChangeAtTick.set(keyChange.tick, keyChange.key);
-    }
-  }
+  // La armadura vigente en cada nota: si falta la primera nota de una tonalidad, su armadura sigue separándola.
+  const keyAt = armaduraEnCadaNota(voiceData.keyChanges);
 
   for (const note of sopranoNotes) {
-    const keyAtNote = keyChangeAtTick.get(note.tick);
+    const keyAtNote = keyAt(note.tick);
     if (keyAtNote && keyAtNote !== currentKey) {
       if (currentNotes.length > 0) {
         segments.push({ relKey: currentKey, notes: currentNotes, spellings: currentSpellings });

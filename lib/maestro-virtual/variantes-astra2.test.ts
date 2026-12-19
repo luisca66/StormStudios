@@ -13,6 +13,10 @@ import { validateMinorScales } from './minor-scale-validator';
 import { validateLesson8SatbLinks } from './satb-links-validator';
 import { validateLesson9Cadences } from './cadences-validator';
 import { avisoRitmo } from './ritmo';
+import { validateLesson1Scales } from './scale-validator';
+import { validateLesson6SatbChords } from './satb-chords-validator';
+import { validateLesson7MelodicLine } from './melodic-lines-validator';
+import { letterIndex, parseSpelling, spellWithLetter } from './spelling';
 import { FICHA_LECCION_6, FICHA_LECCION_7, FICHA_LECCION_8 } from './motor/fichas';
 
 type Feedback = { rule: string; severity: string; position: number; degree?: string; titleEs: string; titleEn: string; detailEs: string; detailEn: string };
@@ -227,3 +231,132 @@ describe('L9: las cuatro voces de cada acorde duran lo mismo', () => {
     expect(run(d)).toEqual([]);
   });
 });
+
+/**
+ * Variaciones sistemáticas (pedido de Luis tras la segunda revisión): a cada
+ * tarea correcta real se le altera una sola nota en cada posición posible. Lo
+ * que debe aparecer: el error, en su escala, modo, acorde, enlace o cadencia.
+ * Lo que NO debe aparecer: ninguna acusación contra otra parte del ejercicio.
+ */
+const SH = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'];
+const rawSp = (s: { letter: string; alter: number }) => s.letter + (s.alter > 0 ? '#'.repeat(s.alter) : 'b'.repeat(-s.alter));
+type Cambio = 'equivocada' | 'octava' | 'grafía' | 'omitida' | 'añadida';
+/** Aplica el cambio a la nota k de la voz; devuelve false si no cambia nada (p. ej. sin grafía enarmónica posible). */
+function alterar(d: VoiceData, voz: keyof VoiceData['voices'], k: number, cambio: Cambio): boolean {
+  const s = [...(d.voices[voz] ?? [])].sort((a, b) => a.tick - b.tick); d.voices[voz] = s;
+  const n = s[k];
+  switch (cambio) {
+    case 'equivocada': n.midi += 1; n.pitch = (n.pitch + 1) % 12; n.spelling = SH[n.pitch]; return true;
+    case 'octava': n.midi += 12; return true;
+    case 'grafía': {
+      const sp = parseSpelling(n.spelling); if (!sp) return false;
+      const alt = spellWithLetter((letterIndex(sp.letter) + 1) % 7, n.pitch);
+      if (Math.abs(alt.alter) > 2) return false;
+      n.spelling = rawSp(alt); return true;
+    }
+    case 'omitida': s.splice(k, 1); return true;
+    case 'añadida': {
+      const step = s[1].tick - s[0].tick, t0 = n.tick;
+      for (const kc of d.keyChanges) if (kc.tick > t0) kc.tick += step;
+      for (let j = k + 1; j < s.length; j++) s[j].tick += step;
+      s.splice(k + 1, 0, { ...n, tick: t0 + step }); return true;
+    }
+  }
+}
+
+describe('Variaciones sistemáticas · una voz (L1–L3): cada cambio da exactamente un señalamiento, en su lugar', () => {
+  const casos = [
+    { leccion: 'L1', file: ['leccion-1', 'correcta-2611.mid'], run: (d: VoiceData) => validateLesson1Scales(d) as Feedback[], tam: 8, ignora: /^$/ },
+    { leccion: 'L2', file: ['leccion-2', 'correcta-2611.mid'], run: (d: VoiceData) => validateLesson2Modes(d) as Feedback[], tam: 8, ignora: /^$/ },
+    { leccion: 'L3', file: ['leccion-3', 'correcta-2611.mid'], run: (d: VoiceData) => validateMinorScales(d) as Feedback[], tam: 31, ignora: /^MINOR_(COUNT|ORDER)$/ },
+  ];
+  for (const c of casos) {
+    for (const cambio of ['equivocada', 'octava', 'grafía', 'omitida', 'añadida'] as Cambio[]) {
+      it(`${c.leccion}: nota ${cambio} en cada posición`, () => {
+        const base = load(c.file[0], c.file[1]);
+        const fallos: string[] = [];
+        base.voices.SOPRANO!.forEach((_, k) => {
+          const d: VoiceData = structuredClone(base);
+          if (!alterar(d, 'SOPRANO', k, cambio)) return;
+          const f = errors(c.run(d)).filter(x => !c.ignora.test(x.rule));
+          const unidad = Math.floor(k / c.tam) + 1;
+          if (f.length !== 1 || f[0].position !== unidad) fallos.push(`${k}: ${f.map(x => `${x.rule}@${x.position}`).join(' ') || 'sin señalamiento'}`);
+        });
+        expect(fallos).toEqual([]);
+      });
+    }
+  }
+});
+
+describe('Variaciones sistemáticas · cuatro voces (L6–L9): ninguna acusación fuera de donde está el cambio', () => {
+  const fx = (name: string) => {
+    const b = readFileSync(join(process.cwd(), 'lib/maestro-virtual/__fixtures__', name));
+    return parseMidiBuffer(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+  };
+  const ticks = (d: VoiceData) => [...new Set(Object.values(d.voices).flatMap(v => (v ?? []).map(n => n.tick)))].sort((a, b) => a - b);
+  type Caso = { leccion: string; file: string; run: (d: VoiceData) => Feedback[]; voces: (keyof VoiceData['voices'])[]; zona: (acorde: number, d: VoiceData) => number[] };
+  const casos: Caso[] = [
+    // L6: el acorde cambiado; un grado repetido o faltante (posición 0 o el acorde) es la consecuencia directa.
+    { leccion: 'L6', file: 'Leccion_6_Do_mayor_correcta.mid', run: d => validateLesson6SatbChords(d) as Feedback[], voces: ['SOPRANO', 'ALTO', 'TENOR', 'BASS'], zona: a => [0, a] },
+    // L7: la nota y los dos intervalos que la tocan.
+    { leccion: 'L7', file: 'Leccion_7_Soprano_Do_mayor_correcta.mid', run: d => validateLesson7MelodicLine(d) as Feedback[], voces: ['SOPRANO'], zona: a => [a, a + 1] },
+    // L8: los dos acordes de su enlace.
+    { leccion: 'L8', file: 'Leccion_8_tonalidades_variadas_correcta.mid', run: d => validateLesson8SatbLinks(d) as Feedback[], voces: ['SOPRANO', 'ALTO', 'TENOR', 'BASS'], zona: a => { const i = Math.floor((a - 1) / 2); return [2 * i + 1, 2 * i + 2]; } },
+    // L9: los acordes de su cadencia (cada cadencia empieza en compás nuevo).
+    { leccion: 'L9', file: 'referencia/leccion-9/Leccion_9_cadencias_correcta.mid', run: d => validateLesson9Cadences(d) as Feedback[], voces: ['SOPRANO', 'ALTO', 'TENOR', 'BASS'], zona: a => {
+      // Cada cadencia empieza donde la tarea correcta da su información (primer acorde).
+      const grupos = (validateLesson9Cadences(fx('referencia/leccion-9/Leccion_9_cadencias_correcta.mid')) as Feedback[]).filter(x => x.rule === 'CADENCE_INFO').map(x => x.position);
+      const ini = grupos.filter(p => p <= a).at(-1)!, fin = (grupos.find(p => p > a) ?? 12) - 1;
+      return Array.from({ length: fin - ini + 1 }, (_, j) => ini + j);
+    } },
+  ];
+  for (const c of casos) {
+    for (const cambio of ['equivocada', 'octava', 'grafía'] as Cambio[]) {
+      it(`${c.leccion}: nota ${cambio} en cada voz y posición`, () => {
+        const base = fx(c.file);
+        const t = ticks(base);
+        const fallos: string[] = [];
+        for (const voz of c.voces) {
+          [...base.voices[voz]!].sort((a, b) => a.tick - b.tick).forEach((nota, k) => {
+            const d: VoiceData = structuredClone(base);
+            if (!alterar(d, voz, k, cambio)) return;
+            const acorde = c.leccion === 'L7' ? k + 1 : t.indexOf(nota.tick) + 1;
+            const zona = c.zona(acorde, base);
+            const f = errors(c.run(d));
+            const fuera = f.filter(x => !zona.includes(x.position));
+            if (fuera.length) fallos.push(`${voz}[${k}]: ${fuera.map(x => `${x.rule}@${x.position}`).join(' ')}`);
+            if (cambio === 'grafía' && (f.length !== 1 || !/ENHARMONIC/.test(f[0].rule))) fallos.push(`${voz}[${k}] grafía: ${f.map(x => x.rule).join(' ')}`);
+          });
+        }
+        expect(fallos).toEqual([]);
+      });
+    }
+  }
+});
+
+describe('Dos errores independientes y ejercicios correctos con otra lectura posible', () => {
+  it('L1: nota equivocada en la escala 2 y octava en la escala 10 → exactamente esos dos', () => {
+    const d = variant(load('leccion-1', 'correcta-2611.mid'), (s) => { s[10].midi += 1; s[10].pitch = (s[10].pitch + 1) % 12; s[10].spelling = SH[s[10].pitch]; s[75].midi += 12; });
+    expect(errors(validateLesson1Scales(d) as Feedback[]).map(x => x.position)).toEqual([2, 10]);
+  });
+  it('L8: Si♭ en el enlace 1 y una grafía equivocada en el enlace 6 → solo esos dos enlaces', () => {
+    const b = readFileSync(join(process.cwd(), 'lib/maestro-virtual/__fixtures__/Leccion_8_tonalidades_variadas_correcta.mid'));
+    const d = parseMidiBuffer(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+    const s0 = d.voices.SOPRANO!.find(x => x.tick === 0)!; s0.midi = 70; s0.pitch = 10; s0.spelling = 'bb';
+    alterar(d, 'ALTO', 10, 'grafía');
+    const f = errors(validateLesson8SatbLinks(d) as Feedback[]);
+    expect(f.map(x => x.rule)).toEqual(['LINK_NOTE_AGAINST_KEY', 'SATB_ENHARMONIC']);
+    expect(f.map(x => x.position)).toEqual([2, 11]);
+  });
+  it.each([
+    ['L6 en desorden', () => validateLesson6SatbChords(loadFx('Leccion_6_Re_mayor_desordenada_correcta.mid'))],
+    ['L9 en desorden', () => validateLesson9Cadences(load('leccion-9', 'Leccion_9_cadencias_desordenada_correcta.mid'))],
+    ['L6 de Neon en Mi mayor', () => validateLesson6SatbChords(load('leccion-6', 'Leccion_6_Mi_mayor_correcta_neon.mid'))],
+  ])('%s aprueba: el orden distinto no es un error', (_, run) => {
+    expect(errors(run() as Feedback[])).toEqual([]);
+  });
+});
+function loadFx(name: string) {
+  const b = readFileSync(join(process.cwd(), 'lib/maestro-virtual/__fixtures__', name));
+  return parseMidiBuffer(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+}

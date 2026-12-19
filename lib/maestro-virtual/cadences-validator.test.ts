@@ -85,7 +85,8 @@ describe('Lesson 9 cadences', () => {
   });
   it('honors the opening signature instead of silently choosing another key', () => {
     const d = fixture([0], ['C']); d.keyChanges = [{ tick: 0, key: 'D' }];
-    expect(rules(d)).toContain('CADENCE_UNRECOGNIZED');
+    // La cadencia no se reconoce en Re; si lo explica una nota ajena ya señalada, se dice en ese error.
+    expect(validateLesson9Cadences(d).some(f => f.rule === 'CADENCE_UNRECOGNIZED' || /la cadencia 1 no se reconoce/.test(f.detailEs))).toBe(true);
     expect(validateLesson9Cadences(d).find(f => f.rule === 'CADENCE_INFO')!.titleEs).toContain('Re mayor');
   });
   it('allows a whole-note closing tonic and other permitted I6/4 doublings', () => {

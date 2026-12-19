@@ -168,14 +168,25 @@ export function validateLesson6SatbChords(data: VoiceData, ficha: FichaAcordesSa
 
   const analysis = analyzeSatbChords(chords, model, ficha.cuarteto);
   out.push(...analysis.feedback);
-  const degreeCount = analysis.degreeCount;
+  // Un acorde con una nota ajena tiene el grado en duda: no cuenta para los
+  // grados repetidos, y si explica el grado que falta, se dice en ese acorde.
+  const uncertain = [...new Set(analysis.feedback.filter(f => f.rule === 'SATB_FOREIGN_NOTE').map(f => f.position))];
+  const degreeCount = new Map([...analysis.degreeCount].map(([d, ps]) => [d, ps.filter(p => !uncertain.includes(p))] as const));
+  const missingDegrees = [...Array(7).keys()].filter(d => !(degreeCount.get(d) ?? []).length);
+  const folded = missingDegrees.length > 0 && missingDegrees.length <= uncertain.length;
+  if (folded) {
+    const names = (l: 'es' | 'en') => missingDegrees.map(d => ROMAN[d]).join(l === 'es' ? ' y ' : ' and ');
+    const first = out.find(f => f.rule === 'SATB_FOREIGN_NOTE' && f.position === uncertain[0])!;
+    first.detailEs += ` Falta el grado ${names('es')}: revisa si este acorde debía serlo.`;
+    first.detailEn += ` Degree ${names('en')} is missing: check whether this chord was meant to be it.`;
+  }
 
   // Los 7 grados, una vez cada uno.
   for (let d = 0; d < 7; d++) {
     const triad = model.triads[d];
     const name = (locale: 'es' | 'en') => `${ROMAN[d]} (${spellingName(triad[0].spelling, locale)} ${QUALITY_NAMES[QUALITY(d)][locale]})`;
     const at = degreeCount.get(d) ?? [];
-    if (!at.length) err('SATB_MISSING_DEGREE', 0, `Falta el grado ${name('es')}.`, `Missing degree ${name('en')}.`,
+    if (!at.length && !folded) err('SATB_MISSING_DEGREE', 0, `Falta el grado ${name('es')}.`, `Missing degree ${name('en')}.`,
       `Notas del acorde: ${triad.map(t => spellingName(t.spelling, 'es')).join('–')}.`, `Chord notes: ${triad.map(t => spellingName(t.spelling, 'en')).join('–')}.`);
     else if (at.length > 1) err('SATB_DUPLICATE_DEGREE', at[1], `El grado ${name('es')} aparece ${at.length} veces.`, `Degree ${name('en')} appears ${at.length} times.`,
       `Acordes ${at.join(', ')}. La tarea pide un acorde de cada grado.`, `Chords ${at.join(', ')}. The assignment asks for one chord per degree.`);
@@ -237,15 +248,13 @@ export function analyzeSatbChords(chords: Chord[], model: KeyModel, opciones: Op
 
     // Notas ajenas y grafías.
     let missingSpelling = false;
+    const foreign: SatbVoice[] = [];
     for (const voice of SATB_VOICES) {
       const note = n[voice];
       const tone = memberOf(note);
       const written = parseSpelling(note.spelling);
-      if (!tone) {
-        err('SATB_FOREIGN_NOTE', p, `${label}: nota ajena en ${VOICE_NAMES[voice].es}.`, `${labelEn}: foreign note in the ${VOICE_NAMES[voice].en}.`,
-          `${noteLabel(note, 'es')} no pertenece al acorde (${chordNames('es')}).`,
-          `${noteLabel(note, 'en')} does not belong to the chord (${chordNames('en')}).`);
-      } else if (!written) missingSpelling = true;
+      if (!tone) foreign.push(voice);
+      else if (!written) missingSpelling = true;
       else if (!sameSpelling(written, tone.spelling)) {
         err('SATB_ENHARMONIC', p, `${label}: grafía incorrecta en ${VOICE_NAMES[voice].es}.`, `${labelEn}: wrong spelling in the ${VOICE_NAMES[voice].en}.`,
           `Escribiste ${spellingName(written, 'es')}; en ${keyName(model, 'es')} mayor corresponde ${spellingName(tone.spelling, 'es')}.`,
@@ -260,6 +269,19 @@ export function analyzeSatbChords(chords: Chord[], model: KeyModel, opciones: Op
     // Duplicaciones, triplicaciones y supresiones.
     const count: Record<Member, number> = { root: 0, third: 0, fifth: 0 };
     for (const voice of SATB_VOICES) { const t = memberOf(n[voice]); if (t) count[t.member]++; }
+    // Una sola nota ajena a medio tono del único miembro que falta es una sola
+    // causa: se nombra la nota y lo que probablemente quería ser, sin sumar
+    // «falta la tercera» como otro error.
+    const absent = triad.filter(t => !count[t.member] && (t.member !== 'fifth' || quality === 'diminished'));
+    const explained = foreign.length === 1 && absent.length === 1 && [1, 11].includes((pcOf(n[foreign[0]].midi) - absent[0].pc + 12) % 12) ? absent[0] : undefined;
+    const memberEs = { root: 'el fundamental', third: 'la tercera', fifth: 'la quinta' } as const, memberEn = { root: 'the root', third: 'the third', fifth: 'the fifth' } as const;
+    for (const voice of foreign) {
+      const note = n[voice];
+      err('SATB_FOREIGN_NOTE', p, `${label}: nota ajena en ${VOICE_NAMES[voice].es}.`, `${labelEn}: foreign note in the ${VOICE_NAMES[voice].en}.`,
+        `${noteLabel(note, 'es')} no pertenece al acorde (${chordNames('es')}).${explained ? ` Probablemente es ${memberEs[explained.member]}, ${spellingName(explained.spelling, 'es')}, que falta.` : ''}`,
+        `${noteLabel(note, 'en')} does not belong to the chord (${chordNames('en')}).${explained ? ` It is probably ${memberEn[explained.member]}, ${spellingName(explained.spelling, 'en')}, which is missing.` : ''}`);
+    }
+    if (explained) count[explained.member] = 1;
     if (!count.root) err('SATB_MISSING_ROOT', p, `${label}: falta el fundamental.`, `${labelEn}: missing root.`,
       `Sin ${spellingName(triad[0].spelling, 'es')} no se reconoce el acorde. Nunca se suprime el fundamental.`,
       `Without ${spellingName(triad[0].spelling, 'en')} the chord is not recognized. The root is never omitted.`);
@@ -296,7 +318,10 @@ export function analyzeSatbChords(chords: Chord[], model: KeyModel, opciones: Op
           `The ${VOICE_NAMES[lower].en} (${noteLabel(lo, 'en')}) is above the ${VOICE_NAMES[upper].en} (${noteLabel(hi, 'en')}).`);
         continue;
       }
-      const interval = intervalNumber(lo, hi);
+      // Se mide con la grafía que corresponde al acorde: una grafía equivocada ya
+      // se señala aparte y no debe cambiar la separación.
+      const asChord = (note: ParsedNote) => { const t = memberOf(note); return t ? { ...note, spelling: t.spelling.letter + (t.spelling.alter > 0 ? '#'.repeat(t.spelling.alter) : 'b'.repeat(-t.spelling.alter)) } : note; };
+      const interval = intervalNumber(asChord(lo), asChord(hi));
       const tooWide = parseSpelling(lo.spelling) && parseSpelling(hi.spelling) ? interval > max : hi.midi - lo.midi > maxSemitones;
       if (tooWide) {
         err('SATB_SPACING', p, `${label}: demasiada separación entre ${pair}.`, `${labelEn}: too much space between ${pairEn}.`,

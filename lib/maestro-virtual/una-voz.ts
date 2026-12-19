@@ -96,3 +96,15 @@ export function distancia(semitonos: number, locale: Locale): string {
   if (locale === 'en') return `${n === 1 ? 'one octave' : `${n} octaves`} too ${semitonos > 0 ? 'high' : 'low'}`;
   return `${n === 1 ? 'una octava' : n === 2 ? 'dos octavas' : `${n} octavas`} más ${semitonos > 0 ? 'arriba' : 'abajo'}`;
 }
+
+/**
+ * Armadura vigente en cada momento: la última escrita en o antes del ataque
+ * (en un mismo tick gana la primera escrita). Así una escala cuya primera nota
+ * falta sigue separada por su armadura (L1, L3).
+ */
+export function armaduraEnCadaNota(keyChanges: readonly { tick: number; key: string }[]) {
+  const changes = keyChanges.map((k, i) => ({ ...k, i }))
+    .sort((a, b) => a.tick - b.tick || a.i - b.i)
+    .filter((k, i, all) => i === 0 || all[i - 1].tick !== k.tick);
+  return (tick: number) => changes.filter(k => k.tick <= tick).at(-1)?.key;
+}

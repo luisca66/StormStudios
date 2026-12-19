@@ -58,6 +58,8 @@ function segment(chords: Chord[], data: VoiceData): Chord[][] {
   return groups;
 }
 
+const BLOQUEAN = ['SATB_FOREIGN_NOTE', 'SATB_MISSING_THIRD', 'SATB_MISSING_ROOT', 'SATB_UNRECOGNIZED'];
+
 export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias = FICHA_LECCION_9): SatbFeedback[] {
   const n = ficha.tarea.acordes;
   const out: SatbFeedback[] = [];
@@ -87,6 +89,8 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
   if (chords.length !== n) add('CADENCE_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; se esperan ${n}.`, `Found ${chords.length} chords; expected ${n}.`, 'Escribe 4 cadencias: 2 + 2 + 3 + 4 acordes.', 'Write 4 cadences: 2 + 2 + 3 + 4 chords.');
   const seen = new Set<CadenceType>();
   const keys = new Map<KeyModel, { number: number; position: number }[]>();
+  // Lo que explica que una cadencia no se reconozca (para no contarlo dos veces).
+  const explainers: SatbFeedback[] = [];
   for (const [index, group] of segment(chords, data).entries()) {
     const first = group[0], last = group.at(-1)!, p = first.position;
     let model = activeKey(data, first.tick);
@@ -117,9 +121,20 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
     const rooted = identified.map((c, i) => (c && i >= identified.length - 2 ? { ...c, inversion: 0 } : c));
     const onlyInversion = !type ? cadenceType(rooted) : undefined;
     const wouldBe = onlyInversion ? NAMES[onlyInversion] : undefined;
-    if (!type && !onlyInversion) add('CADENCE_UNRECOGNIZED', p, `Cadencia ${index + 1}: ${symbol} no corresponde a un tipo asignado.`, `Cadence ${index + 1}: ${symbol} does not match an assigned type.`,
-      'Auténtica V–I; plagal IV–I; completa IV/IV6/3/II/II6/3/VI–V–I; ampliada IV/IV6/3/II/II6/3–I6/4–V–I. Los dos últimos acordes van en estado fundamental.',
-      'Authentic V–I; plagal IV–I; complete IV/IV6/3/II/II6/3/VI–V–I; extended IV/IV6/3/II/II6/3–I6/4–V–I. The final two chords must be in root position.');
+    // Si un acorde no se reconoce por un error de construcción ya señalado, la
+    // cadencia no reconocida es su consecuencia: se dice en ese mismo error.
+    const cause = analysis.feedback.find(f => f.severity === 'error' && BLOQUEAN.includes(f.rule)
+      && group.some((c, i) => !identified[i] && c.position === f.position));
+    if (!type && !onlyInversion && cause) {
+      cause.detailEs += ` Por eso la cadencia ${index + 1} no se reconoce (${symbol}).`;
+      cause.detailEn += ` That is why cadence ${index + 1} cannot be recognized (${symbol}).`;
+      explainers.push(cause);
+    } else if (!type && !onlyInversion) {
+      add('CADENCE_UNRECOGNIZED', p, `Cadencia ${index + 1}: ${symbol} no corresponde a un tipo asignado.`, `Cadence ${index + 1}: ${symbol} does not match an assigned type.`,
+        'Auténtica V–I; plagal IV–I; completa IV/IV6/3/II/II6/3/VI–V–I; ampliada IV/IV6/3/II/II6/3–I6/4–V–I. Los dos últimos acordes van en estado fundamental.',
+        'Authentic V–I; plagal IV–I; complete IV/IV6/3/II/II6/3/VI–V–I; extended IV/IV6/3/II/II6/3–I6/4–V–I. The final two chords must be in root position.');
+      explainers.push(out[out.length - 1]);
+    }
     else if (type) {
       if (seen.has(type)) add('CADENCE_DUPLICATE', p, `Cadencia ${NAMES[type][0]} repetida.`, `Repeated ${NAMES[type][1]} cadence.`);
       seen.add(type);
@@ -201,6 +216,11 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
     `Cadencias ${uses.map(u => u.number).join(', ')}. Escribe cada cadencia en una tonalidad distinta.`,
     `Cadences ${uses.map(u => u.number).join(', ')}. Write each cadence in a different key.`);
   const missing = TYPES.filter(t => !seen.has(t));
-  if (missing.length) add('CADENCE_MISSING', 0, `Faltan cadencias: ${missing.map(t => NAMES[t][0]).join(', ')}.`, `Missing cadences: ${missing.map(t => NAMES[t][1]).join(', ')}.`, 'Escribe una de cada tipo en cualquier orden.', 'Write one of each type in any order.');
+  const unknown = explainers;
+  if (missing.length && missing.length <= unknown.length) {
+    // Una consecuencia, no otro error: la cadencia que falta es probablemente la que no se reconoce.
+    unknown[0].detailEs += ` Falta la cadencia ${missing.map(t => NAMES[t][0]).join(', ')}: revisa si esta debía serlo.`;
+    unknown[0].detailEn += ` The ${missing.map(t => NAMES[t][1]).join(', ')} cadence is missing: check whether this one was meant to be it.`;
+  } else if (missing.length) add('CADENCE_MISSING', 0, `Faltan cadencias: ${missing.map(t => NAMES[t][0]).join(', ')}.`, `Missing cadences: ${missing.map(t => NAMES[t][1]).join(', ')}.`, 'Escribe una de cada tipo en cualquier orden.', 'Write one of each type in any order.');
   return out.sort((a, b) => a.position - b.position);
 }

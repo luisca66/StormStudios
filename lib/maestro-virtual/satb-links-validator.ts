@@ -110,6 +110,8 @@ function resolvePairs(chords: Chord[], data: VoiceData): PairReading[] {
   return readings;
 }
 
+const BLOQUEAN = ['SATB_FOREIGN_NOTE', 'SATB_MISSING_THIRD', 'SATB_MISSING_ROOT', 'SATB_UNRECOGNIZED'];
+
 export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSatb = FICHA_LECCION_8): SatbFeedback[] {
   const n = ficha.tarea.acordes;
   const out: SatbFeedback[] = [];
@@ -131,12 +133,16 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
   // tonalidad repetidos) y corregir una sola nota recupera la armadura escrita
   // con un enlace que nadie más cubre, el error es esa nota, no la armadura.
   const noteFirst = new Set<PairReading>();
+  const explainers: SatbFeedback[] = [];
   for (const r of readings) {
-    if (!r.repair || !r.selected) continue;
+    if (!r.repair) continue;
     const others = readings.filter(o => o !== r);
     const targets = new Set(others.flatMap(o => o.selected ? [o.selected.target] : o.repair && noteFirst.has(o) ? [o.repair.target] : []));
     const keys = new Set(others.flatMap(o => noteFirst.has(o) ? [o.repair!.signature] : o.selected ? [o.selected.model] : o.fallback ? [o.fallback] : []));
-    const clashes = targets.has(r.selected.target) || keys.has(r.selected.model);
+    // Sin lectura (enlace no reconocido), la nota es la única explicación a la
+    // vista; con lecturas en otras tonalidades, todas deben chocar con el resto.
+    const readingsOf = r.selected ? [r.selected] : r.candidates;
+    const clashes = readingsOf.every(c => targets.has(c.target) || keys.has(c.model));
     if (clashes && !targets.has(r.repair.target) && !keys.has(r.repair.signature)) noteFirst.add(r);
   }
   for (const [index, original] of readings.entries()) {
@@ -163,8 +169,8 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
     })();
     if (repaired && fixText) {
       add('LINK_NOTE_AGAINST_KEY', p, fixText.titleEs, fixText.titleEn,
-        `${fixText.detailEs} Es el enlace que falta y la tonalidad que ningún otro enlace usa: revisa esa nota. El resto del enlace se revisa como si dijera ${notaConOctava(repaired.fixed.spelling, repaired.fixed.midi, 'es')}.`,
-        `${fixText.detailEn} That is the missing connection, in a key no other connection uses: check that note. The rest of the connection is reviewed as if it read ${notaConOctava(repaired.fixed.spelling, repaired.fixed.midi, 'en')}.`);
+        `${fixText.detailEs} Es un enlace que falta, en una tonalidad que ningún otro enlace usa: revisa esa nota. El resto del enlace se revisa como si dijera ${notaConOctava(repaired.fixed.spelling, repaired.fixed.midi, 'es')}.`,
+        `${fixText.detailEn} That is a missing connection, in a key no other connection uses: check that note. The rest of the connection is reviewed as if it read ${notaConOctava(repaired.fixed.spelling, repaired.fixed.midi, 'en')}.`);
     }
     if (!reading.selected && reading.candidates.length > 1) {
       const alternatives = (locale: 'es' | 'en') => reading.candidates.map(c => {
@@ -221,8 +227,12 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
         add('LINK_UNASSIGNED', p, `${at}: escribiste ${name}.`, `${atEn}: you wrote ${name}.`,
           related ? `La tarea pide ${linkName(related.from, related.to)}; respeta los estados indicados (sin cifra: estado fundamental).` : 'Este enlace no es uno de los 8 asignados.',
           related ? `The assignment asks for ${linkName(related.from, related.to)}; use the specified inversions (no figure: root position).` : 'This connection is not one of the 8 assigned connections.');
+        explainers.push(out[out.length - 1]);
       } else {
-        if (seen.has(target)) add('LINK_DUPLICATE', p, `${at}: ${name} repetido.`, `${atEn}: repeated ${name}.`, 'Cada enlace asignado debe aparecer una vez.', 'Each assigned connection must appear once.');
+        if (seen.has(target)) {
+          add('LINK_DUPLICATE', p, `${at}: ${name} repetido.`, `${atEn}: repeated ${name}.`, 'Cada enlace asignado debe aparecer una vez.', 'Each assigned connection must appear once.');
+          explainers.push(out[out.length - 1]);
+        }
         seen.add(target);
       }
       const details = (locale: 'es' | 'en') => [first, second].map(c => {
@@ -233,7 +243,20 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
       const bar = 4 * data.ticksPerBeat, m0 = Math.floor(first.tick / bar) + 1, m1 = Math.floor(second.tick / bar) + 1;
       const whereEs = m0 === m1 ? `compás ${m0}` : `compases ${m0}–${m1}`, whereEn = m0 === m1 ? `measure ${m0}` : `measures ${m0}–${m1}`;
       add('LINK_INFO', first.position, `Enlace ${index + 1} (${whereEs}): ${modelName(model, 'es')}, ${name} (${spellingName(a.root, 'es')}–${spellingName(b.root, 'es')}).`, `Connection ${index + 1} (${whereEn}): ${modelName(model, 'en')}, ${name} (${spellingName(a.root, 'en')}–${spellingName(b.root, 'en')}).`, details('es'), details('en'), 'info');
-    } else add('LINK_UNRECOGNIZED', p, `${at}: no se puede identificar el enlace.`, `${atEn}: the connection cannot be identified.`, 'Corrige la construcción de ambos acordes para reconocer sus grados y estados.', 'Correct both chords so their degrees and inversions can be recognized.');
+    } else {
+      // Si un acorde no se reconoce por un error de construcción ya señalado, el
+      // enlace no reconocido es su consecuencia: se dice en ese mismo error.
+      const cause = analysis.feedback.find(f => f.severity === 'error' && BLOQUEAN.includes(f.rule)
+        && [[first, a], [second, b]].some(([c, id]) => !id && (c as Chord).position === f.position));
+      if (cause) {
+        cause.detailEs += ` Por eso no se puede identificar el enlace ${index + 1}.`;
+        cause.detailEn += ` That is why connection ${index + 1} cannot be identified.`;
+        explainers.push(cause);
+      } else {
+        add('LINK_UNRECOGNIZED', p, `${at}: no se puede identificar el enlace.`, `${atEn}: the connection cannot be identified.`, 'Corrige la construcción de ambos acordes para reconocer sus grados y estados.', 'Correct both chords so their degrees and inversions can be recognized.');
+        explainers.push(out[out.length - 1]);
+      }
+    }
     const before = pitches(first, model), after = pitches(second, model);
     for (const voice of SATB_VOICES) {
       if (!before[voice] || !after[voice]) continue;
@@ -266,6 +289,11 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
       `Connections ${indices.join(', ')}. The assignment asks for each connection in a different major key.`);
   }
   const missing = LESSON8_LINKS.filter((_, i) => !seen.has(i)).map(l => linkName(l.from, l.to));
-  if (missing.length) add('LINK_MISSING', 0, `Faltan enlaces: ${missing.join(', ')}.`, `Missing connections: ${missing.join(', ')}.`, 'Escribe cada enlace asignado una vez, en cualquier orden.', 'Write each assigned connection once, in any order.');
+  const unknown = explainers;
+  if (missing.length && missing.length <= unknown.length) {
+    // Una consecuencia, no otro error: el enlace que falta es probablemente el que no se reconoce.
+    unknown[0].detailEs += ` Falta${missing.length > 1 ? 'n' : ''} ${missing.join(', ')}: revisa si este enlace debía ser ${missing.length > 1 ? 'uno de ellos' : 'ese'}.`;
+    unknown[0].detailEn += ` Missing: ${missing.join(', ')}. Check whether this connection was meant to be ${missing.length > 1 ? 'one of them' : 'that one'}.`;
+  } else if (missing.length) add('LINK_MISSING', 0, `Faltan enlaces: ${missing.join(', ')}.`, `Missing connections: ${missing.join(', ')}.`, 'Escribe cada enlace asignado una vez, en cualquier orden.', 'Write each assigned connection once, in any order.');
   return out.sort((a, b) => a.position - b.position);
 }
