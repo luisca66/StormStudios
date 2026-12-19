@@ -5,31 +5,31 @@ en: There is 1 thing to correct.
 
 ERROR LINK_REPEATED_KEY @3
   es: Tonalidad repetida: Do mayor. | Enlaces 1, 2, 3, 4, 5, 6, 7, 8. La tarea pide cada enlace en una tonalidad mayor distinta.
-  en: Repeated key: C major. | Links 1, 2, 3, 4, 5, 6, 7, 8. The assignment asks for each link in a different major key.
+  en: Repeated key: C major. | Connections 1, 2, 3, 4, 5, 6, 7, 8. The assignment asks for each connection in a different major key.
 INFO LINK_KEYS @0
   es: Tonalidades usadas: Do mayor. | 
   en: Keys used: C major. | 
 INFO LINK_INFO @1
   es: Enlace 1 (compás 1): Do mayor, I–IV (Do–Fa). | 1: Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada. 2: Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: fundamental duplicada.
-  en: Link 1 (measure 1): C major, I–IV (C–F). | 1: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root. 2: State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root.
+  en: Connection 1 (measure 1): C major, I–IV (C–F). | 1: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root. 2: State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root.
 INFO LINK_INFO @3
   es: Enlace 2 (compás 2): Do mayor, IV–V (Fa–Sol). | 3: Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: fundamental duplicada. 4: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada.
-  en: Link 2 (measure 2): C major, IV–V (F–G). | 3: State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root. 4: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root.
+  en: Connection 2 (measure 2): C major, IV–V (F–G). | 3: State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root. 4: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root.
 INFO LINK_INFO @5
   es: Enlace 3 (compás 3): Do mayor, V–I (Sol–Do). | 5: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada. 6: Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
-  en: Link 3 (measure 3): C major, V–I (G–C). | 5: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root. 6: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root.
+  en: Connection 3 (measure 3): C major, V–I (G–C). | 5: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root. 6: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root.
 INFO LINK_INFO @7
   es: Enlace 4 (compás 4): Do mayor, II–V (Re–Sol). | 7: Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada. 8: Estado: fundamental. Posición melódica: de 5a. Disposición: abierta. Notas: fundamental duplicada.
-  en: Link 4 (measure 4): C major, II–V (D–G). | 7: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root. 8: State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root.
+  en: Connection 4 (measure 4): C major, II–V (D–G). | 7: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root. 8: State: root position. Melodic position: of the fifth. Spacing: open. Notes: doubled root.
 INFO LINK_INFO @9
   es: Enlace 5 (compás 5): Do mayor, V–VI (Sol–La). | 9: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada. 10: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: tercera duplicada.
-  en: Link 5 (measure 5): C major, V–VI (G–A). | 9: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root. 10: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled third.
+  en: Connection 5 (measure 5): C major, V–VI (G–A). | 9: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root. 10: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled third.
 INFO LINK_INFO @11
   es: Enlace 6 (compás 6): Do mayor, VI–II (La–Re). | 11: Estado: fundamental. Posición melódica: de 3a. Disposición: abierta. Notas: fundamental duplicada. 12: Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada.
-  en: Link 6 (measure 6): C major, VI–II (A–D). | 11: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root. 12: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root.
+  en: Connection 6 (measure 6): C major, VI–II (A–D). | 11: State: root position. Melodic position: of the third. Spacing: open. Notes: doubled root. 12: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root.
 INFO LINK_INFO @13
   es: Enlace 7 (compás 7): Do mayor, I–VII6/3 (Do–Si). | 13: Estado: fundamental. Posición melódica: de 8a. Disposición: abierta. Notas: fundamental duplicada, tercera duplicada, sin quinta. 14: Estado: primera inversión (6/3). Posición melódica: de 8a. Disposición: abierta. Notas: tercera duplicada.
-  en: Link 7 (measure 7): C major, I–VII6/3 (C–B). | 13: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root, doubled third, no fifth. 14: State: first inversion (6/3). Melodic position: of the octave. Spacing: open. Notes: doubled third.
+  en: Connection 7 (measure 7): C major, I–VII6/3 (C–B). | 13: State: root position. Melodic position: of the octave. Spacing: open. Notes: doubled root, doubled third, no fifth. 14: State: first inversion (6/3). Melodic position: of the octave. Spacing: open. Notes: doubled third.
 INFO LINK_INFO @15
   es: Enlace 8 (compás 8): Do mayor, IV6/3–V (Fa–Sol). | 15: Estado: primera inversión (6/3). Posición melódica: de 5a. Disposición: abierta. Notas: quinta duplicada. 16: Estado: fundamental. Posición melódica: de 3a. Disposición: cerrada. Notas: fundamental duplicada.
-  en: Link 8 (measure 8): C major, IV6/3–V (F–G). | 15: State: first inversion (6/3). Melodic position: of the fifth. Spacing: open. Notes: doubled fifth. 16: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root.
+  en: Connection 8 (measure 8): C major, IV6/3–V (F–G). | 15: State: first inversion (6/3). Melodic position: of the fifth. Spacing: open. Notes: doubled fifth. 16: State: root position. Melodic position: of the third. Spacing: close. Notes: doubled root.

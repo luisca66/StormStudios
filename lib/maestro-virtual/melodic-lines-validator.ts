@@ -115,6 +115,7 @@ export function validateLesson7MelodicLine(data: VoiceData, ficha: FichaMelodia 
 
   // Grafías: la del secuenciador; si falta, la de la escala.
   let missingSpelling = false;
+  const corrected = new Set<number>();
   const line: Pitch[] = notes.map((n, i) => {
     const written = parseSpelling(n.spelling);
     const degree = scalePcs.indexOf(pcOf(n.midi));
@@ -131,6 +132,7 @@ export function validateLesson7MelodicLine(data: VoiceData, ficha: FichaMelodia 
         `Usa solo las notas de la escala: ${model.scale.map(s => spellingName(s, 'es')).join(', ')}.`,
         `Use only the notes of the scale: ${model.scale.map(s => spellingName(s, 'en')).join(', ')}.`);
     } else if (written && !sameSpelling(written, expected)) {
+      corrected.add(i);
       err('MELODY_ENHARMONIC', i + 1, `${at}: grafía incorrecta.`, `${atEn}: wrong spelling.`,
         `Escribiste ${spellingName(written, 'es')}; en ${keyName(model, 'es')} mayor corresponde ${spellingName(expected, 'es')}.`,
         `You wrote ${spellingName(written, 'en')}; in ${keyName(model, 'en')} major it is ${spellingName(expected, 'en')}.`);
@@ -177,7 +179,12 @@ export function validateLesson7MelodicLine(data: VoiceData, ficha: FichaMelodia 
     const before = a > 0 ? line[a - 1] : undefined;
     const move3 = before ? `${noteLabel(before, 'es')} → ${move}` : move, move3En = before ? `${noteLabel(before, 'en')} → ${moveEn}` : moveEn;
     const texts = melodicTexts(issue, { move, moveEn, move3, move3En, ivEs, ivEn, lead: model.scale[6] });
-    err(issue.rule, pos, `${span}: ${texts.es}`, `${spanEn}: ${texts.en}`, texts.detailEs, texts.detailEn);
+    // Si una de las notas tenía la grafía equivocada, el intervalo se mide con la corregida: dilo.
+    const respelled = [a, a + 1].filter(j => corrected.has(j));
+    const noteEs = respelled.map(j => `nota ${j + 1}`).join(' y '), noteEn = respelled.map(j => `note ${j + 1}`).join(' and ');
+    const prefixEs = respelled.length ? `Con la grafía corregida (${noteEs}): ` : '';
+    const prefixEn = respelled.length ? `With the corrected spelling (${noteEn}): ` : '';
+    err(issue.rule, pos, `${span}: ${texts.es}`, `${spanEn}: ${texts.en}`, prefixEs + texts.detailEs, prefixEn + texts.detailEn);
   }
 
   // Resumen informativo de los intervalos.

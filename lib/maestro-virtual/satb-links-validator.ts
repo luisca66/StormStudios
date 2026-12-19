@@ -90,10 +90,10 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
     add('SATB_FILE_LIMIT', 0, 'El archivo tiene demasiados acordes.', 'The file has too many chords.', `Se encontraron ${chords.length}; la tarea pide ${n}.`, `Found ${chords.length}; the assignment asks for ${n}.`);
     return out;
   }
-  if (!chords.length) add('SATB_NO_CHORDS', 0, 'El archivo no contiene acordes.', 'The file contains no chords.', 'Escribe 8 enlaces de dos acordes en las cuatro voces.', 'Write 8 two-chord links in the four voices.');
+  if (!chords.length) add('SATB_NO_CHORDS', 0, 'El archivo no contiene acordes.', 'The file contains no chords.', 'Escribe 8 enlaces de dos acordes en las cuatro voces.', 'Write 8 two-chord connections in the four voices.');
   if (chords.length !== n) add('LINK_CHORD_COUNT', 0, `Se encontraron ${chords.length} acordes; la tarea pide ${n}.`, `Found ${chords.length} chords; the assignment asks for ${n}.`,
     chords.length % 2 ? 'El número es impar: el último acorde queda sin pareja. Se revisan los enlaces completos.' : 'La tarea pide 8 enlaces de dos acordes. Se revisan los enlaces completos.',
-    chords.length % 2 ? 'The count is odd: the last chord has no partner. Complete pairs are reviewed.' : 'The assignment asks for 8 two-chord links. Complete pairs are reviewed.');
+    chords.length % 2 ? 'The count is odd: the last chord has no partner. Complete pairs are reviewed.' : 'The assignment asks for 8 two-chord connections. Complete pairs are reviewed.');
   const seen = new Set<number>();
   const usedKeys = new Map<KeyModel, number[]>();
   const readings = resolvePairs(chords, data);
@@ -108,9 +108,9 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
         const identified = identifySatbChord(c, reading.candidates[0].model)!;
         return spellingName(identified.root, locale);
       }).join('–');
-      add('LINK_AMBIGUOUS_KEY', p, `Enlace ${index + 1}: ${roots('es')} puede ser ${alternatives('es')}.`, `Link ${index + 1}: ${roots('en')} could be ${alternatives('en')}.`,
+      add('LINK_AMBIGUOUS_KEY', p, `Enlace ${index + 1}: ${roots('es')} puede ser ${alternatives('es')}.`, `Connection ${index + 1}: ${roots('en')} could be ${alternatives('en')}.`,
         'Pon la armadura de la tonalidad al inicio del compás. Este enlace no se cuenta como confirmado.',
-        'Set the key signature at the beginning of the measure. This link is not counted as confirmed.');
+        'Set the key signature at the beginning of the measure. This connection is not counted as confirmed.');
       // Reporta solo defectos de construcción compartidos por todas las lecturas.
       const analyses = reading.candidates.map(c => analyzeSatbChords(reading.pair, c.model, ficha.cuarteto).feedback.filter(f => f.severity === 'error'));
       const common = analyses[0].filter(f => analyses.every(a => a.some(other => other.rule === f.rule && other.position === f.position && other.detailEs === f.detailEs)));
@@ -125,12 +125,12 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
     const signature = activeKey(data, first.tick);
     if (reading.selected && signature !== model) add('LINK_KEY_SIGNATURE', p,
       `Enlace ${index + 1}: está en ${modelName(model, 'es')}, pero ${signature ? `la armadura vigente es la de ${modelName(signature, 'es')}` : 'no hay armadura'}.`,
-      `Link ${index + 1}: it is in ${modelName(model, 'en')}, but ${signature ? `the key signature in force is ${modelName(signature, 'en')}` : 'there is no key signature'}.`,
+      `Connection ${index + 1}: it is in ${modelName(model, 'en')}, but ${signature ? `the key signature in force is ${modelName(signature, 'en')}` : 'there is no key signature'}.`,
       `Pon la armadura de ${modelName(model, 'es')} al inicio de este compás.`,
       `Set the key signature of ${modelName(model, 'en')} at the start of this measure.`);
     const a = identifySatbChord(first, model), b = identifySatbChord(second, model);
     const at = `Enlace ${index + 1} (acordes ${first.position}–${p})`;
-    const atEn = `Link ${index + 1} (chords ${first.position}–${p})`;
+    const atEn = `Connection ${index + 1} (chords ${first.position}–${p})`;
     if (a && b) {
       const name = linkName(a, b);
       const target = LESSON8_LINKS.findIndex(l => linkName(l.from, l.to) === name);
@@ -138,17 +138,17 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
         const related = LESSON8_LINKS.find(l => l.from.degree === a.degree && l.to.degree === b.degree);
         add('LINK_UNASSIGNED', p, `${at}: escribiste ${name}.`, `${atEn}: you wrote ${name}.`,
           related ? `La tarea pide ${linkName(related.from, related.to)}; respeta los estados indicados (sin cifra: estado fundamental).` : 'Este enlace no es uno de los 8 asignados.',
-          related ? `The assignment asks for ${linkName(related.from, related.to)}; use the specified inversions (no figure: root position).` : 'This link is not one of the 8 assigned links.');
+          related ? `The assignment asks for ${linkName(related.from, related.to)}; use the specified inversions (no figure: root position).` : 'This connection is not one of the 8 assigned connections.');
       } else {
-        if (seen.has(target)) add('LINK_DUPLICATE', p, `${at}: ${name} repetido.`, `${atEn}: repeated ${name}.`, 'Cada enlace asignado debe aparecer una vez.', 'Each assigned link must appear once.');
+        if (seen.has(target)) add('LINK_DUPLICATE', p, `${at}: ${name} repetido.`, `${atEn}: repeated ${name}.`, 'Cada enlace asignado debe aparecer una vez.', 'Each assigned connection must appear once.');
         seen.add(target);
       }
       const details = (locale: 'es' | 'en') => [first, second].map(c => {
         const info = analysis.feedback.find(f => f.rule === 'SATB_CHORD_INFO' && f.position === c.position);
         return info ? `${c.position}: ${locale === 'es' ? info.detailEs : info.detailEn}` : '';
       }).join(' ');
-      add('LINK_INFO', first.position, `Enlace ${index + 1} (compás ${index + 1}): ${modelName(model, 'es')}, ${name} (${spellingName(a.root, 'es')}–${spellingName(b.root, 'es')}).`, `Link ${index + 1} (measure ${index + 1}): ${modelName(model, 'en')}, ${name} (${spellingName(a.root, 'en')}–${spellingName(b.root, 'en')}).`, details('es'), details('en'), 'info');
-    } else add('LINK_UNRECOGNIZED', p, `${at}: no se puede identificar el enlace.`, `${atEn}: the link cannot be identified.`, 'Corrige la construcción de ambos acordes para reconocer sus grados y estados.', 'Correct both chords so their degrees and inversions can be recognized.');
+      add('LINK_INFO', first.position, `Enlace ${index + 1} (compás ${index + 1}): ${modelName(model, 'es')}, ${name} (${spellingName(a.root, 'es')}–${spellingName(b.root, 'es')}).`, `Connection ${index + 1} (measure ${index + 1}): ${modelName(model, 'en')}, ${name} (${spellingName(a.root, 'en')}–${spellingName(b.root, 'en')}).`, details('es'), details('en'), 'info');
+    } else add('LINK_UNRECOGNIZED', p, `${at}: no se puede identificar el enlace.`, `${atEn}: the connection cannot be identified.`, 'Corrige la construcción de ambos acordes para reconocer sus grados y estados.', 'Correct both chords so their degrees and inversions can be recognized.');
     const before = pitches(first, model), after = pitches(second, model);
     for (const voice of SATB_VOICES) {
       if (!before[voice] || !after[voice]) continue;
@@ -178,9 +178,9 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
   for (const [model, indices] of usedKeys) if (indices.length > 1) {
     add('LINK_REPEATED_KEY', (indices[1] - 1) * 2 + 1, `Tonalidad repetida: ${modelName(model, 'es')}.`, `Repeated key: ${modelName(model, 'en')}.`,
       `Enlaces ${indices.join(', ')}. La tarea pide cada enlace en una tonalidad mayor distinta.`,
-      `Links ${indices.join(', ')}. The assignment asks for each link in a different major key.`);
+      `Connections ${indices.join(', ')}. The assignment asks for each connection in a different major key.`);
   }
   const missing = LESSON8_LINKS.filter((_, i) => !seen.has(i)).map(l => linkName(l.from, l.to));
-  if (missing.length) add('LINK_MISSING', 0, `Faltan enlaces: ${missing.join(', ')}.`, `Missing links: ${missing.join(', ')}.`, 'Escribe cada enlace asignado una vez, en cualquier orden.', 'Write each assigned link once, in any order.');
+  if (missing.length) add('LINK_MISSING', 0, `Faltan enlaces: ${missing.join(', ')}.`, `Missing connections: ${missing.join(', ')}.`, 'Escribe cada enlace asignado una vez, en cualquier orden.', 'Write each assigned connection once, in any order.');
   return out.sort((a, b) => a.position - b.position);
 }
