@@ -5,7 +5,7 @@ en: There are 2 things to correct.
 
 ERROR MINOR_WRONG_NOTE @15
   es: La bemol menor armónica: nota incorrecta en grado VII | En el grado VII escribiste Sol bemol; en la armónica de La bemol menor va Sol.
-  en: A flat minor harmonic: wrong note on degree VII | You wrote G flat on degree VII; the harmonic scale of A flat minor has G there.
+  en: A flat harmonic minor: wrong note on degree VII | You wrote G flat on degree VII; the A flat harmonic minor scale has G there.
 ERROR MINOR_WRONG_NOTE @15
-  es: La bemol menor melódica↑: nota incorrecta en grado VII | En el grado VII escribiste Sol bemol; en la melódica↑ de La bemol menor va Sol.
-  en: A flat minor melodic↑: wrong note on degree VII | You wrote G flat on degree VII; the melodic↑ scale of A flat minor has G there.
+  es: La bemol menor melódica ascendente: nota incorrecta en grado VII | En el grado VII escribiste Sol bemol; en la melódica ascendente de La bemol menor va Sol.
+  en: A flat ascending melodic minor: wrong note on degree VII | You wrote G flat on degree VII; the A flat ascending melodic minor scale has G there.

@@ -43,8 +43,8 @@ export function leerUnaVoz(data: VoiceData): { notas: ParsedNote[]; avisos: Avis
     avisos.push({
       kind: 'varias-voces',
       es: 'Hay notas fuera de la voz de soprano.', en: 'There are notes outside the soprano voice.',
-      detailEs: `Encontré notas en ${list('es')}. Esta tarea se escribe en un solo pentagrama, una nota a la vez: borra las notas de las otras voces.`,
-      detailEn: `Found notes in the ${list('en')}. This assignment is written on a single staff, one note at a time: delete the notes in the other voices.`,
+      detailEs: `Encontré notas en ${list('es')}. Esta tarea se escribe únicamente en el pentagrama de soprano, una nota a la vez: borra las notas de las otras voces.`,
+      detailEn: `Found notes in the ${list('en')}. This assignment is written only on the soprano staff, one note at a time: delete the notes in the other voices.`,
     });
   }
 
@@ -95,4 +95,16 @@ export function distancia(semitonos: number, locale: Locale): string {
   const n = Math.round(Math.abs(semitonos) / 12);
   if (locale === 'en') return `${n === 1 ? 'one octave' : `${n} octaves`} too ${semitonos > 0 ? 'high' : 'low'}`;
   return `${n === 1 ? 'una octava' : n === 2 ? 'dos octavas' : `${n} octavas`} más ${semitonos > 0 ? 'arriba' : 'abajo'}`;
+}
+
+/**
+ * Armadura vigente en cada momento: la última escrita en o antes del ataque
+ * (en un mismo tick gana la primera escrita). Así una escala cuya primera nota
+ * falta sigue separada por su armadura (L1, L3).
+ */
+export function armaduraEnCadaNota(keyChanges: readonly { tick: number; key: string }[]) {
+  const changes = keyChanges.map((k, i) => ({ ...k, i }))
+    .sort((a, b) => a.tick - b.tick || a.i - b.i)
+    .filter((k, i, all) => i === 0 || all[i - 1].tick !== k.tick);
+  return (tick: number) => changes.filter(k => k.tick <= tick).at(-1)?.key;
 }

@@ -1,6 +1,6 @@
 # Verificación de la Lección 8 — v2
 
-> Nota (dic. 2026, H10): el Maestro ya no da puntuación numérica (PR #91); esta verificación histórica se actualizó a aprobado / número de errores. Los conteos de errores son los actuales.
+> Nota (dic. 2026, H10): el Maestro ya no da puntuación numérica (PR #91); esta verificación histórica se actualizó a aprobado / número de errores. **Las tablas conservan los conteos de octubre.** Los actuales (19-dic-2026, tras D8 y D9) son: `Leccion_8_Do_mayor_correcta` **1 error** (tonalidad repetida), `Leccion_8_Re_mayor_errores` **9**, `Leccion_8_sin_armaduras_ambiguo` **7** (una armadura faltante por enlace que no está en Sol) y `Leccion_8_tonalidades_variadas_correcta` **0**. Las respuestas exactas están en `lib/maestro-virtual/__snapshots__/referencia/leccion-8/`.
 
 
 Fecha: 2026-10-07. Una tonalidad mayor por enlace. Implementado sobre c3bb8f0; la lección sigue en construction, sin MDX ni publicación.
@@ -9,7 +9,7 @@ Fecha: 2026-10-07. Una tonalidad mayor por enlace. Implementado sobre c3bb8f0; l
 
 Se toma la armadura vigente al primer acorde de cada pareja cuando identifica un enlace asignado. Si no sirve, se buscan lecturas en las 15 tonalidades mayores, se desempata por grafías y se resuelve solo si queda una lectura que cubra un enlace faltante. Las lecturas firmes se consideran antes de resolver las ambiguas, para que el orden de las parejas no cambie la decisión.
 
-Si ninguna lectura es inequívoca, LINK_AMBIGUOUS_KEY es un error y el enlace no cuenta como confirmado. Solo se reportan defectos de construcción comunes a las lecturas posibles. LINK_KEYS resume las tonalidades; LINK_REPEATED_KEY es informativo y no cuenta como error. Las reglas melódicas, armónicas y de sensible usan la tonalidad local. No se revisa nada entre parejas.
+Si ninguna lectura es inequívoca, LINK_AMBIGUOUS_KEY es un error y el enlace no cuenta como confirmado. Solo se reportan defectos de construcción comunes a las lecturas posibles. LINK_KEYS resume las tonalidades; LINK_REPEATED_KEY era informativo en octubre; hoy es error (D9). Las reglas melódicas, armónicas y de sensible usan la tonalidad local. No se revisa nada entre parejas.
 
 ## Notas exactas del video
 
@@ -49,7 +49,7 @@ No se modificó ninguna nota del encargo v2. Los ocho enlaces cumplen construcci
 
 ### Archivo con solo la armadura inicial de Sol
 
-Leccion_8_sin_armaduras_ambiguo.mid conserva exactamente las notas variadas y solo key_signature G en tick 0. Devuelve passed=true, sin errores de construcción ni LINK_AMBIGUOUS_KEY. La lectura musical es ambigua por sí sola, pero las prioridades del encargo sí deciden: Sol vigente confirma enlace 1 como I–IV en Sol; al estar I–IV cubierto, enlace 3 Do–Fa completa V–I en Fa.
+Leccion_8_sin_armaduras_ambiguo.mid conserva exactamente las notas variadas y solo key_signature G en tick 0. En octubre devolvía passed=true, sin errores de construcción ni LINK_AMBIGUOUS_KEY (hoy, con D8, da 7 errores de armadura). La lectura musical es ambigua por sí sola, pero las prioridades del encargo sí deciden: Sol vigente confirma enlace 1 como I–IV en Sol; al estar I–IV cubierto, enlace 3 Do–Fa completa V–I en Fa.
 
 Control adicional eliminando también Sol inicial: passed=false, 3 errores: LINK_MISSING@0, LINK_AMBIGUOUS_KEY@2 y LINK_AMBIGUOUS_KEY@6. No hay errores SATB de construcción y solo se confirman seis enlaces. Sol–Do admite I–IV en Sol o V–I en Do; Do–Fa admite I–IV en Do o V–I en Fa. Los dos enlaces quedan sin confirmar porque ambas asignaciones faltan. Este control se verifica por prueba unitaria, prueba de ruta y POST real.
 

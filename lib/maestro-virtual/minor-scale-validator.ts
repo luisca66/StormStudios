@@ -6,7 +6,7 @@
  */
 
 import type { ParsedNote, VoiceData } from './midi-parser';
-import { distancia, leerUnaVoz, nombreNota, notaConOctava, registro, type AvisoArchivo } from './una-voz';
+import { armaduraEnCadaNota, distancia, leerUnaVoz, nombreNota, notaConOctava, registro, type AvisoArchivo } from './una-voz';
 import {
   parseSpelling,
   sameSpelling,
@@ -123,9 +123,13 @@ interface SubSegment {
 const SUB_SEGMENTS: SubSegment[] = [
   { type:'natural',      labelEs:'natural',   labelEn:'natural',   noteCount:8, degrees:DEGREES_ASC,  ascending:true,  offset:0  },
   { type:'harmonic',     labelEs:'armónica',  labelEn:'harmonic',  noteCount:8, degrees:DEGREES_ASC,  ascending:true,  offset:8  },
-  { type:'melodic_asc',  labelEs:'melódica↑', labelEn:'melodic↑',  noteCount:8, degrees:DEGREES_ASC,  ascending:true,  offset:16 },
-  { type:'melodic_desc', labelEs:'melódica↓', labelEn:'melodic↓',  noteCount:7, degrees:DEGREES_DESC, ascending:false, offset:24 },
+  { type:'melodic_asc',  labelEs:'melódica ascendente', labelEn:'ascending melodic',  noteCount:8, degrees:DEGREES_ASC,  ascending:true,  offset:16 },
+  { type:'melodic_desc', labelEs:'melódica descendente', labelEn:'descending melodic',  noteCount:7, degrees:DEGREES_DESC, ascending:false, offset:24 },
 ];
+
+/** «A♭ harmonic minor»: in English the form goes before «minor». */
+const enScale = (nameEn: string, sub: { labelEn: string }) => nameEn.replace(/ minor$/, ` ${sub.labelEn} minor`);
+
 
 // ── Parser ────────────────────────────────────────────────────────────────────
 
@@ -142,17 +146,11 @@ function extractSegments(voiceData: VoiceData, sopranoNotes: ParsedNote[]): KeyS
   let currentKey = voiceData.keyChanges[0]?.key ?? 'C';
   let currentNotes: number[] = [];
   let currentSpellings: (string | undefined)[] = [];
-  const keyChangeAtTick = new Map<number, string>();
-
-  for (const keyChange of voiceData.keyChanges) {
-    // Conserva la semántica de Array#find: el primer cambio en el tick gana.
-    if (!keyChangeAtTick.has(keyChange.tick)) {
-      keyChangeAtTick.set(keyChange.tick, keyChange.key);
-    }
-  }
+  // La armadura vigente en cada nota: si falta la primera nota de una tonalidad, su armadura sigue separándola.
+  const keyAt = armaduraEnCadaNota(voiceData.keyChanges);
 
   for (const note of sopranoNotes) {
-    const keyAtNote = keyChangeAtTick.get(note.tick);
+    const keyAtNote = keyAt(note.tick);
     if (keyAtNote && keyAtNote !== currentKey) {
       if (currentNotes.length > 0) {
         segments.push({ relKey: currentKey, notes: currentNotes, spellings: currentSpellings });
@@ -258,7 +256,7 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
         titleEn: `${nameEn}: ${notes.length} notes (expected 31)`,
         detailEs: `Cada tonalidad debe tener: natural (8) + armónica (8) + melódica↑ (8) + melódica↓ (7) = 31 notas. `
                 + `${nameEs} tiene ${notes.length}.`,
-        detailEn: `Each key must have: natural (8) + harmonic (8) + melodic↑ (8) + melodic↓ (7) = 31 notes. `
+        detailEn: `Each key must have: natural (8) + harmonic (8) + ascending melodic (8) + descending melodic (7) = 31 notes. `
                 + `${nameEn} has ${notes.length}.`,
       });
       continue;
@@ -291,9 +289,9 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
             scaleType: sub.labelEs,
             degree: sub.degrees[deg],
             titleEs: `${nameEs} ${sub.labelEs}: nota incorrecta en grado ${sub.degrees[deg]}`,
-            titleEn: `${nameEn} ${sub.labelEn}: wrong note on degree ${sub.degrees[deg]}`,
+            titleEn: `${enScale(nameEn, sub)}: wrong note on degree ${sub.degrees[deg]}`,
             detailEs: `En el grado ${sub.degrees[deg]} escribiste ${gotEs}; en la ${sub.labelEs} de ${nameEs} va ${spellingName(exp, 'es')}.`,
-            detailEn: `You wrote ${gotEn} on degree ${sub.degrees[deg]}; the ${sub.labelEn} scale of ${nameEn} has ${spellingName(exp, 'en')} there.`,
+            detailEn: `You wrote ${gotEn} on degree ${sub.degrees[deg]}; the ${enScale(nameEn, sub)} scale has ${spellingName(exp, 'en')} there.`,
           });
           continue; // altura ya incorrecta: no dupliquemos con un error de grafía
         }
@@ -310,11 +308,11 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
               scaleType: sub.labelEs,
               degree: sub.degrees[deg],
               titleEs: `${nameEs} ${sub.labelEs}: grafía incorrecta en grado ${sub.degrees[deg]}`,
-              titleEn: `${nameEn} ${sub.labelEn}: wrong spelling on degree ${sub.degrees[deg]}`,
+              titleEn: `${enScale(nameEn, sub)}: wrong spelling on degree ${sub.degrees[deg]}`,
               detailEs: `Grado ${sub.degrees[deg]}: escribiste ${spellingName(got, 'es')} pero corresponde ${spellingName(exp, 'es')}. `
                       + `Suenan igual (enarmónicas) pero la grafía correcta de la ${sub.labelEs} de ${nameEs} es ${spellingName(exp, 'es')}.`,
               detailEn: `Degree ${sub.degrees[deg]}: you wrote ${spellingName(got, 'en')} but it should be ${spellingName(exp, 'en')}. `
-                      + `They sound the same (enharmonic) but the correct spelling of the ${sub.labelEn} scale of ${nameEn} is ${spellingName(exp, 'en')}.`,
+                      + `They sound the same (enharmonic) but the correct spelling in the ${enScale(nameEn, sub)} scale is ${spellingName(exp, 'en')}.`,
             });
           }
         }
@@ -326,21 +324,46 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
       const spAt = (k: number) => expected[k];
       const push = (degree: string, es: string, en: string, detailEs: string, detailEn: string) => errors.push({
         rule: 'MINOR_DIRECTION', severity: 'error', position: pos + 1, scaleType: sub.labelEs, degree,
-        titleEs: `${nameEs} ${sub.labelEs}: ${es}`, titleEn: `${nameEn} ${sub.labelEn}: ${en}`, detailEs, detailEn,
+        titleEs: `${nameEs} ${sub.labelEs}: ${es}`, titleEn: `${enScale(nameEn, sub)}: ${en}`, detailEs, detailEn,
       });
-      let base = own.base;
-      if (sub.type === 'melodic_desc' && ascBase !== undefined && own.base !== undefined && own.base !== ascBase) {
-        // La bajada entera quedó en otra octava: un solo aviso, en la unión.
-        const top = (l: 'es' | 'en') => notaConOctava(minorScale(actualMinor!, 'melodic_asc').spellings[7], ascBase! + 12, l);
-        const should = (l: 'es' | 'en') => notaConOctava(spAt(0), ascBase! + offsets[0], l);
-        const wrote = (l: 'es' | 'en') => notaConOctava(subSpellings[0], subNotes[0], l);
-        push(sub.degrees[0], 'la bajada empieza en otra octava', 'the descent starts in the wrong octave',
-          `Después de ${top('es')}, el final de la melódica ascendente, la bajada debe empezar un grado abajo, en ${should('es')}. Escribiste ${wrote('es')}, ${distancia(own.base - ascBase, 'es')}.`,
-          `After ${top('en')}, the end of the ascending melodic scale, the descent must start one step lower, on ${should('en')}. You wrote ${wrote('en')}, ${distancia(own.base - ascBase, 'en')}.`);
-      } else if (sub.type === 'melodic_desc' && ascBase !== undefined) {
-        base = ascBase;
+      // La bajada melódica se mide siempre desde la tónica de llegada de la subida
+      // (no por mayoría): así una nota bien escrita nunca recibe una corrección.
+      const anchored = sub.type === 'melodic_desc' && ascBase !== undefined;
+      const base = anchored ? ascBase : own.base;
+      const { fuera: all } = base === undefined ? { fuera: [] as number[] } : registro(subNotes, offsets, pcOk, base);
+      let fuera = all;
+      if (anchored && all.length) {
+        const shiftAt = (k: number) => subNotes[k] - (base! + offsets[k]);
+        const checked = pcOk.filter(Boolean).length;
+        const top = (l: 'es' | 'en') => notaConOctava(minorScale(actualMinor!, 'melodic_asc').spellings[7], base! + 12, l);
+        if (all.length === checked && all.every(k => shiftAt(k) === shiftAt(all[0]))) {
+          // La bajada entera quedó en otra octava: un solo aviso, en la unión.
+          const should = (l: 'es' | 'en') => notaConOctava(spAt(0), base! + offsets[0], l);
+          const wrote = (l: 'es' | 'en') => notaConOctava(subSpellings[0], subNotes[0], l);
+          push(sub.degrees[0], 'la bajada empieza en otra octava', 'the descent starts in the wrong octave',
+            `Después de ${top('es')}, el final de la melódica ascendente, la bajada debe empezar un grado abajo, en ${should('es')}. Escribiste ${wrote('es')}, ${distancia(shiftAt(all[0]), 'es')}.`,
+            `After ${top('en')}, the end of the ascending melodic scale, the descent must start one step lower, on ${should('en')}. You wrote ${wrote('en')}, ${distancia(shiftAt(all[0]), 'en')}.`);
+          fuera = [];
+        } else {
+          // Tramos de notas seguidas desplazadas por igual: un aviso por tramo, desde la primera nota equivocada.
+          const runs: number[][] = [];
+          for (const k of all) {
+            const last = runs.at(-1);
+            if (last && last.at(-1) === k - 1 && shiftAt(k) === shiftAt(last[0])) last.push(k); else runs.push([k]);
+          }
+          fuera = runs.filter(r => r.length === 1).map(r => r[0]);
+          for (const run of runs.filter(r => r.length > 1)) {
+            const a = run[0], b = run.at(-1)!;
+            const wrote = (k: number, l: 'es' | 'en') => notaConOctava(subSpellings[k], subNotes[k], l);
+            const should = (k: number, l: 'es' | 'en') => notaConOctava(spAt(k), base! + offsets[k], l);
+            push(sub.degrees[a],
+              `de ${sub.degrees[a]} a ${sub.degrees[b]} la bajada está en otra octava`,
+              `from ${sub.degrees[a]} to ${sub.degrees[b]} the descent is in the wrong octave`,
+              `Desde ${wrote(a, 'es')} hasta ${wrote(b, 'es')} (${run.length} notas) escribiste ${distancia(shiftAt(a), 'es')} de lo que corresponde. La bajada parte de ${top('es')} y sigue por grados conjuntos: ${should(a, 'es')} … ${should(b, 'es')}.`,
+              `From ${wrote(a, 'en')} to ${wrote(b, 'en')} (${run.length} notes) you wrote ${distancia(shiftAt(a), 'en')}. The descent starts from ${top('en')} and moves stepwise: ${should(a, 'en')} … ${should(b, 'en')}.`);
+          }
+        }
       }
-      const { fuera } = base === undefined ? { fuera: [] as number[] } : registro(subNotes, offsets, pcOk, base);
       for (const k of fuera) {
         const expMidi = base! + offsets[k];
         const wrote = (l: 'es' | 'en') => notaConOctava(subSpellings[k], subNotes[k], l);
