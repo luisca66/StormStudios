@@ -15,6 +15,7 @@
  */
 import type { ParsedNote, VoiceData } from './midi-parser';
 import { FICHA_LECCION_7, type FichaMelodia } from './motor/fichas';
+import { grafiasCoincidentes, mejorPorPrioridades } from './motor/tonalidad';
 import { buildScale } from './music-theory-core';
 import { MAJOR_KEYS, SATB_VOICES, VOICE_NAMES, type SatbFeedback, type SatbVoice } from './satb-chords-validator';
 import { parseSpelling, sameSpelling, spellingName, spellingSymbol, spellingToPc, type Spelling } from './spelling';
@@ -45,18 +46,13 @@ function noteLabel(p: Pitch, locale: 'es' | 'en'): string {
 function detectKey(notes: ParsedNote[], data: VoiceData): KeyModel {
   const signatures = new Set(data.keyChanges.map(c => c.key));
   const first = pcOf(notes[0].midi), last = pcOf(notes[notes.length - 1].midi);
-  let best: { model: KeyModel; score: number[] } | undefined;
-  for (const model of KEY_MODELS) {
+  return mejorPorPrioridades(KEY_MODELS, model => {
     const pcs = model.scale.map(spellingToPc);
     const inScale = notes.filter(n => pcs.includes(pcOf(n.midi))).length;
     const tonicPc = spellingToPc(model.tonic);
     const fit = inScale + (first === tonicPc ? 1.5 : 0) + (last === tonicPc ? 1.5 : 0) + (signatures.has(model.key) ? 1 : 0);
-    const spelled = notes.filter(n => { const s = parseSpelling(n.spelling); return s && model.scale.some(x => sameSpelling(x, s)); }).length;
-    const score = [fit, spelled, signatures.has(model.key) ? 1 : 0];
-    const i = best ? score.findIndex((v, k) => Math.abs(v - best!.score[k]) > 1e-9) : 0;
-    if (!best || (i >= 0 && score[i] > best.score[i])) best = { model, score };
-  }
-  return best!.model;
+    return [fit, grafiasCoincidentes(notes, model.scale.map(spelling => ({ spelling }))), signatures.has(model.key) ? 1 : 0];
+  });
 }
 
 export function validateLesson7MelodicLine(data: VoiceData, ficha: FichaMelodia = FICHA_LECCION_7): SatbFeedback[] {
