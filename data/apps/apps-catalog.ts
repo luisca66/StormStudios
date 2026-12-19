@@ -401,6 +401,9 @@ export const APPS: AppEntry[] = [
     },
     webUrl: "/apps/grados-menores/jugar",
     gameUrl: "/apps/grados-menores/juego",
+    storeKey: "gradosMenores",
+    appStoreUrls: storeLinks.gradosMenores.enabled ? storeLinks.gradosMenores.appStoreUrls : undefined,
+    playStoreUrl: storeLinks.gradosMenores.enabled ? storeLinks.gradosMenores.playUrl ?? undefined : undefined,
     gameLabel: { es: "Modo juego 3D", en: "3D game mode" },
     features: [
       { es: "Modo juego 3D: El Cometa, pilota tu cometa de vuelta a casa reconociendo cada grado de oído", en: "3D game mode: The Comet, pilot your comet back home by recognizing each degree by ear" },
