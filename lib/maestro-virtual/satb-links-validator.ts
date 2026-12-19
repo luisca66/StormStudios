@@ -1,8 +1,9 @@
 /** Lesson 8: independent pairs of SATB chords, never movements between pairs. */
 import type { VoiceData } from './midi-parser';
 import { FICHA_LECCION_8, type FichaEnlacesSatb } from './motor/fichas';
+import { armaduraVigente, grafiasCoincidentes } from './motor/tonalidad';
 import { analyzeSatbChords, detectKey, groupChords, identifySatbChord, MAJOR_KEY_MODELS, SATB_VOICES, VOICE_NAMES, type Chord, type KeyModel, type SatbFeedback, type SatbVoice } from './satb-chords-validator';
-import { parseSpelling, sameSpelling, spellingName, spellingToPc } from './spelling';
+import { parseSpelling, spellingName, spellingToPc } from './spelling';
 import { checkHarmonicMotion, checkMelodicLine, sensibleSopranoSinResolver, type Pitch } from './voice-leading';
 import { chordSymbol, type ProgressionChord } from './harmonic-material';
 import { textoArmonico, textoMelodico } from './mensajes-movimiento';
@@ -29,8 +30,7 @@ const modelName = (model: KeyModel, locale: 'es' | 'en') => `${spellingName(mode
 
 /** Armadura vigente al primer ataque, nunca la de un acorde posterior. */
 export function activeKey(data: VoiceData, tick: number): KeyModel | undefined {
-  const change = data.keyChanges.filter(c => c.tick <= tick).sort((a, b) => a.tick - b.tick).at(-1);
-  return MAJOR_KEY_MODELS.find(model => model.key === change?.key);
+  return armaduraVigente(data, tick, MAJOR_KEY_MODELS);
 }
 
 function readPair(pair: Chord[], data: VoiceData): PairReading {
@@ -45,10 +45,7 @@ function readPair(pair: Chord[], data: VoiceData): PairReading {
   const signed = candidates.find(c => c.model === signature);
   if (signed) return { pair, candidates: [signed], selected: signed };
   // Las grafías distinguen lecturas enarmónicas, pero no deciden Do–Fa entre Do y Fa.
-  const score = (model: KeyModel) => pair.flatMap(c => Object.values(c.notes)).filter(n => {
-    const written = parseSpelling(n.spelling);
-    return written && model.triads.flat().some(t => t.pc === n.midi % 12 && sameSpelling(written, t.spelling));
-  }).length;
+  const score = (model: KeyModel) => grafiasCoincidentes(pair.flatMap(c => Object.values(c.notes)), model.triads.flat(), true);
   const best = Math.max(...candidates.map(c => score(c.model)));
   const preferred = candidates.filter(c => score(c.model) === best);
   if (preferred.length) return { pair, candidates: preferred, selected: preferred.length === 1 ? preferred[0] : undefined };

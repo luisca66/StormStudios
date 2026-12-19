@@ -20,7 +20,8 @@ import { buildScale } from './music-theory-core';
 import { letterIndex, parseSpelling, sameSpelling, spellingName, spellingSymbol, type Spelling } from './spelling';
 
 import { FICHA_LECCION_6, type FichaAcordesSatb } from './motor/fichas';
-import { CUARTETO, CUARTETO_SEPARACIONES, CUARTETO_TESITURAS, type OpcionesCuarteto, type SatbVoice } from './motor/parametros';
+import { CUARTETO, CUARTETO_SEPARACIONES, CUARTETO_TESITURAS, type OpcionesCuarteto, type SatbVoice } from './motor/parametros';import { grafiasCoincidentes, mejorPorPrioridades } from './motor/tonalidad';
+
 export type { SatbVoice };
 export type SatbFeedback = {
   rule: string; severity: 'error' | 'info'; position: number;
@@ -126,25 +127,17 @@ export function groupChords(data: VoiceData): Chord[] {
 /** Elige la tonalidad mayor que mejor explica los acordes; desempata por grafías y armadura. */
 export function detectKey(chords: Chord[], data: VoiceData): KeyModel {
   const signatures = new Set(data.keyChanges.map(change => change.key));
-  let best: { model: KeyModel; score: number[] } | undefined;
-  for (const model of MAJOR_KEY_MODELS) {
-    let fit = 0, spelled = 0;
+  const allNotes = chords.flatMap(chord => Object.values(chord.notes) as ParsedNote[]);
+  // Prioridad: ajuste de alturas, luego grafías (Fa# vs Solb mayor), luego armadura.
+  return mejorPorPrioridades(MAJOR_KEY_MODELS, model => {
+    let fit = 0;
     const degrees = new Set<number>();
     for (const chord of chords) {
-      const notes = Object.values(chord.notes) as ParsedNote[];
-      const f = fitDegree(model, notes.map(n => pcOf(n.midi)));
+      const f = fitDegree(model, (Object.values(chord.notes) as ParsedNote[]).map(n => pcOf(n.midi)));
       fit += f.score; degrees.add(f.degree);
-      for (const note of notes) {
-        const s = parseSpelling(note.spelling);
-        if (s && model.triads.flat().some(t => sameSpelling(t.spelling, s))) spelled++;
-      }
     }
-    // Prioridad: ajuste de alturas, luego grafías (Fa# vs Solb mayor), luego armadura.
-    const score = [fit + degrees.size * 0.1, spelled, signatures.has(model.key) ? 1 : 0];
-    const i = best ? score.findIndex((v, k) => Math.abs(v - best!.score[k]) > 1e-9) : 0;
-    if (!best || (i >= 0 && score[i] > best.score[i])) best = { model, score };
-  }
-  return best!.model;
+    return [fit + degrees.size * 0.1, grafiasCoincidentes(allNotes, model.triads.flat()), signatures.has(model.key) ? 1 : 0];
+  });
 }
 
 /** Lección 6, según su ficha: construcción de los acordes y un acorde por grado. */

@@ -1,10 +1,11 @@
 /** Lesson 9 — Medrano PDF p. 20. Independent cadences in 4/4. */
 import type { VoiceData } from './midi-parser';
 import { FICHA_LECCION_9, type FichaCadencias } from './motor/fichas';
+import { grafiasCoincidentes } from './motor/tonalidad';
 import { analyzeSatbChords, detectKey, groupChords, identifySatbChord, MAJOR_KEY_MODELS, SATB_VOICES, VOICE_NAMES, type Chord, type KeyModel, type SatbFeedback } from './satb-chords-validator';
 import { activeKey, pitches } from './satb-links-validator';
 import { chordSymbol, type ProgressionChord } from './harmonic-material';
-import { parseSpelling, sameSpelling, spellingName, spellingToPc } from './spelling';
+import { spellingName, spellingToPc } from './spelling';
 import { checkHarmonicMotion, checkMelodicLine, sensibleSopranoSinResolver } from './voice-leading';
 import { textoArmonico, textoMelodico } from './mensajes-movimiento';
 
@@ -91,10 +92,7 @@ export function validateLesson9Cadences(data: VoiceData, ficha: FichaCadencias =
     let model = activeKey(data, first.tick);
     if (!model) {
       const candidates = MAJOR_KEY_MODELS.filter(m => cadenceType(group.map(c => identifySatbChord(c, m)), true));
-      const score = (m: KeyModel) => group.flatMap(c => Object.values(c.notes)).filter(n => {
-        const sp = parseSpelling(n.spelling);
-        return sp && m.triads.flat().some(t => t.pc === n.midi % 12 && sameSpelling(sp, t.spelling));
-      }).length;
+      const score = (m: KeyModel) => grafiasCoincidentes(group.flatMap(c => Object.values(c.notes)), m.triads.flat(), true);
       const best = Math.max(...candidates.map(score));
       const preferred = candidates.filter(m => score(m) === best);
       if (preferred.length > 1) {
