@@ -38,7 +38,7 @@ Todos se reprodujeron con una prueba **antes** de corregirlos (`variantes-una-vo
 - `variantes-una-voz.test.ts`: **25 casos** sobre tareas correctas reales de L1–L3. Cada caso dice qué se sembró, dónde, qué regla debe aparecer y que **ninguna otra** aparezca. Cubre: octava desplazada (grado intermedio, cierre, bajada entera), notas omitidas y añadidas en tres modos distintos, modo completo ausente, grafías ausentes (todas y una), notas en otra voz, notas simultáneas, tarea entera una octava arriba (no debe haber errores) y limpieza de mensajes (sin números internos ni nombres españoles en inglés).
 - `variantes-cadencias.test.ts`: 4 casos de compás y duración en L9.
 - `voice-leading.test.ts`: quintas contrarias extremas con una no justa (y en voces interiores, permitidas); sensible con tónica presente/ausente, III–IV, soprano que baja y que sube a otra octava.
-- Total al cerrar esta etapa: 623 pruebas en 37 archivos (antes 592 en 35). Hoy: **845 pruebas en 41 archivos** (ver `CONTINUIDAD-POST-ASTRA-2.md`).
+- Total al cerrar esta etapa: 623 pruebas en 37 archivos (antes 592 en 35). Hoy: **877 pruebas en 41 archivos** (ver `CONTINUIDAD-POST-ASTRA-2.md`).
 
 Las variantes se generan en memoria a partir de los MIDI reales; no hace falta un archivo por caso y la lista de errores esperados queda junto a cada caso.
 

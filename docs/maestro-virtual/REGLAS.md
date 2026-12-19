@@ -215,7 +215,7 @@ Cada paso es un PR y no cambia lo que ve el alumno.
 
 - **Fotografías:** `lib/maestro-virtual/referencia.test.ts` guarda la respuesta exacta del Maestro (resumen, errores y descripciones en ES/EN) para 40 MIDI de prueba (lecciones 1–4 y 6–9; los de `H:` están copiados en `__fixtures__/referencia/`). Un cambio aprobado se registra con `npx vitest run -u` y se revisa en el diff.
 
-- Pruebas automáticas: `lib/maestro-virtual/**/*.test.ts` y `app/api/maestro-virtual/check/route.test.ts`. Con `npx vitest run lib/maestro-virtual app/api/maestro-virtual data/course lib/sequencer`: **845 pruebas en 41 archivos** (19-dic-2026). Las variaciones sistemáticas de la segunda revisión de Astra están en `variantes-astra2.test.ts`.
+- Pruebas automáticas: `lib/maestro-virtual/**/*.test.ts` y `app/api/maestro-virtual/check/route.test.ts`. Con `npx vitest run lib/maestro-virtual app/api/maestro-virtual data/course lib/sequencer`: **877 pruebas en 41 archivos** (19-dic-2026). Las variaciones sistemáticas de la segunda revisión de Astra están en `variantes-astra2.test.ts`.
 - MIDI de prueba en el repositorio: `lib/maestro-virtual/__fixtures__/`.
 - Tareas de prueba de Luis, por lección: `H:\Website Clases\NN Lección N\`. Por ejemplo, para L6: `Leccion_6_La_mayor_correcta` (sin errores) y `Leccion_6_Si_bemol_mayor_errores` (7 errores, uno por regla).
 - Prueba en vivo: `POST https://www.stormstudios.com.mx/api/maestro-virtual/check` con `midi`, `lessonId` (por ejemplo `07-leccion-6`) y `locale`.
