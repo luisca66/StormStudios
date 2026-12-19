@@ -328,19 +328,44 @@ export function validateMinorScales(voiceData: VoiceData): MinorScaleError[] {
         rule: 'MINOR_DIRECTION', severity: 'error', position: pos + 1, scaleType: sub.labelEs, degree,
         titleEs: `${nameEs} ${sub.labelEs}: ${es}`, titleEn: `${nameEn} ${sub.labelEn}: ${en}`, detailEs, detailEn,
       });
-      let base = own.base;
-      if (sub.type === 'melodic_desc' && ascBase !== undefined && own.base !== undefined && own.base !== ascBase) {
-        // La bajada entera quedó en otra octava: un solo aviso, en la unión.
-        const top = (l: 'es' | 'en') => notaConOctava(minorScale(actualMinor!, 'melodic_asc').spellings[7], ascBase! + 12, l);
-        const should = (l: 'es' | 'en') => notaConOctava(spAt(0), ascBase! + offsets[0], l);
-        const wrote = (l: 'es' | 'en') => notaConOctava(subSpellings[0], subNotes[0], l);
-        push(sub.degrees[0], 'la bajada empieza en otra octava', 'the descent starts in the wrong octave',
-          `Después de ${top('es')}, el final de la melódica ascendente, la bajada debe empezar un grado abajo, en ${should('es')}. Escribiste ${wrote('es')}, ${distancia(own.base - ascBase, 'es')}.`,
-          `After ${top('en')}, the end of the ascending melodic scale, the descent must start one step lower, on ${should('en')}. You wrote ${wrote('en')}, ${distancia(own.base - ascBase, 'en')}.`);
-      } else if (sub.type === 'melodic_desc' && ascBase !== undefined) {
-        base = ascBase;
+      // La bajada melódica se mide siempre desde la tónica de llegada de la subida
+      // (no por mayoría): así una nota bien escrita nunca recibe una corrección.
+      const anchored = sub.type === 'melodic_desc' && ascBase !== undefined;
+      const base = anchored ? ascBase : own.base;
+      const { fuera: all } = base === undefined ? { fuera: [] as number[] } : registro(subNotes, offsets, pcOk, base);
+      let fuera = all;
+      if (anchored && all.length) {
+        const shiftAt = (k: number) => subNotes[k] - (base! + offsets[k]);
+        const checked = pcOk.filter(Boolean).length;
+        const top = (l: 'es' | 'en') => notaConOctava(minorScale(actualMinor!, 'melodic_asc').spellings[7], base! + 12, l);
+        if (all.length === checked && all.every(k => shiftAt(k) === shiftAt(all[0]))) {
+          // La bajada entera quedó en otra octava: un solo aviso, en la unión.
+          const should = (l: 'es' | 'en') => notaConOctava(spAt(0), base! + offsets[0], l);
+          const wrote = (l: 'es' | 'en') => notaConOctava(subSpellings[0], subNotes[0], l);
+          push(sub.degrees[0], 'la bajada empieza en otra octava', 'the descent starts in the wrong octave',
+            `Después de ${top('es')}, el final de la melódica ascendente, la bajada debe empezar un grado abajo, en ${should('es')}. Escribiste ${wrote('es')}, ${distancia(shiftAt(all[0]), 'es')}.`,
+            `After ${top('en')}, the end of the ascending melodic scale, the descent must start one step lower, on ${should('en')}. You wrote ${wrote('en')}, ${distancia(shiftAt(all[0]), 'en')}.`);
+          fuera = [];
+        } else {
+          // Tramos de notas seguidas desplazadas por igual: un aviso por tramo, desde la primera nota equivocada.
+          const runs: number[][] = [];
+          for (const k of all) {
+            const last = runs.at(-1);
+            if (last && last.at(-1) === k - 1 && shiftAt(k) === shiftAt(last[0])) last.push(k); else runs.push([k]);
+          }
+          fuera = runs.filter(r => r.length === 1).map(r => r[0]);
+          for (const run of runs.filter(r => r.length > 1)) {
+            const a = run[0], b = run.at(-1)!;
+            const wrote = (k: number, l: 'es' | 'en') => notaConOctava(subSpellings[k], subNotes[k], l);
+            const should = (k: number, l: 'es' | 'en') => notaConOctava(spAt(k), base! + offsets[k], l);
+            push(sub.degrees[a],
+              `de ${sub.degrees[a]} a ${sub.degrees[b]} la bajada está en otra octava`,
+              `from ${sub.degrees[a]} to ${sub.degrees[b]} the descent is in the wrong octave`,
+              `Desde ${wrote(a, 'es')} hasta ${wrote(b, 'es')} (${run.length} notas) escribiste ${distancia(shiftAt(a), 'es')} de lo que corresponde. La bajada parte de ${top('es')} y sigue por grados conjuntos: ${should(a, 'es')} … ${should(b, 'es')}.`,
+              `From ${wrote(a, 'en')} to ${wrote(b, 'en')} (${run.length} notes) you wrote ${distancia(shiftAt(a), 'en')}. The descent starts from ${top('en')} and moves stepwise: ${should(a, 'en')} … ${should(b, 'en')}.`);
+          }
+        }
       }
-      const { fuera } = base === undefined ? { fuera: [] as number[] } : registro(subNotes, offsets, pcOk, base);
       for (const k of fuera) {
         const expMidi = base! + offsets[k];
         const wrote = (l: 'es' | 'en') => notaConOctava(subSpellings[k], subNotes[k], l);
