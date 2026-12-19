@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { parseMidiBuffer, type ParsedNote, type VoiceData } from './midi-parser';
 import { validateLesson2Modes } from './modes-validator';
 import { validateMinorScales } from './minor-scale-validator';
+import { validateLesson8SatbLinks } from './satb-links-validator';
 
 type Feedback = { rule: string; severity: string; position: number; degree?: string; titleEs: string; titleEn: string; detailEs: string; detailEn: string };
 
@@ -24,7 +25,6 @@ function variant(data: VoiceData, edit: (soprano: ParsedNote[], d: VoiceData) =>
   return copy;
 }
 const errors = (f: Feedback[]) => f.filter(x => x.severity === 'error');
-const text = (x: Feedback) => `${x.titleEs} ${x.detailEs}`;
 
 describe('L3 · la bajada melódica se mide desde la tónica de llegada', () => {
   const ok = load('leccion-3', 'correcta-2611.mid');
@@ -110,5 +110,49 @@ describe('L2 · una nota de más o de menos no desplaza los demás modos (H8)', 
       s.splice(20, 1);
     }));
     expect(f.map(x => `${x.rule}@${x.position}`)).toEqual(['MODE_NOTE_COUNT@3', 'MODE_NOTE_COUNT@6']);
+  });
+});
+
+describe('L8 · armadura en los dos acordes y una nota contra la armadura', () => {
+  const bytes = readFileSync(join(process.cwd(), 'lib/maestro-virtual/__fixtures__/Leccion_8_tonalidades_variadas_correcta.mid'));
+  const ok = parseMidiBuffer(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  const run = (d: VoiceData) => errors(validateLesson8SatbLinks(d) as Feedback[]);
+  const at = (f: Feedback[]) => f.map(x => `${x.rule}@${x.position}`);
+  const edit = (fn: (d: VoiceData) => void) => { const d: VoiceData = structuredClone(ok); fn(d); return d; };
+  const BAR = 512, HALF = 256;
+
+  it('la tarea correcta aprueba', () => {
+    expect(run(ok)).toEqual([]);
+  });
+  it('caso de Astra: la armadura de Re adelantada al tiempo 3 del compás 1 → un error, en el enlace 1', () => {
+    const f = run(edit(d => { d.keyChanges.find(k => k.key === 'D')!.tick = HALF; }));
+    expect(at(f)).toEqual(['LINK_KEY_SIGNATURE@2']);
+    expect(f[0].titleEs).toBe('Enlace 1: la armadura cambia a la de Re mayor dentro del enlace, en el acorde 2.');
+  });
+  it('la armadura de Re retrasada al segundo acorde del enlace 2 → un error, en el enlace 2', () => {
+    const f = run(edit(d => { d.keyChanges.find(k => k.key === 'D')!.tick = BAR + HALF; }));
+    expect(at(f)).toEqual(['LINK_KEY_SIGNATURE@4']);
+    expect(f[0].titleEs).toBe('Enlace 2: la armadura de Re mayor llega tarde, en el acorde 4.');
+  });
+  it.each([1, 2, 3, 4, 5, 6, 7])('sin la armadura del enlace %i+1: solo el error de ese enlace', k => {
+    const f = run(edit(d => { d.keyChanges.splice(k, 1); }));
+    expect(at(f)).toEqual([`LINK_KEY_SIGNATURE@${(k + 1) * 2}`]);
+  });
+  it('caso de Astra: Si♭ en lugar de Si en la soprano del acorde 1 → la nota, no cuatro errores', () => {
+    const f = run(edit(d => { const n = d.voices.SOPRANO!.find(x => x.tick === 0)!; n.midi = 70; n.pitch = 10; n.spelling = 'bb'; }));
+    expect(at(f)).toEqual(['LINK_NOTE_AGAINST_KEY@2']);
+    expect(f[0].titleEs).toBe('Enlace 1: el Si♭4 de soprano (acorde 1) no está en la armadura de Sol mayor.');
+    expect(f[0].detailEs).toContain('Con Si♭4, este enlace se oye como II–V de Fa mayor. Con Si4, como pide la armadura, es I–IV en Sol mayor.');
+    expect(f[0].detailEn).toContain('With B♭4, this connection sounds like II–V in F major. With B4, as the key signature says, it is I–IV in G major.');
+  });
+  it('si el ejercicio no permite decidir, el Maestro da las dos lecturas sin imponer una', () => {
+    const solo = edit(d => {
+      for (const v of ['SOPRANO', 'ALTO', 'TENOR', 'BASS'] as const) d.voices[v] = d.voices[v]!.filter(n => n.tick < BAR);
+      d.keyChanges = d.keyChanges.filter(k => k.tick < BAR);
+      const n = d.voices.SOPRANO!.find(x => x.tick === 0)!; n.midi = 70; n.pitch = 10; n.spelling = 'bb';
+    });
+    const f = run(solo).filter(x => x.rule === 'LINK_KEY_SIGNATURE');
+    expect(f).toHaveLength(1);
+    expect(f[0].detailEs).toMatch(/^Pon la armadura de Fa mayor al inicio de este compás\. También puede ser una nota: Con Si4, como pide la armadura, es I–IV en Sol mayor\. Si eso querías, revisa el Si♭4 de soprano \(acorde 1\)\.$/);
   });
 });

@@ -1,12 +1,13 @@
 /** Lesson 8: independent pairs of SATB chords, never movements between pairs. */
-import type { VoiceData } from './midi-parser';
+import type { ParsedNote, VoiceData } from './midi-parser';
 import { FICHA_LECCION_8, type FichaEnlacesSatb } from './motor/fichas';
 import { armaduraVigente, grafiasCoincidentes } from './motor/tonalidad';
 import { analyzeSatbChords, detectKey, groupChords, identifySatbChord, MAJOR_KEY_MODELS, SATB_VOICES, VOICE_NAMES, type Chord, type KeyModel, type SatbFeedback, type SatbVoice } from './satb-chords-validator';
-import { parseSpelling, spellingName, spellingToPc } from './spelling';
+import { parseSpelling, spellingName, spellingToPc, type Spelling } from './spelling';
 import { checkHarmonicMotion, checkMelodicLine, sensibleSopranoSinResolver, type Pitch } from './voice-leading';
 import { chordSymbol, type ProgressionChord } from './harmonic-material';
 import { textoArmonico, textoMelodico } from './mensajes-movimiento';
+import { notaConOctava } from './una-voz';
 
 export const LESSON8_LINKS: { from: ProgressionChord; to: ProgressionChord }[] = [
   [1, 4, 0, 0], [4, 5, 0, 0], [5, 1, 0, 0], [2, 5, 0, 0],
@@ -25,12 +26,43 @@ export const pitches = (chord: Chord, model: KeyModel) => {
 };
 
 type Reading = { model: KeyModel; target: number };
-type PairReading = { pair: Chord[]; candidates: Reading[]; selected?: Reading; fallback?: KeyModel };
+/** Una sola nota ajena a la armadura que, corregida, deja un enlace asignado en la tonalidad escrita. */
+type Repair = { chord: 0 | 1; voice: SatbVoice; written: ParsedNote; fixed: ParsedNote; target: number; signature: KeyModel; pair: Chord[] };
+type PairReading = { pair: Chord[]; candidates: Reading[]; selected?: Reading; fallback?: KeyModel; repair?: Repair };
 const modelName = (model: KeyModel, locale: 'es' | 'en') => `${spellingName(model.tonic, locale)} ${locale === 'es' ? 'mayor' : 'major'}`;
 
 /** Armadura vigente al primer ataque, nunca la de un acorde posterior. */
 export function activeKey(data: VoiceData, tick: number): KeyModel | undefined {
   return armaduraVigente(data, tick, MAJOR_KEY_MODELS);
+}
+
+const rawSpelling = (sp: Spelling) => sp.letter + (sp.alter > 0 ? '#'.repeat(sp.alter) : 'b'.repeat(-sp.alter));
+
+/**
+ * Si el enlace no cabe en la armadura escrita por culpa de una sola nota ajena
+ * a ella, busca la corrección de medio tono que lo convierte en un enlace
+ * asignado de esa tonalidad (p. ej. Si♭ → Si: II–V de Fa vuelve a ser I–IV de Sol).
+ */
+function oneNoteRepair(pair: Chord[], signature: KeyModel): Repair | undefined {
+  const scale = signature.triads.flat();
+  const foreign: { chord: 0 | 1; voice: SatbVoice; note: ParsedNote }[] = [];
+  pair.forEach((c, i) => SATB_VOICES.forEach(v => {
+    const n = c.notes[v];
+    if (n && !scale.some(t => t.pc === n.midi % 12)) foreign.push({ chord: i as 0 | 1, voice: v, note: n });
+  }));
+  if (foreign.length !== 1) return undefined;
+  const [{ chord, voice, note }] = foreign;
+  const found: Repair[] = [];
+  for (const step of [-1, 1]) {
+    const tone = scale.find(t => t.pc === (note.midi + step + 12) % 12);
+    if (!tone) continue;
+    const fixed: ParsedNote = { ...note, midi: note.midi + step, pitch: (note.midi + step + 12) % 12, spelling: rawSpelling(tone.spelling) };
+    const repaired = pair.map((c, i) => i === chord ? { ...c, notes: { ...c.notes, [voice]: fixed } } : c);
+    const a = identifySatbChord(repaired[0], signature), b = identifySatbChord(repaired[1], signature);
+    const target = a && b ? LESSON8_LINKS.findIndex(l => linkName(l.from, l.to) === linkName(a, b)) : -1;
+    if (target >= 0) found.push({ chord, voice, written: note, fixed, target, signature, pair: repaired });
+  }
+  return found.length === 1 ? found[0] : undefined;
 }
 
 function readPair(pair: Chord[], data: VoiceData): PairReading {
@@ -44,17 +76,18 @@ function readPair(pair: Chord[], data: VoiceData): PairReading {
   }
   const signed = candidates.find(c => c.model === signature);
   if (signed) return { pair, candidates: [signed], selected: signed };
+  const repair = signature ? oneNoteRepair(pair, signature) : undefined;
   // Las grafías distinguen lecturas enarmónicas, pero no deciden Do–Fa entre Do y Fa.
   const score = (model: KeyModel) => grafiasCoincidentes(pair.flatMap(c => Object.values(c.notes)), model.triads.flat(), true);
   const best = Math.max(...candidates.map(c => score(c.model)));
   const preferred = candidates.filter(c => score(c.model) === best);
-  if (preferred.length) return { pair, candidates: preferred, selected: preferred.length === 1 ? preferred[0] : undefined };
+  if (preferred.length) return { pair, candidates: preferred, selected: preferred.length === 1 ? preferred[0] : undefined, repair };
   // Un par no asignado todavía necesita diagnóstico, p. ej. II6/3–V en Re.
   // Conserva la armadura si explica sus alturas; no impongas una tonalidad ajena.
   const inSignature = signature && pair.flatMap(c => Object.values(c.notes))
     .every(n => signature.triads.flat().some(t => t.pc === n.midi % 12));
   const fallback = inSignature ? signature : detectKey(pair, { ...data, keyChanges: signature ? [{ tick: pair[0].tick, key: signature.key }] : [] });
-  return { pair, candidates: [], fallback };
+  return { pair, candidates: [], fallback, repair };
 }
 
 /** Resuelve primero armaduras/lecturas únicas para que el orden de los enlaces no adivine la tarea. */
@@ -94,8 +127,45 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
   const seen = new Set<number>();
   const usedKeys = new Map<KeyModel, number[]>();
   const readings = resolvePairs(chords, data);
-  for (const [index, reading] of readings.entries()) {
+  // Ejercicio completo: si la lectura deducida choca con otro enlace (enlace o
+  // tonalidad repetidos) y corregir una sola nota recupera la armadura escrita
+  // con un enlace que nadie más cubre, el error es esa nota, no la armadura.
+  const noteFirst = new Set<PairReading>();
+  for (const r of readings) {
+    if (!r.repair || !r.selected) continue;
+    const others = readings.filter(o => o !== r);
+    const targets = new Set(others.flatMap(o => o.selected ? [o.selected.target] : o.repair && noteFirst.has(o) ? [o.repair.target] : []));
+    const keys = new Set(others.flatMap(o => noteFirst.has(o) ? [o.repair!.signature] : o.selected ? [o.selected.model] : o.fallback ? [o.fallback] : []));
+    const clashes = targets.has(r.selected.target) || keys.has(r.selected.model);
+    if (clashes && !targets.has(r.repair.target) && !keys.has(r.repair.signature)) noteFirst.add(r);
+  }
+  for (const [index, original] of readings.entries()) {
+    const repaired = noteFirst.has(original) ? original.repair! : undefined;
+    const reading: PairReading = repaired
+      ? { pair: repaired.pair, candidates: [{ model: repaired.signature, target: repaired.target }], selected: { model: repaired.signature, target: repaired.target } }
+      : original;
     const [first, second] = reading.pair, p = second.position;
+    const fix = original.repair;
+    const fixText = fix && (() => {
+      const link = LESSON8_LINKS[fix.target], c = original.pair[fix.chord];
+      const voiceEs = VOICE_NAMES[fix.voice].es, voiceEn = VOICE_NAMES[fix.voice].en;
+      const wrote = (l: 'es' | 'en') => notaConOctava(fix.written.spelling, fix.written.midi, l);
+      const should = (l: 'es' | 'en') => notaConOctava(fix.fixed.spelling, fix.fixed.midi, l);
+      const heard = original.selected && LESSON8_LINKS[original.selected.target];
+      return {
+        titleEs: `Enlace ${index + 1}: el ${wrote('es')} de ${voiceEs} (acorde ${c.position}) no está en la armadura de ${modelName(fix.signature, 'es')}.`,
+        titleEn: `Connection ${index + 1}: the ${voiceEn} ${wrote('en')} (chord ${c.position}) is not in the key signature of ${modelName(fix.signature, 'en')}.`,
+        detailEs: (heard ? `Con ${wrote('es')}, este enlace se oye como ${linkName(heard.from, heard.to)} de ${modelName(original.selected!.model, 'es')}. ` : '')
+          + `Con ${should('es')}, como pide la armadura, es ${linkName(link.from, link.to)} en ${modelName(fix.signature, 'es')}.`,
+        detailEn: (heard ? `With ${wrote('en')}, this connection sounds like ${linkName(heard.from, heard.to)} in ${modelName(original.selected!.model, 'en')}. ` : '')
+          + `With ${should('en')}, as the key signature says, it is ${linkName(link.from, link.to)} in ${modelName(fix.signature, 'en')}.`,
+      };
+    })();
+    if (repaired && fixText) {
+      add('LINK_NOTE_AGAINST_KEY', p, fixText.titleEs, fixText.titleEn,
+        `${fixText.detailEs} Es el enlace que falta y la tonalidad que ningún otro enlace usa: revisa esa nota. El resto del enlace se revisa como si dijera ${notaConOctava(repaired.fixed.spelling, repaired.fixed.midi, 'es')}.`,
+        `${fixText.detailEn} That is the missing connection, in a key no other connection uses: check that note. The rest of the connection is reviewed as if it read ${notaConOctava(repaired.fixed.spelling, repaired.fixed.midi, 'en')}.`);
+    }
     if (!reading.selected && reading.candidates.length > 1) {
       const alternatives = (locale: 'es' | 'en') => reading.candidates.map(c => {
         const link = LESSON8_LINKS[c.target];
@@ -118,13 +188,28 @@ export function validateLesson8SatbLinks(data: VoiceData, ficha: FichaEnlacesSat
     const analysis = analyzeSatbChords(reading.pair, model, ficha.cuarteto);
     out.push(...analysis.feedback.filter(f => f.severity === 'error'));
     usedKeys.set(model, [...(usedKeys.get(model) ?? []), index + 1]);
-    // La tarea pide la armadura de cada tonalidad al inicio de su compás (decisión de Luis: es error).
-    const signature = activeKey(data, first.tick);
-    if (reading.selected && signature !== model) add('LINK_KEY_SIGNATURE', p,
+    // La tarea pide la armadura de cada tonalidad al inicio de su compás (D8):
+    // debe regir en los dos acordes del enlace.
+    const signature = activeKey(data, first.tick), later = activeKey(data, second.tick);
+    const alternative = !repaired && fixText
+      ? { es: ` También puede ser una nota: ${fixText.detailEs.replace(/^Con [^,]+, este enlace se oye como [^.]+\. /, '')} Si eso querías, revisa el ${notaConOctava(fix!.written.spelling, fix!.written.midi, 'es')} de ${VOICE_NAMES[fix!.voice].es} (acorde ${original.pair[fix!.chord].position}).`,
+          en: ` It may also be a single note: ${fixText.detailEn.replace(/^With [^,]+, this connection sounds like [^.]+\. /, '')} If that is what you meant, check the ${VOICE_NAMES[fix!.voice].en} ${notaConOctava(fix!.written.spelling, fix!.written.midi, 'en')} (chord ${original.pair[fix!.chord].position}).` }
+      : { es: '', en: '' };
+    if (reading.selected && signature !== model && later === model) add('LINK_KEY_SIGNATURE', p,
+      `Enlace ${index + 1}: la armadura de ${modelName(model, 'es')} llega tarde, en el acorde ${p}.`,
+      `Connection ${index + 1}: the key signature of ${modelName(model, 'en')} comes late, at chord ${p}.`,
+      `Debe regir desde el primer acorde del enlace: ponla al inicio de este compás.`,
+      `It must apply from the first chord of the connection: set it at the start of this measure.`);
+    else if (reading.selected && signature === model && later !== model) add('LINK_KEY_SIGNATURE', p,
+      `Enlace ${index + 1}: la armadura cambia ${later ? `a la de ${modelName(later, 'es')}` : ''} dentro del enlace, en el acorde ${p}.`.replace('  ', ' '),
+      `Connection ${index + 1}: the key signature changes ${later ? `to ${modelName(later, 'en')} ` : ''}inside the connection, at chord ${p}.`,
+      `El enlace está en ${modelName(model, 'es')} y su armadura debe regir en los dos acordes. Pon el cambio al inicio del compás siguiente.`,
+      `The connection is in ${modelName(model, 'en')} and its key signature must apply to both chords. Put the change at the start of the next measure.`);
+    else if (reading.selected && signature !== model) add('LINK_KEY_SIGNATURE', p,
       `Enlace ${index + 1}: está en ${modelName(model, 'es')}, pero ${signature ? `la armadura vigente es la de ${modelName(signature, 'es')}` : 'no hay armadura'}.`,
       `Connection ${index + 1}: it is in ${modelName(model, 'en')}, but ${signature ? `the key signature in force is ${modelName(signature, 'en')}` : 'there is no key signature'}.`,
-      `Pon la armadura de ${modelName(model, 'es')} al inicio de este compás.`,
-      `Set the key signature of ${modelName(model, 'en')} at the start of this measure.`);
+      `Pon la armadura de ${modelName(model, 'es')} al inicio de este compás.${alternative.es}`,
+      `Set the key signature of ${modelName(model, 'en')} at the start of this measure.${alternative.en}`);
     const a = identifySatbChord(first, model), b = identifySatbChord(second, model);
     const at = `Enlace ${index + 1} (acordes ${first.position}–${p})`;
     const atEn = `Connection ${index + 1} (chords ${first.position}–${p})`;
