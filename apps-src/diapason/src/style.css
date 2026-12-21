@@ -497,8 +497,8 @@
 .view-control select {background:#211b14;color:#f0e8d0;border:1px solid #8d733d;border-radius:5px;padding:10px 14px;font:inherit;min-height:44px;}
 .view-hidden {display:none!important;}
 #pov {width:min(100%,1100px);margin:0 auto 25px;}
-.pov-scroll {overflow:auto;border:1px solid #62503b;border-radius:8px;background:#171311;overscroll-behavior-x:contain;}
-.pov-stage {position:relative;width:100%;min-width:0;aspect-ratio:1100/460;}
+.pov-scroll {overflow-x:auto;overflow-y:hidden;scrollbar-color:#89623c #19110b;scrollbar-width:thin;border:1px solid #62503b;border-radius:8px;background:#171311;overscroll-behavior-x:contain;}
+.pov-stage {position:relative;width:163.636364%;min-width:1473px;aspect-ratio:1800/460;}
 #guitar {display:block;width:100%;height:100%;cursor:crosshair;}
 #positions {position:absolute;inset:0;pointer-events:none;}
 .position {position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:none;}
@@ -508,7 +508,10 @@
 button:focus-visible,select:focus-visible {outline:3px solid #fff0b3;outline-offset:4px;}
 @media(max-width:600px){.keyboard-pov{display:none}header{margin-bottom:1.25rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-#guitar {position:absolute;inset:0;}
-@media(max-width:600px) and (orientation:portrait){.pov-stage{min-width:900px;}}
+#guitar, #positions {
+	position:absolute; inset:auto 0 0; width:100%; height:calc(100% * 626 / 460);
+	transform:translateY(var(--pan,0px));
+}
+
 .next-btn {visibility:hidden;}
 .next-btn.show {visibility:visible;}
