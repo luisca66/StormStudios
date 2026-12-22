@@ -34,7 +34,8 @@ mountUI(
   () => {
     // Spawn next challenge callback
     renderer.spawnNextChallenge();
-  }
+  },
+  { get: () => renderer.getQuality(), set: (choice) => renderer.setQuality(choice) }
 );
 
 // Unlock audio playback on first user click or touch

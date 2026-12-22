@@ -77,6 +77,10 @@ export class GameStateManager {
   }
   private notify(): void { for (const cb of this.subscribers) cb(this.state); }
   continueLevel(): number { return currentLevel(this.state.progress, getLevels(this.state.sequence)).number; }
+  /** Escenario con el que se retomaría el método: es el paisaje del menú. */
+  continueScenario(): number {
+    return scenarioFor(this.state.sequence, getLevel(this.state.sequence, this.continueLevel())!);
+  }
   updateVolume(value: number): void {
     this.state.volume = Math.max(0, Math.min(1, value));
     this.audio.setVolume(this.state.volume); write("volume", String(this.state.volume));

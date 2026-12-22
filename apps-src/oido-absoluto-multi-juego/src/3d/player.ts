@@ -4,6 +4,7 @@ import { ASSET_BASE } from "@/config";
 import { buildBlenderFish, preloadBlenderFish } from "./blender-fish";
 import { buildBlenderGlub, isGlubReady } from "./blender-glub";
 import { buildBlenderUnicorn, isUnicornReady } from "./blender-unicorn";
+import { addPlush, dress } from "./art/surfaces";
 import { buildRocket, rocketKit } from "./blender-cosmos";
 import { buildBlenderCroc, crocKit } from "./blender-pantano";
 
@@ -143,6 +144,13 @@ export class PlayerController {
       [this.leftFoot, this.rightFoot] = glub.feet;
       [this.leftHand, this.rightHand] = glub.hands;
       this.fishEyes = glub.eyes;
+      dress(glub.root, (mesh) => mesh.userData.part === "eye" ? null : ["skin", { scale: 1.4, rim: 0.7, sss: 0.3 }]);
+      const bald = glub.eyes.map((eye) => {
+        const box = new THREE.Box3().setFromObject(eye), size = box.getSize(new THREE.Vector3());
+        return new THREE.Vector4(eye.position.x, eye.position.y, eye.position.z, Math.max(size.x, size.y) * 0.56);
+      });
+      addPlush(glub.body, { length: 0.13, layers: 16, density: 2.1, bald });
+      for (const part of [...glub.feet, ...glub.hands]) if ((part as THREE.Mesh).isMesh) addPlush(part as THREE.Mesh, { length: 0.075, layers: 12, density: 1.1 });
       return;
     }
     // Reserva por si el GLB aún no llegó: el Glub original de primitivas.
@@ -241,6 +249,7 @@ export class PlayerController {
     const attach = () => {
       const fish = buildBlenderFish();
       fish.root.scale.setScalar(FISH_SCALE);
+      dress(fish.root, (mesh) => fish.eyes.includes(mesh) ? null : ["scales", { scale: 2.2, rim: 0.7, sss: 0.4 }]);
       bodyRoot.add(fish.root);
       this.fishEyes = fish.eyes;
       this.tailPivot = fish.tail;
@@ -267,6 +276,7 @@ export class PlayerController {
     // Cohete de Blender (art/blender/cohete/, Claude): alas con pivote en la raíz y llama en la tobera.
     if (rocketKit.ready()) {
       const rocket = buildRocket();
+      dress(rocket.root, (mesh) => mesh === rocket.flame ? null : ["paint", { scale: 0.7, rim: 0.5 }]);
       const bodyRoot = new THREE.Group();
       bodyRoot.add(rocket.root);
       this.mesh.add(bodyRoot);
@@ -411,6 +421,7 @@ export class PlayerController {
       this.crocBlinkers = croc.blinkers.map((node) => ({ node, base: node.scale.clone() }));
       this.crocTail = croc.tail;
       this.crocLegs = croc.legs;
+      dress(model, (mesh) => /eye|pupil/.test(mesh.userData.part) ? null : ["scales", { scale: 1.1, rim: 0.4, sss: 0.15 }]);
       return;
     }
     // Reserva por si el GLB aún no llegó: el cocodrilo de cajas original.
@@ -487,6 +498,7 @@ export class PlayerController {
 
     if (isUnicornReady()) {
       this.buildBlenderUnicornModel(model);
+      dress(model, "skin", { scale: 0.8, rim: 0.8, sss: 0.35 });
       return;
     }
     // Reserva por si el JSON del unicornio aún no llegó: modelo de primitivas del port de Godot.
@@ -678,6 +690,14 @@ export class PlayerController {
     }
 
     // Tick animations
+    this.animTime += delta;
+    this.animateCharacter(delta);
+  }
+
+  /** Respira y parpadea sin leer el teclado: fondo de los menús. */
+  public idle(delta: number): void {
+    this.keys = {};
+    this.speed = 0;
     this.animTime += delta;
     this.animateCharacter(delta);
   }
