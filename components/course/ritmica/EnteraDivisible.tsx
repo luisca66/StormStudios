@@ -45,7 +45,7 @@ export function EnteraDivisible({ locale }: { locale: Locale }) {
         {fase === "quieto"
           ? <Boton onClick={() => { setFallo(false); iniciar({ patron: parte.patron, bpm: 60, cuenta: 1, clic: "todos", modelo: true, sostener: true }).catch(() => setFallo(true)); }}>▶ {t.escuchar}</Boton>
           : <Boton onClick={parar}>■ {t.detener}</Boton>}
-        <span aria-live="polite">{parte[locale]} {es ? "llenan los mismos cuatro tiempos." : "fill the same four beats."}</span>
+        <span aria-live="polite">{parte[locale]} {es ? (parte.n === 1 ? "llena los cuatro tiempos." : "llenan los mismos cuatro tiempos.") : parte.n === 1 ? "fills all four beats." : "fill the same four beats."}</span>
       </figcaption>
       {fallo && <Nota tono="mal">{t.errorAudio}</Nota>}
     </figure>
