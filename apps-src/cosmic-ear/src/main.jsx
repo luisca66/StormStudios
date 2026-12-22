@@ -353,6 +353,8 @@ function App() {
             onSpeed: (value) => hooksRef.current.speed(value),
             onEngine: (spd, thrust) => sounds.updateEngine(spd, thrust),
             onSteering: (steering) => sounds.setSteering(steering),
+            onJump: () => sounds.startJump(),
+            onArrival: () => sounds.endJump(),
             onReady: () => setWorldsReady(true),
             onSystem: () => { setNotice(t.newSystem); setTimeout(() => setNotice(null), 4200); },
             marker: () => markerRef.current,

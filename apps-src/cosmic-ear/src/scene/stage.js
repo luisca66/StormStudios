@@ -14,7 +14,8 @@ import { WorldLibrary } from "./worlds.js";
 import { Whale } from "./whale.js";
 
 const WORLDS = 15, EXTENT = 520, REACH = 62;           // REACH: distancia a la superficie para poder cantar
-const CRUISE = 84, BOOST = 200, DRAG = 1.2, TOP = BOOST / DRAG;
+// Paseo, no carrera: Luis pidió ir despacio para disfrutar los escenarios.
+const CRUISE = 40, BOOST = 96, DRAG = 1.2, TOP = BOOST / DRAG, AUTO = 46;
 const STEER = ["KeyA", "KeyD", "KeyW", "KeyS", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyQ", "KeyE"];
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const V = () => new THREE.Vector3();
@@ -137,12 +138,12 @@ export class Stage {
     // ---- Misión -------------------------------------------------------------------------------------
 
     startMission(config) {
-        this.mission = { ...config }; this.jump = { t: 0, ready: false, swapped: false }; this.mode = "jump";
+        this.mission = { ...config }; this.jump = { t: 0, ready: false, swapped: false }; this.mode = "jump"; this.hooks.onJump?.();
         this.jobs.length = 0; this.job(this.prepareSystem(this.system));
     }
 
     nextSystem() {
-        this.jump = { t: 0, ready: false, swapped: false }; this.mode = "jump";
+        this.jump = { t: 0, ready: false, swapped: false }; this.mode = "jump"; this.hooks.onJump?.();
         this.system = (this.system + 1) % SYSTEMS.length;
         this.job(this.prepareSystem(this.system));
         this.hooks.onSystem?.();
@@ -210,14 +211,14 @@ export class Stage {
             const dir = V().set(0, 0, -1).applyQuaternion(this.ship.quaternion);
             this.velocity.lerp(dir.multiplyScalar(380), damp(1.6, dt)); this.ship.position.addScaledVector(this.velocity, dt * 0.35);
             this.heroes.forEach((h) => h.planet.update(dt, this.time, this.camera, null));
-            if (j.ready && j.t > 1.9) { this.enterSystem(); this.post.flash = 1; this.warp = 1; j.swapped = true; j.t = 0; }
+            if (j.ready && j.t > 1.9) { this.enterSystem(); this.post.flash = 1; this.warp = 1; j.swapped = true; j.t = 0; this.hooks.onArrival?.(); }
             this.follow(dt, 1);
             return { thrust: 1, song: 0.6 };
         }
         this.warp *= Math.exp(-2.3 * dt);
         this.velocity.multiplyScalar(Math.exp(-1.7 * dt)); this.ship.position.addScaledVector(this.velocity, dt);
         this.follow(dt, 0.4);
-        if (j.t > 1.5) { this.mode = "fly"; this.warp = 0; this.hooks.onArrive?.(); }
+        if (j.t > 1.5) { this.mode = "fly"; this.warp = 0; }
         return { thrust: 0.5 * Math.exp(-j.t), song: 0.2 };
     }
 
@@ -258,8 +259,8 @@ export class Stage {
         const m = new THREE.Matrix4().lookAt(V(), to, V().set(0, 1, 0).applyQuaternion(this.ship.quaternion)), goal = new THREE.Quaternion().setFromRotationMatrix(m);
         const angle = this.ship.quaternion.angleTo(goal), before = this.ship.quaternion.clone(); this.ship.quaternion.slerp(goal, damp(angle > 1 ? 1.7 : 2.6, dt));
         const turn = V().set(1, 0, 0).applyQuaternion(this.ship.quaternion).dot(V().set(0, 0, -1).applyQuaternion(before)); this.spin.y = lerp(this.spin.y, clamp(turn / Math.max(dt, 0.001), -1.3, 1.3), 0.1) ;
-        const left = d - 40, cruise = clamp(left * 1.25, 0, TOP) * smoothstep(1.5 - angle, 0.1, 1.2);
-        this.velocity.lerp(forward.clone().multiplyScalar(cruise), damp(2.4, dt));
+        const left = d - 40, cruise = clamp(left * 0.95, 0, AUTO) * smoothstep(1.5 - angle, 0.1, 1.2);
+        this.velocity.lerp(forward.clone().multiplyScalar(cruise), damp(1.7, dt));
         if (left < 6) this.auto = null;
         return clamp(cruise / TOP, 0.05, 1);
     }
@@ -391,7 +392,7 @@ export class Stage {
         const ship = this.ship, up = V().set(0, 1, 0).applyQuaternion(ship.quaternion);
         ship.visible = mode !== "end";
         ship.userData.update(this.time, act.thrust, act.song); ship.updateMatrixWorld();
-        const tr = mode === "fly" || mode === "jump" ? clamp((this.velocity.length() - 25) / 110, 0, 1) * 0.8 : 0;
+        const tr = mode === "fly" || mode === "jump" ? clamp((this.velocity.length() - 16) / 64, 0, 1) * 0.8 : 0;
         this.trails.forEach((t, i) => { t.mesh.visible = tr > 0.01; t.update(dt, ship.userData.hull.localToWorld(ship.userData.tips[i].clone()), up, tr); });
         this.camera.fov = this.fov; this.camera.updateProjectionMatrix(); this.camera.updateMatrixWorld();
         const singing = this.sing?.planet;
