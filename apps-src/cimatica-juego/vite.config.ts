@@ -2,6 +2,8 @@ import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  // El juego no usa el PostCSS (Tailwind) del sitio.
+  css: { postcss: {} },
   base: "./",
   build: { chunkSizeWarningLimit: 900 },
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },

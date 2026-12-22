@@ -184,7 +184,7 @@ function resolve(r: Result): void {
   const dir = supportTimbreDir(cfg.timbre, r.sample);
   after(1.0, () => void sound!.play([tonicPath(dir)]));
   if (r.sisters) {
-    // VI/VImel y VIIST/VIIsen: se oyen y se ven las dos seguidas.
+    // III/IIImaj, VI/VImel y VIIST/VIIsen: se oyen y se ven las dos seguidas.
     const heard = r.answered!, other = game!.set.filter((s) => s.filePath.startsWith(`${dir}/`) && degreeOf(s) === heard);
     const oct = (p: string): string => p.slice(-5, -4), twin = other.find((s) => oct(s.filePath) === oct(r.sample.filePath)) ?? other[0];
     after(2.4, () => { sound!.hush(); void sound!.play([twin.filePath]); reveal(heard); say(t("sisters", { a: short(heard), b: short(r.degree) })); });

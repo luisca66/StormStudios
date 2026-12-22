@@ -10,7 +10,7 @@ export const SPEEDS: Record<SpeedId, { window: number; mult: number }> = {
   SLOW: { window: 12.5, mult: 1 }, NORMAL: { window: 100 / 11, mult: 1.25 }, FAST: { window: 6.25, mult: 1.5 }, MASTER: { window: 4, mult: 2 },
 };
 export const GOAL = 20, SETBACK = 2, TONICS = 3;
-const SISTER: Partial<Record<Degree, Degree>> = { VI: "VImel", VImel: "VI", VIIST: "VIIsen", VIIsen: "VIIST" };
+const SISTER: Partial<Record<Degree, Degree>> = { III: "IIImaj", IIImaj: "III", VI: "VImel", VImel: "VI", VIIST: "VIIsen", VIIsen: "VIIST" };
 
 export interface Config { scale: Scale; degrees: Set<Degree>; timbre: Timbre; speed: SpeedId }
 export interface Result { correct: boolean; timedOut: boolean; degree: Degree; pitchClass: string; answered: Degree | null; sisters: boolean; sample: QuestionSample; lost: number }
