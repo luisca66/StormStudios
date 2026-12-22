@@ -6,8 +6,10 @@
 // las apariciones y NO se dispone con los chunks (no lleva `userData.ownedGeometry`).
 
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import landmarksUrl from "./assets/landmarks.json?url";
 import propsUrl from "./assets/utileria.json?url";
+import { ATMO, ATMO_GLSL } from "./atmosphere";
 import { surface } from "./materials";
 
 export type LandmarkName =
@@ -83,6 +85,42 @@ export function landmark(name: LandmarkName): THREE.Group {
     group.add(mesh);
   }
   return group;
+}
+
+const BEAM_LENGTH = 78;
+let beam: { geometry: THREE.BufferGeometry; material: THREE.ShaderMaterial } | null = null;
+
+/**
+ * Haz del faro: dos conos opuestos de luz en el aire. El brillo sigue el espesor que
+ * atraviesa la mirada (máximo en el eje, nada en la orilla) y se apaga con la distancia,
+ * así que no hay borde que se vea. Sustituye a las láminas cruzadas del modelo.
+ */
+export function lighthouseBeam(): THREE.Mesh {
+  if (!beam) {
+    const cone = (sign: number) => new THREE.CylinderGeometry(5.2, 0.45, BEAM_LENGTH, 40, 12, true)
+      .translate(0, BEAM_LENGTH / 2, 0).rotateZ(-sign * Math.PI / 2);
+    const material = new THREE.ShaderMaterial({
+      uniforms: { ...ATMO }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec3 vRel; varying vec3 vN; varying float vAlong;
+        void main() {
+          vec4 w = modelMatrix * vec4(position, 1.0);
+          vRel = w.xyz - cameraPosition; vN = mat3(modelMatrix) * normal; vAlong = abs(position.x) / ${BEAM_LENGTH.toFixed(1)};
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }`,
+      fragmentShader: `${ATMO_GLSL}
+        varying vec3 vRel; varying vec3 vN; varying float vAlong;
+        void main() {
+          float core = max(-dot(normalize(vN), normalize(vRel)), 0.0);
+          float fade = pow(1.0 - vAlong, 1.7) * smoothstep(0.0, 0.03, vAlong);
+          float light = pow(core, 2.6) * fade * 0.5 * (1.0 - atmoFogAmount(vRel) * 0.8);
+          gl_FragColor = vec4(vec3(1.0, 0.9, 0.68) * light, 1.0);
+        }`,
+    });
+    beam = { geometry: mergeGeometries([cone(1), cone(-1)], false)!, material };
+  }
+  const mesh = new THREE.Mesh(beam.geometry, beam.material);
+  mesh.renderOrder = 2;
+  return mesh;
 }
 
 /** Dónde va una parte viva (rueda del molino, haz del faro) dentro de su pieza madre. */
