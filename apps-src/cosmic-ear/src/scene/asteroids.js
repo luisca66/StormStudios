@@ -1,80 +1,47 @@
-// Asteroides decorativos (art/blender/asteroides/, Gemini): 3 variantes instanciadas.
-// Cinturones que giran despacio alrededor de algunos planetas, más una nube suelta entre planetas.
-// Sin colisión: son adorno.
+// Rocas a la deriva: cinturones en algunos mundos y un campo suelto. Adorno, sin colisión.
 
 import * as THREE from "three";
-import asteroidsUrl from "./assets/asteroides.glb?url";
-import { buildPart, loadModel } from "../../../shared-3d/src";
 
-let asteroidModel;
-loadModel(asteroidsUrl).then((m) => { asteroidModel = m; }).catch((e) => console.error("Asteroides de Blender:", e));
-const VARIANTS = ["asteroid_a", "asteroid_b", "asteroid_c"];
+const VERT = /* glsl */`
+attribute vec4 aSpin; uniform float uTime; varying vec3 vO; varying vec3 vNw; varying vec3 vWp; varying vec4 vQ;
+vec3 rot(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void main() { float a = uTime * aSpin.w; vQ = vec4(aSpin.xyz * sin(a), cos(a)); vO = position; vec3 p = rot(position, vQ); mat3 m = mat3(modelMatrix) * mat3(instanceMatrix);
+    vNw = normalize(m * rot(normal, vQ)); vec4 w = modelMatrix * instanceMatrix * vec4(p, 1.0); vWp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const FRAG = /* glsl */`
+uniform samplerCube tColor; uniform samplerCube tRelief; uniform vec3 uSun; uniform vec3 uSunCol; uniform vec3 uRim; varying vec3 vO; varying vec3 vNw; varying vec3 vWp; varying vec4 vQ;
+vec3 rot(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+void main() { vec3 o = normalize(vO), b = textureCube(tRelief, o).rgb * 2.0 - 1.0, c = textureCube(tColor, o).rgb; vec3 n = normalize(vNw + rot(normalize(b) - o, vQ) * 1.2), v = normalize(cameraPosition - vWp);
+    float nl = max(dot(n, uSun), 0.0), rim = pow(1.0 - max(dot(vNw, v), 0.0), 3.0);
+    vec3 col = c * c * vec3(1.05, 0.9, 0.8) * (uSunCol * 2.1 * nl + vec3(0.03, 0.03, 0.05)) + uRim * rim * 0.10 * smoothstep(-0.4, 0.4, dot(vNw, uSun) + 0.3); gl_FragColor = vec4(col, 1.0); }`;
 
-const randomRotation = () => new THREE.Euler(Math.random() * Math.PI * 2, Math.random() * Math.PI * 2, Math.random() * Math.PI * 2);
-
-// placements: [{ position, scale }] -> un grupo con una InstancedMesh por variante.
-const buildField = (placements) => {
-    const g = new THREE.Group();
-    VARIANTS.forEach((name, v) => {
-        const part = asteroidModel.parts.find((p) => p.part === name);
-        const mine = placements.filter((_, i) => i % VARIANTS.length === v);
-        if (!part || mine.length === 0) return;
-        const proto = buildPart(part, { castShadow: false });
-        const mesh = new THREE.InstancedMesh(part.geometry, proto.material, mine.length);
-        const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-        mine.forEach((p, i) => {
-            q.setFromEuler(randomRotation());
-            m.compose(p.position, q, new THREE.Vector3().setScalar(p.scale));
-            mesh.setMatrixAt(i, m);
-        });
-        mesh.frustumCulled = false;   // el grupo gira: la caja de la geometría base no sirve
-        g.add(mesh);
-    });
+const rocks = Array.from({ length: 3 }, (_, v) => {
+    const g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position, d = new THREE.Vector3(), dirs = Array.from({ length: 9 }, (_, i) => new THREE.Vector3(Math.sin(i * 12.9 + v * 7), Math.sin(i * 78.2 + v * 3), Math.sin(i * 37.7 + v * 11)).normalize());
+    for (let i = 0; i < p.count; i++) { d.fromBufferAttribute(p, i).normalize(); let r = 1; dirs.forEach((k, j) => { const c = d.dot(k); r = Math.min(r, (0.72 + 0.03 * j) / Math.max(0.3, c)); }); r *= 1 + 0.07 * Math.sin(d.x * 5 + v) * Math.sin(d.y * 6) + 0.03 * Math.sin(d.z * 15); p.setXYZ(i, d.x * r * (1 + v * 0.12), d.y * r * (0.8 + v * 0.05), d.z * r); }
+    g.computeVertexNormals();
+    // La icosfera no comparte vértices: se promedia la normal por posición para que la roca sea suave.
+    const map = new Map(), n = g.attributes.normal, key = (i) => `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;
+    for (let i = 0; i < p.count; i++) { const k = key(i); if (!map.has(k)) map.set(k, new THREE.Vector3()); map.get(k).add(d.fromBufferAttribute(n, i)); }
+    for (let i = 0; i < p.count; i++) { d.copy(map.get(key(i))).normalize(); n.setXYZ(i, d.x, d.y, d.z); }
     return g;
-};
+});
 
-// Anillo de rocas más allá de la última luna, inclinado.
-const buildBelt = (planetGroup) => {
-    const pl = planetGroup.userData.planetData;
-    const radius = pl.size * 2 + pl.notes.length * 0.8 + 3;
-    const placements = [];
-    const count = 30;
-    for (let i = 0; i < count; i++) {
-        const a = (i / count) * Math.PI * 2 + Math.random() * 0.15;
-        const r = radius + (Math.random() - 0.5) * 2.2;
-        placements.push({
-            position: new THREE.Vector3(Math.cos(a) * r, (Math.random() - 0.5) * 0.8, Math.sin(a) * r),
-            scale: 0.3 + Math.random() * 0.6,
-        });
+export function createAsteroids(library, planets, shared, extent) {
+    const root = new THREE.Group(), w = library.get("luna", 1), spots = [];
+    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...shared, tColor: { value: w.color.texture }, tRelief: { value: w.relief.texture }, uRim: { value: new THREE.Color("#ffb890") } } });
+    planets.filter((_, i) => i % 3 === 1).forEach((pl) => {
+        const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.5 * Math.random(), 0, 0.6 * (Math.random() - 0.5)));
+        for (let i = 0; i < 44; i++) { const a = Math.random() * Math.PI * 2, r = pl.radius * (3.9 + Math.random() * 1.1); spots.push({ p: new THREE.Vector3(Math.cos(a) * r, (Math.random() - 0.5) * pl.radius * 0.4, Math.sin(a) * r).applyQuaternion(q).add(pl.group.position), s: 0.35 + Math.random() ** 3 * 3.4 }); }
+    });
+    for (let tries = 0, n = 0; n < 110 && tries < 1500; tries++) {
+        const p = new THREE.Vector3((Math.random() - 0.5) * 2 * extent, (Math.random() - 0.5) * extent * 0.7, (Math.random() - 0.5) * 2 * extent);
+        if (p.length() < 40 || planets.some((pl) => pl.group.position.distanceTo(p) < pl.radius * 3.6)) continue;
+        spots.push({ p, s: 0.6 + Math.random() ** 3 * 5 }); n++;
     }
-    const belt = buildField(placements);
-    belt.position.copy(planetGroup.position);
-    belt.rotation.order = "ZXY";   // gira en su propio eje Y y después se inclina
-    belt.rotation.set(0.25 + Math.random() * 0.3, 0, (Math.random() - 0.5) * 0.4);
-    belt.userData.spin = (Math.random() < 0.5 ? -1 : 1) * (0.03 + Math.random() * 0.03);
-    return belt;
-};
-
-// Rocas sueltas entre planetas, lejos de la estación y de cada planeta.
-const buildScatter = (planetGroups, count = 90) => {
-    const placements = [];
-    let tries = 0;
-    while (placements.length < count && tries++ < count * 20) {
-        const d = 18 + Math.random() * 170, t = Math.random() * Math.PI * 2, p = (Math.random() - 0.5) * Math.PI * 0.6;
-        const pos = new THREE.Vector3(d * Math.cos(p) * Math.cos(t), d * Math.sin(p), d * Math.cos(p) * Math.sin(t));
-        if (planetGroups.some((pg) => pg.position.distanceTo(pos) < pg.userData.collisionRadius + 12)) continue;
-        placements.push({ position: pos, scale: 0.5 + Math.random() * 0.9 });
-    }
-    return buildField(placements);
-};
-
-// Devuelve un grupo con cinturones (uno de cada tres planetas) y la nube suelta; `update(dt)` los hace girar.
-export const createAsteroids = (planetGroups) => {
-    if (!asteroidModel) return null;
-    const root = new THREE.Group();
-    const belts = planetGroups.filter((_, i) => i % 3 === 0).map(buildBelt);
-    belts.forEach((b) => root.add(b));
-    root.add(buildScatter(planetGroups));
-    root.userData.update = (dt) => { belts.forEach((b) => { b.rotation.y += b.userData.spin * dt; }); };
+    rocks.forEach((geo, v) => {
+        const mine = spots.filter((_, i) => i % rocks.length === v), g = geo.clone(), spin = new Float32Array(mine.length * 4), mesh = new THREE.InstancedMesh(g, mat, mine.length), m = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), ax = new THREE.Vector3();
+        mine.forEach((s, i) => { ax.randomDirection().toArray(spin, i * 4); spin[i * 4 + 3] = (Math.random() - 0.5) * 0.3; q.setFromEuler(e.set(Math.random() * 6, Math.random() * 6, 0)); mesh.setMatrixAt(i, m.compose(s.p, q, new THREE.Vector3(s.s, s.s, s.s))); });
+        g.setAttribute("aSpin", new THREE.InstancedBufferAttribute(spin, 4)); mesh.frustumCulled = false; root.add(mesh);
+    });
+    root.userData.dispose = () => { root.children.forEach((c) => { c.geometry.dispose(); c.dispose(); }); mat.dispose(); root.removeFromParent(); };
     return root;
-};
+}

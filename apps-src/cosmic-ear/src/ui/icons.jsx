@@ -1,9 +1,19 @@
 // Iconos SVG de la interfaz.
-// Extraído de main.jsx en la fase 1b (PLAN-COSMIC-EAR.md); el código no cambió.
 
 import React from "react";
 
-export const IconMusic = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>;
-export const IconPlay = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>;
-export const IconLogOut = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>;
-export const IconMic = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>;
+const Svg = ({ size = 18, children }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
+export const IconMic = () => <Svg><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5"/></Svg>;
+export const IconExit = () => <Svg size={16}><path d="M9 20.5H4.5v-17H9M15.5 16.5 20 12l-4.5-4.5M20 12H9.5"/></Svg>;
+export const IconClose = () => <Svg size={16}><path d="m6 6 12 12M18 6 6 18"/></Svg>;
+
+// Un dibujo mínimo por instrumento.
+const GLYPHS = {
+    Piano: <><path d="M4 6h16v12H4zM9.3 6v7.5M14.7 6v7.5M8 6v5.5h2.6V6M13.4 6v5.5H16V6"/></>,
+    Cello: <><path d="M12 2.5v6M10.6 3.2h2.8M9 9.5c0-1.3 1.2-2 3-2s3 .7 3 2-1 1.7-1 3 2.6 2 2.6 4.6-2 3.9-4.6 3.9-4.6-1.3-4.6-3.9S10 13.800 10 12.500s-1-1.700-1-3ZM12 21v1.500M10 15.500v2M14 15.500v2"/></>,
+    Corno: <><circle cx="10.500" cy="10.500" r="6.500"/><circle cx="10.500" cy="10.500" r="3.200"/><path d="M15.500 14.800c1 1.500 2 2.300 5 2.700M14.200 16c.8 1.600 1 3 .8 5.500M20.500 17.500 15 21.500"/></>,
+    Coro: <><path d="M5 9c2.300-2.500 4.700-2.500 7 0s4.700 2.500 7 0M5 14c2.300-2.500 4.700-2.500 7 0s4.700 2.500 7 0M5 19c2.300-2.500 4.700-2.500 7 0s4.700 2.500 7 0"/></>,
+    Fagot: <><path d="M14 2.500v14.500a2.500 2.500 0 0 1-5 0V9M14 6.500h2.500M9 9 5.500 6.500M14 10h2M14 13.500h2M12.700 2.500h2.600"/></>,
+    random: <><path d="M12 3.500v2.500M12 18v2.500M3.500 12H6M18 12h2.500M6 6l1.800 1.800M16.200 16.200 18 18M6 18l1.800-1.800M16.200 7.800 18 6"/><circle cx="12" cy="12" r="2.600"/></>,
+};
+export const InstrumentGlyph = ({ name }) => <Svg size={26}>{GLYPHS[name]}</Svg>;

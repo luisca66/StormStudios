@@ -1,4 +1,4 @@
-// Notas, instrumentos, URLs de samples y música, constantes de vuelo.
+// Notas, instrumentos, URLs de samples y música, tiempos del afinador.
 // Extraído de main.jsx en la fase 1b (PLAN-COSMIC-EAR.md); el código no cambió.
 
 import { t } from "./i18n.js";
@@ -12,8 +12,6 @@ export const BASE_URL = "https://samples.stormstudios.com.mx";
 export const MUSIC_BASE = `${BASE_URL}/music/desglose`;
 export const NOTE_COLORS = { "C": 0xff0000, "C#": 0xff4400, "D": 0xff8800, "D#": 0xffcc00, "E": 0xffff00, "F": 0x88ff00, "F#": 0x00ff00, "G": 0x00ff88, "G#": 0x00ffff, "A": 0x0088ff, "A#": 0x0000ff, "B": 0x8800ff };
 export const MUSIC_TRACKS = Array.from({ length: 30 }, (_, i) => `cosmic-unlocking ${String(i + 1).padStart(2, '0')}.mp3`);
-export const THRUST_ACCELERATION = 0.002;
-export const MAX_SHIP_SPEED = 1;
 export const TUNER_LISTENING_DELAY_MS = 3000;
 
 export const getSampleUrl = (inst, ni, oo) => `${BASE_URL}/${inst}/${encodeURIComponent(NOTES[ni])}${4 + oo}.mp3`;
