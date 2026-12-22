@@ -11,6 +11,7 @@ import {
 import { getLessonContent } from "@/lib/mdx";
 import LessonLayout from "@/components/course/LessonLayout";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { componentesRitmica } from "@/components/course/ritmica/mdx";
 import { setRequestLocale } from "next-intl/server";
 import {
   createPageMetadata,
@@ -80,7 +81,7 @@ export default async function LessonPage({ params }: Props) {
   return (
     <LessonLayout lesson={lesson} prev={prev} next={next} locale={locale}>
       {mdxContent
-        ? <MDXRemote source={mdxContent.content} />
+        ? <MDXRemote source={mdxContent.content} components={lesson.id === "p02-ritmica" ? componentesRitmica(locale === "en" ? "en" : "es") : undefined} />
         : <LessonPlaceholder locale={locale} />}
     </LessonLayout>
   );

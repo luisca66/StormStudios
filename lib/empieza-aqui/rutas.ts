@@ -99,10 +99,10 @@ export const STUDY_PATHS: StudyPath[] = [
           en: "Understand rhythm and durations",
         },
         purpose: {
-          es: "Para sentir el pulso y leer figuras de entera, mitad, cuarto y octavo.",
-          en: "To feel the beat and read whole, half, quarter, and eighth notes.",
+          es: "Para sentir el pulso y leer enteras, mitades, cuartos y sus silencios.",
+          en: "To feel the beat and read whole, half, and quarter notes and their rests.",
         },
-        duration: { es: "15 min", en: "15 min" },
+        duration: { es: "40 min", en: "40 min" },
         target: { type: "lesson", lessonSlug: "p02-ritmica" },
       },
       {

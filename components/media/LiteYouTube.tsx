@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { VIDEO_IR } from "./video-ir";
 
 type Props = {
   /** URL de embed (youtube-nocookie). */
@@ -17,15 +18,34 @@ type Props = {
  */
 export default function LiteYouTube({ src, title, playLabel, onPlay }: Props) {
   const [active, setActive] = useState(false);
+  const [salto, setSalto] = useState({ segundos: 0, vez: 0 });
+  const boton = useRef<HTMLButtonElement>(null);
+  const marco = useRef<HTMLIFrameElement>(null);
   const videoId = src.match(/\/embed\/([\w-]{6,})/)?.[1];
+
+  // Los capítulos de una lección piden saltar a un segundo de su video.
+  useEffect(() => {
+    const ir = (e: Event) => {
+      const { id, segundos } = (e as CustomEvent<{ id: string; segundos: number }>).detail;
+      if (id !== videoId) return;
+      setSalto((s) => ({ segundos, vez: s.vez + 1 }));
+      setActive(true);
+      (marco.current ?? boton.current)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    window.addEventListener(VIDEO_IR, ir);
+    return () => window.removeEventListener(VIDEO_IR, ir);
+  }, [videoId]);
 
   const frameStyle = { position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: "none" } as const;
 
   if (active || !videoId) {
     const url = new URL(src);
     if (active) url.searchParams.set("autoplay", "1");
+    if (salto.segundos) url.searchParams.set("start", String(salto.segundos));
     return (
       <iframe
+        key={salto.vez}
+        ref={marco}
         src={url.toString()}
         title={title}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -38,6 +58,7 @@ export default function LiteYouTube({ src, title, playLabel, onPlay }: Props) {
 
   return (
     <button
+      ref={boton}
       type="button"
       onClick={() => { onPlay?.(); setActive(true); }}
       aria-label={`${playLabel}: ${title}`}
