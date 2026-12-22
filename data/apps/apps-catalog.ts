@@ -406,7 +406,7 @@ export const APPS: AppEntry[] = [
     playStoreUrl: storeLinks.gradosMenores.enabled ? storeLinks.gradosMenores.playUrl ?? undefined : undefined,
     gameLabel: { es: "Modo juego 3D", en: "3D game mode" },
     features: [
-      { es: "Modo juego 3D: El Cometa, pilota tu cometa de vuelta a casa reconociendo cada grado de oído", en: "3D game mode: The Comet, pilot your comet back home by recognizing each degree by ear" },
+      { es: "Modo juego 3D: Cimática, reconoce cada grado de oído y la arena dibuja su figura", en: "3D game mode: Cymatics, recognize each degree by ear and the sand draws its figure" },
       { es: "15 tonalidades menores y 5 timbres", en: "15 minor keys and 5 timbres" },
       { es: "Modos clásico, contrarreloj y supervivencia", en: "Classic, time attack, and survival modes" },
       { es: "Grados diatónicos y cromáticos del modo menor", en: "Minor-mode diatonic and chromatic degrees" },

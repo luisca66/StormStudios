@@ -283,11 +283,11 @@ export const GUIA_OIDO_APPS: readonly GuiaOidoApp[] = [
       en: "When you get 8 out of 10 natural minor degrees right across several keys in a row.",
     },
     juego: {
-      nombre: { es: "El Cometa", en: "The Comet" },
+      nombre: { es: "Cimática", en: "Cymatics" },
       href: "/apps/grados-menores/juego",
       cuandoUsar: {
-        es: "Úsalo cuando ya reconozcas los grados del modo menor sin confundir la tercera y la sexta.",
-        en: "Use it once you recognize minor degrees without mixing up the 3rd and the 6th.",
+        es: "Úsalo desde el principio: elige solo I y II, sin límite de tiempo, y agrega grados a tu ritmo.",
+        en: "Use it from the start: choose only I and II, with no time limit, and add degrees at your own pace.",
       },
     },
   },
