@@ -10,6 +10,7 @@ export const DEGREES: Record<Degree, DegreeInfo> = {
   II: info("II", 2, "2", "#ffb27a"),
   IIfr: info("IIfr", 2, "Q", "#ff7a5c", true),
   III: info("III", 3, "3", "#ffd45e"),
+  IIImaj: info("IIImaj", 3, "A", "#dff26a", true),
   IV: info("IV", 4, "4", "#a8e07a"),
   IVly: info("IVly", 4, "W", "#5fe0a4", true),
   V: info("V", 5, "5", "#6fd8ff"),
@@ -20,5 +21,5 @@ export const DEGREES: Record<Degree, DegreeInfo> = {
 };
 export const FIELD_ROWS = ALL_DEGREES_OPTIONS.length;
 export const roman = (d: Degree): string => /^[IV]+/.exec(d)![0];
-/** Apellido del grado según el curso: IIfr, IVly, VImel, VIIst (subtónica), VIIsen (sensible). */
+/** Apellido del grado según el curso: IIfr, IIImaj (picardía), IVly, VImel, VIIst (subtónica), VIIsen (sensible). */
 export const suffix = (d: Degree): string => d.slice(roman(d).length).toLowerCase();
