@@ -498,7 +498,7 @@ export class PlayerController {
 
     if (isUnicornReady()) {
       this.buildBlenderUnicornModel(model);
-      dress(model, "skin", { scale: 0.8, rim: 0.8, sss: 0.35 });
+      dress(model, "skin", { scale: 0.8, rim: 0.3, sss: 0.15 });
       return;
     }
     // Reserva por si el JSON del unicornio aún no llegó: modelo de primitivas del port de Godot.
