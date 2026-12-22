@@ -1,4 +1,22 @@
-# Notas de diseño pendientes — Intervalos Cantados (juego)
+# Notas de diseño — Intervalos Cantados (juego)
+
+## Versión 2 (2026-12-22): los 13 mundos en 3D
+
+- `src/3d/` es el escenario (Three.js, todo procedural, sin modelos externos): `stage.ts` dirige cámara,
+  disparo e impactos; `worlds/one|two|three.ts` son los 13 mundos; `fx.ts` tiene el listón de la voz;
+  `sky.ts` hornea cada cielo una vez; `post.ts` y `quality.ts` controlan luz y resolución.
+- `src/game/engine.ts` son las reglas en movimiento. Los 13 niveles usan la vista en 3D que antes
+  solo tenían 4, 7, 9 y 13: girar con A/D o flechas, mismos tiempos y tolerancias.
+- La voz se ve: onda dentro del anillo de mira, que se llena al sostener la nota.
+- No cambiaron: objetivos de afinación, detector de tono, samples ni efectos de sonido.
+- Las letras se escriben con los botones; A y D del teclado giran. Enter dispara.
+- Desarrollo: `npm run dev` (puerto 5198; los samples pasan por el proxy `/r2`). Publicar en el sitio: `npm ci && npm run deploy`.
+- `loft()` pinta una sola cara: si un casco se ve hueco, invierte el orden de las secciones.
+
+---
+
+# Pendientes de 2026-07-05
+
 
 Especificaciones dejadas por Fable 5 (2026-07-05) para implementación futura.
 Verificadas contra el código actual; rutas y funciones son reales.

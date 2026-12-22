@@ -1,16 +1,22 @@
 {
   "name": "intervalos-cantados-juego-webapp",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npm run build && node scripts/copy-dist.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.0.1",
+    "@types/three": "^0.188.0",
     "typescript": "~6.0.2",
     "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "three": "^0.188.0"
   }
 }
