@@ -31,6 +31,7 @@ export default async function CosmicEarPage({ params }: Props) {
       background="#05070d"
       backHref={`/${locale}/apps/desglose-auditivo`}
       backLabel={es ? "Volver a Desglose" : "Back to Unlocking"}
+      immersive
       title="Cosmic Ear"
       badge={{
         label: es ? "Modo juego" : "Game mode",
@@ -43,7 +44,7 @@ export default async function CosmicEarPage({ params }: Props) {
       <iframe
         src={`/apps/cosmic-ear/index.html?lang=${locale}`}
         title="Cosmic Ear"
-        allow="autoplay; microphone"
+        allow="autoplay; microphone; fullscreen"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />
     </GameShell>
