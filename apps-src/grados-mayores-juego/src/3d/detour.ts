@@ -10,25 +10,21 @@
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { RAIL_GAUGE, SEGMENT_LENGTH } from "@/config";
-import { newTrackFrame, type TrackFrame, type TrackManager } from "./track";
+import { SEGMENT_LENGTH } from "@/config";
+import { surface } from "./materials";
+import { laidTrack, newTrackFrame, type TrackFrame, type TrackManager } from "./track";
 
 /** Cuánto se aparta el ramal del eje principal, en su punto más ancho. */
 const MAX_OFFSET = 13;
 /** Fracción del lazo que ocupan la salida y la entrada de la aguja. */
-const THROAT = 0.22;
+const THROAT = 0.36;
 
 const DRY_TRUNK = new THREE.MeshStandardMaterial({ color: "#4b4034", roughness: 1 });
-const GRASS = new THREE.MeshStandardMaterial({
-  color: "#7c7a5c", roughness: 1, side: THREE.DoubleSide,
-});
-const PLATFORM = new THREE.MeshStandardMaterial({ color: "#6e6a63", roughness: 0.95 });
+const PLATFORM = surface(new THREE.MeshStandardMaterial({ color: "#8a857b", roughness: 0.95 }), "stone", { scale: 0.3 });
 const RUST = new THREE.MeshStandardMaterial({ color: "#7a5b45", roughness: 0.85 });
 const LANTERN_ON = new THREE.MeshStandardMaterial({
   color: "#ffd9a0", emissive: "#c98a30", emissiveIntensity: 1.8, roughness: 0.5,
 });
-const RAIL = new THREE.MeshStandardMaterial({ color: "#8d8579", roughness: 0.6, metalness: 0.45 });
-const SLEEPER = new THREE.MeshStandardMaterial({ color: "#40342a", roughness: 1 });
 
 function dryTreeGeometry(): THREE.BufferGeometry {
   const parts = [new THREE.CylinderGeometry(0.16, 0.24, 3.4, 6).translate(0, 1.7, 0)];
@@ -44,8 +40,6 @@ function dryTreeGeometry(): THREE.BufferGeometry {
 }
 
 const DRY_TREE_GEO = dryTreeGeometry();
-const GRASS_GEO = new THREE.PlaneGeometry(0.5, 0.9).translate(0, 0.45, 0);
-const SLEEPER_GEO = new THREE.BoxGeometry(2.5, 0.15, 0.5);
 
 /**
  * Lado por el que sale el ramal en una aguja dada. Es DETERMINISTA (alterna con el
@@ -98,6 +92,11 @@ export class Detour {
     return this.side * detourOffsetAt(u);
   }
 
+  /** Pendiente lateral (du/dd): hacia dónde apunta la vía del ramal respecto al eje. */
+  slopeFor(distance: number): number {
+    return (this.offsetFor(distance + 0.5) - this.offsetFor(distance - 0.5));
+  }
+
   /** `startDistance` es la aguja de salida, y la manda el estado (ver JourneyPorts). */
   begin(startDistance: number, side: number): void {
     this.clear();
@@ -132,66 +131,14 @@ export class Detour {
     const group = new THREE.Group();
     const owned: THREE.BufferGeometry[] = [];
 
-    // --- Vía del ramal: cinta de dos rieles siguiendo el mismo perfil que el tren ---
-    const positions: number[] = [];
-    const indices: number[] = [];
-    const steps = 70;
-    let vertex = 0;
-    for (let i = 0; i <= steps; i++) {
-      const u = i / steps;
-      const d = this.startDistance + u * SEGMENT_LENGTH;
-      this.track.frameAt(d, this.frame);
-      const lateral = this.side * detourOffsetAt(u);
-      const center = this.frame.pos.clone().addScaledVector(this.frame.right, lateral);
-      for (const rail of [-RAIL_GAUGE / 2, RAIL_GAUGE / 2]) {
-        for (const w of [-0.08, 0.08]) {
-          const p = center.clone().addScaledVector(this.frame.right, rail + w);
-          positions.push(p.x, p.y - 0.02, p.z);
-        }
-      }
-      if (i < steps) {
-        const a = vertex;
-        indices.push(a, a + 1, a + 4, a + 1, a + 5, a + 4);
-        indices.push(a + 2, a + 3, a + 6, a + 3, a + 7, a + 6);
-      }
-      vertex += 4;
-    }
-    const railGeo = new THREE.BufferGeometry();
-    railGeo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    railGeo.setIndex(indices);
-    railGeo.computeVertexNormals();
-    group.add(new THREE.Mesh(railGeo, RAIL));
-    owned.push(railGeo);
-
-    // --- Durmientes y hierba alta ENTRE ellos: el ramal está abandonado ---
-    const sleeperCount = 64;
-    const sleepers = new THREE.InstancedMesh(SLEEPER_GEO, SLEEPER, sleeperCount);
-    const grass = new THREE.InstancedMesh(GRASS_GEO, GRASS, sleeperCount * 2);
+    // --- Vía del ramal, con el mismo perfil que recorre el tren ---
+    const lateralAt = (d: number) => this.side * detourOffsetAt((d - this.startDistance) / SEGMENT_LENGTH);
+    const laid = laidTrack(this.track, this.startDistance, this.startDistance + SEGMENT_LENGTH, lateralAt, -0.02, 1.95);
+    group.add(...laid.meshes, laid.sleepers);
+    owned.push(...laid.meshes.map((m) => m.geometry));
     const matrix = new THREE.Matrix4();
     const quat = new THREE.Quaternion();
     const scale = new THREE.Vector3();
-    let g = 0;
-    for (let i = 0; i < sleeperCount; i++) {
-      const u = (i + 0.5) / sleeperCount;
-      const d = this.startDistance + u * SEGMENT_LENGTH;
-      this.track.frameAt(d, this.frame);
-      const lateral = this.side * detourOffsetAt(u);
-      const center = this.frame.pos.clone().addScaledVector(this.frame.right, lateral);
-      this.basis.makeBasis(this.frame.right, this.frame.up, this.frame.tan.clone().negate());
-      quat.setFromRotationMatrix(this.basis);
-      matrix.compose(center.clone().setY(center.y - 0.17), quat, scale.set(1, 1, 1));
-      sleepers.setMatrixAt(i, matrix);
-      for (const sway of [-0.5, 0.55]) {
-        matrix.compose(
-          center.clone().addScaledVector(this.frame.right, sway).setY(center.y - 0.2),
-          quat, scale.set(1, 0.7 + (i % 3) * 0.35, 1),
-        );
-        grass.setMatrixAt(g++, matrix);
-      }
-    }
-    sleepers.instanceMatrix.needsUpdate = true;
-    grass.instanceMatrix.needsUpdate = true;
-    group.add(sleepers, grass);
 
     // --- Árboles secos al borde del ramal ---
     const trees = new THREE.InstancedMesh(DRY_TREE_GEO, DRY_TRUNK, 14);
@@ -231,6 +178,7 @@ export class Detour {
     this.lantern = lantern;
     group.add(platform);
 
+    group.traverse((o) => { if (o instanceof THREE.Mesh) o.receiveShadow = true; });
     this.scene.add(group);
     this.group = group;
     this.owned = owned;

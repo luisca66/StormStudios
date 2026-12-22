@@ -119,7 +119,7 @@ export const JOINT_SPACING = 12;         // junta de riel cada N u (el "cla-clac
 // Decorado transversal y vida (PLAN §5.6 — F4)
 // ---------------------------------------------------------------------------
 export const TELEGRAPH_SPACING = 18;     // poste cada N u junto a la vía (ritmo hipnótico)
-export const TELEGRAPH_SIDE_OFFSET = 11; // distancia lateral de la línea de postes
+export const TELEGRAPH_SIDE_OFFSET = 7.2; // línea de postes: libra la vía principal y los ramales a 13 u
 export const MILESTONE_SPACING = 70;     // mojones de km
 export const FAUNA_COUNT = 14;           // aves (o liebres) vivas a la vez
 export const FAUNA_AHEAD = 130;          // se reciclan a esta distancia por delante

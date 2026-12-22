@@ -17,8 +17,9 @@ solo aportaron ideas de forma y no se incluyen en el proyecto.
 - `cabina-vapor-pov.png` — render Cycles desde el ojo del maquinista (misma cámara que el juego).
 - `cabina-vapor-vista.png` — render Cycles de conjunto (frente de caldera).
 - `../../src/3d/assets/cabina-vapor.json` — geometría evaluada por Blender para el juego:
-  mallas fusionadas por material, parámetros PBR, pivote de la palanca del silbato y el
-  marco de cada manómetro (2.5 MB; 330 kB con gzip).
+  mallas fusionadas por material y cuantizadas en base64 (`pack`), con oclusión y luz de
+  faroles y hogar horneadas por vértice, parámetros PBR, pivote de la palanca del silbato y
+  el marco de cada manómetro (2.3 MB; 940 kB con gzip).
 
 ## Reglas de diseño que el script comprueba
 
@@ -108,3 +109,9 @@ Se cargan en `src/3d/landmarks.ts` y los planta `scenery.ts` con `plant()`.
 - Trampas: el booleano EXACT sobre una esfera aplanada dejaba la montaña con 0 caras (se
   quitó: desde dentro del túnel no hace falta); `recalc_face_normals` en mallas con caras
   degeneradas voltea normales.
+
+## 5. Utilería ferroviaria
+
+`utileria/modelar-utileria.py` → `../../src/3d/assets/utileria.json`: semáforo de brazo,
+disco de aviso, poste de telégrafo, globo, barco y demás piezas sueltas. Coordenadas y
+pivotes en `utileria/ENTREGA.md`.

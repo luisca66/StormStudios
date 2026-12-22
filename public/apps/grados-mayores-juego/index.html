@@ -11,62 +11,66 @@
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-Cw2-FM0R.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BquWebAG.css">
+    <script type="module" crossorigin src="./assets/index-D3q0iC-4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-AQvg83oU.css">
   </head>
   <body>
     <canvas id="game-canvas"></canvas>
+    <div id="curtain"></div>
 
     <div id="ui-root">
       <!-- MENÚ PRINCIPAL -->
       <section id="menu-screen" class="screen active">
-        <div class="card menu-card">
-          <div class="marquee">
+        <div class="menu-panel">
+          <header class="brand">
             <h1 class="title" data-i18n="app.title">EXPRESO TONAL</h1>
             <p class="subtitle" data-i18n="app.tagline">Escucha. Decide. Llega.</p>
-          </div>
+          </header>
 
           <div class="config-group">
-            <h3 data-i18n="menu.route">Ruta (tonalidad)</h3>
-            <div id="route-options" class="chip-row"></div>
-            <p id="route-desc" class="option-desc"></p>
-          </div>
-
-          <div class="config-group">
-            <h3 data-i18n="menu.timbre">Timbre</h3>
-            <div id="timbre-options" class="chip-row"></div>
-          </div>
-
-          <div class="config-group">
-            <h3 data-i18n="menu.speed">Velocidad</h3>
-            <div id="speed-options" class="chip-row"></div>
-            <p id="speed-desc" class="option-desc"></p>
+            <h3 data-i18n="menu.route">Elige tu ruta</h3>
+            <div id="route-options" class="route-table"></div>
           </div>
 
           <div class="config-group">
             <h3>
               <span data-i18n="menu.degrees">Grados a trabajar</span>
               <span id="degrees-count" class="degrees-count"></span>
+              <span class="degrees-quick">
+                <button id="only-diatonic-btn" class="link" data-i18n="menu.onlyDiatonic">Solo diatónicos</button>
+                <button id="all-degrees-btn" class="link" data-i18n="menu.all">Todo</button>
+              </span>
             </h3>
-            <div class="degrees-quick">
-              <button id="only-diatonic-btn" class="btn tiny" data-i18n="menu.onlyDiatonic">Solo diatónicos</button>
-              <button id="all-degrees-btn" class="btn tiny" data-i18n="menu.all">Todo</button>
-            </div>
-            <div id="diatonic-options" class="chip-row"></div>
-            <div id="chromatic-options" class="chip-row"></div>
+            <div id="diatonic-options" class="segmented"></div>
+            <div id="chromatic-options" class="segmented"></div>
             <p id="degrees-warning" class="warning hidden" data-i18n="menu.min2">Selecciona al menos 2 grados para que haya decisión que tomar.</p>
           </div>
 
-          <div class="config-group volume-group">
-            <h3 data-i18n="menu.volume">Volumen</h3>
-            <input id="volume-slider" type="range" min="0" max="100" value="80" />
+          <div class="config-group">
+            <h3 data-i18n="menu.timbre">Timbre</h3>
+            <div id="timbre-options" class="segmented"></div>
           </div>
 
+          <div class="config-group">
+            <h3><span data-i18n="menu.speed">Velocidad</span> <span id="speed-desc" class="degrees-count"></span></h3>
+            <div id="speed-options" class="segmented"></div>
+          </div>
+
+          <div class="config-group pair">
+            <label><h3 data-i18n="menu.volume">Volumen</h3>
+              <input id="volume-slider" type="range" min="0" max="100" value="80" /></label>
+            <label><h3 data-i18n="menu.quality">Gráficos</h3>
+              <select id="quality-select"></select></label>
+          </div>
+        </div>
+
+        <div class="departure">
+          <p id="route-key" class="departure-key"></p>
+          <p id="route-desc" class="departure-name"></p>
           <div class="menu-actions">
             <button id="salon-btn" class="btn secondary" data-i18n="menu.salon">Salón de Rutas</button>
-            <button id="start-btn" class="btn primary" data-i18n="menu.start">INICIAR VIAJE</button>
+            <button id="start-btn" class="btn primary" data-i18n="menu.start">Iniciar viaje</button>
           </div>
-
           <p class="credit" data-i18n="credit"></p>
         </div>
       </section>

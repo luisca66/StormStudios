@@ -25,6 +25,8 @@ export class TrainController {
   speed = 0;
   /** Desvío lateral respecto al eje de la vía (apartadero §5.5). */
   lateralOffset = 0;
+  /** Pendiente lateral del ramal: la locomotora gira con sus rieles, no se desliza. */
+  lateralSlope = 0;
   private cruiseSpeed = 11;
   private externalDrive = false;
   private rampElapsed = 0;
@@ -75,6 +77,7 @@ export class TrainController {
     this.distance = 0;
     this.speed = 0;
     this.lateralOffset = 0;
+    this.lateralSlope = 0;
     this.externalDrive = false;
     this.rampElapsed = 0;
     this.elapsed = 0;
@@ -114,8 +117,9 @@ export class TrainController {
       }
       this.speed += (target - this.speed) * Math.min(1, TRAIN_ACCEL_RATE * dt);
       this.distance += this.speed * dt;
-      this.track.ensureBuilt(this.distance);
     }
+    // También en la llegada, donde la distancia la escribe el guion: la vía llega al tope.
+    if (this.running) this.track.ensureBuilt(this.distance);
 
     // Pose sobre la vía. El apartadero de F7 no es otra spline: es un desplazamiento
     // lateral sobre ésta, así que basta con correr el origen del tren a un lado.
@@ -129,6 +133,7 @@ export class TrainController {
     this.bankedUp.copy(this.frame.up).applyQuaternion(bankQ);
     this.basis.makeBasis(this.bankedRight, this.bankedUp, this.frame.tan.clone().negate());
     this.root.quaternion.setFromRotationMatrix(this.basis);
+    if (this.lateralSlope) this.root.rotateY(-Math.atan(this.lateralSlope));
 
     // Balanceo (dos senos desfasados) + microvibración proporcional a velocidad.
     const speedFactor = Math.min(1, this.speed / 25);

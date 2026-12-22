@@ -18,9 +18,9 @@ import {
   CROSSING_TRAIN_SPEED, CROSSING_TRAIN_WAGONS, DEAD_ZONE_LENGTH, SEGMENT_LENGTH,
 } from "@/config";
 import trainUrl from "./assets/tren-carga.json?url";
-import { makeRng, newTrackFrame, type TrackFrame, type TrackManager } from "./track";
+import { laidTrack, makeRng, newTrackFrame, type TrackFrame, type TrackManager } from "./track";
 import { detourSideFor } from "./detour";
-import { metalEnvironment } from "./metal-env";
+import { surface } from "./materials";
 
 const SPAWN_LEAD = 60;    // el jugador debe estar a esta distancia del punto de cruce
 const HEAD_LEAD = 160;    // la cabeza del convoy nace por delante del punto de cruce
@@ -28,8 +28,6 @@ const TAIL_CLEAR = 90;    // se retira cuando ya quedó atrás
 const RAIL_BEHIND = 210, RAIL_AHEAD = 400;
 const COUPLING_GAP = 0.6;
 
-const railMaterial = new THREE.MeshStandardMaterial({ color: "#8a8378", roughness: 0.5, metalness: 0.6 });
-const sleeperMaterial = new THREE.MeshStandardMaterial({ color: "#4a3a2b", roughness: 1 });
 
 type Kind = "paint" | "metal" | "lamp";
 type PieceName = "loco" | "tender" | "boxcar" | "gondola" | "tank" | "driver" | "pony" | "rodL" | "rodR";
@@ -55,8 +53,8 @@ const FIRST_WAGON_AT = TENDER_AT + TENDER_HALF + COUPLING_GAP + WAGON_HALF;
 const WAGON_STEP = WAGON_HALF * 2 + COUPLING_GAP;
 
 const materials: Record<Kind, THREE.MeshStandardMaterial> = {
-  paint: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0 }),
-  metal: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.7, envMapIntensity: 1 }),
+  paint: surface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 }), "paint", { scale: 0.45 }),
+  metal: surface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.75 }), "metal", { scale: 0.6 }),
   lamp: new THREE.MeshStandardMaterial({ vertexColors: true, emissive: "#ffd98a", emissiveIntensity: 2.2 }),
 };
 
@@ -70,7 +68,6 @@ function loadTrain(): Promise<void> {
   return loading ??= fetch(trainUrl).then(async (response) => {
     if (!response.ok) throw new Error(`Tren de carga: HTTP ${response.status}`);
     const data = await response.json() as TrainData;
-    materials.metal.envMap = metalEnvironment();
     const built = {} as Record<PieceName, PieceGeometry[]>;
     for (const [name, buckets] of Object.entries(data.pieces) as Array<[PieceName, Bucket[]]>) {
       built[name] = buckets.map((b) => {
@@ -105,6 +102,8 @@ export class CrossingTrain {
   private readonly flip = new THREE.Matrix4().makeRotationY(Math.PI);
   private readonly offset = new THREE.Matrix4();
 
+  private readonly stack = new THREE.Vector3();
+
   private events: Event[] = [];
   private group: THREE.Group | null = null;
   private owned: THREE.BufferGeometry[] = [];
@@ -132,6 +131,11 @@ export class CrossingTrain {
   /** F6 usará esto para callar el evento si hay una pregunta en curso (regla §2.10). */
   setSuppressed(value: boolean): void {
     this.suppressed = value;
+  }
+
+  /** Boca de la chimenea de la locomotora, para su penacho. */
+  chimney(): THREE.Vector3 | null {
+    return this.loco ? this.loco.localToWorld(this.stack.set(0, 4.5, -3.1)) : null;
   }
 
   isVisible(): boolean {
@@ -240,63 +244,22 @@ export class CrossingTrain {
     }
 
     const rails = this.buildParallelTrack(event.distance);
-    group.add(rails.mesh, rails.sleepers);
+    group.add(...rails.meshes, rails.sleepers);
 
-    this.owned = [rails.mesh.geometry, rails.sleepers.geometry];
+    this.owned = rails.meshes.map((m) => m.geometry);
+    group.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = o.receiveShadow = true; } });
+    for (const m of rails.meshes) m.castShadow = false;
     this.scene.add(group);
     this.group = group;
     this.layout();
     this.onHorn(event.fromLeft, CROSSING_HORN_DURATION_S);
   }
 
-  /** Cinta de dos rieles sobre la spline, desplazada al lado del convoy. */
-  private buildParallelTrack(center: number): { mesh: THREE.Mesh; sleepers: THREE.InstancedMesh } {
-    const positions: number[] = [];
-    const indices: number[] = [];
-    const start = center - RAIL_BEHIND, end = center + RAIL_AHEAD;
-    const step = 4;
-    const steps = Math.ceil((end - start) / step);
-    let vertex = 0;
-    for (let i = 0; i <= steps; i++) {
-      const d = THREE.MathUtils.lerp(start, end, i / steps);
-      this.track.frameAt(d, this.frame);
-      const center3 = this.frame.pos.clone()
-        .addScaledVector(this.frame.right, this.side * CROSSING_TRACK_OFFSET);
-      for (const rail of [-0.8, 0.8]) {
-        for (const w of [-0.12, 0.12]) {
-          const p = center3.clone().addScaledVector(this.frame.right, rail + w);
-          positions.push(p.x, p.y - 0.42, p.z);
-        }
-      }
-      if (i < steps) {
-        const a = vertex;
-        // dos rieles = dos cintas de 2 vértices cada una
-        indices.push(a, a + 1, a + 4, a + 1, a + 5, a + 4);
-        indices.push(a + 2, a + 3, a + 6, a + 3, a + 7, a + 6);
-      }
-      vertex += 4;
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
-
-    const sleeperGeo = new THREE.BoxGeometry(2.4, 0.16, 0.5);
-    const count = Math.floor((end - start) / 2.2);
-    const sleepers = new THREE.InstancedMesh(sleeperGeo, sleeperMaterial, count);
-    for (let i = 0; i < count; i++) {
-      const d = start + i * 2.2;
-      this.track.frameAt(d, this.frame);
-      this.position.copy(this.frame.pos)
-        .addScaledVector(this.frame.right, this.side * CROSSING_TRACK_OFFSET);
-      this.position.y -= 0.56;
-      this.basis.makeBasis(this.frame.right, this.frame.up, this.frame.tan.clone().negate());
-      this.quat.setFromRotationMatrix(this.basis);
-      this.matrix.compose(this.position, this.quat, this.scale);
-      sleepers.setMatrixAt(i, this.matrix);
-    }
-    sleepers.instanceMatrix.needsUpdate = true;
-    return { mesh: new THREE.Mesh(geometry, railMaterial), sleepers };
+  /** Vía paralela completa: balasto, rieles y durmientes, con la misma hechura que la propia. */
+  private buildParallelTrack(center: number): { meshes: THREE.Mesh[]; sleepers: THREE.InstancedMesh } {
+    const start = Math.max(0, center - RAIL_BEHIND), end = center + RAIL_AHEAD;
+    const track = laidTrack(this.track, start, end, () => this.side * CROSSING_TRACK_OFFSET, -0.42);
+    return track;
   }
 
   /** Matriz de una pieza cuyo origen está a `d` sobre la vía paralela (y = 0 en el riel). */

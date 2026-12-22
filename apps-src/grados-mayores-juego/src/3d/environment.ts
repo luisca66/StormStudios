@@ -1,281 +1,296 @@
-// environment.ts — cielo/luz/fog compartidos de F3. El horizonte y la niebla usan
-// exactamente el mismo color para que el domo no revele costuras.
+// environment.ts — La hora del día: quince rutas, quince luces.
+//
+// Cada hora tiene dos fotogramas clave (salida y llegada) y el viaje recorre el camino entre
+// ambos. De aquí salen el cielo, la bruma, el sol con su sombra, la luz ambiente y el
+// revelado de la imagen, siempre coherentes porque todos leen ATMO.
 
 import * as THREE from "three";
 import type { BiomeId, RouteSpec, TimeOfDay } from "@/config";
+import { ATMO, ATMO_GLSL, ENV_GAIN, SKY_GLSL, noiseTextures, setV3 } from "./atmosphere";
+import type { Look } from "./post";
+import type { Quality } from "./quality";
 
-interface Palette {
-  top: string;
-  horizon: string;
-  sun: string;
-  groundLight: string;
-  fogDensity: number;
+interface Key {
+  elevation: number;
+  zenith: [string, number]; horizon: [string, number]; glow: [string, number];
+  sun: [string, number]; ambient: number; exposure: number;
 }
+interface Hour { from: Key; to: Key; look: Omit<Look, "exposure">; disc: [number, number, number]; stars: number; aurora: number; rays: number }
 
-const BIOME_PALETTES: Record<BiomeId, Palette> = {
-  VALLE: { top: "#4c91c2", horizon: "#d9e8c2", sun: "#fff3bd", groundLight: "#697748", fogDensity: 0.0018 },
-  SIERRA: { top: "#506777", horizon: "#c7d1c7", sun: "#ffd6a1", groundLight: "#35443d", fogDensity: 0.0065 },
-  DESIERTO: { top: "#5c94bc", horizon: "#f0c79d", sun: "#fff1bd", groundLight: "#81583f", fogDensity: 0.0022 },
-  COSTA: { top: "#4b9ab2", horizon: "#d6eeee", sun: "#fff1c9", groundLight: "#557d73", fogDensity: 0.0025 },
-  PARAMO: { top: "#241d54", horizon: "#8d78ad", sun: "#d9e5ff", groundLight: "#3c3857", fogDensity: 0.0035 },
+const HOURS: Record<TimeOfDay, Hour> = {
+  AMANECER: {
+    from: { elevation: 9, zenith: ["#4a76b4", 0.55], horizon: ["#f3c3a2", 0.72], glow: ["#ff8a45", 0.95], sun: ["#ffb277", 4.6], ambient: 0.95, exposure: 1.12 },
+    to: { elevation: 38, zenith: ["#3d7ec8", 0.75], horizon: ["#dfe0d6", 0.86], glow: ["#ffd9a0", 0.5], sun: ["#ffe6c4", 5.8], ambient: 1, exposure: 1.0 },
+    look: { contrast: 1.17, saturation: 1.24, shadow: "rgb(94%,99%,108%)", light: "rgb(104%,100%,95%)", bloom: 0.62 }, disc: [0.99955, 34, 0], stars: 0, aurora: 0, rays: 0.34,
+  },
+  MEDIODIA: {
+    from: { elevation: 58, zenith: ["#1f63c0", 0.72], horizon: ["#a9cbe4", 0.8], glow: ["#fff0cf", 0.32], sun: ["#fff1da", 6.4], ambient: 1, exposure: 0.98 },
+    to: { elevation: 38, zenith: ["#2668bc", 0.7], horizon: ["#c2d3da", 0.8], glow: ["#ffe6b4", 0.45], sun: ["#ffecca", 6.2], ambient: 1, exposure: 0.98 },
+    look: { contrast: 1.2, saturation: 1.22, shadow: "rgb(95%,99%,106%)", light: "rgb(102%,100%,97%)", bloom: 0.48 }, disc: [0.9996, 40, 0], stars: 0, aurora: 0, rays: 0.16,
+  },
+  ATARDECER: {
+    from: { elevation: 30, zenith: ["#2c66b4", 0.6], horizon: ["#f2bd80", 0.78], glow: ["#ffb35e", 0.75], sun: ["#ffd096", 5.8], ambient: 0.95, exposure: 1.02 },
+    to: { elevation: 6.5, zenith: ["#34508c", 0.46], horizon: ["#f09a68", 0.66], glow: ["#ff6a2a", 1.25], sun: ["#ff9552", 4.6], ambient: 0.9, exposure: 1.14 },
+    look: { contrast: 1.2, saturation: 1.2, shadow: "rgb(93%,97%,110%)", light: "rgb(106%,100%,92%)", bloom: 0.72 }, disc: [0.9994, 30, 0], stars: 0, aurora: 0, rays: 0.42,
+  },
+  NOCHE: {
+    from: { elevation: 20, zenith: ["#0a1636", 0.34], horizon: ["#27406e", 0.3], glow: ["#8fb0e8", 0.13], sun: ["#a9c4ff", 1.25], ambient: 0.85, exposure: 1.75 },
+    to: { elevation: 30, zenith: ["#081230", 0.32], horizon: ["#22386a", 0.28], glow: ["#8fb0e8", 0.13], sun: ["#b4ccff", 1.4], ambient: 0.85, exposure: 1.75 },
+    look: { contrast: 1.16, saturation: 1.18, shadow: "rgb(90%,98%,116%)", light: "rgb(100%,101%,102%)", bloom: 0.75 }, disc: [0.99972, 9, 1], stars: 1, aurora: 0.5, rays: 0.12,
+  },
+  CREPUSCULO: {
+    from: { elevation: 11, zenith: ["#2b3a80", 0.4], horizon: ["#d98f9e", 0.5], glow: ["#ff7a4e", 0.9], sun: ["#ff9a6a", 3.4], ambient: 0.9, exposure: 1.28 },
+    to: { elevation: 2.6, zenith: ["#1a1f58", 0.32], horizon: ["#a86090", 0.42], glow: ["#ff5a3a", 1.0], sun: ["#ff7850", 2.3], ambient: 0.88, exposure: 1.45 },
+    look: { contrast: 1.17, saturation: 1.26, shadow: "rgb(93%,95%,113%)", light: "rgb(105%,99%,97%)", bloom: 0.8 }, disc: [0.9993, 20, 0], stars: 0.45, aurora: 0.22, rays: 0.4,
+  },
+  AURORA: {
+    from: { elevation: 12, zenith: ["#06182e", 0.34], horizon: ["#1f4a5c", 0.3], glow: ["#7fd0c8", 0.12], sun: ["#9fd0e8", 1.0], ambient: 0.95, exposure: 1.8 },
+    to: { elevation: 24, zenith: ["#07142c", 0.32], horizon: ["#26486a", 0.3], glow: ["#9fc0e8", 0.13], sun: ["#b0ccf0", 1.2], ambient: 0.95, exposure: 1.75 },
+    look: { contrast: 1.16, saturation: 1.25, shadow: "rgb(90%,102%,112%)", light: "rgb(100%,102%,101%)", bloom: 0.85 }, disc: [0.99972, 7, 1], stars: 0.85, aurora: 1.15, rays: 0.1,
+  },
 };
 
-const SUN_ARC: Record<TimeOfDay, [number, number]> = {
-  AMANECER: [10, 42],
-  MEDIODIA: [62, 40],
-  ATARDECER: [36, 7],
-  NOCHE: [18, 28],
-  CREPUSCULO: [12, 3],
-  AURORA: [8, 25],
+interface Air { fog: number; falloff: number; clouds: number; cirrus: number; tint: string; tintAmount: number; ground: string; shade: number; ridge: [number, number, number] }
+const AIR: Record<BiomeId, Air> = {
+  VALLE: { fog: 0.00085, falloff: 0.011, clouds: 0.5, cirrus: 0.6, tint: "#ffffff", tintAmount: 0, ground: "#6f7a3c", shade: 0.42, ridge: [0.15, 0.8, 0] },
+  SIERRA: { fog: 0.0021, falloff: 0.017, clouds: 0.56, cirrus: 0.5, tint: "#b9c8cc", tintAmount: 0.3, ground: "#3f4d30", shade: 0.4, ridge: [0.34, 1.5, 0.8] },
+  DESIERTO: { fog: 0.00075, falloff: 0.008, clouds: 0.3, cirrus: 0.9, tint: "#f2cda2", tintAmount: 0.3, ground: "#b07a4a", shade: 0.25, ridge: [0.12, 1.1, 0] },
+  COSTA: { fog: 0.0011, falloff: 0.014, clouds: 0.49, cirrus: 0.8, tint: "#d8f0f2", tintAmount: 0.22, ground: "#8a9470", shade: 0.36, ridge: [0.07, 1, 0] },
+  PARAMO: { fog: 0.0012, falloff: 0.013, clouds: 0.36, cirrus: 0.4, tint: "#a9b6e0", tintAmount: 0.15, ground: "#aab8d0", shade: 0.3, ridge: [0.3, 1.5, 1] },
 };
 
-function sunTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const g = canvas.getContext("2d")!;
-  const gradient = g.createRadialGradient(64, 64, 4, 64, 64, 62);
-  gradient.addColorStop(0, "rgba(255,255,235,1)");
-  gradient.addColorStop(0.16, "rgba(255,225,154,.95)");
-  gradient.addColorStop(0.5, "rgba(255,196,91,.28)");
-  gradient.addColorStop(1, "rgba(255,190,70,0)");
-  g.fillStyle = gradient;
-  g.fillRect(0, 0, 128, 128);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
+const DOME_VERT = /* glsl */`
+varying vec3 vDir;
+void main() {
+  vDir = (modelMatrix * vec4(position, 0.0)).xyz;
+  vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * vDir, 1.0);
+  gl_Position = p.xyww;
+}`;
 
-/** Estrellas: Points sobre la media esfera alta, solo en las variantes oscuras. */
-function starField(seed: number): THREE.Points {
-  const count = 900;
-  const positions = new Float32Array(count * 3);
-  const sizes = new Float32Array(count);
-  let s = seed;
-  const rnd = (): number => {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    return s / 4294967296;
-  };
-  for (let i = 0; i < count; i++) {
-    // Distribución uniforme en la cúpula (evita el apelmazamiento del polo).
-    const u = rnd(), v = rnd() * 0.82 + 0.08;
-    const theta = u * Math.PI * 2;
-    const phi = Math.acos(v);
-    const r = 640;
-    positions[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
-    positions[i * 3 + 1] = Math.cos(phi) * r;
-    positions[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r;
-    sizes[i] = rnd() < 0.08 ? 5.5 : 1.6 + rnd() * 2.2;
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
-  const material = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
-    uniforms: { uOpacity: { value: 1 } },
-    vertexShader: `
-      attribute float aSize;
-      varying float vSize;
-      void main() {
-        vSize = aSize;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = aSize;
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: `
-      uniform float uOpacity;
-      varying float vSize;
-      void main() {
-        float d = length(gl_PointCoord - vec2(0.5));
-        float a = smoothstep(0.5, 0.06, d) * uOpacity;
-        gl_FragColor = vec4(vec3(0.92, 0.95, 1.0), a);
-      }
-    `,
-  });
-  const points = new THREE.Points(geometry, material);
-  points.frustumCulled = false;
-  return points;
-}
-
-/**
- * Auroras: dos cintas verticales de shader (patrón Aerostato). El ruido son senos
- * desfasados —barato— y el alfa se apaga arriba y abajo para que no se vea el borde
- * del plano. Aditivas y sin fog, como el sol.
- */
-function auroraCurtains(): THREE.Mesh {
-  // Cilindro COMPLETO: con un arco parcial la cortina quedaba fuera del rumbo del tren
-  // según la ruta. Los huecos entre cortinas los abre el propio shader, no la geometría.
-  const geometry = new THREE.CylinderGeometry(430, 430, 320, 96, 1, true);
-  const material = new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uIntensity: { value: 1 } },
-    vertexShader: `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform float uTime;
-      uniform float uIntensity;
-      varying vec2 vUv;
-      void main() {
-        float x = vUv.x * 22.0;
-        // Tres senos desfasados = cortina que ondula sin repetir a simple vista.
-        float band = sin(x + uTime * 0.55)
-                   + sin(x * 0.47 - uTime * 0.31) * 0.8
-                   + sin(x * 1.9 + uTime * 0.17) * 0.4;
-        band = smoothstep(0.25, 1.55, band);
-        // Se desvanece hacia arriba y hacia abajo.
-        float vertical = smoothstep(0.02, 0.30, vUv.y) * (1.0 - smoothstep(0.50, 0.96, vUv.y));
-        float a = band * vertical * uIntensity;
-        // Verde abajo, violeta arriba. Con ACES + mezcla aditiva sobre cielo violeta hay
-        // que empujar saturación y alfa o la cortina se lava hasta desaparecer.
-        vec3 color = mix(vec3(0.22, 1.0, 0.52), vec3(0.62, 0.30, 1.0),
-                         smoothstep(0.28, 0.62, vUv.y));
-        gl_FragColor = vec4(color, a * 1.25);
-      }
-    `,
-  });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.frustumCulled = false;
-  return mesh;
-}
+const STAR_VERT = /* glsl */`
+attribute float aSize; varying float vTw; varying vec3 vTint; uniform float uTime; uniform float uPx;
+void main() {
+  float h = fract(position.x * 12.9 + position.z * 7.7);
+  vTw = 0.72 + 0.28 * sin(uTime * (1.2 + h * 2.6) + h * 40.0);
+  vTint = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.88, 0.7), fract(h * 9.0));
+  vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0);
+  gl_Position = vec4(p.xy, p.w * 0.99999, p.w);
+  gl_PointSize = aSize * uPx;
+}`;
 
 export class Environment {
-  private readonly topColor = new THREE.Color("#4c91c2");
-  private readonly horizonColor = new THREE.Color("#d9e8c2");
+  readonly sunDirection = new THREE.Vector3(0, 1, 0);
+  readonly look: Look = { exposure: 1, contrast: 1.2, saturation: 1.2, shadow: "rgb(100%,100%,100%)", light: "rgb(100%,100%,100%)", bloom: 0.5 };
+  rayStrength = 0;
+  /** 0–1: qué tan oscuro está afuera (noche, ocaso, tormenta o túnel). */
+  dusk = 0;
+  readonly sunLight = new THREE.DirectionalLight("#fff3bd", 5);
+
   private readonly dome: THREE.Mesh;
-  private readonly sunLight = new THREE.DirectionalLight("#fff3bd", 2.35);
-  private readonly hemi = new THREE.HemisphereLight("#dbe8e4", "#697748", 1.75);
-  private readonly sun: THREE.Sprite;
+  private readonly skyUniforms: Record<string, THREE.IUniform>;
+  private readonly envScene = new THREE.Scene();
+  private readonly pmrem: THREE.PMREMGenerator;
+  private envTarget: THREE.WebGLRenderTarget | null = null;
+  private envProgress = -1;
   private route: RouteSpec | null = null;
-  private baseFogDensity = 0.0018;
   private stars: THREE.Points | null = null;
   private auroras: THREE.Mesh | null = null;
   private elapsed = 0;
-  private detourGrey = 0;
-  private readonly liveHorizon = new THREE.Color();
-  private static readonly DETOUR_GREY = new THREE.Color("#7a7d82");
+  private grey = 0;
+  private readonly zenith = new THREE.Color();
+  private readonly horizon = new THREE.Color();
+  private readonly glow = new THREE.Color();
+  private readonly sunColor = new THREE.Color();
+  private readonly tmp = new THREE.Color();
+  private readonly tmp2 = new THREE.Color();
+  private readonly storm = new THREE.Color("#4b535c");
+  private readonly center = new THREE.Vector3();
+  private readonly right = new THREE.Vector3();
+  private readonly up = new THREE.Vector3();
+  private readonly fog = new THREE.FogExp2("#ffffff", 0.001);
 
-  constructor(private readonly scene: THREE.Scene) {
+  constructor(private readonly scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
+    this.skyUniforms = {
+      ...ATMO, uNoise: { value: noiseTextures().noise },
+      uSkyCloud: { value: new THREE.Vector4(0.45, 0.05, 1, 0.5) },
+      uSkyDisc: { value: new THREE.Vector4(0.9995, 30, 0, 0) },
+      uSkyRidge: { value: new THREE.Vector4(0.1, 1, 0, 0) },
+      uSkyGround: { value: new THREE.Color() }, uDetail: { value: 0 },
+    };
     const material = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      fog: false,
-      uniforms: {
-        uTop: { value: this.topColor },
-        // El domo lee el color VIVO, no el de la paleta: así el gris del apartadero
-        // afecta a domo y niebla a la vez y la costura del horizonte sigue invisible.
-        uHorizon: { value: this.liveHorizon },
-      },
-      vertexShader: `
-        varying vec3 vWorld;
+      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.skyUniforms, vertexShader: DOME_VERT,
+      fragmentShader: `${ATMO_GLSL}${SKY_GLSL}
+        varying vec3 vDir;
         void main() {
-          vec4 world = modelMatrix * vec4(position, 1.0);
-          vWorld = world.xyz;
-          gl_Position = projectionMatrix * viewMatrix * world;
-        }
-      `,
-      fragmentShader: `
-        uniform vec3 uTop;
-        uniform vec3 uHorizon;
-        varying vec3 vWorld;
-        void main() {
-          float h = smoothstep(-0.08, 0.72, normalize(vWorld - cameraPosition).y);
-          gl_FragColor = vec4(mix(uHorizon, uTop, h), 1.0);
-        }
-      `,
+          vec3 dir = normalize(vDir);
+          vec3 c = skyColor(dir, 0.0);
+          if (uSkyDisc.w > 0.0 && dir.y > 0.0) {
+            // Vía láctea: una banda inclinada con polvo oscuro.
+            float band = dot(dir, normalize(vec3(0.55, 0.32, 0.42)));
+            vec2 q = vec2(atan(dir.x, dir.z) * 0.6, band * 1.8);
+            float dust = texture2D(uNoise, q * 0.7).r, fine = texture2D(uNoise, q * 2.6).g;
+            float m = exp(-band * band * 16.0) * smoothstep(0.24, 0.8, dust * 0.7 + fine * 0.4);
+            c += mix(vec3(0.11, 0.13, 0.24), vec3(0.3, 0.2, 0.24), dust) * m * uSkyDisc.w * smoothstep(0.02, 0.3, dir.y) * 0.62;
+          }
+          gl_FragColor = vec4(c, 1.0);
+        }`,
     });
-    this.dome = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 18), material);
+    this.dome = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), material);
     this.dome.frustumCulled = false;
-    this.scene.add(this.dome, this.sunLight, this.sunLight.target, this.hemi);
+    this.dome.renderOrder = 0.5; // después de lo opaco: solo pinta lo que quedó libre
+    this.scene.add(this.dome, this.sunLight, this.sunLight.target);
+    this.scene.fog = this.fog;
 
-    this.sun = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: sunTexture(), transparent: true, depthWrite: false, fog: false,
-      blending: THREE.AdditiveBlending,
-    }));
-    this.sun.scale.set(46, 46, 1);
-    this.scene.add(this.sun);
+    // Copia para el reflejo: con suelo y sin disco (el sol directo ya lo pone la luz).
+    const envMaterial = material.clone();
+    envMaterial.uniforms = { ...this.skyUniforms, uSkyDisc: { value: new THREE.Vector4(1, 0, 0, 0) } };
+    envMaterial.fragmentShader = `${ATMO_GLSL}${SKY_GLSL}
+      varying vec3 vDir;
+      void main() { gl_FragColor = vec4(min(skyColor(normalize(vDir), 1.0), vec3(12.0)), 1.0); }`;
+    this.envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 24), envMaterial));
+    this.pmrem = new THREE.PMREMGenerator(renderer);
+  }
+
+  configureShadows(quality: Quality): void {
+    const light = this.sunLight;
+    light.castShadow = true;
+    light.shadow.mapSize.set(quality.shadowSize, quality.shadowSize);
+    light.shadow.map?.dispose();
+    light.shadow.map = null;
+    const camera = light.shadow.camera;
+    camera.left = camera.bottom = -58;
+    camera.right = camera.top = 58;
+    camera.near = 1; camera.far = 420;
+    camera.updateProjectionMatrix();
+    light.shadow.bias = -0.0004;
+    light.shadow.normalBias = 0.05;
   }
 
   setRoute(route: RouteSpec, seed = 1): void {
     this.route = route;
-    this.elapsed = 0;
+    this.elapsed = (seed % 97) * 3;
+    this.grey = 0;
+    this.envProgress = -1;
     this.clearSky();
-    // Estrellas y auroras son exclusivas del Páramo (PLAN §5.3/§5.4): es la recompensa
-    // visual de las tonalidades difíciles, no un adorno repartido por todas las rutas.
-    if (route.biome === "PARAMO") {
-      this.stars = starField(seed);
-      this.auroras = auroraCurtains();
-      // La variante AURORA la lleva al frente; NOCHE y CREPÚSCULO la insinúan.
-      (this.auroras.material as THREE.ShaderMaterial).uniforms.uIntensity.value =
-        route.time === "AURORA" ? 1 : route.time === "CREPUSCULO" ? 0.45 : 0.7;
-      (this.stars.material as THREE.ShaderMaterial).uniforms.uOpacity.value =
-        route.time === "NOCHE" ? 1 : 0.6;
-      this.scene.add(this.stars, this.auroras);
-    }
-    const palette = BIOME_PALETTES[route.biome];
-    this.topColor.set(palette.top);
-    this.horizonColor.set(palette.horizon);
-    this.baseFogDensity = palette.fogDensity;
-    this.sunLight.color.set(palette.sun);
-    this.hemi.groundColor.set(palette.groundLight);
-    this.detourGrey = 0;
-    this.liveHorizon.copy(this.horizonColor);
-    this.scene.background = this.liveHorizon;
-    this.scene.fog = new THREE.FogExp2(this.liveHorizon, this.baseFogDensity);
+    const hour = HOURS[route.time], air = AIR[route.biome];
+    Object.assign(this.look, hour.look);
+    this.skyUniforms.uSkyCloud.value.set(air.clouds, 0.05, 1, air.cirrus);
+    this.skyUniforms.uSkyRidge.value.set(air.ridge[0], air.ridge[1], air.ridge[2], 0);
+    this.skyUniforms.uSkyDisc.value.set(hour.disc[0], hour.disc[1], hour.disc[2], hour.stars);
+    if (hour.stars > 0) this.scene.add(this.stars = starField(seed, hour.stars));
+    if (hour.aurora > 0) this.scene.add(this.auroras = auroraCurtains(hour.aurora));
+    this.apply(0, 0);
   }
 
-  /**
-   * Desaturación del apartadero (§5.5): el fog tira a gris y la luz baja un 40 %.
-   * Entra de golpe y sale en 2 s — el contraste gris→color es el castigo y el alivio.
-   */
-  setDetourGrey(amount: number): void {
-    this.detourGrey = THREE.MathUtils.clamp(amount, 0, 1);
+  setDetourGrey(amount: number): void { this.grey = THREE.MathUtils.clamp(amount, 0, 1); }
+
+  private mixKey(out: THREE.Color, a: [string, number], b: [string, number], t: number): THREE.Color {
+    out.set(a[0]).multiplyScalar(a[1]);
+    this.tmp.set(b[0]).multiplyScalar(b[1]);
+    return out.lerp(this.tmp, t);
+  }
+
+  private apply(progress: number, tunnel: number): void {
+    const route = this.route!;
+    const hour = HOURS[route.time], air = AIR[route.biome], { from, to } = hour;
+    const lerp = THREE.MathUtils.lerp;
+    const g = this.grey;
+    const elevation = THREE.MathUtils.degToRad(lerp(from.elevation, to.elevation, progress));
+    // El sol se queda siempre delante pero fuera del eje: contraluz, nunca de frente.
+    const azimuth = lerp(-0.62, 0.5, progress);
+    this.sunDirection.set(
+      Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), -Math.cos(azimuth) * Math.cos(elevation),
+    );
+    setV3(ATMO.uAtmoSun, this.sunDirection);
+
+    this.mixKey(this.zenith, from.zenith, to.zenith, progress);
+    this.mixKey(this.horizon, from.horizon, to.horizon, progress);
+    this.mixKey(this.glow, from.glow, to.glow, progress);
+    this.mixKey(this.sunColor, from.sun, to.sun, progress);
+    const level = this.horizon.r * 0.3 + this.horizon.g * 0.6 + this.horizon.b * 0.1;
+    this.horizon.lerp(this.tmp.set(air.tint).multiplyScalar(level), air.tintAmount * (route.time === "MEDIODIA" ? 1 : 0.35));
+
+    // Tormenta del apartadero: plomo en el cielo, sin sol.
+    const night = level < 0.2;
+    this.tmp.copy(this.storm).multiplyScalar(night ? 0.35 : 1);
+    this.horizon.lerp(this.tmp, g * 0.94);
+    this.zenith.lerp(this.tmp.multiplyScalar(0.42), g * 0.94);
+    this.glow.multiplyScalar(1 - g);
+
+    setV3(ATMO.uAtmoZenith, this.zenith);
+    setV3(ATMO.uAtmoHorizon, this.horizon);
+    setV3(ATMO.uAtmoGlow, this.glow);
+    const sunLevel = (1 - 0.93 * g);
+    // El color del sol en el cielo va normalizado: la intensidad la lleva la luz.
+    setV3(ATMO.uAtmoSunColor, this.sunColor, sunLevel * 0.19);
+    ATMO.uAtmoFog.value.x = lerp(air.fog, air.fog * 3.4, g) * lerp(1, 1.3, tunnel);
+    ATMO.uAtmoFog.value.y = air.falloff * (1 - 0.6 * g);
+    ATMO.uAtmoFog.value.w = 1;
+    ATMO.uAtmoMisc.value.y = air.shade * (1 - g);
+    ATMO.uAtmoMisc.value.w = 1 + g * 2.2;
+    this.skyUniforms.uSkyCloud.value.x = lerp(air.clouds, 0.86, g);
+    this.skyUniforms.uSkyCloud.value.z = lerp(1, 0.55, g);
+
+    this.sunLight.color.copy(this.sunColor).multiplyScalar(0.2);
+    this.sunLight.intensity = 5 * sunLevel * (1 - 0.97 * tunnel);
+
+    const ambient = lerp(from.ambient, to.ambient, progress) * (1 - 0.93 * tunnel) * (1 - 0.12 * g);
+    ENV_GAIN.value.x = ambient; ENV_GAIN.value.y = ambient;
+    this.tmp.copy(this.zenith).lerp(this.horizon, 0.5);
+    setV3(ATMO.uAmbSky, this.tmp, 1.05 * ambient);
+    const sunUp = Math.max(0.08, this.sunDirection.y);
+    this.tmp2.set(air.ground);
+    const bounce = this.tmp2.multiply(this.tmp.add(this.sunColor.clone().multiplyScalar(sunUp * 0.24 * sunLevel)));
+    setV3(ATMO.uAmbGround, bounce, 0.8 * ambient);
+    (this.skyUniforms.uSkyGround.value as THREE.Color).copy(bounce);
+
+    const low = 1 - THREE.MathUtils.smoothstep(this.sunDirection.y, 0.06, 0.32);
+    this.dusk = Math.max(night ? 1 : low * 0.75, g * 0.9, tunnel);
+    this.look.exposure = lerp(from.exposure, to.exposure, progress) * lerp(1, 1.5, tunnel) * lerp(1, 1.6, g);
+    this.look.saturation = hour.look.saturation * (1 - 0.62 * g);
+    this.rayStrength = hour.rays * (1 - tunnel) * (1 - g);
+    this.fog.color.copy(this.horizon);
+  }
+
+  /** Rehornea el reflejo cuando la luz ya cambió lo suficiente. */
+  bake(progress: number): void {
+    if (!this.route) return;
+    const key = Math.round(progress * 8) + (this.grey > 0.5 ? 100 : 0);
+    if (key === this.envProgress) return;
+    this.envProgress = key;
+    const next = this.pmrem.fromScene(this.envScene, 0, 0.1, 100);
+    this.scene.environment = next.texture;
+    this.envTarget?.dispose();
+    this.envTarget = next;
   }
 
   update(trainPosition: THREE.Vector3, progress: number, tunnel: number, dt = 0): void {
     if (!this.route) return;
     this.elapsed += dt;
-    this.dome.position.copy(trainPosition);
-    if (this.stars) this.stars.position.copy(trainPosition);
+    ATMO.uAtmoMisc.value.z = this.elapsed;
+    this.apply(progress, tunnel);
+    if (this.stars) {
+      const u = (this.stars.material as THREE.ShaderMaterial).uniforms;
+      u.uTime.value = this.elapsed; u.uOpacity.value = HOURS[this.route.time].stars * (1 - this.grey);
+    }
     if (this.auroras) {
-      this.auroras.position.copy(trainPosition);
-      this.auroras.position.y += 130;
-      (this.auroras.material as THREE.ShaderMaterial).uniforms.uTime.value = this.elapsed;
+      this.auroras.position.set(trainPosition.x, trainPosition.y + 90, trainPosition.z);
+      const u = (this.auroras.material as THREE.ShaderMaterial).uniforms;
+      u.uTime.value = this.elapsed; u.uIntensity.value = HOURS[this.route.time].aurora * (1 - this.grey);
     }
 
-    const [startDeg, endDeg] = SUN_ARC[this.route.time];
-    const elevation = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(startDeg, endDeg, progress));
-    const azimuth = THREE.MathUtils.lerp(-0.72, 0.58, progress);
-    const radius = 280;
-    const sunOffset = new THREE.Vector3(
-      Math.sin(azimuth) * Math.cos(elevation) * radius,
-      Math.sin(elevation) * radius,
-      -Math.cos(azimuth) * Math.cos(elevation) * radius,
-    );
-    this.sun.position.copy(trainPosition).add(sunOffset);
-    this.sunLight.position.copy(this.sun.position);
-    this.sunLight.target.position.copy(trainPosition);
-
-    const fog = this.scene.fog as THREE.FogExp2;
-    fog.density = THREE.MathUtils.lerp(this.baseFogDensity, 0.045, tunnel);
-    this.hemi.intensity = THREE.MathUtils.lerp(1.75, 0.22, tunnel);
-    this.sunLight.intensity = THREE.MathUtils.lerp(2.35, 0.12, tunnel);
-    this.sun.material.opacity = 1 - tunnel;
-
-    // Apartadero: el fog (que ES el color del horizonte del domo) tira a gris y la luz
-    // cae un 40 %. Se toca el color VIVO, no el de la paleta, para no perderla.
-    const grey = this.detourGrey;
-    this.liveHorizon.copy(this.horizonColor).lerp(Environment.DETOUR_GREY, grey);
-    fog.color.copy(this.liveHorizon);
-    this.scene.background = this.liveHorizon;
-    this.hemi.intensity *= 1 - 0.4 * grey;
-    this.sunLight.intensity *= 1 - 0.4 * grey;
-    this.sun.material.opacity *= 1 - grey;
+    // Sombra: la caja viaja con el tren y se clava a la rejilla de téxeles (sin hormigueo).
+    const light = this.sunLight;
+    this.center.set(trainPosition.x, trainPosition.y, trainPosition.z - 34);
+    this.right.crossVectors(THREE.Object3D.DEFAULT_UP, this.sunDirection).normalize();
+    this.up.crossVectors(this.sunDirection, this.right);
+    const texel = 116 / light.shadow.mapSize.x;
+    const a = this.center.dot(this.right), b = this.center.dot(this.up);
+    this.center.addScaledVector(this.right, Math.round(a / texel) * texel - a)
+      .addScaledVector(this.up, Math.round(b / texel) * texel - b);
+    light.target.position.copy(this.center);
+    light.position.copy(this.center).addScaledVector(this.sunDirection, 210);
+    light.target.updateMatrixWorld();
   }
 
   private clearSky(): void {
@@ -289,7 +304,61 @@ export class Environment {
     this.auroras = null;
   }
 
-  dispose(): void {
-    this.clearSky();
+  dispose(): void { this.clearSky(); }
+}
+
+function starField(seed: number, opacity: number): THREE.Points {
+  const count = 2600;
+  const positions = new Float32Array(count * 3), sizes = new Float32Array(count);
+  let s = seed >>> 0;
+  const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < count; i++) {
+    const theta = rnd() * Math.PI * 2, y = rnd() * 0.97 + 0.02, r = Math.sqrt(1 - y * y);
+    positions.set([Math.cos(theta) * r, y, Math.sin(theta) * r], i * 3);
+    const m = rnd();
+    sizes[i] = m < 0.02 ? 5.2 : m < 0.12 ? 3.2 : 1.5 + rnd();
   }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+  const points = new THREE.Points(geometry, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    uniforms: { uOpacity: { value: opacity }, uTime: { value: 0 }, uPx: { value: 1 } },
+    vertexShader: STAR_VERT,
+    fragmentShader: /* glsl */`
+      uniform float uOpacity; varying float vTw; varying vec3 vTint;
+      void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vTint * 1.5, smoothstep(0.5, 0.0, d) * uOpacity * vTw); }`,
+  }));
+  points.frustumCulled = false;
+  points.renderOrder = 0.6;
+  return points;
+}
+
+/** Cortinas de aurora: cilindro completo con pliegues y rayos verticales. */
+function auroraCurtains(intensity: number): THREE.Mesh {
+  const geometry = new THREE.CylinderGeometry(1500, 1500, 1000, 128, 1, true);
+  const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uIntensity: { value: intensity }, uNoise: { value: noiseTextures().noise } },
+    vertexShader: "varying vec2 vUv; void main() { vUv = uv; vec4 p = projectionMatrix * modelViewMatrix * vec4(position + vec3(0.0, 420.0, 0.0), 1.0); gl_Position = vec4(p.xy, p.w * 0.99998, p.w); }",
+    fragmentShader: /* glsl */`
+      uniform float uTime; uniform float uIntensity; uniform sampler2D uNoise; varying vec2 vUv;
+      float curtain(vec2 uv, float k, float s) {
+        float fold = texture2D(uNoise, vec2(uv.x * k + uTime * 0.0016 * s, 0.13 + uTime * 0.0011)).r;
+        float base = 0.1 + 0.3 * fold;
+        float ray = texture2D(uNoise, vec2(uv.x * k * 14.0 + fold * 0.1 - uTime * 0.004 * s, 0.6 + uTime * 0.002)).r;
+        float mask = smoothstep(0.42, 0.72, texture2D(uNoise, vec2(uv.x * k * 1.6 - uTime * 0.001, 0.41)).r);
+        float h = uv.y - base;
+        return mask * smoothstep(0.0, 0.035, h) * exp(-max(h, 0.0) * (4.0 + 5.0 * (1.0 - ray))) * (0.35 + 1.1 * ray * ray);
+      }
+      void main() {
+        float a = curtain(vUv, 2.0, 1.0), b = curtain(vUv + vec2(0.37, 0.09), 3.0, -1.4);
+        vec3 c = a * mix(vec3(0.1, 1.0, 0.45), vec3(0.5, 0.2, 1.0), smoothstep(0.18, 0.62, vUv.y));
+        c += b * mix(vec3(0.05, 0.75, 0.7), vec3(0.85, 0.2, 0.7), smoothstep(0.25, 0.7, vUv.y)) * 0.7;
+        gl_FragColor = vec4(c * uIntensity * (1.0 - smoothstep(0.72, 1.0, vUv.y)) * 0.85, 1.0);
+      }`,
+  }));
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 0.7;
+  return mesh;
 }

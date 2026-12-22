@@ -119,6 +119,12 @@ export class Storm {
     this.bolt.visible = true;
   }
 
+  /** Fuerza de la lluvia (0–1). */
+  level(): number { return this.intensity; }
+
+  /** Fogonazo 0–1 para la exposición de la imagen: ilumina el mundo entero, no solo la cabina. */
+  flashLevel(): number { return this.flashLight.intensity * 0.55; }
+
   update(dt: number, trainPosition: THREE.Vector3): void {
     this.elapsed += dt;
     const on = this.intensity > 0.02;

@@ -4,6 +4,8 @@
 // F2: sin agujas funcionales (llegan en F6); la línea es continua.
 
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { ballastMaterial, railMaterial, sleeperGeometry, sleeperMaterial } from "./materials";
 import {
   CTRL_POINT_SPACING, TRACK_SAMPLE_SPACING, HEADING_JITTER, LATERAL_WOBBLE,
   VERTICAL_WOBBLE, BANK_CURVATURE_GAIN, CURVE_BANK_DEG, RAIL_GAUGE,
@@ -31,6 +33,7 @@ export interface TrackFrame {
 interface Chunk {
   startDist: number;
   endDist: number;
+  ballast: THREE.Mesh;
   ribbon: THREE.Mesh;
   sleepers: THREE.InstancedMesh;
 }
@@ -65,14 +68,62 @@ function catmullRomTangent(
   return out;
 }
 
-// Colores del ribbon (vertex colors sobre un solo material — 1 draw call).
-const BALLAST_COLOR = new THREE.Color("#5a5248");
-const RAIL_COLOR = new THREE.Color("#b8bcc4");
-
-const RAIL_WIDTH = 0.16;
-const BALLAST_WIDTH = 3.6;
 const SLEEPER_Y = -0.16;
-const BALLAST_Y = -0.3;
+
+/** Perfiles [lateral, altura] recorridos de izquierda a derecha por arriba. */
+const RAIL_PROFILE: Array<[number, number]> = [
+  [-0.12, -0.15], [-0.12, -0.125], [-0.022, -0.105], [-0.022, -0.05], [-0.06, -0.04], [-0.06, -0.006],
+  [-0.045, 0.004], [0.045, 0.004], [0.06, -0.006], [0.06, -0.04], [0.022, -0.05], [0.022, -0.105],
+  [0.12, -0.125], [0.12, -0.15],
+];
+const BALLAST_PROFILE: Array<[number, number]> = [
+  [-3.5, -0.8], [-2.7, -0.6], [-1.95, -0.3], [-1.5, -0.215], [-0.75, -0.235], [0, -0.2],
+  [0.75, -0.235], [1.5, -0.215], [1.95, -0.3], [2.7, -0.6], [3.5, -0.8],
+];
+
+/**
+ * Barre un perfil por la vía. `lateral` puede variar con el índice (ramal del desvío).
+ * Las caras van con normal propia por tramo del perfil: el riel necesita aristas vivas.
+ */
+export function sweep(
+  frames: TrackFrame[], profile: Array<[number, number]>, lateral: number | ((i: number) => number),
+  lift = 0,
+): THREE.BufferGeometry {
+  const segments = profile.length - 1;
+  const positions = new Float32Array(frames.length * segments * 2 * 3);
+  const normals = new Float32Array(positions.length);
+  const indices: number[] = [];
+  let p = 0;
+  for (let i = 0; i < frames.length; i++) {
+    const f = frames[i];
+    const off = typeof lateral === "number" ? lateral : lateral(i);
+    for (let s = 0; s < segments; s++) {
+      const [x0, y0] = profile[s], [x1, y1] = profile[s + 1];
+      const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+      const nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+      for (const [x, y] of [profile[s], profile[s + 1]]) {
+        positions[p] = f.pos.x + f.right.x * (off + x) + f.up.x * (y + lift);
+        positions[p + 1] = f.pos.y + f.right.y * (off + x) + f.up.y * (y + lift);
+        positions[p + 2] = f.pos.z + f.right.z * (off + x) + f.up.z * (y + lift);
+        normals[p] = f.right.x * nx + f.up.x * ny;
+        normals[p + 1] = f.right.y * nx + f.up.y * ny;
+        normals[p + 2] = f.right.z * nx + f.up.z * ny;
+        p += 3;
+      }
+      if (i < frames.length - 1) {
+        const a = (i * segments + s) * 2, b = a + segments * 2;
+        indices.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+  geometry.setIndex(indices);
+  return geometry;
+}
+
+export { RAIL_PROFILE, BALLAST_PROFILE };
 
 export class TrackManager {
   private rng: () => number = makeRng(1);
@@ -86,13 +137,40 @@ export class TrackManager {
   /** Intervalos con frames ya calculados pero SIN geometría todavía. */
   private pendingChunks: Array<[number, number]> = [];
 
-  private ribbonMat = new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.65, metalness: 0.35,
-  });
-  private sleeperGeo = new THREE.BoxGeometry(2.6, 0.14, 0.55);
-  private sleeperMat = new THREE.MeshStandardMaterial({ color: "#3a2a1c", roughness: 0.9 });
-
   constructor(private scene: THREE.Scene) {}
+
+  /** Desde aquí la vía va recta (la nave de la Terminal lo es). */
+  private straight: { dist: number; pos: THREE.Vector3; dir: THREE.Vector3; slope: number; bank: number } | null = null;
+  /** Final de la spline SIN enderezar: la siguiente muestra mide su distancia desde ahí. */
+  private readonly rawEnd = new THREE.Vector3();
+
+  /**
+   * Endereza la vía a partir de `from`, siguiendo su tangente. La nave de la Terminal es
+   * recta, y con la vía en curva el tren atravesaba los andenes. Solo cuenta la primera
+   * llamada: si un desvío aleja la Terminal, sigue sobre la misma recta.
+   */
+  straighten(from: number): void {
+    if (this.straight) return;
+    this.ensureReach(from + 1);
+    const f = newTrackFrame();
+    this.frameAt(from, f);
+    const run = Math.hypot(f.tan.x, f.tan.z);
+    this.straight = { dist: from, pos: f.pos.clone(), dir: new THREE.Vector3(f.tan.x / run, 0, f.tan.z / run), slope: f.tan.y / run, bank: f.bank };
+    for (const frame of this.frames) this.align(frame);
+  }
+
+  private align(frame: TrackFrame): void {
+    const s = this.straight;
+    if (!s || frame.dist <= s.dist) return;
+    // La pendiente y el peralte se apagan en ~20 u para no quebrar la rasante.
+    const run = frame.dist - s.dist, fade = Math.exp(-run / 20);
+    frame.pos.copy(s.pos).addScaledVector(s.dir, run);
+    frame.pos.y += s.slope * 20 * (1 - fade);
+    frame.tan.copy(s.dir).setY(s.slope * fade).normalize();
+    frame.right.crossVectors(frame.tan, new THREE.Vector3(0, 1, 0)).normalize();
+    frame.up.crossVectors(frame.right, frame.tan).normalize();
+    frame.bank = s.bank * fade;
+  }
 
   reset(seed: number): void {
     for (const c of this.chunks) this.disposeChunk(c);
@@ -105,6 +183,7 @@ export class TrackManager {
     this.heading = 0;
     this.headingVel = 0;
     this.yVel = 0;
+    this.straight = null;
     // Arranque: 4 puntos rectos para un inicio estable (la deriva empieza después).
     for (let i = 0; i < 4; i++) {
       this.ctrl.push(new THREE.Vector3(0, 1.2, -i * CTRL_POINT_SPACING));
@@ -165,6 +244,36 @@ export class TrackManager {
     out.dist = d;
   }
 
+  /**
+   * Frame de la vía a una `z` del mundo. El rumbo nunca pasa de ±43°, así que `z` decrece
+   * siempre y la vía es una función x(z): eso permite un terreno en rejilla de mundo que
+   * no se pliega en las curvas. Fuera de lo generado se prolonga recta.
+   */
+  frameAtZ(z: number, out: TrackFrame): void {
+    const fs = this.frames;
+    let guard = 0;
+    while (fs[fs.length - 1].pos.z > z && guard++ < 200) this.extendOneInterval();
+    if (z >= fs[0].pos.z) {
+      this.frameAt(0, out);
+      out.pos.z = z;
+      return;
+    }
+    let lo = 0, hi = fs.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (fs[mid].pos.z >= z) lo = mid; else hi = mid;
+    }
+    const a = fs[lo], b = fs[hi];
+    const span = a.pos.z - b.pos.z;
+    const t = span > 1e-6 ? THREE.MathUtils.clamp((a.pos.z - z) / span, 0, 1) : 0;
+    out.pos.lerpVectors(a.pos, b.pos, t);
+    out.tan.lerpVectors(a.tan, b.tan, t).normalize();
+    out.right.lerpVectors(a.right, b.right, t).normalize();
+    out.up.lerpVectors(a.up, b.up, t).normalize();
+    out.bank = a.bank + (b.bank - a.bank) * t;
+    out.dist = a.dist + (b.dist - a.dist) * t;
+  }
+
   // --- generación -----------------------------------------------------------
 
   private addControlPoint(): void {
@@ -205,7 +314,7 @@ export class TrackManager {
     const tangent = new THREE.Vector3();
 
     let prevDist = startIndex ? this.frames[startIndex - 1].dist : 0;
-    let prevPos = startIndex ? this.frames[startIndex - 1].pos : null;
+    let prevPos = startIndex ? this.rawEnd.clone() : null;
     let prevHeading: number | null = null;
 
     // El primer intervalo incluye t=0; los siguientes empiezan tras el último frame.
@@ -236,9 +345,10 @@ export class TrackManager {
         );
       }
 
-      this.frames.push({ pos, tan: tanU, right, up, bank, dist });
+      this.frames.push({ pos: pos.clone(), tan: tanU, right, up, bank, dist });
       prevDist = dist;
       prevPos = pos;
+      this.rawEnd.copy(pos);
       prevHeading = headingNow;
     }
 
@@ -247,6 +357,8 @@ export class TrackManager {
       this.frames[k].bank =
         (this.frames[k - 1].bank + this.frames[k].bank + this.frames[k + 1].bank) / 3;
     }
+
+    if (this.straight) for (let k = startIndex; k < this.frames.length; k++) this.align(this.frames[k]);
 
     this.pendingChunks.push([startIndex === 0 ? 0 : startIndex - 1, this.frames.length - 1]);
     this.builtIntervals += 1;
@@ -267,62 +379,34 @@ export class TrackManager {
     const frames = this.frames.slice(fromIdx, toIdx + 1);
     if (frames.length < 2) return;
 
-    // Un solo BufferGeometry con vertex colors: balasto + riel izq + riel der.
-    const ribbons: Array<{ offset: number; width: number; y: number; color: THREE.Color }> = [
-      { offset: 0, width: BALLAST_WIDTH, y: BALLAST_Y, color: BALLAST_COLOR },
-      { offset: -RAIL_GAUGE / 2, width: RAIL_WIDTH, y: 0, color: RAIL_COLOR },
-      { offset: RAIL_GAUGE / 2, width: RAIL_WIDTH, y: 0, color: RAIL_COLOR },
-    ];
-
-    const positions: number[] = [];
-    const normals: number[] = [];
-    const colors: number[] = [];
-    const indices: number[] = [];
-    const v = new THREE.Vector3();
-
-    for (const rib of ribbons) {
-      const base = positions.length / 3;
-      for (const f of frames) {
-        const center = v.copy(f.pos).addScaledVector(f.right, rib.offset);
-        center.y += rib.y;
-        const half = rib.width / 2;
-        positions.push(
-          center.x - f.right.x * half, center.y - f.right.y * half, center.z - f.right.z * half,
-          center.x + f.right.x * half, center.y + f.right.y * half, center.z + f.right.z * half,
-        );
-        normals.push(f.up.x, f.up.y, f.up.z, f.up.x, f.up.y, f.up.z);
-        colors.push(rib.color.r, rib.color.g, rib.color.b, rib.color.r, rib.color.g, rib.color.b);
-      }
-      for (let k = 0; k < frames.length - 1; k++) {
-        const a = base + k * 2;
-        indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-      }
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geo.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
-    geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    geo.setIndex(indices);
-    const ribbon = new THREE.Mesh(geo, this.ribbonMat);
-    ribbon.frustumCulled = true;
+    const ballast = new THREE.Mesh(sweep(frames, BALLAST_PROFILE, 0), ballastMaterial());
+    ballast.receiveShadow = true;
+    const rails = mergeGeometries([
+      sweep(frames, RAIL_PROFILE, -RAIL_GAUGE / 2), sweep(frames, RAIL_PROFILE, RAIL_GAUGE / 2),
+    ], false)!;
+    const ribbon = new THREE.Mesh(rails, railMaterial());
+    ribbon.receiveShadow = true;
 
     // Durmientes instanciados.
     const startD = frames[0].dist;
     const endD = frames[frames.length - 1].dist;
     const count = Math.max(1, Math.floor((endD - startD) / SLEEPER_SPACING));
-    const inst = new THREE.InstancedMesh(this.sleeperGeo, this.sleeperMat, count);
+    const inst = new THREE.InstancedMesh(sleeperGeometry(), sleeperMaterial(), count);
+    inst.receiveShadow = true;
     const m = new THREE.Matrix4();
     const frame: TrackFrame = {
       pos: new THREE.Vector3(), tan: new THREE.Vector3(), right: new THREE.Vector3(),
       up: new THREE.Vector3(), bank: 0, dist: 0,
     };
     const basis = new THREE.Matrix4();
+    const jitter = new THREE.Matrix4();
     for (let k = 0; k < count; k++) {
       const d = startD + (k + 0.5) * SLEEPER_SPACING;
       this.frameAt(d, frame);
       basis.makeBasis(frame.right, frame.up, frame.tan.clone().negate());
-      m.copy(basis).setPosition(
+      // Ningún durmiente está puesto a escuadra perfecta.
+      const j = Math.sin(d * 127.1) * 43758.5453, r = j - Math.floor(j);
+      m.copy(basis).multiply(jitter.makeRotationY((r - 0.5) * 0.045)).setPosition(
         frame.pos.x + frame.up.x * SLEEPER_Y,
         frame.pos.y + frame.up.y * SLEEPER_Y,
         frame.pos.z + frame.up.z * SLEEPER_Y,
@@ -331,15 +415,49 @@ export class TrackManager {
     }
     inst.instanceMatrix.needsUpdate = true;
 
-    this.scene.add(ribbon, inst);
-    this.chunks.push({ startDist: startD, endDist: endD, ribbon, sleepers: inst });
+    this.scene.add(ballast, ribbon, inst);
+    this.chunks.push({ startDist: startD, endDist: endD, ballast, ribbon, sleepers: inst });
   }
 
   private disposeChunk(c: Chunk): void {
-    this.scene.remove(c.ribbon, c.sleepers);
+    this.scene.remove(c.ballast, c.ribbon, c.sleepers);
+    c.ballast.geometry.dispose();
     c.ribbon.geometry.dispose();
     c.sleepers.dispose();
   }
+}
+
+/** Tiende una vía suelta (ramal del desvío, vía del tren de carga) paralela a la principal. */
+export function laidTrack(
+  track: TrackManager, start: number, end: number, lateralAt: (d: number) => number, lift: number, sleeperStep = SLEEPER_SPACING,
+): { meshes: THREE.Mesh[]; sleepers: THREE.InstancedMesh } {
+  track.ensureReach(end + 4);
+  const frames: TrackFrame[] = [], offsets: number[] = [];
+  const steps = Math.max(2, Math.ceil((end - start) / 2.5));
+  for (let i = 0; i <= steps; i++) {
+    const f = newTrackFrame(), d = start + ((end - start) * i) / steps;
+    track.frameAt(d, f); frames.push(f); offsets.push(lateralAt(d));
+  }
+  const at = (gauge: number) => (i: number) => offsets[i] + gauge;
+  const ballast = new THREE.Mesh(sweep(frames, BALLAST_PROFILE, at(0), lift), ballastMaterial());
+  const rails = new THREE.Mesh(mergeGeometries([
+    sweep(frames, RAIL_PROFILE, at(-RAIL_GAUGE / 2), lift), sweep(frames, RAIL_PROFILE, at(RAIL_GAUGE / 2), lift),
+  ], false)!, railMaterial());
+  ballast.receiveShadow = rails.receiveShadow = true;
+  const count = Math.floor((end - start) / sleeperStep);
+  const sleepers = new THREE.InstancedMesh(sleeperGeometry(), sleeperMaterial(), count);
+  sleepers.receiveShadow = true;
+  const f = newTrackFrame(), basis = new THREE.Matrix4();
+  for (let i = 0; i < count; i++) {
+    const d = start + (i + 0.5) * sleeperStep;
+    track.frameAt(d, f);
+    const lat = lateralAt(d);
+    basis.makeBasis(f.right, f.up, f.tan.clone().negate()).setPosition(
+      f.pos.x + f.right.x * lat, f.pos.y + f.right.y * lat + SLEEPER_Y + lift, f.pos.z + f.right.z * lat);
+    sleepers.setMatrixAt(i, basis);
+  }
+  sleepers.computeBoundingSphere();
+  return { meshes: [ballast, rails], sleepers };
 }
 
 export function newTrackFrame(): TrackFrame {
