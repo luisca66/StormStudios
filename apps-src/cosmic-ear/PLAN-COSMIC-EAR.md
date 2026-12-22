@@ -16,6 +16,8 @@ Luis pidió rehacerlo con calidad AAA, conservando pedagogía, afinador y sample
 - **Gusto de Luis**: anillos finos y elegantes. El primer anillo de Piano, con teclas, le pareció «muy bruto»;
   quedó con hilos dorados agrupados de tres en tres. Luz contenida, nada quemado.
 - **Sin pistas de altura a propósito**: la interfaz solo muestra volumen y acierto, nunca si la voz va alta o baja.
+- **Repetir** (lo pidió Luis): acorde completo (R) o solo la luna en turno (N), sin límite y sin perder lunas. El
+  afinador descansa mientras suenan y la nota sola se apaga antes de escuchar, para que las bocinas no acierten solas.
 - **Al terminar un sistema** (15 mundos) se salta a otro; antes el jugador se quedaba sin nada que cantar.
 
 Decidido por Luis el 2026-09-26: después de La Pradera, **Cosmic Ear se rediseña completo**. Escrito por

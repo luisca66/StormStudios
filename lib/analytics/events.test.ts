@@ -45,6 +45,15 @@ describe("anonymous measurement", () => {
     expect(normalizeEvent({ ...base, path: "/es/contacto", name: "contact_success" })?.destination).toBe("form");
   });
 
+  it("counts the internal address of an English game as its public one", () => {
+    for (const [path, published] of [["/en/apps/cosmic-ear/jugar", "/en/apps/cosmic-ear/play"], ["/en/apps/intervalos-cantados/juego", "/en/apps/intervalos-cantados/game"], ["/en/apps/acordes/jugar/", "/en/apps/acordes/play"]]) {
+      expect(normalizeEvent({ ...base, path, language: "en" })?.path, path).toBe(published);
+      expect(appDestination(published), published).toBe(published);
+    }
+    expect(publicPath("/es/apps/cosmic-ear/jugar")).toBe("/es/apps/cosmic-ear/jugar");
+    expect(publicPath("/es/apps/cosmic-ear/play")).toBeNull();
+  });
+
   it("distinguishes listings from actual launches, including English URLs and HTML apps", () => {
     expect(appDestination("/es/apps/acordes")).toBeUndefined();
     for (const path of ["/es/apps/acordes/jugar", "/en/apps/acordes/play", "/en/apps/acordes/game", "/es/memoria", "/es/herramientas/lectura-musical", "/apps/acordes/index.html", "/apps/acordes", "/apps/storm-bateria-v9.6.html"]) {

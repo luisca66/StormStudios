@@ -64,10 +64,25 @@ export class SoundBank {
 
     playChord(notes, inst) {
         notes.forEach(n => {
-            const timbre = resolveInstrument(inst);
-            const url = getSampleUrl(timbre, n.index, n.octave - 4);
+            // Con «Aleatorio» cada nota conserva su timbre: al repetir debe sonar igual.
+            n.timbre ??= resolveInstrument(inst);
+            const url = getSampleUrl(n.timbre, n.index, n.octave - 4);
             const a = this.cache[url];
-            if (a) { a.currentTime = 0; a.volume = 0.4; a.play().catch(() => {}); }
+            if (a) {
+                clearInterval(a.fade); a.currentTime = 0; a.volume = 0.4; a.play().catch(() => {}); }
+        });
+    }
+
+    /** Apaga las notas en un cuarto de segundo, para que el micrófono no las tome por la voz. */
+    hushNotes(notes) {
+        notes.forEach(n => {
+            const a = n.timbre && this.cache[getSampleUrl(n.timbre, n.index, n.octave - 4)];
+            if (!a || a.paused) return;
+            clearInterval(a.fade);
+            a.fade = setInterval(() => {
+                a.volume = Math.max(0, a.volume - 0.05);
+                if (a.volume === 0) { clearInterval(a.fade); a.pause(); }
+            }, 30);
         });
     }
 

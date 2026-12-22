@@ -12,10 +12,13 @@ export type EventName = (typeof EVENT_NAMES)[number];
 const knownPaths = new Set(publicPaths);
 const appPaths = new Map<string, string>();
 const lessonPaths = new Set<string>();
+// Direcciones internas que también abren (/en/apps/…/jugar): cuentan como la pública (/play).
+const aliasPaths = new Map<string, string>();
 for (const locale of routing.locales) {
-  for (const route of Object.values(routing.pathnames)) {
+  for (const [internal, route] of Object.entries(routing.pathnames)) {
     const localized = typeof route === "string" ? route : route[locale];
     if (!localized.includes("[")) knownPaths.add(`/${locale}${localized === "/" ? "" : localized}`);
+    if (internal.startsWith("/apps/") && !internal.includes("[") && localized !== internal) aliasPaths.set(`/${locale}${internal}`, `/${locale}${localized}`);
   }
   for (const slugs of Object.values(LESSON_URL_SLUGS)) {
     const route = `/${locale}/${locale === "es" ? "curso-armonia" : "harmony-course"}/${slugs[locale]}`;
@@ -51,7 +54,8 @@ for (const route of publicPaths) {
 
 export function publicPath(value: string): string | null {
   // No query strings, fragments, encoded paths, IDs or unknown slugs.
-  const pathname = value.replace(/\/$/, "");
+  const requested = value.replace(/\/$/, "");
+  const pathname = aliasPaths.get(requested) ?? requested;
   return knownPaths.has(pathname) ? pathname : null;
 }
 
