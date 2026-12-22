@@ -51,6 +51,8 @@ export class Hud {
   private readonly routeMap: RouteMap;
   private degrees: Degree[] = [];
   private mounted = false;
+  /** En pausa el teclado es de la tarjeta de pausa, no de las palancas. */
+  paused = false;
 
   private leverRow!: HTMLElement;
   private windowFill!: HTMLElement;
@@ -274,7 +276,7 @@ export class Hud {
   // Teclado (PLAN §8). Los atajos cromáticos solo responden si el grado está activo.
   // -------------------------------------------------------------------------
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (!this.mounted || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!this.mounted || this.paused || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.code === "Space") {
       event.preventDefault();
       this.callbacks.onRepeat();

@@ -69,10 +69,10 @@ export const WORLDS: Record<number, World> = {
   },
   5: {
     sky: "cloudsea", azimuth: 0.62, elevation: 15,
-    zenith: ["#2f6fe0", 0.62], horizon: ["#ffb09c", 0.66], glow: ["#ff8a3c", 0.55], sun: ["#ffc48c", 5.2],
+    zenith: ["#2a66d6", 0.5], horizon: ["#ffa892", 0.46], glow: ["#ff8a3c", 0.34], sun: ["#ffc48c", 3.4],
     ground: "#b58ac4", ambient: 1.0, fog: [0.0007, 0.004, -40, 1], cloudShade: 0,
     clouds: [0.3, 0.05, 1, 0.35], disc: [0.9994, 30, 0, 0], ridge: [0, 0, 0, 0], wind: 1,
-    look: { exposure: 0.9, contrast: 1.2, saturation: 1.34, shadow: "rgb(96%,96%,110%)", light: "rgb(104%,100%,95%)", bloom: 0.42 },
-    rays: 0.22, rayFloor: 0.9, shadow: 40, far: 1400,
+    look: { exposure: 0.81, contrast: 1.2, saturation: 1.3, shadow: "rgb(96%,96%,110%)", light: "rgb(104%,100%,95%)", bloom: 0.26 },
+    rays: 0.14, rayFloor: 0.9, shadow: 40, far: 1400,
   },
 };
