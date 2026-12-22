@@ -7,7 +7,7 @@ import { getLocale, type GameCopy } from "@/i18n";
 const escape = (text: string) => text.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 const decimal = (value: number) => new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(value);
 export const percentage = (value: number | null | undefined): string => value == null ? "—" : `${decimal(value)} %`;
-export const distance = (value: number | null | undefined, c: GameCopy): string => value == null ? "—" : `${decimal(value)} ${c.semitones}`;
+export const distance = (value: number | null | undefined, c: GameCopy): string => value == null ? "—" : `${decimal(value)} ${decimal(value) === "1" ? c.semitone : c.semitones}`;
 export const help = (label: string, text: string, c: GameCopy): string => `<details class="metric-help"><summary aria-label="${escape(c.stats.help + ": " + label)}">?</summary><p>${escape(text)}</p></details>`;
 const heading = (label: string, text: string, c: GameCopy) => `<div class="metric-heading"><h2>${label}</h2>${help(label, text, c)}</div>`;
 
@@ -27,9 +27,9 @@ export function renderStatistics(s: GameState, manager: GameStateManager, c: Gam
   const timbres = accuracyByTimbre(all, s.sequence, level);
   const sessions = sessionHistory(all, s.sequence, level);
   const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeStyle: "short" });
-  return `<main class="screen statistics-screen"><header class="header-row"><button class="secondary-button" data-action="stats-back">‹ ${c.back}</button><h1 class="title">${t.title}</h1></header>
+  return `<main class="screen statistics-screen"><header class="header-row"><button class="secondary-button back-button" data-action="stats-back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${c.back}</button></header><h1 class="title">${t.title}</h1>
     <div class="stats-filters"><span>${c.sequence}: <strong>${c.sequenceNames[s.sequence]}</strong></span><label>${t.levelFilter}<select data-action="stats-filter"><option value="all" ${level === null ? "selected" : ""}>${t.allLevels}</option>${getLevels(s.sequence).map(l => `<option value="${l.number}" ${level === l.number ? "selected" : ""}>${c.levelShort} ${l.number}</option>`).join("")}</select></label></div>
-    <div class="chip-row"><button class="secondary-button" data-action="export-csv" ${overall.total ? "" : "disabled"}>${t.exportCsv}</button><button class="secondary-button" data-action="clear-stats">${t.clear}</button></div><p class="subtitle">${t.csvHint}</p>
+    <div class="stats-actions"><button class="secondary-button" data-action="export-csv" ${overall.total ? "" : "disabled"}>${t.exportCsv}</button><button class="secondary-button" data-action="clear-stats">${t.clear}</button><p class="subtitle">${t.csvHint}</p></div>
     ${overall.total === 0 ? `<p class="stats-empty" role="status">${t.empty}</p>` : `<div class="stats-grid">
       <section class="stats-card">${heading(t.currentSession, t.helpSession, c)}${comparison.current ? `<p class="subtitle">${c.levelShort} ${comparison.current.level}</p>` : ""}${sessionFigures(comparison.current, c)}</section>
       <section class="stats-card">${heading(t.previousSession, t.helpSession, c)}${comparison.previous ? `<p class="subtitle">${c.levelShort} ${comparison.previous.level}</p>` : ""}${sessionFigures(comparison.previous, c)}</section>

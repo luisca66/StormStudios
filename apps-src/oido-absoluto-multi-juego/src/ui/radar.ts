@@ -76,10 +76,10 @@ export class SearchRadar {
     // Draw Background
     ctx.beginPath();
     ctx.arc(center, center, this.radarRadius - 2, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(7, 16, 24, 0.55)";
+    ctx.fillStyle = "rgba(27, 22, 56, 0.72)";
     ctx.fill();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = "rgba(103, 214, 255, 0.4)";
+    ctx.strokeStyle = "rgba(255, 253, 246, 0.55)";
     ctx.stroke();
 
     // Cross lines
@@ -93,7 +93,7 @@ export class SearchRadar {
     ctx.stroke();
 
     // Draw Player Triangle in Center (facing UP)
-    ctx.fillStyle = "#8a2be2";
+    ctx.fillStyle = "#fffdf6";
     ctx.shadowBlur = 0;
     ctx.beginPath();
     ctx.moveTo(center, center - 8);
