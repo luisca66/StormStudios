@@ -138,6 +138,12 @@ const nextConfig: NextConfig = {
         destination: "/apps/storm-bateria-v9.6-en.html",
         permanent: true,
       },
+      // ── El Cometa fue sustituido por Cimática ─────────────────────────────
+      {
+        source: "/apps/grados-menores-juego/index.html",
+        destination: "/apps/cimatica-juego/index.html",
+        permanent: true,
+      },
       // ── Rutas legacy /en/* ────────────────────────────────────────────────
       { source: "/en/start", destination: "/en", permanent: true },
       { source: "/en/start/", destination: "/en", permanent: true },

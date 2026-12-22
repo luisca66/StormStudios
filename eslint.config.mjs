@@ -19,6 +19,7 @@ const eslintConfig = defineConfig([
     "public/vendor/**",
     // Sub-proyecto Vite de Desglose: tiene su propio toolchain/tsconfig.
     "apps-src/**",
+    "archive/**",
     "next-env.d.ts",
   ]),
   {
