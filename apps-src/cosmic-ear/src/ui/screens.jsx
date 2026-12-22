@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { INSTRUMENT_OPTIONS, instrumentLabel } from "../config.js";
 import { t } from "../i18n.js";
 import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from "./fullscreen.js";
-import { IconClose, IconExit, IconFull, IconMic, InstrumentGlyph } from "./icons.jsx";
+import { IconClose, IconExit, IconFull, IconMic, IconNote, IconRepeat, InstrumentGlyph } from "./icons.jsx";
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -120,9 +120,9 @@ export function FlightHud({ score, timeLeft, awake, near, speed, singing, notice
 }
 
 // Sin letras ni aguja a propósito: es entrenamiento auditivo puro.
-export function SingPanel({ planet, statuses, current, phase, matching, hold, volume, elapsed, points, onLeave }) {
+export function SingPanel({ planet, statuses, current, phase, matching, hold, volume, elapsed, points, solo, onReplay, onLeave }) {
     const total = planet.notes.length, listening = phase === 'listening';
-    const title = phase === 'playing' ? t.listenPrompt : phase === 'success' ? t.completedPrompt : matching ? t.holdPrompt : t.singPrompt(current + 1, total);
+    const title = phase === 'playing' ? (solo ? t.listenNote(current + 1, total) : t.listenPrompt) : phase === 'success' ? t.completedPrompt : matching ? t.holdPrompt : t.singPrompt(current + 1, total);
     return (
         <section className={`sing ${phase} ${matching ? 'match' : ''}`}>
             <p className="sing-world">{planet.name}<span>{clock(elapsed)}</span></p>
@@ -135,7 +135,13 @@ export function SingPanel({ planet, statuses, current, phase, matching, hold, vo
                 </ol>
             )}
             <div className="voice" aria-hidden="true"><i style={{ transform: `scaleX(${listening ? Math.min(1, volume / 70) : 0})` }} /></div>
-            {phase !== 'success' && <button type="button" className="ghost small" onClick={onLeave}><IconClose />{t.leave}</button>}
+            {phase !== 'success' && (
+                <div className="sing-actions">
+                    <button type="button" className="ghost" onClick={() => onReplay(false)}><IconRepeat />{total === 1 ? t.replayNote : t.replayChord}<kbd>R</kbd></button>
+                    {total > 1 && <button type="button" className="ghost" onClick={() => onReplay(true)}><IconNote />{t.hearMoon(current + 1)}<kbd>N</kbd></button>}
+                    <button type="button" className="ghost" onClick={onLeave}><IconClose />{t.leave}</button>
+                </div>
+            )}
         </section>
     );
 }
