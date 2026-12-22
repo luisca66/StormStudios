@@ -11,10 +11,10 @@ export const lesson: LessonConfig = {
     en: "P02 – Writing Musical Rhythm",
   },
   description: {
-    es: "Aprende a escribir y leer figuras rítmicas, compases y duraciones.",
-    en: "Learn to write and read rhythmic figures, time signatures, and durations.",
+    es: "Aprende a leer, tocar y escribir ritmo: figuras, silencios, compases y punto, con ejemplos que suenan y ejercicios por etapas que te dicen en qué fallaste.",
+    en: "Learn to read, play and write rhythm: note values, rests, time signatures and dots, with playable examples and staged exercises that show what you missed.",
   },
-  estimatedMinutes: 15,
+  estimatedMinutes: 40,
 
   prerequisites: ["p01-notas"],
 
@@ -42,8 +42,8 @@ export const lesson: LessonConfig = {
           en: "Rhythm Reading Game",
         },
         description: {
-          es: "Practica patrones rítmicos con metrónomo, tap de precisión y evaluación por rondas.",
-          en: "Practice rhythm patterns with a metronome, precision tapping, and round-based evaluation.",
+          es: "Doce etapas: escucha, repite de oído, lee a primera vista, completa el compás y escribe dictados.",
+          en: "Twelve stages: listen, echo by ear, read at first sight, complete the measure, and write dictations.",
         },
         url: "/herramientas/lectura-ritmica",
         icon: "🎵",
@@ -55,8 +55,8 @@ export const lesson: LessonConfig = {
           en: "Drum Reading and Writing",
         },
         description: {
-          es: "Practica patrones rítmicos de batería con notación, reproducción y controles interactivos.",
-          en: "Practice drum rhythm patterns with notation, playback, and interactive controls.",
+          es: "Cierre creativo: escribe tu propio ritmo de batería con las figuras que aprendiste y escúchalo.",
+          en: "Creative wrap-up: write your own drum rhythm with the figures you learned and hear it.",
         },
         url: "/apps/storm-bateria-v9.6.html",
         icon: "🥁",
@@ -70,8 +70,8 @@ export const lesson: LessonConfig = {
           en: "Rhythm Reading Game",
         },
         description: {
-          es: "Practica patrones rítmicos con metrónomo, tap de precisión y evaluación por rondas.",
-          en: "Practice rhythm patterns with a metronome, precision tapping, and round-based evaluation.",
+          es: "Doce etapas: escucha, repite de oído, lee a primera vista, completa el compás y escribe dictados.",
+          en: "Twelve stages: listen, echo by ear, read at first sight, complete the measure, and write dictations.",
         },
         url: "/herramientas/lectura-ritmica",
         icon: "🎵",
@@ -83,8 +83,8 @@ export const lesson: LessonConfig = {
           en: "Drum Reading and Writing",
         },
         description: {
-          es: "Practica patrones rítmicos de batería con notación, reproducción y controles interactivos.",
-          en: "Practice drum rhythm patterns with notation, playback, and interactive controls.",
+          es: "Cierre creativo: escribe tu propio ritmo de batería con las figuras que aprendiste y escúchalo.",
+          en: "Creative wrap-up: write your own drum rhythm with the figures you learned and hear it.",
         },
         url: "/apps/storm-bateria-v9.6-en.html",
         icon: "🥁",
