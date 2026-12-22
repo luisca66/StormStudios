@@ -1,3 +1,4 @@
+// Ampliada el 2026-12-22 con IIImaj, la tercera de picardía (tercera mayor en modo menor).
 // degrees.ts — Teoría musical portada VERBATIM de referencias/data.js (PLAN §3.1–3.5).
 // El mapa scaleDegrees es SAGRADO: jamás derivar ortografías por semitono.
 
@@ -11,14 +12,14 @@ export type Scale = (typeof SCALES)[number];
 // Grados del sistema Storm Studios para modo menor.
 // OJO: el diatónico del menor natural lleva VIIST (♭7), no VII.
 export const DIATONIC_DEGREES = ["I", "II", "III", "IV", "V", "VI", "VIIST"] as const;
-export const CHROMATIC_DEGREES = ["IIfr", "IVly", "VImel", "VIIsen"] as const;
+export const CHROMATIC_DEGREES = ["IIfr", "IIImaj", "IVly", "VImel", "VIIsen"] as const;
 
 export type Degree = (typeof DIATONIC_DEGREES)[number] | (typeof CHROMATIC_DEGREES)[number];
 
-// Orden canónico de presentación: 11 grados INTERCALADOS POR ALTURA (no "diatónicos
+// Orden canónico de presentación: 12 grados INTERCALADOS POR ALTURA (no "diatónicos
 // primero" como en el Expreso Tonal). Botones y estadísticas SIEMPRE en este orden.
 export const ALL_DEGREES_OPTIONS: Degree[] = [
-  "I", "II", "IIfr", "III", "IV", "IVly", "V", "VI", "VImel", "VIIST", "VIIsen",
+  "I", "II", "IIfr", "III", "IIImaj", "IV", "IVly", "V", "VI", "VImel", "VIIST", "VIIsen",
 ];
 
 // Timbres (carpetas EXACTAS del bucket R2).
@@ -53,21 +54,21 @@ export const AUDIO_NOTE_FALLBACKS: Record<string, string> = {
 // Mapa grado tonal por tonalidad menor: tonalidad -> { pitchClass -> grado }.
 // VERBATIM de referencias/data.js — no editar a mano.
 export const scaleDegrees: Record<Scale, Record<string, Degree>> = {
-  "Am": { "A": "I", "B": "II", "B♭": "IIfr", "C": "III", "D": "IV", "D#": "IVly", "E": "V", "F": "VI", "F#": "VImel", "G": "VIIST", "G#": "VIIsen" },
-  "Em": { "E": "I", "F#": "II", "F": "IIfr", "G": "III", "A": "IV", "A#": "IVly", "B": "V", "C": "VI", "C#": "VImel", "D": "VIIST", "D#": "VIIsen" },
-  "Bm": { "B": "I", "C#": "II", "C": "IIfr", "D": "III", "E": "IV", "E#": "IVly", "F#": "V", "G": "VI", "G#": "VImel", "A": "VIIST", "A#": "VIIsen" },
-  "F#m": { "F#": "I", "G#": "II", "G": "IIfr", "A": "III", "B": "IV", "B#": "IVly", "C#": "V", "D": "VI", "D#": "VImel", "E": "VIIST", "E#": "VIIsen" },
-  "C#m": { "C#": "I", "D#": "II", "D": "IIfr", "E": "III", "F#": "IV", "F##": "IVly", "G#": "V", "A": "VI", "A#": "VImel", "B": "VIIST", "B#": "VIIsen" },
-  "G#m": { "G#": "I", "A#": "II", "A": "IIfr", "B": "III", "C#": "IV", "C##": "IVly", "D#": "V", "E": "VI", "E#": "VImel", "F#": "VIIST", "F##": "VIIsen" },
-  "D#m": { "D#": "I", "E#": "II", "E": "IIfr", "F#": "III", "G#": "IV", "G##": "IVly", "A#": "V", "B": "VI", "B#": "VImel", "C#": "VIIST", "C##": "VIIsen" },
-  "A#m": { "A#": "I", "B#": "II", "B": "IIfr", "C#": "III", "D#": "IV", "E##": "IVly", "E#": "V", "F#": "VI", "F##": "VImel", "G#": "VIIST", "G##": "VIIsen" },
-  "Dm": { "D": "I", "E": "II", "E♭": "IIfr", "F": "III", "G": "IV", "G#": "IVly", "A": "V", "B♭": "VI", "B": "VImel", "C": "VIIST", "C#": "VIIsen" },
-  "Gm": { "G": "I", "A": "II", "A♭": "IIfr", "B♭": "III", "C": "IV", "C#": "IVly", "D": "V", "E♭": "VI", "E": "VImel", "F": "VIIST", "F#": "VIIsen" },
-  "Cm": { "C": "I", "D": "II", "D♭": "IIfr", "E♭": "III", "F": "IV", "F#": "IVly", "G": "V", "A♭": "VI", "A": "VImel", "B♭": "VIIST", "B": "VIIsen" },
-  "Fm": { "F": "I", "G": "II", "G♭": "IIfr", "A♭": "III", "B♭": "IV", "B": "IVly", "C": "V", "D♭": "VI", "D": "VImel", "E♭": "VIIST", "E": "VIIsen" },
-  "B♭m": { "B♭": "I", "C": "II", "C♭": "IIfr", "D♭": "III", "E♭": "IV", "E": "IVly", "F": "V", "G♭": "VI", "G": "VImel", "A♭": "VIIST", "A": "VIIsen" },
-  "E♭m": { "E♭": "I", "F": "II", "F♭": "IIfr", "G♭": "III", "A♭": "IV", "A": "IVly", "B♭": "V", "C♭": "VI", "C": "VImel", "D♭": "VIIST", "D": "VIIsen" },
-  "A♭m": { "A♭": "I", "B♭": "II", "B♭♭": "IIfr", "C♭": "III", "D♭": "IV", "D": "IVly", "E♭": "V", "F♭": "VI", "F": "VImel", "G♭": "VIIST", "G": "VIIsen" },
+  "Am": { "A": "I", "B": "II", "B♭": "IIfr", "C": "III", "C#": "IIImaj", "D": "IV", "D#": "IVly", "E": "V", "F": "VI", "F#": "VImel", "G": "VIIST", "G#": "VIIsen" },
+  "Em": { "E": "I", "F#": "II", "F": "IIfr", "G": "III", "G#": "IIImaj", "A": "IV", "A#": "IVly", "B": "V", "C": "VI", "C#": "VImel", "D": "VIIST", "D#": "VIIsen" },
+  "Bm": { "B": "I", "C#": "II", "C": "IIfr", "D": "III", "D#": "IIImaj", "E": "IV", "E#": "IVly", "F#": "V", "G": "VI", "G#": "VImel", "A": "VIIST", "A#": "VIIsen" },
+  "F#m": { "F#": "I", "G#": "II", "G": "IIfr", "A": "III", "A#": "IIImaj", "B": "IV", "B#": "IVly", "C#": "V", "D": "VI", "D#": "VImel", "E": "VIIST", "E#": "VIIsen" },
+  "C#m": { "C#": "I", "D#": "II", "D": "IIfr", "E": "III", "E#": "IIImaj", "F#": "IV", "F##": "IVly", "G#": "V", "A": "VI", "A#": "VImel", "B": "VIIST", "B#": "VIIsen" },
+  "G#m": { "G#": "I", "A#": "II", "A": "IIfr", "B": "III", "B#": "IIImaj", "C#": "IV", "C##": "IVly", "D#": "V", "E": "VI", "E#": "VImel", "F#": "VIIST", "F##": "VIIsen" },
+  "D#m": { "D#": "I", "E#": "II", "E": "IIfr", "F#": "III", "F##": "IIImaj", "G#": "IV", "G##": "IVly", "A#": "V", "B": "VI", "B#": "VImel", "C#": "VIIST", "C##": "VIIsen" },
+  "A#m": { "A#": "I", "B#": "II", "B": "IIfr", "C#": "III", "C##": "IIImaj", "D#": "IV", "E##": "IVly", "E#": "V", "F#": "VI", "F##": "VImel", "G#": "VIIST", "G##": "VIIsen" },
+  "Dm": { "D": "I", "E": "II", "E♭": "IIfr", "F": "III", "F#": "IIImaj", "G": "IV", "G#": "IVly", "A": "V", "B♭": "VI", "B": "VImel", "C": "VIIST", "C#": "VIIsen" },
+  "Gm": { "G": "I", "A": "II", "A♭": "IIfr", "B♭": "III", "B": "IIImaj", "C": "IV", "C#": "IVly", "D": "V", "E♭": "VI", "E": "VImel", "F": "VIIST", "F#": "VIIsen" },
+  "Cm": { "C": "I", "D": "II", "D♭": "IIfr", "E♭": "III", "E": "IIImaj", "F": "IV", "F#": "IVly", "G": "V", "A♭": "VI", "A": "VImel", "B♭": "VIIST", "B": "VIIsen" },
+  "Fm": { "F": "I", "G": "II", "G♭": "IIfr", "A♭": "III", "A": "IIImaj", "B♭": "IV", "B": "IVly", "C": "V", "D♭": "VI", "D": "VImel", "E♭": "VIIST", "E": "VIIsen" },
+  "B♭m": { "B♭": "I", "C": "II", "C♭": "IIfr", "D♭": "III", "D": "IIImaj", "E♭": "IV", "E": "IVly", "F": "V", "G♭": "VI", "G": "VImel", "A♭": "VIIST", "A": "VIIsen" },
+  "E♭m": { "E♭": "I", "F": "II", "F♭": "IIfr", "G♭": "III", "G": "IIImaj", "A♭": "IV", "A": "IVly", "B♭": "V", "C♭": "VI", "C": "VImel", "D♭": "VIIST", "D": "VIIsen" },
+  "A♭m": { "A♭": "I", "B♭": "II", "B♭♭": "IIfr", "C♭": "III", "C": "IIImaj", "D♭": "IV", "D": "IVly", "E♭": "V", "F♭": "VI", "F": "VImel", "G♭": "VIIST", "G": "VIIsen" },
 };
 
 // Glosario bilingüe de grados (leyenda y tooltips) — VERBATIM de referencias/data.js.
@@ -76,6 +77,7 @@ export const DEGREE_GLOSSARY: Record<Degree, { es: string; en: string }> = {
   II: { es: "Supertónica", en: "Supertonic" },
   IIfr: { es: "II frigio (♭2)", en: "Phrygian II (♭2)" },
   III: { es: "Mediante", en: "Mediant" },
+  IIImaj: { es: "Tercera de picardía", en: "Picardy third" },
   IV: { es: "Subdominante", en: "Subdominant" },
   IVly: { es: "IV lidio (#4)", en: "Lydian IV (#4)" },
   V: { es: "Dominante", en: "Dominant" },
@@ -88,6 +90,7 @@ export const DEGREE_GLOSSARY: Record<Degree, { es: string; en: string }> = {
 // Sufijo corto para palancas/chips (PLAN §6): el cromático muestra su alteración.
 export const DEGREE_SHORT_SUFFIX: Partial<Record<Degree, string>> = {
   IIfr: "♭2",
+  IIImaj: "#3",
   IVly: "#4",
   VImel: "#6",
   VIIsen: "#7",

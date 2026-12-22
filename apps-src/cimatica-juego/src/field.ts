@@ -15,6 +15,7 @@ export const MODES: Record<Degree, Mode> = {
   II:     mode(2, 11.6, 0.55, 9),
   IIfr:   mode(2, 17.6, -0.5, 14, true),
   III:    mode(3, 12.0, 0.6, 9.4),
+  IIImaj: mode(3, 17.0, -0.5, 13.4, true),
   IV:     mode(4, 13.2, 0.62, 10),
   IVly:   mode(4, 18.4, -0.5, 15, true),
   V:      mode(5, 14.0, 0.62, 11),
