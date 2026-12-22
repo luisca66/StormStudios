@@ -1,6 +1,7 @@
 import { ALL_NOTES } from "@/music/core";
 
-export const AUDIO_BASE = "https://samples.stormstudios.com.mx";
+// En desarrollo se pasa por el proxy de Vite: el CORS del bucket solo admite el sitio.
+export const AUDIO_BASE = import.meta.env.DEV ? "/r2" : "https://samples.stormstudios.com.mx";
 const VOCAL_ARCADE_SFX_BASE = `${AUDIO_BASE}/vocal-arcade`;
 const REMOTE_SFX_LEVELS = new Set([1, 2, 3, 4, 5]);
 

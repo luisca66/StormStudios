@@ -14,8 +14,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: locale === "es" ? "Intervalos Cantados - Videojuego" : "Singing Intervals - Video Game",
     description:
       locale === "es"
-        ? "Entrena tu oído musical y afinación vocal con este divertido videojuego arcade. Canta intervalos musicales y destruye notas enemigas."
-        : "Train your musical ear and vocal tuning with this fun arcade game. Sing musical intervals and destroy enemy notes.",
+        ? "Entrena tu oído musical y afinación vocal con este videojuego 3D: canta el intervalo, escribe su nombre y dispara en 13 mundos distintos."
+        : "Train your musical ear and vocal tuning with this 3D game: sing the interval, spell its name and fire across 13 different worlds.",
     noIndex: true,
   });
 }
@@ -39,11 +39,12 @@ export default async function IntervalosCantadosJuegoPage({ params }: Props) {
         color: "#67e8f9",
       }}
       tagline={es ? "Escucha · Canta · Defiende" : "Listen · Sing · Defend"}
+      immersive
     >
       <iframe
         src={`/apps/intervalos-cantados-juego/index.html?lang=${es ? "es" : "en"}`}
         title="Intervalos Cantados - Videojuego"
-        allow="autoplay; microphone"
+        allow="autoplay; microphone; fullscreen"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />
     </GameShell>

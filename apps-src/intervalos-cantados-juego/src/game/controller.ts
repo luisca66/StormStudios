@@ -25,6 +25,9 @@ export interface GameState {
   micError: string | null;
   feedbackMessage: string | null;
   feedbackKind: "correct" | "wrong" | "info" | null;
+  /** Sube cada vez que suena la nota: el escenario la convierte en ondas. */
+  noteSerial: number;
+  micReady: boolean;
 }
 
 type Listener = (state: GameState) => void;
@@ -64,7 +67,9 @@ export class GameController {
       isLoadingMic: false,
       micError: null,
       feedbackMessage: null,
-      feedbackKind: null
+      feedbackKind: null,
+      noteSerial: 0,
+      micReady: false
     };
   }
 
@@ -97,7 +102,7 @@ export class GameController {
       this.audio.stopAllSFX();
       this.audio.stopNote();
     }
-    this.patch({ screen });
+    this.patch(screen === "menu" ? { screen, micReady: false } : { screen });
   }
 
   /** Releases the microphone when the tab is hidden or unloaded. */
@@ -107,7 +112,7 @@ export class GameController {
     this.mic.dispose();
     this.audio.stopAllSFX();
     this.audio.stopNote();
-    this.patch({ screen: "menu" });
+    this.patch({ screen: "menu", micReady: false });
   }
 
   selectLevel(level: number): void {
@@ -127,7 +132,7 @@ export class GameController {
     try {
       await this.audio.resume();
       await this.mic.ensureReady();
-      this.patch({ isLoadingMic: false });
+      this.patch({ isLoadingMic: false, micReady: true });
       return true;
     } catch (err: any) {
       console.error(err);
@@ -135,7 +140,7 @@ export class GameController {
       if (err.message === "microphone-unsupported") {
         errMsg = "El micrófono requiere conexión segura HTTPS o localhost.";
       }
-      this.patch({ isLoadingMic: false, micError: errMsg });
+      this.patch({ isLoadingMic: false, micReady: false, micError: errMsg });
       return false;
     }
   }
@@ -218,7 +223,7 @@ export class GameController {
 
     // 2. Publish the challenge and play the root note
     this.currentNoteUrl = noteUrl;
-    this.patch({ currentChallenge: ch });
+    this.patch({ currentChallenge: ch, noteSerial: this.state.noteSerial + 1 });
     this.audio.playNoteUrl(noteUrl);
 
     // Prefetch the next challenge's sample in the background
@@ -259,6 +264,7 @@ export class GameController {
     this.lastReplayAt = now;
 
     this.audio.playNoteUrl(this.currentNoteUrl);
+    this.patch({ noteSerial: s.noteSerial + 1 });
   }
 
   private getTargetFrequency(): number {
