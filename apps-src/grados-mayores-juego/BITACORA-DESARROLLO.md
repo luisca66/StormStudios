@@ -1279,3 +1279,7 @@ La consola ya no es una franja opaca.
 **Trampas:** `ATMO` son uniforms compartidos: se mutan, nunca se reemplazan. Para revisar
 encuadres: `?dev=1`, iniciar ruta y `foto("C", 200, { cab: true })` en la consola. Tras
 editar módulos en caliente, `import()` desde la consola puede dar otra copia del módulo.
+
+**Al publicar:** `npm ci` en esta carpeta antes de `npm run deploy` (otra versión de Vite da
+otro hash y falla `apps:check`), y después `node scripts/instrument-standalone.mjs` desde la
+raíz del sitio: `copy-dist` pisa el script de medición del HTML.
