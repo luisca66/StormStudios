@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
-import { TUNER_LISTENING_DELAY_MS } from "./config.js";
+import { NOTE_HUSH_MS, NOTE_REPLAY_MS, TUNER_LISTENING_DELAY_MS } from "./config.js";
 import { t } from "./i18n.js";
 import { PitchTrackerV2 } from "./pitch/pitch-tracker.js";
 import { SoundBank } from "./audio/sound-bank.js";
@@ -33,6 +33,7 @@ function App() {
     const [isMatching, setIsMatching] = useState(false);
     const [holdProgress, setHoldProgress] = useState(0);
     const [tunerPhase, setTunerPhase] = useState('playing');
+    const [soloNote, setSoloNote] = useState(false);
     const [earned, setEarned] = useState(0);
     const [gameTimeLeft, setGameTimeLeft] = useState(5 * 60); // Ahora usa gameDuration
     const [gameOver, setGameOver] = useState(false);
@@ -197,12 +198,52 @@ function App() {
             world.startTime = Date.now();
         }
 
-        soundsRef.current.playChord(pl.notes, pl.instrument);
-        tunerListeningTimeoutRef.current = setTimeout(() => {
+        soundNotes(world, pl.notes);
+    };
+
+    // Suenan las notas y después se escucha al jugador. Mientras suenan, el afinador descansa:
+    // si no, el micrófono podría dar por buena la nota que sale de las bocinas.
+    const soundNotes = (world, notes) => {
+        const sounds = soundsRef.current, alone = notes.length === 1;
+        if (tunerListeningTimeoutRef.current) clearTimeout(tunerListeningTimeoutRef.current);
+        pitchTrackerRef.current.stop();
+        setHoldProgress(0);
+        setIsMatching(false);
+        setSoloNote(alone);
+        setTunerPhase('playing');
+        sounds.hushNotes(world.data.notes.filter(n => !notes.includes(n)));
+        sounds.playChord(notes, world.data.instrument);
+        const listen = () => {
             tunerListeningTimeoutRef.current = null;
             if (activeWorldRef.current === world) setTunerPhase('listening');
-        }, TUNER_LISTENING_DELAY_MS);
+        };
+        tunerListeningTimeoutRef.current = setTimeout(() => {
+            if (!alone) { listen(); return; }
+            sounds.hushNotes(notes);
+            tunerListeningTimeoutRef.current = setTimeout(listen, NOTE_HUSH_MS);
+        }, alone ? NOTE_REPLAY_MS : TUNER_LISTENING_DELAY_MS);
     };
+
+    // Repetir sin límite: el acorde entero o solo la luna que toca. Las lunas ya cantadas se conservan.
+    const replay = (solo) => {
+        const world = activeWorldRef.current;
+        if (!world || world.data.completed) return;
+        const { notes } = world.data;
+        soundNotes(world, solo ? [notes[currentNoteIndex]] : notes);
+    };
+    const replayRef = useRef(null);
+    replayRef.current = replay;
+    useEffect(() => {
+        if (!tunerActive) return;
+        const onKey = (e) => {
+            if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+            const key = e.key.toLowerCase();
+            if (key === 'r') replayRef.current(false);
+            else if (key === 'n') replayRef.current(true);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [tunerActive]);
 
     const closeTuner = ({ restartMusic = false } = {}) => {
         if (tunerListeningTimeoutRef.current) {
@@ -366,7 +407,7 @@ function App() {
 
             {gameState === 'playing' && !gameOver && tunerActive && activePlanet && (
                 <SingPanel planet={activePlanet} statuses={noteStatuses} current={currentNoteIndex} phase={tunerPhase} matching={isMatching}
-                    hold={holdProgress} volume={inputVolume} elapsed={planetTimeElapsed} points={earned} onLeave={() => closeTuner()} />
+                    hold={holdProgress} volume={inputVolume} elapsed={planetTimeElapsed} points={earned} solo={soloNote} onReplay={replay} onLeave={() => closeTuner()} />
             )}
 
             {gameOver && <EndScreen score={score} awake={awakeCount} notes={notesSung} minutes={gameDuration} onAgain={exitGame} />}

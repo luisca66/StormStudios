@@ -6,6 +6,8 @@ const Svg = ({ size = 18, children }) => <svg width={size} height={size} viewBox
 export const IconMic = () => <Svg><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5"/></Svg>;
 export const IconExit = () => <Svg size={16}><path d="M9 20.5H4.5v-17H9M15.5 16.5 20 12l-4.5-4.5M20 12H9.5"/></Svg>;
 export const IconFull = ({ on }) => <Svg size={16}><path d={on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"}/></Svg>;
+export const IconRepeat = () => <Svg size={16}><path d="M4 12a8 8 0 0 1 13.700-5.600L20 8.700M20 4v4.700h-4.700M20 12a8 8 0 0 1-13.700 5.600L4 15.300M4 20v-4.700h4.700"/></Svg>;
+export const IconNote = () => <Svg size={16}><circle cx="8" cy="17.500" r="3"/><path d="M11 17.500V4c.5 3 5.500 3.500 5.500 7.500"/></Svg>;
 export const IconClose = () => <Svg size={16}><path d="m6 6 12 12M18 6 6 18"/></Svg>;
 
 // Un dibujo mínimo por instrumento.

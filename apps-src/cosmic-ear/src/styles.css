@@ -98,6 +98,7 @@ kbd { font: 500 12px var(--text); padding: 2px 7px; margin-right: 7px; border-ra
 .sing-world span { margin-left: 12px; font-variant-numeric: tabular-nums; color: var(--ivory); }
 .sing h2 { font-weight: 500; font-size: clamp(25px, 2.3vw, 34px); line-height: 1.15; letter-spacing: -.01em; }
 .sing.match h2, .sing.success h2 { color: #ffdc98; }
+.sing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .sing-moons { list-style: none; display: flex; gap: 12px; margin: 3px 0; }
 .sing-moons li { --hold: 0; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--brass) calc(var(--hold) * 360deg), rgba(244, 234, 216, .2) 0); transition: opacity .4s; }
 .sing-moons span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #14101c; font-size: 15px; color: var(--muted); }
