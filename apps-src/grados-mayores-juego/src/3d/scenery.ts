@@ -13,7 +13,7 @@ import {
 } from "@/config";
 import { ATMO, ATMO_GLSL } from "./atmosphere";
 import { buildFlora, Grass, type FloraSet } from "./flora";
-import { landmark, landmarkParts, landmarkPivot, landmarksReady, loadLandmarks, type LandmarkName } from "./landmarks";
+import { landmark, landmarkParts, landmarkPivot, lighthouseBeam, landmarksReady, loadLandmarks, type LandmarkName } from "./landmarks";
 import { surface } from "./materials";
 import type { Quality } from "./quality";
 import { GORGE, TUNNEL, TerrainField, TerrainTiles, TILE, type StationPad } from "./terrain";
@@ -515,7 +515,7 @@ export class Scenery {
     const faro = this.plant(group, "lighthouse", distance, lateral, -this.frame.pos.y - 1.9);
     if (this.seaSide < 0) faro.rotateY(Math.PI);
     if (this.route!.time === "MEDIODIA") return; // a pleno sol el haz no se ve
-    const beam = landmark("lighthouseBeam");
+    const beam = lighthouseBeam();
     beam.position.copy(landmarkPivot("lighthouseBeam"));
     faro.add(beam);
     this.pendingSpinners.push({ object: beam, axis: "y", speed: 0.9 });
