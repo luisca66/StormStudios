@@ -7,11 +7,15 @@
 
 import * as THREE from "three";
 import landmarksUrl from "./assets/landmarks.json?url";
-import { metalEnvironment } from "./metal-env";
+import propsUrl from "./assets/utileria.json?url";
+import { surface } from "./materials";
 
 export type LandmarkName =
   | "waterTower" | "mill" | "millWheel" | "viaductSpan" | "gorgeRiver" | "tunnelHill"
-  | "cascade" | "wagonWreck" | "lighthouse" | "lighthouseBeam" | "frozenPond";
+  | "cascade" | "wagonWreck" | "lighthouse" | "lighthouseBeam" | "frozenPond"
+  // Utilería ferroviaria (art/blender/utileria, modelada por Astra)
+  | "semaphoreMast" | "semaphoreArm" | "semaphoreLamp" | "advanceMast" | "advanceDisc"
+  | "telegraphPole" | "milestone" | "balloon" | "ship" | "bufferLamp" | "fence";
 
 type Kind = "paint" | "metal" | "lamp" | "water" | "beam";
 interface Bucket { kind: Kind; position: number[]; normal: number[]; color: number[]; index: number[] }
@@ -21,12 +25,12 @@ interface LandmarkData {
 }
 
 const materials: Record<Kind, THREE.Material> = {
-  paint: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 }),
-  metal: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.6 }),
+  paint: surface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, metalness: 0 }), "paint", { scale: 0.32 }),
+  metal: surface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.7 }), "metal", { scale: 0.5 }),
   // Ventanas y linterna: sin luz de escena, brillan con su propio color.
-  lamp: new THREE.MeshBasicMaterial({ vertexColors: true }),
+  lamp: new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3.2, 2.7, 2) }),
   water: new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.15, metalness: 0.18, transparent: true, opacity: 0.82,
+    vertexColors: true, color: "#4f6f70", roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.82,
     side: THREE.DoubleSide, depthWrite: false,
   }),
   beam: new THREE.MeshBasicMaterial({
@@ -40,10 +44,13 @@ let pivots: LandmarkData["pivots"] = {};
 let loading: Promise<void> | null = null;
 
 export function loadLandmarks(): Promise<void> {
-  return loading ??= fetch(landmarksUrl).then(async (response) => {
-    if (!response.ok) throw new Error(`Landmarks: HTTP ${response.status}`);
-    const data = await response.json() as LandmarkData;
-    (materials.metal as THREE.MeshStandardMaterial).envMap = metalEnvironment();
+  const get = async (url: string): Promise<LandmarkData> => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Modelos: HTTP ${response.status}`);
+    return response.json() as Promise<LandmarkData>;
+  };
+  return loading ??= Promise.all([get(landmarksUrl), get(propsUrl)]).then(([marks, props]) => {
+    const data: LandmarkData = { pieces: { ...marks.pieces, ...props.pieces }, pivots: { ...marks.pivots, ...props.pivots } };
     const built = new Map<LandmarkName, Array<{ geometry: THREE.BufferGeometry; kind: Kind }>>();
     for (const [name, buckets] of Object.entries(data.pieces) as Array<[LandmarkName, Bucket[]]>) {
       built.set(name, buckets.map((b) => {
@@ -72,6 +79,7 @@ export function landmark(name: LandmarkName): THREE.Group {
   for (const { geometry, kind } of pieces?.get(name) ?? []) {
     const mesh = new THREE.Mesh(geometry, materials[kind]);
     if (kind === "beam" || kind === "water") mesh.renderOrder = 2;
+    else { mesh.castShadow = kind !== "lamp"; mesh.receiveShadow = true; }
     group.add(mesh);
   }
   return group;
@@ -80,4 +88,9 @@ export function landmark(name: LandmarkName): THREE.Group {
 /** Dónde va una parte viva (rueda del molino, haz del faro) dentro de su pieza madre. */
 export function landmarkPivot(name: LandmarkName): THREE.Vector3 {
   return new THREE.Vector3().fromArray(pivots[name] ?? [0, 0, 0]);
+}
+
+/** Geometría y material sueltos, para instanciar piezas repetidas. */
+export function landmarkParts(name: LandmarkName): Array<{ geometry: THREE.BufferGeometry; material: THREE.Material }> {
+  return (pieces?.get(name) ?? []).map(({ geometry, kind }) => ({ geometry, material: materials[kind] }));
 }

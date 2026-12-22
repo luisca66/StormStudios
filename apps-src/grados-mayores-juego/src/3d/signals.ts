@@ -15,6 +15,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import {
   DEAD_ZONE_LENGTH, DISPOSE_BEHIND, RAIL_GAUGE, SEGMENTS_AHEAD, SEGMENT_LENGTH,
 } from "@/config";
+import { landmark, landmarksReady } from "./landmarks";
 import { newTrackFrame, type TrackFrame, type TrackManager } from "./track";
 
 export type SwitchResult = "pending" | "correct" | "wrong";
@@ -24,10 +25,10 @@ const RAIL = new THREE.MeshStandardMaterial({ color: "#b8bcc4", roughness: 0.45,
 const ARM_RED = new THREE.MeshStandardMaterial({ color: "#c62f28", roughness: 0.65 });
 const LAMP_OFF = new THREE.MeshStandardMaterial({ color: "#2a2d30", roughness: 0.5 });
 const LAMP_GREEN = new THREE.MeshStandardMaterial({
-  color: "#38d17c", emissive: "#1fa85c", emissiveIntensity: 2.2, roughness: 0.3,
+  color: "#38d17c", emissive: "#1fa85c", emissiveIntensity: 7, roughness: 0.3,
 });
 const LAMP_RED = new THREE.MeshStandardMaterial({
-  color: "#e04545", emissive: "#a81f1f", emissiveIntensity: 2.2, roughness: 0.3,
+  color: "#e04545", emissive: "#a81f1f", emissiveIntensity: 7, roughness: 0.3,
 });
 const DISC_WARN = new THREE.MeshStandardMaterial({
   color: "#e8b53a", emissive: "#7a5c10", emissiveIntensity: 0.5, roughness: 0.6,
@@ -55,7 +56,7 @@ interface SegmentSignals {
   blades: [THREE.Object3D, THREE.Object3D];
   arm: THREE.Object3D;
   lamp: THREE.Mesh;
-  disc: THREE.Mesh;
+  disc: THREE.Object3D;
   result: SwitchResult;
   /** 0 = cruzados (pendiente), 1 = alineados a la principal. */
   bladeAlign: number;
@@ -130,22 +131,22 @@ export class Signals {
 
     // --- Señal avanzada: anuncia la pregunta al salir de la zona muerta ---
     const advance = new THREE.Group();
-    advance.add(new THREE.Mesh(ADVANCE_MAST, POST));
-    const disc = new THREE.Mesh(DISC_GEO, DISC_WARN);
-    disc.position.set(0, 2.85, 0.06);
+    advance.add(landmarksReady() ? landmark("advanceMast") : new THREE.Mesh(ADVANCE_MAST, POST));
+    const disc = landmarksReady() ? landmark("advanceDisc") : new THREE.Mesh(DISC_GEO, DISC_WARN);
+    disc.position.set(0, 2.45, 0.15);
     advance.add(disc);
     this.placeOnTrack(advance, index * SEGMENT_LENGTH + DEAD_ZONE_LENGTH, 3.4);
     group.add(advance);
 
     // --- Semáforo de ala junto a la aguja ---
     const semaphore = new THREE.Group();
-    semaphore.add(new THREE.Mesh(SIGNAL_MAST, POST));
+    semaphore.add(landmarksReady() ? landmark("semaphoreMast") : new THREE.Mesh(SIGNAL_MAST, POST));
     const arm = new THREE.Object3D();
     arm.position.set(0, 3.6, 0.09);
-    arm.add(new THREE.Mesh(ARM_GEO, ARM_RED));
+    arm.add(landmarksReady() ? landmark("semaphoreArm") : new THREE.Mesh(ARM_GEO, ARM_RED));
     semaphore.add(arm);
     const lamp = new THREE.Mesh(LAMP_GEO, LAMP_OFF);
-    lamp.position.set(0, 2.95, 0.16);
+    lamp.position.set(-0.19, 3.28, 0.16);
     semaphore.add(lamp);
     this.placeOnTrack(semaphore, switchDistance - 6, 3.4);
     group.add(semaphore);

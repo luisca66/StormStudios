@@ -35,6 +35,8 @@ export interface StoredSettings {
   velocidad: string;
   gradosSeleccionados: string[];
   volumen: number;
+  /** Nivel gráfico; los ajustes viejos no lo traen. */
+  calidad?: string;
 }
 
 /** Orden de calidad de las medallas: solo se sube, nunca se baja. */

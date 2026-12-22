@@ -5,11 +5,11 @@
 // los desvíos como lacitos grises añadidos EN EL NUDO donde ocurrieron — la cicatriz se
 // queda a la vista todo el viaje.
 
-const BRASS = "#c9a227";
-const BRASS_BRIGHT = "#e8c65a";
-const IRON = "#4a4a52";
+const BRASS = "#c79a58";
+const BRASS_BRIGHT = "#f0cf94";
+const IRON = "rgba(243,234,215,.34)";
 const CREAM = "#f3ead7";
-const DETOUR = "#8a8a92";
+const DETOUR = "#c9c3b6";
 
 export interface RouteMapState {
   /** Decisiones correctas netas (posición del tren en la tira). */

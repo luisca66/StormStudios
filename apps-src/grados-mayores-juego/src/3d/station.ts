@@ -16,8 +16,9 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { newTrackFrame, type TrackFrame, type TrackManager } from "./track";
 import { Fireworks } from "./fireworks";
+import type { StationPad } from "./terrain";
 import terminalUrl from "./assets/terminal.json?url";
-import { metalEnvironment } from "./metal-env";
+import { surface, type SurfaceKind } from "./materials";
 
 const UP = new THREE.Vector3(0, 1, 0);
 // Las partes ILUMINADAS ignoran la niebla (`fog: false`, lo marca el JSON). La Terminal
@@ -63,6 +64,15 @@ function bucketGeometry(b: Bucket): THREE.BufferGeometry {
   return geometry;
 }
 
+/** Qué materia lleva cada material del modelo; vidrio y luces se quedan limpios. */
+const SURFACES: Record<string, SurfaceKind> = {
+  stone: "stone", stoneDark: "stone", iron: "metal", gold: "metal", copper: "metal", slate: "stone", wood: "wood", red: "paint",
+};
+function dress(key: string, material: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
+  const kind = SURFACES[key];
+  return kind ? surface(material, kind, { scale: kind === "stone" ? 0.16 : 0.4 }) : material;
+}
+
 let assets: TerminalAssets | null = null;
 let loading: Promise<TerminalAssets> | null = null;
 
@@ -71,17 +81,15 @@ function loadTerminal(): Promise<TerminalAssets> {
   return loading ??= fetch(terminalUrl).then(async (response) => {
     if (!response.ok) throw new Error(`Terminal: HTTP ${response.status}`);
     const data = await response.json() as TerminalData;
-    const env = metalEnvironment();
     const materials = new Map<string, THREE.MeshStandardMaterial>();
     for (const m of data.materials) {
-      materials.set(m.key, new THREE.MeshStandardMaterial({
+      materials.set(m.key, dress(m.key, new THREE.MeshStandardMaterial({
         color: m.color, metalness: m.metalness, roughness: m.roughness,
         emissive: m.emissive, emissiveIntensity: m.emissiveIntensity,
         vertexColors: true, fog: m.fog,
         transparent: m.opacity < 1, opacity: m.opacity,
         side: m.doubleSide ? THREE.DoubleSide : THREE.FrontSide,
-        envMap: m.metalness > 0.5 ? env : null,
-      }));
+      })));
     }
     const pick = (b: Bucket) => ({ geometry: bucketGeometry(b), material: materials.get(b.material)! });
     assets = {
@@ -184,6 +192,13 @@ export class Station {
     return Math.abs(local.x) < 52 && local.z < 16 && local.z > -VAULT_DEPTH - 12;
   }
 
+  /** Huella para que el relieve se aplane bajo el edificio. */
+  footprint(): StationPad {
+    const g = this.building!, d = new THREE.Vector3(0, 0, -1).applyQuaternion(g.quaternion);
+    const l = Math.hypot(d.x, d.z);
+    return { x: g.position.x, z: g.position.z, dx: d.x / l, dz: d.z / l, half: 58, length: VAULT_DEPTH + 30 };
+  }
+
   /** Dónde está plantada la boca de la nave, en distancia de vía. */
   stationDistance(): number {
     return this.distance;
@@ -212,6 +227,7 @@ export class Station {
     // necesita hasta `distance + VAULT_DEPTH` para la cuerda boca→fondo. Extender la
     // spline no dibuja nada ni altera su forma: los frames salen del mismo RNG en el
     // mismo orden, solo que antes.
+    this.track.straighten(distance - 60);
     this.track.ensureReach(distance + VAULT_DEPTH + 80);
     this.track.frameAt(distance, this.frame);
     const mouth = this.frame.pos.clone();
@@ -243,7 +259,12 @@ export class Station {
     group.name = "Estación Terminal · Blender 4.5";
     this.placeGroup(group, config.distance);
 
-    for (const { geometry, material } of assets.building) group.add(new THREE.Mesh(geometry, material));
+    for (const { geometry, material } of assets.building) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.receiveShadow = true;
+      mesh.castShadow = !material.transparent;
+      group.add(mesh);
+    }
     this.buildRosettes(group, assets, config.tonicPitchClass);
     this.buildVitral(group);
 
