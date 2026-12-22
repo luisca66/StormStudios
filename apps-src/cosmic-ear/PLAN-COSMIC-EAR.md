@@ -18,6 +18,9 @@ Luis pidió rehacerlo con calidad AAA, conservando pedagogía, afinador y sample
 - **Sin pistas de altura a propósito**: la interfaz solo muestra volumen y acierto, nunca si la voz va alta o baja.
 - **Repetir** (lo pidió Luis): acorde completo (R) o solo la luna en turno (N), sin límite y sin perder lunas. El
   afinador descansa mientras suenan y la nota sola se apaga antes de escuchar, para que las bocinas no acierten solas.
+- **Velocidad de paseo** (lo pidió Luis para disfrutar los escenarios): avance 33, turbo 80, piloto automático 46.
+- **Sonido del salto** (`audio/warp-sound.js`): sintetizado y sin tonalidad, para no contaminar el oído. El ascenso es
+  continuo porque la carga no dura siempre lo mismo; el trueno cae en el cuadro del destello.
 - **Al terminar un sistema** (15 mundos) se salta a otro; antes el jugador se quedaba sin nada que cantar.
 
 Decidido por Luis el 2026-09-26: después de La Pradera, **Cosmic Ear se rediseña completo**. Escrito por

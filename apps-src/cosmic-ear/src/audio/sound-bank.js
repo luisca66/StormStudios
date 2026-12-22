@@ -2,6 +2,7 @@
 // Extraído de main.jsx en la fase 1b paso 2 (PLAN-COSMIC-EAR.md); la lógica no cambió.
 
 import { BASE_URL, INSTRUMENTS, MUSIC_TRACKS, getMusicTrackUrl, getSampleUrl, resolveInstrument, shuffleArray } from "../config.js";
+import { WarpSound } from "./warp-sound.js";
 
 const SUCCESS_URL = `${BASE_URL}/acierto.mp3`;
 const ERROR_URL = `${BASE_URL}/error.mp3`;
@@ -158,7 +159,7 @@ export class SoundBank {
         this.cache[url] = music;
         music.preload = 'auto';
         music.loop = false;
-        music.volume = 0.4;
+        music.volume = this.jumping ? 0.08 : 0.4;
         music.currentTime = 0;
         music.onended = () => { if (this.music === music) this.playRandomMusic(); };
         music.onerror = () => { if (this.music === music) this.playRandomMusic(); };
@@ -176,6 +177,37 @@ export class SoundBank {
             return;
         }
         this.playRandomMusic();
+    }
+
+    // ---- Salto entre sistemas: la música cede el paso y vuelve poco a poco al llegar.
+
+    startJump() {
+        if (!this.ctx) return;
+        this.warp?.cancel();
+        this.jumping = true;
+        clearInterval(this.musicFade);
+        if (this.music) this.music.volume = 0.08;
+        this.warp = new WarpSound(this.ctx);
+        this.warp.charge();
+    }
+
+    endJump() {
+        if (!this.jumping) return;
+        this.jumping = false;
+        this.warp?.arrive();
+        this.warp = null;
+        clearInterval(this.musicFade);
+        this.musicFade = setInterval(() => {
+            if (this.music) this.music.volume = Math.min(0.4, this.music.volume + 0.01);
+            if (!this.music || this.music.volume >= 0.4) clearInterval(this.musicFade);
+        }, 90);
+    }
+
+    cancelJump() {
+        this.jumping = false;
+        clearInterval(this.musicFade);
+        this.warp?.cancel();
+        this.warp = null;
     }
 
     // ---- Motor (ruido grave) y propulsores de maniobra (ruido agudo).
@@ -216,6 +248,7 @@ export class SoundBank {
     }
 
     stopEngines() {
+        this.cancelJump();
         for (const key of ['engine', 'thruster']) {
             if (this[key]) { try { this[key].noise.stop(); } catch (e) {} this[key] = null; }
         }
