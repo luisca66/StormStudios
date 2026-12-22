@@ -26,6 +26,8 @@ dd, output, .points { font-weight: 300; font-variant-numeric: tabular-nums; lett
 .primary:hover { filter: brightness(1.08); }
 .primary:active { transform: translateY(1px); }
 .ghost { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 16px; border-radius: 19px; background: rgba(var(--night), .5); border: 1px solid rgba(244, 234, 216, .2); font-size: 14px; transition: background .2s, border-color .2s; }
+.corner { position: absolute; top: 18px; right: 22px; }
+.hud-actions { display: flex; gap: 10px; }
 .ghost:hover { background: rgba(var(--night), .8); border-color: rgba(244, 234, 216, .5); }
 
 /* ---- Menú ---- */

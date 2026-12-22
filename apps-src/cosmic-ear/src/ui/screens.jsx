@@ -1,16 +1,30 @@
 // Pantallas: menú, instrumentos de vuelo, canto y final. Solo dibujan; la lógica está en main.jsx.
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { INSTRUMENT_OPTIONS, instrumentLabel } from "../config.js";
 import { t } from "../i18n.js";
-import { IconClose, IconExit, IconMic, InstrumentGlyph } from "./icons.jsx";
+import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from "./fullscreen.js";
+import { IconClose, IconExit, IconFull, IconMic, InstrumentGlyph } from "./icons.jsx";
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function FullscreenButton() {
+    const [on, setOn] = useState(isFullscreen);
+    useEffect(() => {
+        const key = (e) => { if (e.key.toLowerCase() === 'f' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFullscreen(); };
+        window.addEventListener('keydown', key);
+        const off = onFullscreenChange(() => setOn(isFullscreen()));
+        return () => { window.removeEventListener('keydown', key); off(); };
+    }, []);
+    if (!fullscreenSupported()) return null;
+    return <button type="button" className="ghost" onClick={(e) => { e.currentTarget.blur(); toggleFullscreen(); }}><IconFull on={on} />{on ? t.exitFullscreen : t.fullscreen}</button>;
+}
 
 export function Menu({ worldsReady, soundsReady, progress, micReady, micError, instrument, moons, minutes, onInstrument, onMoons, onMinutes, onMic, onStart }) {
     const ready = worldsReady && soundsReady;
     return (
         <main className={`menu ${worldsReady ? 'in' : ''}`}>
+            <div className="corner"><FullscreenButton /></div>
             <div className="menu-col">
                 <header>
                     <p className="menu-sub">{t.subtitle}</p>
@@ -72,7 +86,7 @@ export function FlightHud({ score, timeLeft, awake, near, speed, singing, notice
     return (
         <div className="hud">
             <div className="hud-top">
-                <button type="button" className="ghost" onClick={onExit}><IconExit />{t.exit}</button>
+                <div className="hud-actions"><button type="button" className="ghost" onClick={onExit}><IconExit />{t.exit}</button><FullscreenButton /></div>
                 <dl>
                     <div><dt>{t.score}</dt><dd>{score}</dd></div>
                     <div className={timeLeft <= 30 ? 'time urgent' : 'time'}><dt>{t.time}</dt><dd>{clock(timeLeft)}</dd></div>
