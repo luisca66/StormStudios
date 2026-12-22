@@ -43,11 +43,12 @@ export default async function GradosMayoresJuegoPage({ params }: Props) {
       }}
       tagline={es ? "Escucha · Decide · Llega" : "Listen · Decide · Arrive"}
       taglineHiddenOnMobile
+      immersive
     >
       <iframe
         src={`/apps/grados-mayores-juego/index.html?lang=${locale}`}
         title={es ? "Expreso Tonal" : "Tonal Express"}
-        allow="autoplay"
+        allow="autoplay; fullscreen"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />
     </GameShell>

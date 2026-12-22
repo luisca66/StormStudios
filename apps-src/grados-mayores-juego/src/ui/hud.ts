@@ -51,6 +51,8 @@ export class Hud {
   private readonly routeMap: RouteMap;
   private degrees: Degree[] = [];
   private mounted = false;
+  /** En pausa el teclado es de la tarjeta de pausa, no de las palancas. */
+  paused = false;
 
   private leverRow!: HTMLElement;
   private windowFill!: HTMLElement;
@@ -87,27 +89,24 @@ export class Hud {
     const console_ = document.createElement("div");
     console_.className = "console";
 
-    // --- Fila superior: telegrama + ventana de respuesta ---
+    const row = document.createElement("div");
+    row.className = "console-row";
+    row.appendChild(this.buildScoreboard());
+
+    // Centro: mensaje, tiempo y palancas en un solo bloque — donde ya está la mirada.
+    const center = document.createElement("div");
+    center.className = "console-center";
     this.telegram = document.createElement("p");
     this.telegram.className = "telegram";
-    console_.appendChild(this.telegram);
-
     this.windowBar = document.createElement("div");
     this.windowBar.className = "answer-window";
     this.windowFill = document.createElement("div");
     this.windowFill.className = "answer-window-fill";
     this.windowBar.appendChild(this.windowFill);
-    console_.appendChild(this.windowBar);
-
-    // --- Fila principal: marcadores | palancas | tira de ruta y silbatos ---
-    const row = document.createElement("div");
-    row.className = "console-row";
-
-    row.appendChild(this.buildScoreboard());
-
     this.leverRow = document.createElement("div");
     this.leverRow.className = "lever-row";
-    row.appendChild(this.leverRow);
+    center.append(this.telegram, this.windowBar, this.leverRow);
+    row.appendChild(center);
 
     row.appendChild(this.buildRightPanel());
     console_.appendChild(row);
@@ -152,13 +151,13 @@ export class Hud {
 
     this.whistleBtn = document.createElement("button");
     this.whistleBtn.className = "btn tiny brass";
-    this.whistleBtn.innerHTML = `𝄞 <span>${t("hud.whistle")}</span> <kbd>B</kbd>`;
+    this.whistleBtn.innerHTML = `<span>${t("hud.whistle")}</span> <kbd>B</kbd>`;
     this.whistleBtn.onclick = () => this.callbacks.onWhistle();
     tools.appendChild(this.whistleBtn);
 
     this.repeatBtn = document.createElement("button");
     this.repeatBtn.className = "btn tiny";
-    this.repeatBtn.innerHTML = `🔊 <span>${t("hud.repeat")}</span> <kbd>␣</kbd>`;
+    this.repeatBtn.innerHTML = `<span>${t("hud.repeat")}</span> <kbd>␣</kbd>`;
     this.repeatBtn.onclick = () => this.callbacks.onRepeat();
     tools.appendChild(this.repeatBtn);
 
@@ -171,6 +170,8 @@ export class Hud {
   // -------------------------------------------------------------------------
   setDegrees(degrees: Iterable<Degree>): void {
     this.degrees = sortDegrees(degrees);
+    // Con muchos grados las palancas piden fila propia antes (ver style.css).
+    this.leverRow.closest(".console-row")?.classList.toggle("many", this.degrees.length > 8);
     this.leverRow.innerHTML = "";
     this.levers.clear();
 
@@ -275,7 +276,7 @@ export class Hud {
   // Teclado (PLAN §8). Los atajos cromáticos solo responden si el grado está activo.
   // -------------------------------------------------------------------------
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (!this.mounted || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!this.mounted || this.paused || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.code === "Space") {
       event.preventDefault();
       this.callbacks.onRepeat();

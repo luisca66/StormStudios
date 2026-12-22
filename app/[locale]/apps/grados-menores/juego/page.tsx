@@ -13,12 +13,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     urls: getLocalizedRouteUrls("/apps/grados-menores/juego"),
     title:
       locale === "es"
-        ? "El Cometa — Modo juego de Grados Escala Menor"
-        : "The Comet — Minor Scale Degrees game mode",
+        ? "Cimática — Modo juego de Grados Escala Menor"
+        : "Cymatics — Minor Scale Degrees game mode",
     description:
       locale === "es"
-        ? "Pilota un cometa de vuelta a su estrella natal: cada anillo de navegación es un grado de la escala menor que debes reconocer de oído."
-        : "Pilot a comet back to its home star: every navigation ring is a minor-scale degree you must recognize by ear.",
+        ? "Reconoce de oído los grados de la escala menor y mira cómo la arena dibuja la figura de cada uno. Elige tus grados y juega con o sin límite de tiempo."
+        : "Recognize minor-scale degrees by ear and watch the sand draw each one's figure. Choose your degrees and play with or without a time limit.",
     noIndex: true,
   });
 }
@@ -31,22 +31,22 @@ export default async function GradosMenoresJuegoPage({ params }: Props) {
   return (
     <GameShell
       locale={locale}
-      background="#0e1428"
+      background="#06141a"
       backHref={`/${locale}/apps/grados-menores`}
       backLabel={es ? "Volver" : "Back"}
-      title={es ? "El Cometa" : "The Comet"}
+      title={es ? "Cimática" : "Cymatics"}
       badge={{
         label: es ? "Modo juego 3D" : "3D game mode",
         bg: "rgba(159,216,232,0.14)",
         border: "rgba(159,216,232,0.35)",
         color: "#9fd8e8",
       }}
-      tagline={es ? "Escucha · Decide · Vuelve" : "Listen · Decide · Return"}
+      tagline={es ? "Escucha · Reconoce · Dibuja" : "Listen · Recognize · Draw"}
       taglineHiddenOnMobile
     >
       <iframe
-        src={`/apps/grados-menores-juego/index.html?lang=${locale}`}
-        title={es ? "El Cometa" : "The Comet"}
+        src={`/apps/cimatica-juego/index.html?lang=${locale}`}
+        title={es ? "Cimática" : "Cymatics"}
         allow="autoplay"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />

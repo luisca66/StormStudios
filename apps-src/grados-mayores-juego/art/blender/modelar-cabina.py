@@ -1,8 +1,9 @@
 """Cabina de vapor del Expreso Tonal — modelada con Blender 4.5 (bpy), diseño propio.
 
-Referencias de Luis (solo forma e ideas, no se copian ni se incluyen): frente de caldera
-rojo óxido con latón y remaches, puerta del hogar, nivel de agua, tuberías de cobre y
-cuadrante del inversor; placas de manómetros esmaltadas y pedestal crema del freno.
+Segunda versión (diciembre 2026): locomotora de lujo. Esmalte verde botella con filete
+dorado, nogal barnizado, caldera de hierro negro, latón envejecido, relojes grandes,
+faroles de lectura y placa grabada. La oclusión ambiental y la luz de faroles y hogar se
+hornean por vértice (canales `color` y `glow`): profundidad sin coste en el juego.
 
 Regla de oro del encuadre (validado por Luis): las tres ventanas NO se mueven y nada
 cruza la línea ojo→borde inferior del parabrisas. Todo lo vistoso vive en la franja baja.
@@ -103,15 +104,15 @@ def material(key, name, hex_color, metal=0.0, rough=0.5, emit_hex=None, emit=0.0
     return m
 
 
-PAINT = material("paint", "Rojo óxido de caldera", "#7a3527", 0.25, 0.55)
-PAINT_DARK = material("paintDark", "Rojo óxido sombra", "#4f2219", 0.2, 0.6)
-BRASS = material("brass", "Latón pulido", "#c9a227", 1.0, 0.3)
-COPPER = material("copper", "Cobre", "#b86a40", 1.0, 0.36)
-IRON = material("iron", "Hierro fundido", "#2b2b30", 0.55, 0.6)
+PAINT = material("paint", "Esmalte verde botella", "#24594a", 0.0, 0.34)
+PAINT_DARK = material("paintDark", "Esmalte verde sombra", "#183f34", 0.0, 0.42)
+BRASS = material("brass", "Latón envejecido", "#b58a4c", 1.0, 0.27)
+COPPER = material("copper", "Cobre", "#a85f3d", 1.0, 0.3)
+IRON = material("iron", "Hierro fundido", "#26282b", 0.6, 0.5)
 STEEL = material("steel", "Acero satinado", "#8d9096", 0.9, 0.34)
-WOOD = material("wood", "Caoba", "#5a3420", 0.0, 0.55)
+WOOD = material("wood", "Nogal barnizado", "#5b331d", 0.0, 0.32)
 FLOOR = material("floor", "Tablones gastados", "#4b433a", 0.0, 0.85)
-CREAM = material("cream", "Esmalte crema", "#cdbb97", 0.05, 0.4)
+CREAM = material("cream", "Esmalte crema", "#c9b78f", 0.05, 0.4)
 ENAMEL = material("enamel", "Esmalte negro", "#18181c", 0.1, 0.3)
 GAUGE = material("gauge", "Carátula de manómetro", "#f3ead7", 0.0, 0.35)
 GLASS_TUBE = material("waterGlass", "Nivel de agua", "#9fc9c2", 0.1, 0.08, "#4d8f86", 0.35)
@@ -123,6 +124,9 @@ RED = material("redScale", "Zona roja", "#b3362c", 0.0, 0.5)
 NEEDLE_MAT = material("needle", "Aguja", "#3a1c12", 0.3, 0.4)
 WINDOW = material("glass", "Cristal de ventana", "#d6edf0", 0.0, 0.05)
 COAL = material("coal", "Carbón", "#1b1a1c", 0.25, 0.32)
+BOILER = material("boiler", "Hierro de caldera", "#1b1d1f", 0.35, 0.46)
+VALVE = material("valve", "Volante esmaltado", "#7c1d16", 0.0, 0.3)
+LENS = material("lens", "Cristal de reloj", "#ffffff", 0.0, 0.03)
 CHECKER = material("checker", "Chapa estriada", "#55575b", 0.7, 0.5)
 
 # ---------------------------------------------------------------------------
@@ -380,22 +384,27 @@ bevel(wall, 0.012, 2)
 
 # Marcos de latón (hacia el maquinista) + cristales (se exportan aparte).
 for i, (make_c, rad) in enumerate([(glass_corners, 0.15)] + [((lambda g, s=s: side_corners(s, g)), 0.09) for s in (-1, 1)]):
-    outer = rounded_poly(make_c(0.07), rad + 0.06)
+    outer = rounded_poly(make_c(0.03), rad + 0.03)
     inner = rounded_poly(make_c(0.0), rad)
+    wood_out, wood_in = rounded_poly(make_c(0.075), rad + 0.07), rounded_poly(make_c(0.026), rad + 0.026)
+    wv, wf = g_ring_prism(wood_out, wood_in, 0.03)
+    bevel(make(f"Marco de nogal {i}", wv, wf, WOOD, T((0, 0, FZ + WALL_D / 2 + 0.013))), 0.008)
+    lv, lf = g_ring_prism(rounded_poly(make_c(0.095), rad + 0.09), rounded_poly(make_c(0.09), rad + 0.085), 0.004)
+    make(f"Filete dorado {i}", lv, lf, BRASS, T((0, 0, FZ + WALL_D / 2 + 0.002)), tint=0)
     fv, ff = g_ring_prism(outer, inner, 0.035)
     bevel(make(f"Marco de latón {i}", fv, ff, BRASS, T((0, 0, FZ + WALL_D / 2 + 0.0175)), tint=0.02), 0.006)
     gv, gf = g_prism(inner, 0.004)
     make(f"Cristal {i}", gv, gf, WINDOW, T((0, 0, FZ - 0.012)), part="glass", tint=0)
     # Tornillería del marco: cabezas de latón cada ~16 cm sobre el contorno exterior.
-    ring = rounded_poly(make_c(0.035), rad + 0.03, per=3)
+    ring = rounded_poly(make_c(0.052), rad + 0.05, per=3)
     spots, acc = [], 0.0
     for a, b in zip(ring, ring[1:] + ring[:1]):
         seg_len = (Vector(b) - Vector(a)).length
         acc += seg_len
-        if acc >= 0.16:
+        if acc >= 0.24:
             acc = 0.0
-            spots.append(((b[0], b[1], FZ + WALL_D / 2 + 0.037), (0, 0, 1)))
-    rivets(f"Tornillos del marco {i}", spots, 0.011, BRASS)
+            spots.append(((b[0], b[1], FZ + WALL_D / 2 + 0.028), (0, 0, 1)))
+    rivets(f"Tornillos del marco {i}", spots, 0.008, BRASS)
 
 # Hileras de remaches en las costuras de la chapa (arriba se ven al borde del encuadre).
 spots = []
@@ -478,13 +487,13 @@ for k in range(15):
 BARREL_R, BARREL_Y = 0.95, -1.37
 BACK_Z = -0.98                       # cara trasera, la que mira al maquinista
 v, f = g_cyl(BARREL_R, BARREL_R, FZ + WALL_D / 2 - BACK_Z, 64, caps=False)
-make("Cuerpo de caldera", v, f, PAINT, T((0, BARREL_Y, (FZ + WALL_D / 2 + BACK_Z) / 2), (math.pi / 2, 0, 0)), smooth_angle=0.3)
+make("Cuerpo de caldera", v, f, BOILER, T((0, BARREL_Y, (FZ + WALL_D / 2 + BACK_Z) / 2), (math.pi / 2, 0, 0)), smooth_angle=0.3)
 # Cara ligeramente abombada, con reborde.
 prof = [(0.0001, 0.035), (0.45, 0.03), (0.8, 0.018), (0.93, 0.0), (0.965, -0.02), (0.965, -0.06)]
 v, f = g_lathe(prof, 64)
-make("Frente abombado", v, f, PAINT, T((0, BARREL_Y, BACK_Z), (math.pi / 2, 0, 0)), smooth_angle=0.5)
-for z in (BACK_Z - 0.06, -1.42):
-    v, f = g_torus(BARREL_R + 0.012, 0.02, 64, 6)
+make("Frente abombado", v, f, BOILER, T((0, BARREL_Y, BACK_Z), (math.pi / 2, 0, 0)), smooth_angle=0.5)
+for z in (BACK_Z - 0.06, -1.3, -1.56):
+    v, f = g_torus(BARREL_R + 0.008, 0.014, 72, 6)
     make("Fleje de latón", v, f, BRASS, T((0, BARREL_Y, z)), smooth_angle=1.2, tint=0)
 spots = []
 for k in range(56):
@@ -492,7 +501,7 @@ for k in range(56):
     p = Vector((math.cos(a) * 0.88, BARREL_Y + math.sin(a) * 0.88, BACK_Z + 0.02))
     if p.y > -1.62:
         spots.append((tuple(p), (0, 0, 1)))
-rivets("Remaches del frente", spots, 0.017)
+rivets("Remaches del frente", spots, 0.015, BOILER)
 
 # Puerta del hogar: anillo remachado, resplandor y rejilla de hierro en espiral.
 DOOR = Vector((0, -1.12, BACK_Z + 0.065))
@@ -536,10 +545,10 @@ for x in (0.42,):
 # Colector sobre la caldera: tubo de latón, tres válvulas con volante y dos manómetros.
 TOP_Y = BARREL_Y + BARREL_R           # -0.42
 MAN_Z = -1.12
-v, f = g_cyl(0.045, 0.045, 0.84, 20)
+v, f = g_cyl(0.032, 0.032, 0.84, 24)
 bevel(make("Colector", v, f, BRASS, T((0, TOP_Y + 0.02, MAN_Z), (0, 0, math.pi / 2)), tint=0), 0.004)
 for x in (-0.42, 0.42):
-    v, f = g_cyl(0.06, 0.06, 0.05, 20)
+    v, f = g_cyl(0.045, 0.045, 0.045, 24)
     make("Tapa del colector", v, f, BRASS, T((x, TOP_Y + 0.02, MAN_Z), (0, 0, math.pi / 2)))
 wheel_parts = []
 wv, wf = g_torus(0.062, 0.009, 28, 6)
@@ -555,9 +564,44 @@ for x, h in ((-0.26, 0.05), (0.0, 0.07), (0.26, 0.05)):
     make("Vástago de válvula", v, f, BRASS, T((x, TOP_Y + 0.02 + h / 2, MAN_Z)))
     v, f = g_cyl(0.03, 0.03, 0.035, 14)
     make("Prensaestopas", v, f, BRASS, T((x, TOP_Y + 0.02 + h * 0.5, MAN_Z)))
-    make("Volante de válvula", WV, WF, BRASS, T((x, TOP_Y + 0.03 + h, MAN_Z), (0.25, 0, 0)), smooth_angle=1.0, recalc=False)
+    make("Volante de válvula", WV, WF, VALVE, T((x, TOP_Y + 0.03 + h, MAN_Z), (0.25, 0, 0)), smooth_angle=1.0, recalc=False)
 
 GAUGES = []
+
+
+def engraved(text, size, M, mat=BRASS, depth=0.004):
+    """Letras en relieve, centradas, mirando a +Z del marco dado."""
+    curve = bpy.data.curves.new(text, "FONT")
+    curve.body = text
+    curve.size = size
+    curve.extrude = depth / 2
+    curve.resolution_u = 2
+    curve.space_character = 1.18
+    curve.align_x, curve.align_y = "CENTER", "CENTER"
+    font = Path("C:/Windows/Fonts/georgiab.ttf")
+    if font.exists():
+        curve.font = bpy.data.fonts.load(str(font))
+    ob = bpy.data.objects.new(text, curve)
+    scene.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    v = [tuple(p.co) for p in me.vertices]
+    f = [tuple(p.vertices) for p in me.polygons]
+    bpy.data.objects.remove(ob)
+    print("GRABADO", text, len(v), max((p[0] for p in v), default=0), max((p[2] for p in v), default=0))
+    # `make` recibe espacio Three; el texto ya viene en XY mirando a +Z.
+    make("Grabado", v, f, mat, M, smooth_angle=0.3, tint=0, recalc=False)
+
+
+# Placa de la casa, entre los volantes y la puerta del hogar: se lee de un vistazo.
+PLAQUE = facing((0, -0.565, -0.955))
+v, f = g_prism(rounded_poly([(-0.33, -0.062), (0.33, -0.062), (0.33, 0.062), (-0.33, 0.062)], 0.03), 0.018)
+bevel(make("Placa de la casa", v, f, ENAMEL, PLAQUE, tint=0), 0.004)
+v, f = g_ring_prism(rounded_poly([(-0.33, -0.062), (0.33, -0.062), (0.33, 0.062), (-0.33, 0.062)], 0.03),
+                    rounded_poly([(-0.318, -0.05), (0.318, -0.05), (0.318, 0.05), (-0.318, 0.05)], 0.022), 0.01)
+make("Canto de la placa", v, f, BRASS, PLAQUE @ T((0, 0, 0.01)), tint=0)
+engraved("EXPRESO TONAL", 0.058, PLAQUE @ T((0, 0.012, 0.014)))
+engraved("STORM STUDIOS  ·  No. 7", 0.022, PLAQUE @ T((0, -0.029, 0.014)))
 
 
 def gauge(name, center, radius, kind, bezel=BRASS, stalk_to=None):
@@ -567,8 +611,8 @@ def gauge(name, center, radius, kind, bezel=BRASS, stalk_to=None):
             (radius * 1.04, 0.022), (radius * 0.95, 0.012)]
     bv, bf = g_lathe(prof, 36)
     make(f"{name} · bisel", bv, bf, bezel, M @ T((0, 0, 0), (math.pi / 2, 0, 0)), smooth_angle=0.9, tint=0)
-    dv, df, _ = g_disc(radius * 0.96, 40)
-    make(f"{name} · carátula", dv, df, GAUGE, M @ T((0, 0, 0.004)), recalc=False, tint=0)
+    dv, df, duv = g_disc(radius * 0.96, 40)
+    make(f"{name} · carátula", dv, df, GAUGE, M @ T((0, 0, 0.004)), recalc=False, tint=0, uvs=duv)
     # Escala como geometría (no textura): 9 marcas mayores, 16 menores y sector rojo final.
     ink, red = [], []
     for k in range(25):
@@ -583,6 +627,9 @@ def gauge(name, center, radius, kind, bezel=BRASS, stalk_to=None):
     for bucket, mat, label in ((ink, INK, "escala"), (red, RED, "zona roja")):
         v, f = combine(bucket)
         make(f"{name} · {label}", v, f, mat, M, recalc=False, tint=0, smooth_angle=0.1)
+    lens = [(radius * 0.97, 0.013), (radius * 0.8, 0.021), (radius * 0.5, 0.027), (0.0001, 0.03)]
+    lv, lf = g_lathe(lens, 28)
+    make(f"{name} · cristal", lv, lf, LENS, M @ T((0, 0, 0), (math.pi / 2, 0, 0)), part="lens", smooth_angle=1.5, tint=0)
     v, f = g_cyl(radius * 0.8, radius * 0.9, 0.05, 24)
     make(f"{name} · caja", v, f, IRON, M @ T((0, 0, -0.07), (math.pi / 2, 0, 0)))
     if stalk_to is not None:
@@ -600,9 +647,9 @@ def gauge(name, center, radius, kind, bezel=BRASS, stalk_to=None):
 
 
 for x, kind in ((-0.66, "SPEED"), (0.66, "PRESSURE")):
-    center = (x, -0.31, -1.1)
-    assert below_sightline(center[1] + 0.11, center[2]), "manómetro sobre la visual"
-    gauge("Manómetro principal", center, 0.1, kind, stalk_to=(x, BARREL_Y + math.sqrt(BARREL_R ** 2 - x * x) - 0.02, MAN_Z))
+    center = (x, -0.335, -1.1)
+    assert below_sightline(center[1] + 0.13, center[2]), "manómetro sobre la visual"
+    gauge("Manómetro principal", center, 0.118, kind, stalk_to=(x, BARREL_Y + math.sqrt(BARREL_R ** 2 - x * x) - 0.02, MAN_Z))
 
 # Tuberías de cobre: del colector a la pared; la izquierda sube por el montante al silbato.
 for s in (-1, 1):
@@ -635,12 +682,12 @@ plate_c = Vector((-1.28, -0.42, -1.28))
 assert below_sightline(plate_c.y + 0.14, plate_c.z)
 PM = facing(plate_c)
 v, f = g_box(0.46, 0.26, 0.03)
-bevel(make("Placa esmaltada", v, f, ENAMEL, PM), 0.01)
+bevel(make("Placa izquierda", v, f, WOOD, PM), 0.01)
 v, f = g_ring_prism(rounded_poly([(-0.24, -0.14), (0.24, -0.14), (0.24, 0.14), (-0.24, 0.14)], 0.03),
                     rounded_poly([(-0.225, -0.125), (0.225, -0.125), (0.225, 0.125), (-0.225, 0.125)], 0.02), 0.02)
 make("Marco de la placa", v, f, BRASS, PM @ T((0, 0, 0.01)))
 for lx, kind in ((-0.11, "STEADY"), (0.1, "PRESSURE")):
-    gauge("Manómetro de placa", tuple(PM @ Vector((lx, 0.01, 0.035))), 0.068, kind, bezel=STEEL)
+    gauge("Manómetro de placa", tuple(PM @ Vector((lx, 0.01, 0.035))), 0.074, kind, bezel=BRASS)
 rivets("Tornillos de placa", [(tuple(PM @ Vector((sx * 0.21, sy * 0.11, 0.02))), tuple(PM.to_3x3() @ Vector((0, 0, 1))))
                                for sx in (-1, 1) for sy in (-1, 1)], 0.01, BRASS)
 v, f = g_box(0.08, 0.35, 0.08)
@@ -650,7 +697,7 @@ make("Ménsula de la placa", v, f, IRON, T((-1.3, -0.68, -1.33)))
 BRAKE = Vector((-1.16, -1.62, -0.86))
 prof = [(0.16, 0), (0.15, 0.06), (0.11, 0.1), (0.1, 0.8), (0.14, 0.86), (0.15, 1.0), (0.13, 1.08), (0.0001, 1.1)]
 v, f = g_lathe(prof, 32)
-make("Pedestal del freno", v, f, CREAM, T(BRAKE), smooth_angle=0.7)
+make("Pedestal del freno", v, f, PAINT_DARK, T(BRAKE), smooth_angle=0.7)
 v, f = g_torus(0.152, 0.012, 32, 6)
 make("Aro del freno", v, f, BRASS, T(BRAKE + Vector((0, 0.93, 0)), (math.pi / 2, 0, 0)))
 v, f = g_cyl(0.04, 0.05, 0.08, 16)
@@ -662,7 +709,7 @@ make("Pomo del freno", v, f, BLACK, T(BRAKE + Vector((0.27, 1.22, 0.1))))
 assert below_sightline(BRAKE.y + 1.26, BRAKE.z)
 
 # Palanca del silbato — pieza VIVA, exportada con su pivote.
-WHISTLE_PIVOT = Vector((-0.8, -0.6, -0.95))
+WHISTLE_PIVOT = Vector((-0.9, -0.6, -0.95))
 v, f = g_cyl(0.05, 0.06, 0.05, 18)
 make("Base del silbato", v, f, BRASS, T(WHISTLE_PIVOT + Vector((0, -0.05, 0))))
 v, f = g_box(0.07, 0.07, 0.05)
@@ -685,6 +732,17 @@ v, f = g_cyl(0.056, 0.056, 0.19, 16)
 make("Llama del farol", v, f, LAMP, T(LAMP_P), tint=0)
 v, f = g_box(0.14, 0.03, 0.03)
 make("Brazo del farol", v, f, IRON, T(LAMP_P + Vector((-0.08, 0.02, 0))))
+
+# Faroles de lectura en los montantes: pantalla de latón y bombilla cálida.
+LAMPS = [LAMP_P]
+for sx in (-1, 1):
+    P = Vector((sx * 1.405, -0.185, FZ + 0.13))
+    pipe("Brazo de farol", [(sx * 1.405, -0.36, FZ + 0.05), (sx * 1.405, -0.33, FZ + 0.12), (sx * 1.405, -0.235, FZ + 0.13)], 0.009, BRASS, per=5)
+    v, f = g_lathe([(0.0001, -0.05), (0.02, -0.046), (0.032, -0.02), (0.03, 0.012), (0.016, 0.034), (0.0001, 0.04)], 18)
+    make("Bombilla", v, f, LAMP, T(P), smooth_angle=1.5, tint=0)
+    v, f = g_lathe([(0.012, 0.075), (0.03, 0.062), (0.05, 0.03), (0.056, 0.0), (0.052, 0.0), (0.046, 0.028), (0.026, 0.056), (0.012, 0.066)], 24)
+    make("Pantalla", v, f, BRASS, T(P), smooth_angle=0.9, tint=0)
+    LAMPS.append(P + Vector((0, -0.03, 0.05)))
 
 # ===========================================================================
 # 5. PUESTO DERECHO: cuadrante del inversor y placa crema con indicador de velocidad
@@ -730,8 +788,8 @@ plate_c = Vector((1.3, -0.44, -1.3))
 assert below_sightline(plate_c.y + 0.15, plate_c.z)
 PM = facing(plate_c)
 v, f = g_box(0.36, 0.3, 0.035)
-bevel(make("Placa crema", v, f, CREAM, PM), 0.02)
-gauge("Indicador de velocidad", tuple(PM @ Vector((0, 0.01, 0.04))), 0.1, "SPEED", bezel=IRON)
+bevel(make("Placa derecha", v, f, WOOD, PM), 0.02)
+gauge("Indicador de velocidad", tuple(PM @ Vector((0, 0.01, 0.04))), 0.1, "SPEED", bezel=BRASS)
 for k, mat in enumerate((BRASS, BLACK, BRASS)):
     v, f = g_cyl(0.014, 0.014, 0.02, 10)
     make("Botón de placa", v, f, mat, PM @ T((-0.12 + k * 0.12, -0.12, 0.025), (math.pi / 2, 0, 0)))
@@ -863,6 +921,103 @@ def harvest(objs, pivot=Vector((0, 0, 0))):
     return out
 
 
+GLOW_KEYS = ("lamp", "fire", "lens")
+
+
+def tessellate(b, limit=0.3):
+    """Parte cada arista larga por la mitad (mismo criterio en ambos lados: sin grietas)."""
+    P, N, C, U = b["position"], b["normal"], b["color"], b.get("uv")
+    def dist(i, j):
+        return math.dist(P[3 * i:3 * i + 3], P[3 * j:3 * j + 3])
+    for _ in range(5):
+        cache, out, split = {}, [], False
+        def mid(i, j):
+            key = (min(i, j), max(i, j))
+            if key not in cache:
+                cache[key] = len(P) // 3
+                P.extend(round((P[3 * i + a] + P[3 * j + a]) / 2, 4) for a in range(3))
+                n = Vector([N[3 * i + a] + N[3 * j + a] for a in range(3)]).normalized()
+                N.extend(round(q, 3) for q in n)
+                C.extend((C[3 * i + a] + C[3 * j + a]) / 2 for a in range(3))
+                if U is not None:
+                    U.extend((U[2 * i + a] + U[2 * j + a]) / 2 for a in range(2))
+            return cache[key]
+        idx = b["index"]
+        for t in range(0, len(idx), 3):
+            a, c, d = idx[t:t + 3]
+            e = [dist(a, c) > limit, dist(c, d) > limit, dist(d, a) > limit]
+            # Solo lo que ve el maquinista de frente: la trasera se queda con sus caras grandes.
+            if min(P[3 * a + 2], P[3 * c + 2], P[3 * d + 2]) > 0.35:
+                e = [False, False, False]
+            k = sum(e)
+            if k == 0:
+                out += [a, c, d]
+                continue
+            split = True
+            while not (e[0] and (k != 2 or e[1])):
+                a, c, d, e = c, d, a, [e[1], e[2], e[0]]
+            m = mid(a, c)
+            if k == 1:
+                out += [a, m, d, m, c, d]
+            elif k == 2:
+                n = mid(c, d)
+                out += [m, c, n, a, m, n, a, n, d]
+            else:
+                n, o = mid(c, d), mid(d, a)
+                out += [a, m, o, m, c, n, o, n, d, m, n, o]
+        b["index"] = out
+        if not split:
+            break
+
+
+def bake(buckets, occluders):
+    """Oclusión (color) y luz de faroles/hogar (glow) por vértice, con rayos."""
+    from mathutils.bvhtree import BVHTree
+    verts, tris = [], []
+    for b in occluders:
+        o = len(verts)
+        verts += [tuple(b["position"][i:i + 3]) for i in range(0, len(b["position"]), 3)]
+        tris += [tuple(q + o for q in b["index"][i:i + 3]) for i in range(0, len(b["index"]), 3)]
+    tree = BVHTree.FromPolygons(verts, tris)
+    rays = []
+    for k in range(56):
+        u, w = (k + 0.5) / 56, k * 2.39996
+        r = math.sqrt(u)
+        rays.append((math.cos(w) * r, math.sin(w) * r, math.sqrt(1 - u)))
+    for b in buckets:
+        P, N, C = b["position"], b["normal"], b["color"]
+        glow, seen = [], {}
+        for i in range(0, len(P), 3):
+            n = Vector(N[i:i + 3])
+            p = Vector(P[i:i + 3]) + n * 0.004
+            key = (round(p.x, 3), round(p.y, 3), round(p.z, 3), round(n.x, 1), round(n.y, 1), round(n.z, 1))
+            if key not in seen:
+                t = n.orthogonal().normalized()
+                s = n.cross(t)
+                open_ = 0.0
+                for x, y, z in rays:
+                    hit = tree.ray_cast(p, t * x + s * y + n * z, 2.6)
+                    # Un obstáculo lejano tapa menos: la cabina no es una caja negra.
+                    open_ += 1.0 if hit[0] is None else min(1.0, hit[3] / 2.6) ** 0.7 * 0.75
+                lamp = 0.0
+                for L in LAMPS:
+                    d = L - p
+                    r = d.length
+                    c = n.dot(d / r)
+                    if c > 0 and tree.ray_cast(p, d / r, max(0.0, r - 0.07))[0] is None:
+                        lamp += c * 0.05 / (r * r + 0.012)
+                d = DOOR + Vector((0, 0, 0.1)) - p
+                r = d.length
+                fire = max(0.0, n.dot(d / r)) * 0.09 / (r * r + 0.03) * (1.0 if d.z < 0.02 or abs(n.z) < 0.9 else 0.4)
+                seen[key] = (open_ / len(rays), min(lamp, 2.5), min(fire, 2.0))
+            ao, lamp, fire = seen[key]
+            k = 1.0 if b["material"] in GLOW_KEYS else 0.24 + 0.76 * ao ** 1.05
+            for a in range(3):
+                C[i + a] = round(C[i + a] * k, 3)
+            glow += [round(lamp, 3), round(fire, 3)]
+        b["glow"] = glow
+
+
 def objs(part):
     return [o for o in CAB.objects if o.get("part") == part and o.type == "MESH"]
 
@@ -871,19 +1026,46 @@ def mat_list(M):
     return [round(M[r][c], 5) for c in range(4) for r in range(4)]
 
 
+STATIC, WHISTLE = harvest(objs("static")), harvest(objs("whistle"), WHISTLE_PIVOT)
+for b in STATIC:
+    if b["material"] in ("paint", "paintDark", "wood", "boiler", "floor"):
+        tessellate(b)
+bake(STATIC, [b for b in STATIC if b["material"] not in GLOW_KEYS])
+
+def pack(b):
+    """Cuantiza: posición int16 (±4 u), normal int8, color/glow uint8, índice uint16/32."""
+    import array
+    import base64
+    enc = lambda t, data: base64.b64encode(array.array(t, data).tobytes()).decode()
+    q = lambda v, k, lo, hi: max(lo, min(hi, round(v * k)))
+    n = len(b["position"]) // 3
+    out = dict(material=b["material"], count=n,
+               position=enc("h", [q(v, 32767 / 8, -32767, 32767) for v in b["position"]]),
+               normal=enc("b", [q(v, 127, -127, 127) for v in b["normal"]]),
+               color=enc("B", [q(v, 200, 0, 255) for v in b["color"]]),
+               index=enc("H" if n < 65536 else "I", b["index"]), wide=n >= 65536)
+    if "glow" in b:
+        out["glow"] = enc("B", [q(v, 100, 0, 255) for v in b["glow"]])
+    if "uv" in b:
+        out["uv"] = enc("H", [q(v, 65535, 0, 65535) for v in b["uv"]])
+    return out
+
+
+COUNT = sum(len(b["index"]) // 3 for b in STATIC)
 payload = dict(
     generator="Blender " + bpy.app.version_string,
     space="three · cabina local (ancla swayObject)",
     materials=[m["game"].to_dict() for m in MATS.values()],
-    static=harvest(objs("static")),
-    glass=harvest(objs("glass")),
+    static=[pack(b) for b in STATIC],
+    lens=[pack(b) for b in harvest(objs("lens"))],
+    glass=[pack(b) for b in harvest(objs("glass"))],
     whistle=dict(pivot=list(WHISTLE_PIVOT),
-                 meshes=harvest(objs("whistle"), WHISTLE_PIVOT)),
+                 meshes=[pack(b) for b in WHISTLE]),
     gauges=[dict(kind=g["kind"], radius=round(g["radius"], 4), matrix=mat_list(g["matrix"])) for g in GAUGES],
 )
 json_path = DATA / "cabina-vapor.json"
 json_path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
-tris = sum(len(b["index"]) // 3 for group in (payload["static"], payload["glass"], payload["whistle"]["meshes"]) for b in group)
+tris = COUNT
 print(f"CABINA_JSON {json_path.stat().st_size / 1e6:.2f} MB · {tris} triángulos · "
       f"{len(payload['static'])} materiales estáticos · {len(GAUGES)} manómetros")
 
@@ -953,7 +1135,7 @@ if RENDER:
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.exposure = -0.25
     for o in CAB.objects:
-        if o.get("part") == "glass":
+        if o.get("part") in ("glass", "lens"):
             o.hide_render = True
     scene.render.resolution_percentage = 100
 

@@ -1,7 +1,8 @@
-// scenery.ts — streaming de terreno y decorado. F3 dejó Valle Dorado y Sierra de Niebla;
-// F4 añade Desierto de Agaves, Costa de Salinas y Páramo de Estrellas, más el decorado
-// transversal (postes de telégrafo, mojones, fauna) y los guiños a Aerostato/Batisfera.
-// Todo lo repetido usa InstancedMesh o Points; las texturas son siempre de canvas.
+// scenery.ts — El paisaje de las cinco tierras.
+//
+// El suelo lo pone terrain.ts y las plantas flora.ts; aquí se decide QUÉ crece y DÓNDE, se
+// plantan los modelos de Blender y viven la fauna, la nieve y los guiños. Todo se siembra
+// desde la semilla de la ruta: cada tonalidad es siempre el mismo lugar.
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -10,164 +11,57 @@ import {
   FAUNA_COUNT, FAUNA_FLAP_HZ, MILESTONE_SPACING, SEGMENT_LENGTH, SEGMENTS_AHEAD,
   TELEGRAPH_SIDE_OFFSET, TELEGRAPH_SPACING, type BiomeId, type RouteSpec,
 } from "@/config";
+import { ATMO, ATMO_GLSL } from "./atmosphere";
+import { buildFlora, Grass, type FloraSet } from "./flora";
+import { landmark, landmarkParts, landmarkPivot, lighthouseBeam, landmarksReady, loadLandmarks, type LandmarkName } from "./landmarks";
+import { surface } from "./materials";
+import type { Quality } from "./quality";
+import { GORGE, TUNNEL, TerrainField, TerrainTiles, TILE, type StationPad } from "./terrain";
 import { makeRng, newTrackFrame, type TrackFrame, type TrackManager } from "./track";
-import { landmark, landmarkPivot, landmarksReady, loadLandmarks, type LandmarkName } from "./landmarks";
 
 const UP = new THREE.Vector3(0, 1, 0);
-const CORRIDOR_HALF_WIDTH = 82;
-// En la Costa la cinta de terreno se acorta del lado del agua: sin eso el corredor de
-// 82 u tapaba el mar y la ruta se leía como una llanura con una tira azul al fondo.
-const COSTA_SHORE_HALF_WIDTH = 30;
-const SEA_WIDTH = 900;
-const SEA_CENTER_OFFSET = COSTA_SHORE_HALF_WIDTH + 4 + SEA_WIDTH / 2;
-const TERRAIN_STEP = 14;
-const TUNNEL_START = SEGMENT_LENGTH * 1.45;
-const TUNNEL_LENGTH = 38;
-// Barranca del viaducto (Sierra, chunk 3): el terreno se hunde entre `from` y `to` (en
-// distancia desde el inicio del chunk) y el tren la cruza sobre tramos de 18 u. El tablero
-// va de −17 a +5.5: el ramal del desvío que nace en la aguja de este chunk sale SIEMPRE a
-// la izquierda (detourSideFor) a 13 u, y la barranca termina antes de que empiece a volver
-// (garganta 0.22 → 529 u), así que el tren nunca queda en el aire. El tren de carga, en
-// la Sierra, solo aparece a partir del segmento 6 (ver renderer.ts).
-const GORGE = { chunk: 3, from: 40, to: 110, depth: 32, span: 18 };
+const TUNNEL_START = TUNNEL.start;
+const TUNNEL_LENGTH = TUNNEL.length;
 
 interface SceneryChunk {
   index: number;
   group: THREE.Group;
+  near: THREE.Object3D[];
+  far: THREE.Object3D[];
   ownedGeometries: THREE.BufferGeometry[];
-  /** Partes vivas de los landmarks: rueda del molino (X) y haz del faro (Y). */
   spinners: Spinner[];
 }
-
 interface Spinner { object: THREE.Object3D; axis: "x" | "y"; speed: number }
 
-const valleyTerrain = new THREE.MeshStandardMaterial({ color: "#879258", roughness: 1 });
-const sierraTerrain = new THREE.MeshStandardMaterial({ color: "#46564d", roughness: 1 });
-const fallbackTerrain = new THREE.MeshStandardMaterial({ color: "#6d765b", roughness: 1 });
-const trunkMaterial = new THREE.MeshStandardMaterial({ color: "#4d3623", roughness: 1 });
-const valleyLeafMaterial = new THREE.MeshStandardMaterial({ color: "#6f843f", roughness: 0.95 });
-const pineMaterial = new THREE.MeshStandardMaterial({ color: "#24493a", roughness: 0.98 });
-const cornMaterial = new THREE.MeshStandardMaterial({ color: "#b5a744", roughness: 1 });
-const rockMaterial = new THREE.MeshStandardMaterial({ color: "#56605c", roughness: 1 });
-const waterMaterial = new THREE.MeshStandardMaterial({
-  color: "#5f9daa", roughness: 0.18, metalness: 0.18, transparent: true, opacity: 0.82,
-});
-const tunnelMaterial = new THREE.MeshStandardMaterial({ color: "#171b19", roughness: 1, side: THREE.BackSide });
-
-// --- Materiales F4 -----------------------------------------------------------------
-const desertTerrain = new THREE.MeshStandardMaterial({ color: "#a9713f", roughness: 1 });
-const costaTerrain = new THREE.MeshStandardMaterial({ color: "#9d9e78", roughness: 1 });
-const paramoTerrain = new THREE.MeshStandardMaterial({ color: "#bcc4d4", roughness: 0.95 });
-
-const TERRAIN_MATERIALS: Record<BiomeId, THREE.MeshStandardMaterial> = {
-  VALLE: valleyTerrain,
-  SIERRA: sierraTerrain,
-  DESIERTO: desertTerrain,
-  COSTA: costaTerrain,
-  PARAMO: paramoTerrain,
+interface Planting { trees: number; near: number; far: number; bushes: number; blooms: number; rocks: number; agaves: number; forest: number; fence: boolean; grove: number }
+const PLANTING: Record<BiomeId, Planting> = {
+  VALLE: { trees: 26, near: 21, far: 92, bushes: 34, blooms: 420, rocks: 10, agaves: 0, forest: 420, fence: true, grove: 0.12 },
+  SIERRA: { trees: 62, near: 19, far: 96, bushes: 40, blooms: 260, rocks: 26, agaves: 0, forest: 1500, fence: false, grove: -0.35 },
+  DESIERTO: { trees: 20, near: 19, far: 95, bushes: 46, blooms: 110, rocks: 30, agaves: 60, forest: 150, fence: false, grove: -0.3 },
+  COSTA: { trees: 28, near: 19, far: 90, bushes: 44, blooms: 170, rocks: 16, agaves: 0, forest: 380, fence: false, grove: 0 },
+  PARAMO: { trees: 30, near: 20, far: 100, bushes: 22, blooms: 0, rocks: 34, agaves: 0, forest: 900, fence: false, grove: 0.02 },
 };
 
-const mesaMaterial = new THREE.MeshStandardMaterial({ color: "#8f4a32", roughness: 1 });
-const agaveMaterial = new THREE.MeshStandardMaterial({ color: "#6e8d5c", roughness: 0.9 });
-const cactusMaterial = new THREE.MeshStandardMaterial({ color: "#48713f", roughness: 0.95 });
+const wireMaterial = new THREE.LineBasicMaterial({ color: "#16181a", transparent: true, opacity: 0.6 });
+const tunnelMaterial = surface(new THREE.MeshStandardMaterial({ color: "#6b6660", roughness: 0.95, side: THREE.BackSide }), "stone", { scale: 0.2 });
+const tunnelRock = surface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), "rock", { scale: 0.13, world: true, top: "#3a4c22", topAmount: 0.9 });
+const tunnelLamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.1, 1.3) });
 
-const palmTrunkMaterial = new THREE.MeshStandardMaterial({ color: "#7c6446", roughness: 1 });
-const palmLeafMaterial = new THREE.MeshStandardMaterial({
-  color: "#4c8f4c", roughness: 0.9, side: THREE.DoubleSide,
-});
-// Sin environment map en la escena, un metalness alto se renderiza casi negro: las
-// salinas y la batisfera van con metalness bajo y color claro, como el agua de F3.
-const saltMaterial = new THREE.MeshStandardMaterial({
-  color: "#eaf2ec", roughness: 0.22, metalness: 0.16,
-});
-const lighthouseMaterial = new THREE.MeshStandardMaterial({ color: "#eae5da", roughness: 0.75 });
-const hullMaterial = new THREE.MeshStandardMaterial({ color: "#3b4550", roughness: 0.8 });
-const batisferaMaterial = new THREE.MeshStandardMaterial({
-  color: "#b3c0c6", roughness: 0.4, metalness: 0.25,
-});
-
-const snowRockMaterial = new THREE.MeshStandardMaterial({ color: "#6c7285", roughness: 1 });
-const hareMaterial = new THREE.MeshStandardMaterial({ color: "#ddd6c4", roughness: 0.95 });
-
-const balloonMaterial = new THREE.MeshStandardMaterial({
-  color: "#d8b24a", roughness: 0.55, metalness: 0.25,
-});
-
-const poleMaterial = new THREE.MeshStandardMaterial({ color: "#6a5540", roughness: 1 });
-const wireMaterial = new THREE.LineBasicMaterial({ color: "#3a3a38", transparent: true, opacity: 0.55 });
-const milestoneMaterial = new THREE.MeshStandardMaterial({ color: "#d6d2c4", roughness: 0.95 });
-
-const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 1.8, 6);
-const crownGeo = new THREE.IcosahedronGeometry(1.15, 0);
-const pineGeo = new THREE.ConeGeometry(1.15, 3.7, 7);
-const cornGeo = new THREE.ConeGeometry(0.09, 1.15, 4);
-const rockGeo = new THREE.DodecahedronGeometry(0.8, 0);
-
-// --- Geometrías F4 (compartidas entre chunks: NUNCA se liberan) ---------------------
-
-/** Agave: roseta de hojas puntiagudas, fusionada para que cueste una sola instancia. */
-function agaveGeometry(): THREE.BufferGeometry {
-  const blades: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 7; i++) {
-    const blade = new THREE.ConeGeometry(0.13, 1.5, 4);
-    blade.translate(0, 0.75, 0);
-    blade.rotateZ(0.62);
-    blade.rotateY((i / 7) * Math.PI * 2);
-    blades.push(blade);
-  }
-  return mergeGeometries(blades, false) ?? blades[0];
-}
-
-/** Cactus columnar con dos brazos. */
-function cactusGeometry(): THREE.BufferGeometry {
-  const parts = [new THREE.CylinderGeometry(0.32, 0.38, 3.4, 8).translate(0, 1.7, 0)];
-  for (const side of [-1, 1]) {
-    const arm = new THREE.CylinderGeometry(0.2, 0.2, 1.3, 6);
-    arm.rotateZ(Math.PI / 2);
-    arm.translate(side * 0.55, 1.9 + side * 0.28, 0);
-    parts.push(arm);
-    const tip = new THREE.CylinderGeometry(0.2, 0.2, 1.0, 6);
-    tip.translate(side * 1.15, 2.4 + side * 0.28, 0);
-    parts.push(tip);
-  }
-  return mergeGeometries(parts, false) ?? parts[0];
-}
-
-/** Palmera: tronco ligeramente inclinado + corona de hojas planas. */
-function palmTrunkGeometry(): THREE.BufferGeometry {
-  const segments: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 6; i++) {
-    const t = i / 5;
-    const ring = new THREE.CylinderGeometry(0.16 - t * 0.05, 0.2 - t * 0.05, 0.95, 6);
-    ring.translate(Math.sin(t * 1.1) * 0.42, 0.48 + i * 0.9, 0);
-    segments.push(ring);
-  }
-  return mergeGeometries(segments, false) ?? segments[0];
-}
-
-function palmCrownGeometry(): THREE.BufferGeometry {
-  const fronds: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 7; i++) {
-    const frond = new THREE.PlaneGeometry(2.5, 0.5);
-    frond.translate(1.25, 0, 0);
-    frond.rotateZ(-0.42);
-    frond.rotateY((i / 7) * Math.PI * 2);
-    fronds.push(frond);
-  }
-  return mergeGeometries(fronds, false) ?? fronds[0];
-}
-
-/** Ave vista de lejos: una "V" de dos alas. El aleteo es escala en Y (patrón Aerostato). */
+/** Ave: cuerpo de huso y alas en flecha. El aleteo es escala en Y. */
 function birdGeometry(): THREE.BufferGeometry {
-  const wings: THREE.BufferGeometry[] = [];
-  for (const side of [-1, 1]) {
-    const wing = new THREE.BoxGeometry(1.05, 0.06, 0.26);
-    wing.translate(side * 0.52, 0, 0);
-    wing.rotateZ(side * 0.36);
-    wings.push(wing);
+  const p: number[] = [];
+  const tri = (...v: number[]) => p.push(...v);
+  for (const s of [-1, 1]) {
+    tri(0, 0.02, -0.16, s * 0.5, 0.2, -0.13, 0, 0.02, 0.16);
+    tri(s * 0.5, 0.2, -0.13, s * 0.46, 0.2, 0.12, 0, 0.02, 0.16);
+    tri(s * 0.5, 0.2, -0.13, s * 1.12, 0.1, 0.2, s * 0.46, 0.2, 0.12);
+    tri(0, 0.05, -0.42, s * 0.07, 0, -0.1, 0, -0.06, 0.1); tri(0, 0.05, -0.42, 0, 0.08, 0, s * 0.07, 0, -0.1);
+    tri(s * 0.07, 0, -0.1, 0, 0.07, 0.05, 0, 0.02, 0.52); tri(0, 0.02, 0.3, s * 0.15, 0.02, 0.58, 0, 0.02, 0.5);
   }
-  wings.push(new THREE.BoxGeometry(0.2, 0.12, 0.62));
-  return mergeGeometries(wings, false) ?? wings[0];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+  g.computeVertexNormals();
+  return g.rotateY(Math.PI);
 }
 
 /** Liebre del páramo: cuerpo, cabeza y orejas. El salto es desplazamiento en Y. */
@@ -184,22 +78,8 @@ function hareGeometry(): THREE.BufferGeometry {
   return mergeGeometries(parts, false) ?? parts[0];
 }
 
-const agaveGeo = agaveGeometry();
-const cactusGeo = cactusGeometry();
-const mesaGeo = new THREE.CylinderGeometry(9, 11.5, 9, 7);
-const palmTrunkGeo = palmTrunkGeometry();
-const palmCrownGeo = palmCrownGeometry();
-const saltPanGeo = new THREE.BoxGeometry(9, 0.08, 7);
-const snowRockGeo = new THREE.DodecahedronGeometry(0.9, 0);
 const birdGeo = birdGeometry();
 const hareGeo = hareGeometry();
-const poleGeo = (() => {
-  const post = new THREE.CylinderGeometry(0.11, 0.15, 6.2, 6).translate(0, 3.1, 0);
-  const arm = new THREE.BoxGeometry(1.5, 0.11, 0.11).translate(0, 5.6, 0);
-  const arm2 = new THREE.BoxGeometry(1.1, 0.09, 0.09).translate(0, 5.05, 0);
-  return mergeGeometries([post, arm, arm2], false) ?? post;
-})();
-const milestoneGeo = new THREE.BoxGeometry(0.34, 0.8, 0.16);
 
 /** Fauna por bioma (PLAN §5.4/§5.6): aves en casi todos, liebres en el Páramo. */
 interface FaunaSpec {
@@ -213,111 +93,8 @@ const FAUNA_BY_BIOME: Record<BiomeId, FaunaSpec> = {
   DESIERTO: { kind: "BIRD", material: new THREE.MeshStandardMaterial({ color: "#7c5c39", roughness: 0.9 }), size: 1.3, altitude: 27 },
   SIERRA: { kind: "BIRD", material: new THREE.MeshStandardMaterial({ color: "#3b4145", roughness: 0.9 }), size: 0.95, altitude: 22 },
   COSTA: { kind: "BIRD", material: new THREE.MeshStandardMaterial({ color: "#f4f4ef", roughness: 0.9 }), size: 1.0, altitude: 13 },
-  PARAMO: { kind: "GROUND", material: hareMaterial, size: 1.0, altitude: 0 },
+  PARAMO: { kind: "GROUND", material: new THREE.MeshStandardMaterial({ color: "#ddd6c4", roughness: 0.95 }), size: 1.0, altitude: 0 },
 };
-
-function dustTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const g = canvas.getContext("2d")!;
-  const gradient = g.createRadialGradient(64, 64, 4, 64, 64, 62);
-  gradient.addColorStop(0, "rgba(224,186,140,.62)");
-  gradient.addColorStop(0.55, "rgba(206,166,120,.24)");
-  gradient.addColorStop(1, "rgba(196,158,116,0)");
-  g.fillStyle = gradient;
-  g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(canvas);
-}
-
-const dustMaterial = new THREE.PointsMaterial({
-  map: dustTexture(), color: "#d8b184", size: 26, transparent: true,
-  opacity: 0.5, depthWrite: false, sizeAttenuation: true,
-});
-
-function snowTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
-  const g = canvas.getContext("2d")!;
-  const gradient = g.createRadialGradient(32, 32, 1, 32, 32, 30);
-  gradient.addColorStop(0, "rgba(255,255,255,.95)");
-  gradient.addColorStop(1, "rgba(235,242,255,0)");
-  g.fillStyle = gradient;
-  g.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(canvas);
-}
-
-const snowMaterial = new THREE.PointsMaterial({
-  map: snowTexture(), color: "#ffffff", size: 0.5, transparent: true,
-  opacity: 0.85, depthWrite: false, sizeAttenuation: true,
-});
-
-/** Mar de la Costa: dos octavas de ruido barato (senos cruzados), patrón Aerostato. */
-function seaMaterial(): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    // fog:false a propósito — el shader calcula su propia niebla exponencial con
-    // uFogColor/uFogDensity (los mismos valores que la paleta COSTA de environment.ts).
-    // Con fog:true three exige los uniforms fogColor/fogDensity de UniformsLib y revienta
-    // en refreshFogUniforms al no encontrarlos.
-    transparent: true, fog: false,
-    uniforms: {
-      uTime: { value: 0 },
-      uDeep: { value: new THREE.Color("#1f5f77") },
-      uShallow: { value: new THREE.Color("#5fb2b8") },
-      uFogColor: { value: new THREE.Color("#d6eeee") },
-      uFogDensity: { value: 0.0025 },
-    },
-    vertexShader: `
-      varying vec2 vUv;
-      varying float vDepth;
-      void main() {
-        vUv = uv;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vDepth = -mv.z;
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: `
-      uniform float uTime;
-      uniform vec3 uDeep;
-      uniform vec3 uShallow;
-      uniform vec3 uFogColor;
-      uniform float uFogDensity;
-      varying vec2 vUv;
-      varying float vDepth;
-      void main() {
-        vec2 p = vUv * vec2(90.0, 130.0);
-        // Octava 1: oleaje largo. Octava 2: rizado corto y más rápido.
-        float wave = sin(p.y * 0.6 + uTime * 0.9) * 0.5
-                   + sin(p.x * 0.35 + p.y * 0.22 - uTime * 0.6) * 0.3;
-        wave += sin(p.x * 1.7 + uTime * 2.1) * 0.12
-              + sin(p.y * 2.3 - uTime * 1.7) * 0.08;
-        float crest = smoothstep(0.35, 0.72, wave);
-        vec3 color = mix(uDeep, uShallow, smoothstep(-0.6, 0.8, wave));
-        color += crest * 0.28;
-        float fog = 1.0 - exp(-uFogDensity * uFogDensity * vDepth * vDepth);
-        gl_FragColor = vec4(mix(color, uFogColor, clamp(fog, 0.0, 1.0)), 0.94);
-      }
-    `,
-  });
-}
-
-function fogTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const g = canvas.getContext("2d")!;
-  const gradient = g.createRadialGradient(64, 64, 5, 64, 64, 62);
-  gradient.addColorStop(0, "rgba(225,235,232,.58)");
-  gradient.addColorStop(0.5, "rgba(205,220,216,.26)");
-  gradient.addColorStop(1, "rgba(195,215,210,0)");
-  g.fillStyle = gradient;
-  g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(canvas);
-}
-
-const lowFogMaterial = new THREE.PointsMaterial({
-  map: fogTexture(), color: "#d4e0dc", size: 22, transparent: true,
-  opacity: 0.68, depthWrite: false, sizeAttenuation: true,
-});
 
 /**
  * Un individuo de fauna. Vuela por el MUNDO con rumbo propio, no montado sobre la vía:
@@ -335,21 +112,25 @@ interface FaunaUnit {
 }
 
 export class Scenery {
+  readonly field: TerrainField;
+  private readonly tiles: TerrainTiles;
+  private readonly grass: Grass;
+  private readonly forests = new Map<number, THREE.InstancedMesh[]>();
+  private flora: FloraSet | null = null;
+  private floraBiome: BiomeId | null = null;
   private route: RouteSpec | null = null;
   private seed = 1;
   private chunks = new Map<number, SceneryChunk>();
-  /** Zona vedada al decorado (la huella de la Terminal): árboles y postes no entran. */
   private keepOut: ((worldPosition: THREE.Vector3) => boolean) | null = null;
-  /** Spinners creados mientras se puebla el chunk en construcción. */
   private pendingSpinners: Spinner[] = [];
+  private pendingNear: THREE.Object3D[] = [];
+  private pendingFar: THREE.Object3D[] = [];
+  private pads: Array<{ x: number; z: number; r: number }> = [];
   private tunnel: THREE.Group | null = null;
   private readonly frame: TrackFrame = newTrackFrame();
   private readonly basis = new THREE.Matrix4();
-
-  // Objetos que viven todo el viaje (no por chunk) porque siguen al tren.
-  private sea: THREE.Mesh | null = null;
   private seaSide = 1;
-  private snow: THREE.Points | null = null;
+  private motes: THREE.Points | null = null;
   private fauna: THREE.InstancedMesh | null = null;
   private faunaUnits: FaunaUnit[] = [];
   private faunaSpec: FaunaSpec | null = null;
@@ -358,6 +139,7 @@ export class Scenery {
   private readonly trainFrame: TrackFrame = newTrackFrame();
   private readonly tmpVec = new THREE.Vector3();
   private landmarks: THREE.Group | null = null;
+  private balloon: THREE.Object3D | null = null;
   private elapsed = 0;
 
   private readonly matrix = new THREE.Matrix4();
@@ -365,28 +147,30 @@ export class Scenery {
   private readonly scaleVec = new THREE.Vector3();
   private readonly posVec = new THREE.Vector3();
 
-  constructor(private readonly scene: THREE.Scene, private readonly track: TrackManager) {
-    // Si el viaje arrancó antes de que llegara el JSON, se rehacen chunks y túnel al llegar.
+  constructor(
+    private readonly scene: THREE.Scene, private readonly track: TrackManager,
+    private readonly renderer: THREE.WebGLRenderer, private quality: Quality,
+  ) {
+    this.field = new TerrainField(track);
+    this.tiles = new TerrainTiles(scene, this.field);
+    this.grass = new Grass(scene);
+    this.tiles.onTile = (index) => this.plantForest(index);
+    this.tiles.onDrop = (index) => this.dropForest(index);
     void loadLandmarks().then(() => this.refresh());
   }
 
-  /** Reconstruye chunks y túnel con los landmarks ya disponibles (salen idénticos). */
+  setQuality(quality: Quality): void { this.quality = quality; }
+
   private refresh(): void {
     if (!this.route) return;
-    this.setKeepOut(this.keepOut);
-    if (this.tunnel) {
-      this.scene.remove(this.tunnel);
-      this.tunnel.traverse((object) => {
-        if (object instanceof THREE.Mesh && object.userData.ownedGeometry) object.geometry.dispose();
-      });
-      this.tunnel = null;
-      if (this.route.biome === "SIERRA") this.buildTunnel();
-    }
+    for (const index of [...this.chunks.keys()]) this.rebuild(index);
+    this.clearTunnel();
+    if (this.route.biome === "SIERRA") this.buildTunnel();
+    this.clearGuinos();
+    this.buildGuinos(this.route.biome, makeRng(this.seed + 4111));
   }
 
-  chunkCount(): number {
-    return this.chunks.size;
-  }
+  chunkCount(): number { return this.chunks.size; }
 
   reset(route: RouteSpec, seed: number): void {
     this.clear();
@@ -396,110 +180,395 @@ export class Scenery {
     this.elapsed = 0;
     const rng = makeRng(seed + 31337);
     this.seaSide = rng() < 0.5 ? -1 : 1;
-
+    if (this.floraBiome !== route.biome) {
+      this.flora?.dispose();
+      this.flora = buildFlora(route.biome, this.renderer);
+      this.floraBiome = route.biome;
+    }
+    this.field.reset(route.biome, seed, this.seaSide);
+    this.reservePads(route.biome);
+    this.tiles.reset();
+    this.tiles.update(0, this.quality.tilesAhead, 99);
+    this.grass.reset(route.biome, this.quality.grass);
     for (let i = 0; i < SEGMENTS_AHEAD; i++) this.buildChunk(i);
+    this.sowGrass(0);
     if (route.biome === "SIERRA") this.buildTunnel();
-    if (route.biome === "COSTA") this.buildSea();
-    if (route.biome === "PARAMO") this.buildSnow(rng);
+    this.buildMotes(route);
     this.buildFauna(route.biome, rng);
-    this.buildGuinos(route.biome, rng);
+    this.buildGuinos(route.biome, makeRng(seed + 4111));
+  }
+
+  /** Claros llanos para los edificios que esperan junto a la vía. */
+  private reservePads(biome: BiomeId): void {
+    this.pads = [];
+    this.field.clearPads();
+    const pad = (distance: number, lateral: number, inner: number, outer: number) => {
+      this.track.ensureReach(distance + 40);
+      this.track.frameAt(distance, this.frame);
+      const p = this.frame.pos.clone().addScaledVector(this.frame.right, lateral);
+      this.field.addPad({ x: p.x, z: p.z, inner, outer });
+      this.pads.push({ x: p.x, z: p.z, r: inner * 0.9 });
+    };
+    const at = (chunk: number, t: number) => (chunk + t) * SEGMENT_LENGTH;
+    if (biome === "VALLE") {
+      pad(at(1, 0.66), -26, 7, 26);
+      for (let c = 2; c < 60; c += 4) pad(at(c, 0.55), 60, 11, 34);
+    }
+    if (biome === "SIERRA") { pad(at(4, 0.5), 38, 14, 40); }
+    if (biome === "DESIERTO") pad(at(2, 0.4), 20, 5, 16);
+    if (biome === "PARAMO") pad(at(3, 0.45), -42, 24, 52);
   }
 
   update(trainDistance: number, dt = 0): number {
     if (!this.route) return 0;
     this.elapsed += dt;
+    this.track.frameAt(trainDistance, this.trainFrame);
+    this.tiles.update(this.trainFrame.pos.z, this.quality.tilesAhead);
+    this.sowGrass(trainDistance);
     const current = Math.floor(trainDistance / SEGMENT_LENGTH);
-    for (let i = current - 1; i < current + SEGMENTS_AHEAD; i++) {
-      if (i >= 0 && !this.chunks.has(i)) this.buildChunk(i);
+    for (let i = Math.max(0, current - 1); i < current + SEGMENTS_AHEAD; i++) {
+      if (!this.chunks.has(i)) { this.buildChunk(i); break; }
     }
     for (const [index, chunk] of this.chunks) {
-      if ((index + 1) * SEGMENT_LENGTH < trainDistance - DISPOSE_BEHIND) {
-        this.scene.remove(chunk.group);
-        for (const geometry of chunk.ownedGeometries) geometry.dispose();
-        this.chunks.delete(index);
-      }
-    }
-
-    for (const chunk of this.chunks.values()) {
+      if ((index + 1) * SEGMENT_LENGTH < trainDistance - DISPOSE_BEHIND) { this.dropChunk(chunk); continue; }
+      const close = index * SEGMENT_LENGTH < trainDistance + 135;
+      for (const o of chunk.near) o.visible = close;
+      for (const o of chunk.far) o.visible = !close;
       for (const spinner of chunk.spinners) spinner.object.rotation[spinner.axis] += spinner.speed * dt;
     }
     this.updateFauna(trainDistance, dt);
-    if (this.sea) {
-      this.track.frameAt(trainDistance, this.frame);
-      this.sea.position.copy(this.frame.pos)
-        .addScaledVector(this.frame.right, this.seaSide * SEA_CENTER_OFFSET);
-      this.sea.position.y = this.frame.pos.y - 1.45;
-      (this.sea.material as THREE.ShaderMaterial).uniforms.uTime.value = this.elapsed;
+    if (this.balloon) {
+      this.balloon.position.y += Math.sin(this.elapsed * 0.3) * dt * 0.5;
+      this.balloon.rotation.y += dt * 0.03;
     }
-    if (this.snow) {
-      this.track.frameAt(trainDistance, this.frame);
-      this.snow.position.copy(this.frame.pos);
-      const positions = this.snow.geometry.getAttribute("position") as THREE.BufferAttribute;
-      for (let i = 0; i < positions.count; i++) {
-        let y = positions.getY(i) - (5 + (i % 7)) * dt;
-        if (y < -4) y += 44;
-        positions.setY(i, y);
-        positions.setX(i, positions.getX(i) + Math.sin(this.elapsed * 0.8 + i) * dt * 1.4);
-      }
-      positions.needsUpdate = true;
+    if (this.motes) {
+      this.motes.position.copy(this.trainFrame.pos);
+      (this.motes.material as THREE.ShaderMaterial).uniforms.uCenter.value.copy(this.trainFrame.pos);
     }
     return this.route.biome === "SIERRA" ? this.tunnelFactor(trainDistance) : 0;
   }
 
+  // --- Hierba y bosque ----------------------------------------------------------------
+
+  private sowGrass(distance: number): void {
+    const field = this.field, biome = this.route!.biome;
+    let key = Number.NaN, rng: () => number = Math.random;
+    this.grass.update(distance, (k, start, length, _i, out, o) => {
+      if (k !== key) { key = k; rng = makeRng(this.seed + k * 7907 + 5); }
+      const r1 = rng(), r2 = rng(), r3 = rng(), r4 = rng();
+      this.track.frameAt(start + r1 * length, this.frame);
+      const side = r2 < 0.5 ? -1 : 1, u = r2 < 0.5 ? r2 * 2 : (r2 - 0.5) * 2;
+      const lat = side * (3.5 + Math.pow(u, 1.75) * 66);
+      const x = this.frame.pos.x + this.frame.right.x * lat, z = this.frame.pos.z + this.frame.right.z * lat;
+      // El manto se aclara poco a poco: la mata encoge antes de desaparecer.
+      const patch = field.noise(x / 13, z / 13) + field.noise(x / 3.1, z / 3.1) * 0.35 + (biome === "PARAMO" || biome === "DESIERTO" ? -0.25 : 0.35);
+      const lush = THREE.MathUtils.smoothstep(patch, -0.45, 0.35);
+      if (lush < r3 * 0.55) return false;
+      const y = field.height(x, z);
+      const level = field.waterLevel(this.frame.pos.y);
+      if (level !== null && y < level + 0.25) return false;
+      if (Math.abs(lat) < 5 && r3 < 0.5) return false;
+      if (this.keepOut && this.keepOut(this.posVec.set(x, y, z))) return false;
+      const slope = Math.abs(field.height(x + 1, z) - y);
+      if (slope > 0.75) return false;
+      // Trigal: del lado izquierdo del Valle, alto y dorado.
+      const wheat = biome === "VALLE" ? THREE.MathUtils.smoothstep(-lat + field.noise(x / 40, z / 40) * 8, 24, 30) * (field.noise(z / 210, 3.3) > -0.15 ? 1 : 0) : 0;
+      const look = biome === "VALLE" ? 0.62 : biome === "COSTA" ? 0.68 : biome === "SIERRA" ? 0.58 : biome === "DESIERTO" ? 0.48 : 0.4;
+      const edge = THREE.MathUtils.smoothstep(Math.abs(lat), 3.4, 8);
+      out[o] = x; out[o + 1] = y - 0.03; out[o + 2] = z;
+      out[o + 3] = look * (0.5 + r3 * 0.6) * (0.5 + 0.6 * lush) * (0.5 + 0.5 * edge) * (1 + wheat * 0.95);
+      out[o + 4] = r4; out[o + 5] = wheat * 1.1 + (r4 > 0.86 ? 0.5 : 0) - 0.05;
+      return true;
+    });
+  }
+
+  /** Copias de lejos: por loseta de relieve, donde el ruido dice que hay bosque. */
+  private plantForest(index: number): void {
+    const flora = this.flora, biome = this.route?.biome;
+    if (!flora || !biome) return;
+    const plan = PLANTING[biome], rng = makeRng(this.seed + index * 6151 + 77);
+    const want = Math.round(plan.forest * this.quality.forest);
+    const lists: Array<Array<[number, number, number, number, number]>> = flora.trees.map(() => []);
+    for (let i = 0; i < want; i++) {
+      const z = -index * TILE - rng() * TILE, f = this.field.row(z);
+      const side = rng() < 0.5 ? -1 : 1, u = rng();
+      const lat = side * (plan.far + Math.pow(u, 1.7) * 820);
+      const x = f.pos.x + lat, r = rng(), size = 0.75 + rng() * 0.6, tone = rng();
+      if (biome === "COSTA" && side === this.seaSide) continue;
+      if (this.field.noise(x / 120, z / 120) < plan.grove) continue;
+      const y = this.field.heightFrom(f, x, z);
+      const slope = Math.abs(this.field.heightFrom(f, x + 4, z) - y) / 4;
+      if (slope > 0.95) continue;
+      if (biome === "SIERRA" && y > 185 + this.field.noise(x / 60, z / 60) * 40) continue;
+      if (biome === "PARAMO" && y > 120) continue;
+      lists[Math.floor(r * flora.trees.length)].push([x, y, z, size, tone]);
+    }
+    const meshes: THREE.InstancedMesh[] = [];
+    lists.forEach((list, k) => { if (list.length) meshes.push(this.impostors(flora, k, list)); });
+    for (const m of meshes) this.scene.add(m);
+    this.forests.set(index, meshes);
+  }
+
+  private impostors(flora: FloraSet, k: number, list: Array<[number, number, number, number, number]>): THREE.InstancedMesh {
+    const mesh = new THREE.InstancedMesh(flora.impostorGeometry[k], flora.impostor, list.length);
+    const colors = new Float32Array(list.length * 3);
+    list.forEach(([x, y, z, size, tone], i) => {
+      this.matrix.makeScale(size, size, size).setPosition(x, y, z);
+      // El retrato ignora la escala de la matriz al girar: se guarda en ella igualmente.
+      mesh.setMatrixAt(i, this.matrix);
+      colors.set([flora.trees[k].cell / 8, 0.72 + tone * 0.5, 0], i * 3);
+    });
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(colors, 3);
+    mesh.computeBoundingSphere();
+    return mesh;
+  }
+
+  private dropForest(index: number): void {
+    for (const m of this.forests.get(index) ?? []) { this.scene.remove(m); m.dispose(); }
+    this.forests.delete(index);
+  }
+
+  // --- Tramos --------------------------------------------------------------------------
+
   private buildChunk(index: number): void {
-    if (!this.route) return;
-    const group = new THREE.Group();
-    const start = index * SEGMENT_LENGTH;
-    const end = start + SEGMENT_LENGTH;
-    // `frameAt` recorta en silencio al final de la vía generada: un chunk rehecho por
-    // `refresh`/`setKeepOut` más allá del streaming plantaba todo en el tope de la vía
-    // (los cuatro tramos del viaducto salían en el mismo punto). Se extiende antes.
+    if (!this.route || !this.flora) return;
+    const biome = this.route.biome, group = new THREE.Group();
+    const start = index * SEGMENT_LENGTH, end = start + SEGMENT_LENGTH;
     this.track.ensureReach(end + 20);
     const rng = makeRng(this.seed + index * 104729);
-    const gorge = this.route.biome === "SIERRA" && index === GORGE.chunk;
-    const terrainGeometry = this.makeTerrain(start, end, rng, gorge);
-    const terrain = new THREE.Mesh(terrainGeometry, TERRAIN_MATERIALS[this.route.biome] ?? fallbackTerrain);
-    terrain.userData.terrain = true;
-    group.add(terrain);
+    this.pendingNear = []; this.pendingFar = [];
+    this.plantChunk(group, biome, start, end, rng, index);
 
-    if (this.route.biome === "VALLE") this.populateValley(group, start, end, rng, index);
-    if (this.route.biome === "SIERRA") this.populateSierra(group, start, end, rng, index);
-    if (this.route.biome === "DESIERTO") this.populateDesierto(group, start, end, rng, index);
-    if (this.route.biome === "COSTA") this.populateCosta(group, start, end, rng, index);
-    if (this.route.biome === "PARAMO") this.populateParamo(group, start, end, rng, index);
+    if (biome === "VALLE") {
+      if (index % 4 === 2) this.addMill(group, start + SEGMENT_LENGTH * 0.55);
+      if (index === 1) this.plant(group, "waterTower", start + SEGMENT_LENGTH * 0.66, -26, -0.75);
+    }
+    if (biome === "SIERRA") {
+      if (index === GORGE.chunk) this.addViaduct(group, start);
+      if (index === 4) this.plant(group, "cascade", start + SEGMENT_LENGTH * 0.5, 34, -0.8);
+    }
+    if (biome === "DESIERTO" && index === 2) this.plant(group, "wagonWreck", start + SEGMENT_LENGTH * 0.4, 20, -0.75).rotateY(rng() * Math.PI);
+    if (biome === "COSTA" && index === 2) this.addLighthouse(group, start + SEGMENT_LENGTH * 0.5);
+    if (biome === "PARAMO" && index === 3) this.plant(group, "frozenPond", start + SEGMENT_LENGTH * 0.45, -42, -0.7);
 
-    // Decorado transversal: va en TODAS las rutas (PLAN §5.6).
     this.addTelegraphLine(group, start, end, index);
     this.addMilestones(group, start, end);
 
     if (this.keepOut) this.cullInside(group, this.keepOut);
     this.scene.add(group);
-    const ownedGeometries = [terrainGeometry];
+    const ownedGeometries: THREE.BufferGeometry[] = [];
     group.traverse((object) => {
-      if (!object.userData.ownedGeometry) return;
-      if (object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.Line) {
-        ownedGeometries.push(object.geometry);
-      }
+      if (object.userData.ownedGeometry) ownedGeometries.push((object as THREE.Mesh).geometry);
     });
-    this.chunks.set(index, { index, group, ownedGeometries, spinners: this.pendingSpinners });
+    this.chunks.set(index, { index, group, near: this.pendingNear, far: this.pendingFar, ownedGeometries, spinners: this.pendingSpinners });
     this.pendingSpinners = [];
   }
 
-  /**
-   * Veta el decorado dentro de una zona (la Terminal). Los chunks YA construidos se
-   * rehacen desde su semilla —salen idénticos— y se recortan; los siguientes se recortan
-   * al nacer. Rehacer en vez de ocultar sobre lo existente permite volver a llamarlo
-   * cuando un desvío mueve la estación: lo que quedó fuera reaparece sin huecos.
-   */
-  setKeepOut(test: ((worldPosition: THREE.Vector3) => boolean) | null): void {
+  private dropChunk(chunk: SceneryChunk): void {
+    this.scene.remove(chunk.group);
+    chunk.group.traverse((o) => { if (o instanceof THREE.InstancedMesh) o.dispose(); });
+    for (const geometry of chunk.ownedGeometries) geometry.dispose();
+    this.chunks.delete(chunk.index);
+  }
+
+  private rebuild(index: number): void {
+    const chunk = this.chunks.get(index);
+    if (chunk) this.dropChunk(chunk);
+    this.buildChunk(index);
+  }
+
+  /** Aplana y despeja la huella de la Terminal. */
+  setStation(pad: StationPad, test: (worldPosition: THREE.Vector3) => boolean): void {
     this.keepOut = test;
+    if (this.route) this.reservePads(this.route.biome); // la vía se enderezó: los claros van con ella
+    this.field.setStation(pad);
+    this.tiles.invalidate();
+    this.grass.invalidate();
+    // Solo se rehacen los tramos que la Terminal toca.
     for (const index of [...this.chunks.keys()]) {
-      const chunk = this.chunks.get(index)!;
-      this.scene.remove(chunk.group);
-      for (const geometry of chunk.ownedGeometries) geometry.dispose();
-      this.chunks.delete(index);
-      this.buildChunk(index);
+      let touched = false;
+      for (let d = 0; d <= SEGMENT_LENGTH && !touched; d += 10) {
+        this.track.frameAt(index * SEGMENT_LENGTH + d, this.frame);
+        touched = test(this.frame.pos);
+      }
+      if (touched) this.rebuild(index);
     }
+  }
+
+  /** Un sitio donde algo puede crecer, o null. */
+  private spot(start: number, end: number, rng: () => number, near: number, far: number, bias = 1, steep = 0.7): THREE.Vector3 | null {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const d = THREE.MathUtils.lerp(start, end, rng());
+      this.track.frameAt(d, this.frame);
+      const lat = (rng() < 0.5 ? -1 : 1) * THREE.MathUtils.lerp(near, far, Math.pow(rng(), bias));
+      const x = this.frame.pos.x + this.frame.right.x * lat, z = this.frame.pos.z + this.frame.right.z * lat;
+      const f = this.field.row(z), y = this.field.heightFrom(f, x, z), level = this.field.waterLevel(f.pos.y);
+      if (level !== null && y < level + 0.5) continue;
+      if (this.route!.biome === "SIERRA") {
+        // Ni en la barranca ni dentro de la montaña del túnel.
+        const g0 = GORGE.chunk * SEGMENT_LENGTH;
+        if (f.dist > g0 + GORGE.from - 3 && f.dist < g0 + GORGE.to + 3 && Math.abs(lat) < 60) continue;
+        if (f.dist > TUNNEL_START - 8 && f.dist < TUNNEL_START + TUNNEL_LENGTH + 8 && Math.abs(lat) < 46) continue;
+      }
+      if (this.pads.some((p) => Math.hypot(x - p.x, z - p.z) < p.r)) continue;
+      if (Math.abs(this.field.heightFrom(f, x + 1.5, z) - y) / 1.5 > steep) continue;
+      return new THREE.Vector3(x, y, z);
+    }
+    return null;
+  }
+
+  private scatter(
+    group: THREE.Group, parts: Array<{ geometry: THREE.BufferGeometry; material: THREE.Material }>, spots: Array<{ p: THREE.Vector3; size: THREE.Vector3; yaw: number; tone: number; tilt?: number }>,
+    shadow: boolean, near = false,
+  ): void {
+    if (!spots.length) return;
+    const euler = new THREE.Euler();
+    for (const { geometry, material } of parts) {
+      const mesh = new THREE.InstancedMesh(geometry, material, spots.length), colors = new Float32Array(spots.length * 3);
+      spots.forEach((s, i) => {
+        this.quat.setFromEuler(euler.set(s.tilt ?? 0, s.yaw, (s.tilt ?? 0) * 0.7));
+        mesh.setMatrixAt(i, this.matrix.compose(s.p, this.quat, s.size));
+        colors.set([s.tone, s.tone, s.tone], i * 3);
+      });
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(colors, 3);
+      mesh.castShadow = shadow; mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      group.add(mesh);
+      if (near) this.pendingNear.push(mesh);
+    }
+  }
+
+  private plantChunk(group: THREE.Group, biome: BiomeId, start: number, end: number, rng: () => number, index: number): void {
+    const flora = this.flora!, plan = PLANTING[biome], uniform = (s: number) => new THREE.Vector3(s, s, s);
+    const bySpecies: Array<Array<{ p: THREE.Vector3; size: THREE.Vector3; yaw: number; tone: number }>> = flora.trees.map(() => []);
+    const trees = Math.round(plan.trees * this.quality.trees);
+    for (let i = 0; i < trees; i++) {
+      const p = this.spot(start, end, rng, plan.near, plan.far, 1.15);
+      const pick = rng(), s = 0.78 + rng() * 0.5, yaw = rng() * 6.283, tone = 0.8 + rng() * 0.4;
+      if (!p) continue;
+      p.y -= 0.12;
+      bySpecies[Math.floor(pick * flora.trees.length)].push({ p, size: new THREE.Vector3(s, s * (0.92 + tone * 0.1), s), yaw, tone });
+    }
+    // Alameda del Valle: hilera de álamos que marca el ritmo del río.
+    if (biome === "VALLE" && index % 2 === 0) for (let i = 0; i < 9; i++) {
+      this.track.frameAt(start + 12 + i * 13, this.frame);
+      const x = this.frame.pos.x - this.frame.right.x * 22.5, z = this.frame.pos.z - this.frame.right.z * 22.5;
+      const p = new THREE.Vector3(x, this.field.height(x, z) - 0.15, z), s = 0.86 + rng() * 0.26;
+      if (!this.pads.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 4)) bySpecies[2].push({ p, size: uniform(s), yaw: rng() * 6.283, tone: 0.9 + rng() * 0.25 });
+    }
+    flora.trees.forEach((species, k) => {
+      const list = bySpecies[k];
+      if (!list.length) return;
+      const parts: Array<{ geometry: THREE.BufferGeometry; material: THREE.Material }> = [];
+      if (species.model.wood) parts.push({ geometry: species.model.wood, material: species.wood });
+      if (species.model.leaf && species.leaf) parts.push({ geometry: species.model.leaf, material: species.leaf });
+      this.scatter(group, parts, list, true, true);
+      const far = this.impostors(flora, k, list.map((t) => [t.p.x, t.p.y, t.p.z, t.size.y, (t.tone - 0.72) * 1.4]));
+      far.visible = false;
+      group.add(far);
+      this.pendingFar.push(far);
+    });
+
+    const many = (count: number, near: number, far: number, bias: number, make: (p: THREE.Vector3) => { p: THREE.Vector3; size: THREE.Vector3; yaw: number; tone: number; tilt?: number }) => {
+      const list = [];
+      for (let i = 0; i < count; i++) { const p = this.spot(start, end, rng, near, far, bias, 1.1); const m = make(p ?? new THREE.Vector3()); if (p) list.push(m); }
+      return list;
+    };
+    this.scatter(group, [flora.bush], many(plan.bushes, 16.5, 80, 1.5, (p) => { const s = 0.7 + rng() * 1.1; return { p, size: new THREE.Vector3(s, s * (0.75 + rng() * 0.4), s), yaw: rng() * 6.283, tone: 0.75 + rng() * 0.4 }; }), true, true);
+    if (flora.bloom) {
+      // Flores en manchones: un ruido decide dónde florece.
+      const list = many(Math.round(plan.blooms * this.quality.grass), 4.6, 46, 1.4, (p) => ({ p, size: uniform(0.7 + rng() * 0.6), yaw: rng() * 6.283, tone: 0.85 + rng() * 0.3 }))
+        .filter(({ p }) => {
+          // Sin flores en la franja de los ramales.
+          const lateral = Math.abs(p.x - this.field.row(p.z).pos.x);
+          return (lateral < 9.8 || lateral > 16.5) && this.field.noise(p.x / 19 + 40, p.z / 19) > -0.02;
+        });
+      this.scatter(group, [flora.bloom], list, false, true);
+    }
+    if (flora.agave) this.scatter(group, [flora.agave], many(plan.agaves, 5.5, 70, 1.4, (p) => ({ p, size: uniform(0.7 + rng() * 0.75), yaw: rng() * 6.283, tone: 0.85 + rng() * 0.3 })), true, true);
+    flora.rocks.forEach((geometry) => {
+      this.scatter(group, [{ geometry, material: flora.rockMaterial }], many(Math.ceil(plan.rocks / 3), 16.5, 85, 1.5, (p) => {
+        const big = rng() > 0.86 ? 2.6 : 1, s = (0.35 + rng() * rng() * 1.5) * big;
+        p.y -= s * 0.12;
+        return { p, size: new THREE.Vector3(s, s * (0.7 + rng() * 0.5), s), yaw: rng() * 6.283, tone: 0.82 + rng() * 0.3, tilt: (rng() - 0.5) * 0.4 };
+      }), true);
+    });
+    if (plan.fence && index % 3 !== 1) this.addFence(group, start, end);
+  }
+
+  private addFence(group: THREE.Group, start: number, end: number): void {
+    const spots = [];
+    for (let d = start; d < end - 3; d += 3.96) {
+      if (Math.sin(d * 12.7) > 0.93) continue; // tramos caídos
+      this.track.frameAt(d + 1.98, this.frame);
+      const p = this.frame.pos.clone().addScaledVector(this.frame.right, -17.6);
+      p.y = this.field.height(p.x, p.z) - 0.05;
+      if (this.pads.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < q.r + 1)) continue;
+      spots.push({ p, size: new THREE.Vector3(1, 1, 1), yaw: Math.atan2(this.frame.tan.x, this.frame.tan.z), tone: 0.9 + 0.2 * Math.abs(Math.sin(d)) });
+    }
+    this.scatter(group, landmarkParts("fence"), spots, true, true);
+  }
+
+  private addLighthouse(group: THREE.Group, distance: number): void {
+    this.track.frameAt(distance, this.frame);
+    const lateral = this.seaSide * 62;
+    const faro = this.plant(group, "lighthouse", distance, lateral, -this.frame.pos.y - 1.9);
+    if (this.seaSide < 0) faro.rotateY(Math.PI);
+    if (this.route!.time === "MEDIODIA") return; // a pleno sol el haz no se ve
+    const beam = lighthouseBeam();
+    beam.position.copy(landmarkPivot("lighthouseBeam"));
+    faro.add(beam);
+    this.pendingSpinners.push({ object: beam, axis: "y", speed: 0.9 });
+  }
+
+  private addMill(group: THREE.Group, distance: number): void {
+    const mill = this.plant(group, "mill", distance, 58, -0.75);
+    const wheel = landmark("millWheel");
+    wheel.position.copy(landmarkPivot("millWheel"));
+    mill.add(wheel);
+    this.pendingSpinners.push({ object: wheel, axis: "x", speed: -0.6 });
+  }
+
+  private addViaduct(group: THREE.Group, start: number): void {
+    for (let d = start + GORGE.from + GORGE.span / 2; d < start + GORGE.to; d += GORGE.span) this.plant(group, "viaductSpan", d, 0, -0.45);
+    this.plant(group, "gorgeRiver", start + (GORGE.from + GORGE.to) / 2, 0, -0.74 - GORGE.depth + 0.5);
+  }
+
+  /** Postes de telégrafo y catenaria: el pulso visual del viaje (PLAN §5.6). */
+  private addTelegraphLine(group: THREE.Group, start: number, end: number, index: number): void {
+    const side = index % 2 === 0 ? 1 : -1, count = Math.floor((end - start) / TELEGRAPH_SPACING);
+    const spots = [], tops: THREE.Vector3[] = [], rights: THREE.Vector3[] = [];
+    for (let i = 0; i < count; i++) {
+      this.track.frameAt(start + i * TELEGRAPH_SPACING, this.frame);
+      const p = this.frame.pos.clone().addScaledVector(this.frame.right, side * TELEGRAPH_SIDE_OFFSET);
+      p.y -= 0.8;
+      spots.push({ p, size: new THREE.Vector3(1, 1, 1), yaw: Math.atan2(this.frame.tan.x, this.frame.tan.z), tone: 1, tilt: Math.sin(start + i * 7.1) * 0.012 });
+      tops.push(p.clone().setY(p.y + 6.12)); rights.push(this.frame.right.clone());
+    }
+    this.scatter(group, landmarkParts("telegraphPole"), spots, true);
+    const points: THREE.Vector3[] = [];
+    for (const lane of [-0.72, -0.4, 0.4, 0.72]) for (let i = 0; i < count - 1; i++) {
+      const a = tops[i].clone().addScaledVector(rights[i], lane), b = tops[i + 1].clone().addScaledVector(rights[i + 1], lane);
+      for (let s = 0; s < 6; s++) for (const k of [s, s + 1]) {
+        const t = k / 6, q = a.clone().lerp(b, t);
+        q.y -= Math.sin(t * Math.PI) * 0.85;
+        points.push(q);
+      }
+    }
+    const wire = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), wireMaterial);
+    wire.userData.ownedGeometry = true;
+    group.add(wire);
+  }
+
+  private addMilestones(group: THREE.Group, start: number, end: number): void {
+    const spots = [];
+    for (let d = start; d < end; d += MILESTONE_SPACING) {
+      this.track.frameAt(d, this.frame);
+      const p = this.frame.pos.clone().addScaledVector(this.frame.right, 4.6);
+      p.y -= 0.76;
+      spots.push({ p, size: new THREE.Vector3(1, 1, 1), yaw: Math.atan2(this.frame.tan.x, this.frame.tan.z) + Math.PI, tone: 1 });
+    }
+    this.scatter(group, landmarkParts("milestone"), spots, true);
   }
 
   /** Esconde instancias y piezas cuyo centro cae en la zona vedada (el terreno se queda). */
@@ -532,321 +601,12 @@ export class Scenery {
             inside = test(point.fromBufferAttribute(positions, i).applyMatrix4(object.matrixWorld));
           }
         }
-        if (inside) object.visible = false;
+        if (inside && !object.userData.keep) object.visible = false;
       }
     });
   }
 
-  private makeTerrain(start: number, end: number, rng: () => number, gorge = false): THREE.BufferGeometry {
-    const positions: number[] = [];
-    const colors: number[] = [];
-    const indices: number[] = [];
-    const steps = Math.ceil((end - start) / TERRAIN_STEP);
-    const material = TERRAIN_MATERIALS[this.route?.biome ?? "VALLE"] ?? fallbackTerrain;
-    const color = material.color.clone();
-    for (let i = 0; i <= steps; i++) {
-      const d = THREE.MathUtils.lerp(start, end, i / steps);
-      this.track.frameAt(d, this.frame);
-      for (const side of [-1, 1]) {
-        const p = this.frame.pos.clone()
-          .addScaledVector(this.frame.right, side * this.corridorHalfWidth(side));
-        p.y = this.frame.pos.y - 0.72 + (rng() - 0.5) * 0.22 - (gorge ? this.gorgeDepth(d - start) : 0);
-        positions.push(p.x, p.y, p.z);
-        const shade = 0.86 + rng() * 0.18;
-        colors.push(color.r * shade, color.g * shade, color.b * shade);
-      }
-      if (i < steps) {
-        const a = i * 2;
-        indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-      }
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
-    return geometry;
-  }
-
-  private populateValley(group: THREE.Group, start: number, end: number, rng: () => number, index: number): void {
-    const trees = this.instances(trunkGeo, trunkMaterial, 18);
-    const crowns = this.instances(crownGeo, valleyLeafMaterial, 18);
-    const corn = this.instances(cornGeo, cornMaterial, 120);
-    const matrix = new THREE.Matrix4();
-    const scale = new THREE.Vector3();
-    const quat = new THREE.Quaternion();
-
-    for (let i = 0; i < 18; i++) {
-      const sample = this.sampleSide(start, end, rng, 13, 68);
-      const size = 0.7 + rng() * 0.8;
-      matrix.compose(new THREE.Vector3(sample.x, sample.y + 0.9 * size, sample.z), quat, scale.set(size, size, size));
-      trees.setMatrixAt(i, matrix);
-      matrix.compose(new THREE.Vector3(sample.x, sample.y + 2.15 * size, sample.z), quat, scale.set(size, size, size));
-      crowns.setMatrixAt(i, matrix);
-    }
-    for (let i = 0; i < 120; i++) {
-      const sample = this.sampleSide(start, end, rng, 8, 34);
-      const size = 0.75 + rng() * 0.5;
-      matrix.compose(new THREE.Vector3(sample.x, sample.y + 0.55 * size, sample.z), quat, scale.set(size, size, size));
-      corn.setMatrixAt(i, matrix);
-    }
-    trees.instanceMatrix.needsUpdate = crowns.instanceMatrix.needsUpdate = corn.instanceMatrix.needsUpdate = true;
-    group.add(trees, crowns, corn);
-
-    if (index % 4 === 2) {
-      this.addRiver(group, start + SEGMENT_LENGTH * 0.55);
-      this.addMill(group, start + SEGMENT_LENGTH * 0.55);
-    }
-    if (index === 1) this.addWaterTower(group, start + SEGMENT_LENGTH * 0.66);
-  }
-
-  private populateSierra(group: THREE.Group, start: number, end: number, rng: () => number, index: number): void {
-    const trunks = this.instances(trunkGeo, trunkMaterial, 44);
-    const pines = this.instances(pineGeo, pineMaterial, 44);
-    const rocks = this.instances(rockGeo, rockMaterial, 18);
-    const matrix = new THREE.Matrix4();
-    const quat = new THREE.Quaternion();
-    const scale = new THREE.Vector3();
-    for (let i = 0; i < 44; i++) {
-      const sample = this.sampleSide(start, end, rng, 9, 70);
-      const size = 0.75 + rng() * 1.15;
-      matrix.compose(new THREE.Vector3(sample.x, sample.y + 0.75 * size, sample.z), quat, scale.set(size, size, size));
-      trunks.setMatrixAt(i, matrix);
-      matrix.compose(new THREE.Vector3(sample.x, sample.y + 2.3 * size, sample.z), quat, scale.set(size, size, size));
-      pines.setMatrixAt(i, matrix);
-    }
-    for (let i = 0; i < 18; i++) {
-      const sample = this.sampleSide(start, end, rng, 8, 58);
-      const size = 0.5 + rng() * 1.8;
-      matrix.compose(new THREE.Vector3(sample.x, sample.y + 0.35 * size, sample.z), quat, scale.set(size, size * 0.7, size));
-      rocks.setMatrixAt(i, matrix);
-    }
-    trunks.instanceMatrix.needsUpdate = pines.instanceMatrix.needsUpdate = rocks.instanceMatrix.needsUpdate = true;
-    group.add(trunks, pines, rocks, this.makeLowFog(start, end, rng));
-    if (index === GORGE.chunk) {
-      // Lo que cae dentro de la barranca y fuera del tablero flotaría: se esconde antes
-      // de añadir el viaducto (que sí vive ahí).
-      const center = start + (GORGE.from + GORGE.to) / 2;
-      this.track.frameAt(center, this.frame);
-      const origin = this.frame.pos.clone();
-      const tangent = this.frame.tan.clone();
-      const half = (GORGE.to - GORGE.from) / 2;
-      const delta = new THREE.Vector3();
-      // Árboles, rocas y niebla baja fuera en todo el vano: los postes y mojones llegan
-      // DESPUÉS (buildChunk) y quedan sobre el tablero.
-      this.cullInside(group, (p) => {
-        delta.copy(p).sub(origin);
-        return Math.abs(delta.dot(tangent)) < half + 4;
-      });
-
-      this.addViaduct(group, start);
-    }
-    if (index === 4) this.addCascade(group, start + SEGMENT_LENGTH * 0.5);
-  }
-
-  // --- Desierto de Agaves (D · mediodía, A · atardecer, E · amanecer) ----------------
-
-  private populateDesierto(group: THREE.Group, start: number, end: number, rng: () => number, index: number): void {
-    const agaves = this.instances(agaveGeo, agaveMaterial, 40);
-    const cacti = this.instances(cactusGeo, cactusMaterial, 16);
-    const mesas = this.instances(mesaGeo, mesaMaterial, 3);
-    const matrix = new THREE.Matrix4();
-    const quat = new THREE.Quaternion();
-    const scale = new THREE.Vector3();
-
-    for (let i = 0; i < 40; i++) {
-      const sample = this.sampleSide(start, end, rng, 7, 62);
-      const size = 0.7 + rng() * 0.9;
-      quat.setFromAxisAngle(UP, rng() * Math.PI * 2);
-      matrix.compose(sample, quat, scale.set(size, size, size));
-      agaves.setMatrixAt(i, matrix);
-    }
-    quat.identity();
-    for (let i = 0; i < 16; i++) {
-      const sample = this.sampleSide(start, end, rng, 10, 58);
-      const size = 0.8 + rng() * 0.7;
-      quat.setFromAxisAngle(UP, rng() * Math.PI * 2);
-      matrix.compose(sample, quat, scale.set(size, size, size));
-      cacti.setMatrixAt(i, matrix);
-    }
-    // Mesas: lejos y grandes, son el horizonte del bioma.
-    for (let i = 0; i < 3; i++) {
-      const sample = this.sampleSide(start, end, rng, 110, 210);
-      const size = 0.9 + rng() * 1.5;
-      quat.setFromAxisAngle(UP, rng() * Math.PI * 2);
-      matrix.compose(
-        this.posVec.set(sample.x, sample.y + 4.2 * size, sample.z), quat,
-        scale.set(size, size * (0.7 + rng() * 0.6), size),
-      );
-      mesas.setMatrixAt(i, matrix);
-    }
-    agaves.instanceMatrix.needsUpdate = true;
-    cacti.instanceMatrix.needsUpdate = true;
-    mesas.instanceMatrix.needsUpdate = true;
-    group.add(agaves, cacti, mesas, this.makeDustDevils(start, end, rng));
-
-    if (index === 2) this.addWagonWheel(group, start + SEGMENT_LENGTH * 0.4, rng);
-  }
-
-  /** Tolvaneras: Points con textura de polvo, sueltas y bajas. */
-  private makeDustDevils(start: number, end: number, rng: () => number): THREE.Points {
-    const positions: number[] = [];
-    for (let i = 0; i < 10; i++) {
-      const p = this.sampleSide(start, end, rng, 20, 90);
-      positions.push(p.x, p.y + 3 + rng() * 5, p.z);
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    const dust = new THREE.Points(geometry, dustMaterial);
-    dust.userData.ownedGeometry = true;
-    return dust;
-  }
-
-  /** Esqueleto de rueda de carreta medio enterrado: el landmark narrativo del desierto. */
-  /** Carreta abandonada medio enterrada: el landmark narrativo del desierto. */
-  private addWagonWheel(group: THREE.Group, distance: number, rng: () => number): void {
-    const lateral = 15 + rng() * 6;
-    const wreck = this.plant(group, "wagonWreck", distance, lateral, -0.7);
-    wreck.rotateY(rng() * Math.PI);
-  }
-
-  // --- Costa de Salinas (F# · atardecer, B · mediodía, D♭ · amanecer) ----------------
-
-  private populateCosta(group: THREE.Group, start: number, end: number, rng: () => number, index: number): void {
-    const trunks = this.instances(palmTrunkGeo, palmTrunkMaterial, 20);
-    const crowns = this.instances(palmCrownGeo, palmLeafMaterial, 20);
-    const pans = this.instances(saltPanGeo, saltMaterial, 7);
-    const matrix = new THREE.Matrix4();
-    const quat = new THREE.Quaternion();
-    const scale = new THREE.Vector3();
-
-    for (let i = 0; i < 20; i++) {
-      const sample = this.sampleSide(start, end, rng, 12, 70);
-      const size = 0.85 + rng() * 0.7;
-      quat.setFromAxisAngle(UP, rng() * Math.PI * 2);
-      matrix.compose(sample, quat, scale.set(size, size, size));
-      trunks.setMatrixAt(i, matrix);
-      matrix.compose(
-        this.posVec.set(sample.x + Math.sin(1.1) * 0.42 * size, sample.y + 5.4 * size, sample.z),
-        quat, scale.set(size, size, size),
-      );
-      crowns.setMatrixAt(i, matrix);
-    }
-    // Salinas: espejos de sal a ras de suelo, siempre del lado del mar.
-    quat.identity();
-    for (let i = 0; i < 7; i++) {
-      const d = THREE.MathUtils.lerp(start + 6, end - 6, rng());
-      this.track.frameAt(d, this.frame);
-      this.posVec.copy(this.frame.pos)
-        .addScaledVector(this.frame.right, this.seaSide * (8 + rng() * 16));
-      this.posVec.y -= 0.68;
-      quat.setFromAxisAngle(UP, Math.atan2(this.frame.tan.x, this.frame.tan.z));
-      matrix.compose(this.posVec, quat, scale.set(1 + rng() * 1.4, 1, 1 + rng() * 1.2));
-      pans.setMatrixAt(i, matrix);
-    }
-    trunks.instanceMatrix.needsUpdate = true;
-    crowns.instanceMatrix.needsUpdate = true;
-    pans.instanceMatrix.needsUpdate = true;
-    group.add(trunks, crowns, pans);
-
-    if (index === 2) this.addLighthouse(group, start + SEGMENT_LENGTH * 0.5);
-  }
-
-  /** Faro: el landmark de la Costa, siempre en la orilla. */
-  /** Faro: el landmark de la Costa, plantado en el agua poco después de la orilla. */
-  private addLighthouse(group: THREE.Group, distance: number): void {
-    const faro = this.plant(group, "lighthouse", distance, this.seaSide * 62, -2.7);
-    // La casa del farero mira a la vía: del lado izquierdo se gira media vuelta.
-    if (this.seaSide < 0) faro.rotateY(Math.PI);
-    const beam = landmark("lighthouseBeam");
-    beam.position.copy(landmarkPivot("lighthouseBeam"));
-    faro.add(beam);
-    this.pendingSpinners.push({ object: beam, axis: "y", speed: 0.9 });
-  }
-
-  // --- Páramo de Estrellas (C# · noche, C♭ · crepúsculo, G♭ · aurora) ---------------
-
-  private populateParamo(group: THREE.Group, start: number, end: number, rng: () => number, index: number): void {
-    const rocks = this.instances(snowRockGeo, snowRockMaterial, 26);
-    const matrix = new THREE.Matrix4();
-    const quat = new THREE.Quaternion();
-    const scale = new THREE.Vector3();
-    for (let i = 0; i < 26; i++) {
-      const sample = this.sampleSide(start, end, rng, 8, 74);
-      const size = 0.6 + rng() * 2.2;
-      quat.setFromAxisAngle(UP, rng() * Math.PI * 2);
-      matrix.compose(
-        this.posVec.set(sample.x, sample.y + 0.3 * size, sample.z), quat,
-        scale.set(size, size * 0.62, size),
-      );
-      rocks.setMatrixAt(i, matrix);
-    }
-    rocks.instanceMatrix.needsUpdate = true;
-    group.add(rocks);
-    if (index === 3) this.addFrozenPond(group, start + SEGMENT_LENGTH * 0.45);
-  }
-
-  private addFrozenPond(group: THREE.Group, distance: number): void {
-    this.plant(group, "frozenPond", distance, -42, -0.72);
-  }
-
-  // --- Decorado transversal (todas las rutas) ---------------------------------------
-
-  /** Postes de telégrafo + catenaria: el ritmo visual hipnótico del tren (PLAN §5.6). */
-  private addTelegraphLine(group: THREE.Group, start: number, end: number, index: number): void {
-    const side = index % 2 === 0 ? 1 : -1;
-    const count = Math.floor((end - start) / TELEGRAPH_SPACING);
-    if (count <= 0) return;
-    const poles = this.instances(poleGeo, poleMaterial, count);
-    const wirePoints: THREE.Vector3[] = [];
-    const quat = new THREE.Quaternion();
-    const scale = new THREE.Vector3(1, 1, 1);
-    for (let i = 0; i < count; i++) {
-      const d = start + i * TELEGRAPH_SPACING;
-      this.track.frameAt(d, this.frame);
-      this.posVec.copy(this.frame.pos)
-        .addScaledVector(this.frame.right, side * TELEGRAPH_SIDE_OFFSET);
-      this.posVec.y -= 0.7;
-      quat.setFromAxisAngle(UP, Math.atan2(this.frame.tan.x, this.frame.tan.z));
-      this.matrix.compose(this.posVec, quat, scale);
-      poles.setMatrixAt(i, this.matrix);
-      // La catenaria cuelga: punto alto en el poste, punto bajo a mitad de vano.
-      wirePoints.push(this.posVec.clone().setY(this.posVec.y + 5.6));
-      if (i < count - 1) {
-        const mid = d + TELEGRAPH_SPACING / 2;
-        this.track.frameAt(mid, this.frame);
-        wirePoints.push(this.frame.pos.clone()
-          .addScaledVector(this.frame.right, side * TELEGRAPH_SIDE_OFFSET)
-          .setY(this.frame.pos.y + 4.2));
-      }
-    }
-    poles.instanceMatrix.needsUpdate = true;
-    const wireGeometry = new THREE.BufferGeometry().setFromPoints(wirePoints);
-    const wire = new THREE.Line(wireGeometry, wireMaterial);
-    wire.userData.ownedGeometry = true;
-    group.add(poles, wire);
-  }
-
-  private addMilestones(group: THREE.Group, start: number, end: number): void {
-    const count = Math.floor((end - start) / MILESTONE_SPACING);
-    if (count <= 0) return;
-    const marks = this.instances(milestoneGeo, milestoneMaterial, count);
-    const quat = new THREE.Quaternion();
-    const scale = new THREE.Vector3(1, 1, 1);
-    for (let i = 0; i < count; i++) {
-      const d = start + i * MILESTONE_SPACING;
-      this.track.frameAt(d, this.frame);
-      this.posVec.copy(this.frame.pos).addScaledVector(this.frame.right, 4.6);
-      this.posVec.y -= 0.32;
-      quat.setFromAxisAngle(UP, Math.atan2(this.frame.tan.x, this.frame.tan.z));
-      this.matrix.compose(this.posVec, quat, scale);
-      marks.setMatrixAt(i, this.matrix);
-    }
-    marks.instanceMatrix.needsUpdate = true;
-    group.add(marks);
-  }
-
-  // --- Fauna, mar, nieve y guiños (viven todo el viaje, siguen al tren) --------------
+  // --- Fauna, aire y guiños --------------------------------------------------------------
 
   private buildFauna(biome: BiomeId, rng: () => number): void {
     const spec = FAUNA_BY_BIOME[biome];
@@ -943,168 +703,78 @@ export class Scenery {
     this.fauna.instanceMatrix.needsUpdate = true;
   }
 
-  /**
-   * El mar arranca justo donde acaba la cinta de terreno (CORRIDOR_HALF_WIDTH) y se
-   * extiende hasta que la niebla lo funde con el horizonte: así la Costa se lee como
-   * costa y no como una tira de agua lejana.
-   */
-  private buildSea(): void {
-    const geometry = new THREE.PlaneGeometry(SEA_WIDTH, 1700, 1, 1);
-    geometry.rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(geometry, seaMaterial());
-    mesh.frustumCulled = false;
-    this.scene.add(mesh);
-    this.sea = mesh;
-  }
-
-  private buildSnow(rng: () => number): void {
-    const count = 520;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] = (rng() - 0.5) * 90;
-      positions[i * 3 + 1] = rng() * 44 - 4;
-      positions[i * 3 + 2] = (rng() - 0.5) * 90;
-    }
+  /** Lo que flota en el aire: nieve, polen a contraluz o arena. Todo se mueve en la GPU. */
+  private buildMotes(route: RouteSpec): void {
+    const snow = route.biome === "PARAMO";
+    const count = snow ? 2400 : route.biome === "DESIERTO" ? 500 : 420;
+    const rng = makeRng(this.seed + 8), data = new Float32Array(count * 3);
+    for (let i = 0; i < data.length; i++) data[i] = rng();
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const snow = new THREE.Points(geometry, snowMaterial);
-    snow.frustumCulled = false;
-    this.scene.add(snow);
-    this.snow = snow;
+    geometry.setAttribute("position", new THREE.BufferAttribute(data, 3));
+    const material = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { ...ATMO, uCenter: { value: new THREE.Vector3() }, uBox: { value: snow ? new THREE.Vector3(70, 34, 70) : new THREE.Vector3(46, 13, 46) }, uFall: { value: snow ? 3.1 : 0.12 }, uSnow: { value: snow ? 1 : 0 } },
+      vertexShader: /* glsl */`
+        uniform vec3 uCenter; uniform vec3 uBox; uniform float uFall; uniform float uSnow; uniform vec4 uAtmoMisc;
+        varying float vA; varying vec3 vRel;
+        void main() {
+          float t = uAtmoMisc.z; vec3 seed = position * uBox;
+          vec3 p = seed + vec3(t * (1.2 + position.y) + sin(t * 0.7 + position.x * 40.0) * 0.8, -t * uFall * (0.7 + position.x * 0.6), sin(t * 0.5 + position.z * 30.0));
+          vec3 rel = mod(p - uCenter + uBox * 0.5, uBox) - uBox * 0.5;
+          vec3 w = uCenter + rel; w.y += uBox.y * 0.32;
+          vRel = w - cameraPosition; float d = length(vRel);
+          vec3 e = abs(rel) / uBox * 2.0;
+          vA = (1.0 - smoothstep(0.75, 1.0, max(e.x, e.z))) * smoothstep(2.6, 5.0, d) * (0.4 + 0.6 * position.y);
+          gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+          gl_PointSize = clamp((uSnow > 0.5 ? 62.0 : 26.0) * (0.6 + position.x) / d, 1.0, 16.0);
+        }`,
+      fragmentShader: `${ATMO_GLSL}
+        uniform float uSnow; varying float vA; varying vec3 vRel;
+        void main() {
+          float a = smoothstep(0.5, 0.08, length(gl_PointCoord - 0.5)) * vA;
+          float s = pow(max(dot(normalize(vRel), uAtmoSun), 0.0), 7.0);
+          vec3 c = uSnow > 0.5 ? uAmbSky * 1.5 + uAtmoSunColor * (0.4 + s) : uAtmoSunColor * (0.35 + s * 2.6);
+          gl_FragColor = vec4(c, a * (uSnow > 0.5 ? 0.85 : 0.1 + s * 0.75));
+        }`,
+    });
+    this.motes = new THREE.Points(geometry, material);
+    this.motes.frustumCulled = false;
+    this.motes.renderOrder = 3;
+    this.scene.add(this.motes);
   }
 
-  /**
-   * Guiños a las otras obras de Storm Studios (PLAN §5.6): el globo dorado de Aerostato
-   * muy alto en Valle/Sierra, y el barco con grúa y esfera de Batisfera en la Costa.
-   */
+  /** Guiños a las otras obras de la casa: el globo de Aerostato y el barco de Batisfera. */
   private buildGuinos(biome: BiomeId, rng: () => number): void {
+    if (!landmarksReady()) return;
     const group = new THREE.Group();
-    let any = false;
-
-    if (biome === "VALLE" || biome === "SIERRA") {
-      const distance = SEGMENT_LENGTH * (3 + rng() * 6);
-      this.track.frameAt(distance, this.frame);
-      const balloon = new THREE.Group();
-      balloon.position.copy(this.frame.pos)
-        .addScaledVector(this.frame.right, (rng() < 0.5 ? -1 : 1) * (90 + rng() * 70));
-      balloon.position.y += AEROSTATO_BALLOON_ALTITUDE;
-      const envelope = boxMesh(new THREE.SphereGeometry(9, 14, 12), balloonMaterial);
-      envelope.scale.set(1, 1.22, 1);
-      const basket = boxMesh(new THREE.BoxGeometry(3.4, 2.6, 3.4), palmTrunkMaterial);
-      basket.position.y = -13.5;
-      balloon.add(envelope, basket);
+    if (biome === "VALLE" || biome === "SIERRA" || biome === "DESIERTO") {
+      this.track.ensureReach(SEGMENT_LENGTH * 9);
+      this.track.frameAt(SEGMENT_LENGTH * (2.4 + rng() * 3), this.frame);
+      const balloon = landmark("balloon");
+      balloon.position.copy(this.frame.pos).addScaledVector(this.frame.right, (rng() < 0.5 ? -1 : 1) * (70 + rng() * 70));
+      balloon.position.y += AEROSTATO_BALLOON_ALTITUDE * 0.52;
+      balloon.traverse((o) => { o.castShadow = false; });
       group.add(balloon);
-      any = true;
+      this.balloon = balloon;
     }
-
     if (biome === "COSTA") {
-      const distance = SEGMENT_LENGTH * (4 + rng() * 5);
-      this.track.frameAt(distance, this.frame);
-      const ship = new THREE.Group();
-      ship.position.copy(this.frame.pos)
-        .addScaledVector(this.frame.right, this.seaSide * BATISFERA_SHIP_DISTANCE);
-      ship.position.y = this.frame.pos.y - 2.4;
-      ship.rotation.y = Math.atan2(this.frame.tan.x, this.frame.tan.z) + 0.3;
-      const hull = boxMesh(new THREE.BoxGeometry(9, 3.4, 34), hullMaterial);
-      hull.position.y = 1.7;
-      const house = boxMesh(new THREE.BoxGeometry(6.4, 4.2, 8), lighthouseMaterial);
-      house.position.set(0, 5.4, 9);
-      // Grúa + esfera colgando: el guiño a Batisfera.
-      const mast = boxMesh(new THREE.BoxGeometry(0.7, 13, 0.7), hullMaterial);
-      mast.position.set(0, 9.5, -6);
-      const jib = boxMesh(new THREE.BoxGeometry(0.55, 0.55, 11), hullMaterial);
-      jib.position.set(0, 15.5, -11);
-      const cable = boxMesh(new THREE.BoxGeometry(0.12, 7, 0.12), hullMaterial);
-      cable.position.set(0, 11.6, -16);
-      const sphere = boxMesh(new THREE.SphereGeometry(2.3, 14, 10), batisferaMaterial);
-      sphere.position.set(0, 7.4, -16);
-      ship.add(hull, house, mast, jib, cable, sphere);
+      this.track.ensureReach(SEGMENT_LENGTH * 10);
+      this.track.frameAt(SEGMENT_LENGTH * (4 + rng() * 4), this.frame);
+      const ship = landmark("ship");
+      ship.position.copy(this.frame.pos).addScaledVector(this.frame.right, this.seaSide * BATISFERA_SHIP_DISTANCE);
+      ship.position.y = -1.5;
+      ship.rotation.y = Math.atan2(this.frame.tan.x, this.frame.tan.z) + 0.5;
       group.add(ship);
-      any = true;
     }
-
-    if (!any) return;
+    if (!group.children.length) return;
     this.scene.add(group);
     this.landmarks = group;
   }
 
-  /** Medio ancho del terreno para un lado dado: solo la Costa es asimétrica. */
-  private corridorHalfWidth(side: number): number {
-    return this.route?.biome === "COSTA" && side === this.seaSide
-      ? COSTA_SHORE_HALF_WIDTH
-      : CORRIDOR_HALF_WIDTH;
-  }
-
-  private sampleSide(start: number, end: number, rng: () => number, near: number, far: number): THREE.Vector3 {
-    const d = THREE.MathUtils.lerp(start + 4, end - 4, rng());
-    this.track.frameAt(d, this.frame);
-    const side = rng() < 0.5 ? -1 : 1;
-    let offset = THREE.MathUtils.lerp(near, far, rng());
-    // Nada de vegetación flotando en el mar: del lado del agua se queda en la orilla.
-    offset = Math.min(offset, this.corridorHalfWidth(side) - 5);
-    return this.frame.pos.clone()
-      .addScaledVector(this.frame.right, offset * side).setY(this.frame.pos.y - 0.7);
-  }
-
-  private instances(geometry: THREE.BufferGeometry, material: THREE.Material, count: number): THREE.InstancedMesh {
-    const mesh = new THREE.InstancedMesh(geometry, material, count);
-    mesh.frustumCulled = true;
-    return mesh;
-  }
-
-  private makeLowFog(start: number, end: number, rng: () => number): THREE.Points {
-    const positions: number[] = [];
-    for (let i = 0; i < 16; i++) {
-      const p = this.sampleSide(start, end, rng, 7, 42);
-      positions.push(p.x, p.y + 1 + rng() * 1.2, p.z);
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    const fog = new THREE.Points(geometry, lowFogMaterial);
-    fog.userData.ownedGeometry = true;
-    return fog;
-  }
-
-  private addRiver(group: THREE.Group, distance: number): void {
-    this.track.frameAt(distance, this.frame);
-    const river = boxMesh(new THREE.BoxGeometry(20, 0.05, 55), waterMaterial);
-    river.position.copy(this.frame.pos).addScaledVector(this.frame.right, 44);
-    river.position.y -= 0.66;
-    river.rotation.y = Math.atan2(this.frame.tan.x, this.frame.tan.z);
-    group.add(river);
-  }
-
-  private addWaterTower(group: THREE.Group, distance: number): void {
-    // Lado izquierdo de la vía; la tolva de la pieza apunta a +X, hacia los rieles.
-    this.plant(group, "waterTower", distance, -26, -0.7);
-  }
-
-  /** Molino en la orilla lejana del río (el río va a +44 con 20 de ancho). */
-  private addMill(group: THREE.Group, distance: number): void {
-    const mill = this.plant(group, "mill", distance, 58, -0.7);
-    const wheel = landmark("millWheel");
-    wheel.position.copy(landmarkPivot("millWheel"));
-    mill.add(wheel);
-    this.pendingSpinners.push({ object: wheel, axis: "x", speed: -0.6 });
-  }
-
-  /** Profundidad de la barranca a `along` u del inicio del chunk (0 fuera de ella). */
-  private gorgeDepth(along: number): number {
-    const u = (along - GORGE.from) / (GORGE.to - GORGE.from);
-    if (u <= 0 || u >= 1) return 0;
-    return GORGE.depth * Math.sqrt(Math.sin(Math.PI * u));
-  }
-
-  /** Viaducto de piedra sobre la barranca, con su río al fondo. */
-  private addViaduct(group: THREE.Group, start: number): void {
-    for (let d = start + GORGE.from + GORGE.span / 2; d < start + GORGE.to; d += GORGE.span) {
-      this.plant(group, "viaductSpan", d, 0, -0.45);
-    }
-    this.plant(group, "gorgeRiver", start + (GORGE.from + GORGE.to) / 2, 0, -0.72 - GORGE.depth + 0.35);
-  }
-
-  private addCascade(group: THREE.Group, distance: number): void {
-    this.plant(group, "cascade", distance, 34, -0.7);
+  private clearGuinos(): void {
+    if (this.landmarks) this.scene.remove(this.landmarks);
+    this.landmarks = null;
+    this.balloon = null;
   }
 
   /**
@@ -1124,23 +794,37 @@ export class Scenery {
 
   private buildTunnel(): void {
     const center = TUNNEL_START + TUNNEL_LENGTH / 2;
+    this.track.ensureReach(center + 40);
     this.track.frameAt(center, this.frame);
     const group = new THREE.Group();
     group.position.copy(this.frame.pos);
     this.basis.makeBasis(this.frame.right, this.frame.up, this.frame.tan.clone().negate());
     group.quaternion.setFromRotationMatrix(this.basis);
-    const tube = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, TUNNEL_LENGTH, 14, 1, true), tunnelMaterial);
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, TUNNEL_LENGTH, 28, 12, true), tunnelMaterial);
     tube.rotation.x = Math.PI / 2;
     tube.userData.ownedGeometry = true;
     group.add(tube);
-    // La montaña y sus portales de sillería (Blender): el pie va 0.7 bajo la vía.
+    const lampGeo = new THREE.SphereGeometry(0.13, 10, 8);
+    const lamps = new THREE.InstancedMesh(lampGeo, tunnelLamp, 10);
+    lamps.userData.ownedGeometry = true;
+    for (let i = 0; i < 10; i++) lamps.setMatrixAt(i, this.matrix.makeTranslation(i % 2 ? 3.4 : -3.4, 2.5, (i - 4.5) * 3.7));
+    group.add(lamps);
     if (landmarksReady()) {
       const hill = landmark("tunnelHill");
-      hill.position.y = -0.7;
+      hill.position.y = -0.75;
+      // El cerro es roca del lugar: estratos, musgo arriba y la misma luz que el relieve.
+      hill.traverse((o) => { if (o instanceof THREE.Mesh && (o.material as THREE.MeshStandardMaterial).metalness === 0) o.material = tunnelRock; });
       group.add(hill);
     }
     this.scene.add(group);
     this.tunnel = group;
+  }
+
+  private clearTunnel(): void {
+    if (!this.tunnel) return;
+    this.scene.remove(this.tunnel);
+    this.tunnel.traverse((o) => { if (o.userData.ownedGeometry) (o as THREE.Mesh).geometry.dispose(); });
+    this.tunnel = null;
   }
 
   private tunnelFactor(distance: number): number {
@@ -1150,50 +834,16 @@ export class Scenery {
   }
 
   private clear(): void {
-    for (const chunk of this.chunks.values()) {
-      this.scene.remove(chunk.group);
-      for (const geometry of chunk.ownedGeometries) geometry.dispose();
-    }
-    this.chunks.clear();
-
-    // Objetos de viaje: se liberan aquí porque no pertenecen a ningún chunk.
-    for (const object of [this.sea, this.snow, this.fauna]) {
-      if (!object) continue;
-      this.scene.remove(object);
-      object.geometry.dispose();
-    }
-    if (this.sea) (this.sea.material as THREE.Material).dispose();
-    this.sea = null;
-    this.snow = null;
+    for (const chunk of [...this.chunks.values()]) this.dropChunk(chunk);
+    this.tiles.clear();
+    this.grass.clear();
+    if (this.motes) { this.scene.remove(this.motes); this.motes.geometry.dispose(); (this.motes.material as THREE.Material).dispose(); }
+    this.motes = null;
+    if (this.fauna) { this.scene.remove(this.fauna); this.fauna.dispose(); }
     this.fauna = null;
     this.faunaUnits = [];
     this.faunaSpec = null;
-    if (this.landmarks) {
-      this.scene.remove(this.landmarks);
-      const geometries = new Set<THREE.BufferGeometry>();
-      this.landmarks.traverse((object) => {
-        if (object instanceof THREE.Mesh) geometries.add(object.geometry);
-      });
-      for (const geometry of geometries) geometry.dispose();
-    }
-    this.landmarks = null;
-
-    if (this.tunnel) {
-      this.scene.remove(this.tunnel);
-      const geometries = new Set<THREE.BufferGeometry>();
-      // Solo lo propio: la montaña de Blender comparte geometría entre viajes.
-      this.tunnel.traverse((object) => {
-        if (object instanceof THREE.Mesh && object.userData.ownedGeometry) geometries.add(object.geometry);
-      });
-      for (const geometry of geometries) geometry.dispose();
-    }
-    this.tunnel = null;
+    this.clearGuinos();
+    this.clearTunnel();
   }
-}
-
-
-function boxMesh(geometry: THREE.BufferGeometry, material: THREE.Material): THREE.Mesh {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.userData.ownedGeometry = true;
-  return mesh;
 }

@@ -10,7 +10,8 @@
     "deploy": "npm run build && node scripts/copy-dist.mjs",
     "qa:pilotar": "node dev/pilotar.mjs",
     "qa:catedral": "node dev/catedral.mjs",
-    "qa:terminal": "node dev/terminal.mjs"
+    "qa:terminal": "node dev/terminal.mjs",
+    "qa:recta": "node dev/recta.mjs"
   },
   "dependencies": {
     "three": "^0.160.0"

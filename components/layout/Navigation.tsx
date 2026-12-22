@@ -41,7 +41,9 @@ export default function Navigation({ mobile = false, onNavigate }: NavigationPro
             aria-current={isActive ? "page" : undefined}
             onClick={onNavigate}
             className={cn(
-              "ss-nav-link whitespace-nowrap px-2.5 py-2 text-sm font-medium rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2",
+              "ss-nav-link whitespace-nowrap py-2 font-medium rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2",
+              // Los 11 enlaces deben caber en 1280 px (laptops) junto al logo y el idioma.
+              mobile ? "px-2.5 text-sm" : "px-1.5 text-[13px]",
               isActive
                 ? "ss-nav-link-active text-blue-600 bg-blue-50"
                 : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"

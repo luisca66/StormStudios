@@ -268,3 +268,38 @@ export function mountDevHarness(): void {
 }
 
 export type { Scale };
+
+/** Cámara de revisión: `foto("C", 200, { up, side, back, yaw, pitch, cab })` congela el tren ahí. */
+interface FotoOptions { up?: number; side?: number; back?: number; yaw?: number; pitch?: number; cab?: boolean; ui?: boolean; fov?: number }
+Object.assign(window, {
+  foto(scale: string, distance: number, o: FotoOptions = {}) {
+    // Acceso a campos privados a propósito: solo existe con ?dev=1.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = window as any, j = w.ExpresoF2.journey;
+    if (!j) return "sin viaje: arranca una ruta primero";
+    j.onTick = null;
+    if (w.fotoScale !== scale) {
+      j.stop();
+      j.start({ scale, volume: 0, speed: { unitsPerSecond: 11 }, tonicPitchClass: scale });
+      w.fotoScale = scale;
+    }
+    j.train.setRunning(false);
+    j.train.distance = distance; j.track.ensureBuilt(distance);
+    j.train.cabAnchor.traverse((m: { isMesh?: boolean; visible: boolean }) => { if (m.isMesh) m.visible = o.cab ?? false; });
+    document.getElementById("ui-root")!.style.visibility = o.ui ? "" : "hidden";
+    document.getElementById("dev-harness")!.style.display = "none";
+    j.post.fotoRender ??= j.post.render;
+    j.fotoHome ??= j.camera.position.clone();
+    j.camera.position.copy(j.fotoHome); j.camera.rotation.set(0, 0, 0);
+    j.post.render = function (...args: unknown[]) {
+      if (!o.cab) {
+        const c = j.camera;
+        c.position.set(o.side ?? 0, o.up ?? 3, o.back ?? 0);
+        c.rotation.set(o.pitch ?? 0, o.yaw ?? 0, 0, "YXZ");
+        c.updateMatrixWorld(true);
+      }
+      return j.post.fotoRender.apply(j.post, args);
+    };
+    return "ok";
+  },
+});

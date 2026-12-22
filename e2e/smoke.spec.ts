@@ -54,6 +54,33 @@ test("the next-lesson link stays on screen on a phone", async ({ page }) => {
   expect(box!.x + box!.width).toBeLessThanOrEqual(375);
 });
 
+for (const locale of ["es", "en"] as const) {
+  for (const width of [1280, 1366]) {
+    test(`header fits a ${width}px laptop in ${locale}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/${locale}`);
+      await page.evaluate(() => document.fonts.ready);
+      const language = page.locator("header .ss-header-language button");
+      await expect(language).toBeVisible();
+      const box = await language.boundingBox();
+      // Headless Chromium hides the ~17px scrollbar that laptops show.
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width - 17);
+      const overflow = await page.locator("header > div > div").evaluate((row) => row.scrollWidth - row.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
+test("a standalone app loads the measurement script and reports its visit", async ({ page }) => {
+  const script = page.waitForResponse("**/site-measurement.js");
+  const event = page.waitForRequest("**/api/events");
+  await page.goto("/apps/metronomo/index.html");
+  const response = await script;
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("javascript");
+  expect((await event).postDataJSON()).toMatchObject({ name: "page_view", path: "/apps/metronomo/index.html" });
+});
+
 test("blog call to action keeps the reader's language", async ({ page }) => {
   await page.goto("/en/blog/2026-05-21-welcome");
   await expect(page.getByRole("link", { name: /Go to Course/ })).toHaveAttribute("href", "/en/harmony-course");

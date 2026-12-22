@@ -50,6 +50,11 @@ type GameShellProps = {
    * El juego embebido debe implementar ese protocolo (hoy: Aerostato).
    */
   backAsksGame?: boolean;
+  /**
+   * En pantalla completa oculta también la barra: el juego llena la pantalla entera.
+   * Solo para juegos que traen su propio botón de salida (hoy: Expreso Tonal).
+   */
+  immersive?: boolean;
   children: React.ReactNode;
 };
 
@@ -68,6 +73,7 @@ export default function GameShell({
   backColor = "rgba(255,255,255,0.6)",
   taglineColor = "rgba(255,255,255,0.6)",
   backAsksGame = false,
+  immersive = false,
   children,
 }: GameShellProps) {
   const es = locale === "es";
@@ -143,7 +149,7 @@ export default function GameShell({
           background,
           borderBottom: `1px solid ${borderColor}`,
           padding: "6px 16px",
-          display: "flex",
+          display: immersive && isFullscreen ? "none" : "flex",
           alignItems: "center",
           justifyContent: "space-between",
           flexShrink: 0,

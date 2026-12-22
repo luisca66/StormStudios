@@ -1,5 +1,23 @@
 # PLAN — Cosmic Ear: rediseño completo
 
+## Renovación «La orquesta dormida» (2026-12-22, vigente)
+
+Luis pidió rehacerlo con calidad AAA, conservando pedagogía, afinador y samples. Lo de abajo es historia.
+
+- **Idea**: los mundos perdieron su música. Cada nota cantada rompe su luna y despierta una parte del mundo;
+  el acorde completo lo devuelve a la vida y lo une a los demás con una cuerda de luz.
+- **Código** (`src/scene/`): `stage.js` dirige menú, vuelo, canto, salto y final. `worlds.js` hornea las
+  superficies; `rings.js`, un anillo por instrumento; `planets.js`, acorde y lunas; `spaceship.js`, la nave
+  Diapasón; `sky.js`, cuatro sistemas; `effects.js`, `asteroids.js`, `whale.js` y `post.js`. Todo se genera al
+  cargar: los modelos de `art/blender/` ya no se usan.
+- **Rendimiento**: la PC de Luis tiene gráfica integrada (UHD 770). Por eso el detalle se hornea una vez en
+  cubos de textura. En los horneados, `uZero` evita que Windows desenrolle los ciclos: sin él la carga pasa de
+  2 a 40 segundos.
+- **Gusto de Luis**: anillos finos y elegantes. El primer anillo de Piano, con teclas, le pareció «muy bruto»;
+  quedó con hilos dorados agrupados de tres en tres. Luz contenida, nada quemado.
+- **Sin pistas de altura a propósito**: la interfaz solo muestra volumen y acierto, nunca si la voz va alta o baja.
+- **Al terminar un sistema** (15 mundos) se salta a otro; antes el jugador se quedaba sin nada que cantar.
+
 Decidido por Luis el 2026-09-26: después de La Pradera, **Cosmic Ear se rediseña completo**. Escrito por
 Claude el mismo día. Reparto y flujo: `plantillas-blender/REPARTO-AGENTES.md` (modo automático).
 Registro de avance: `REGISTRO-RENOVACION-3D.md` (raíz).

@@ -1249,3 +1249,37 @@ consumo de RNG que las primitivas: las rutas siguen siendo las mismas.
 no detiene el tren; lo fiable es `journey.resume()` → fijar distancia → unos
 `journey.frame(t)` → `pause()` → capturar. `tsc` + build limpios; `terminal.mjs` 5/5,
 `catedral.mjs` 7/7, `pilotar.mjs` sin cambios.
+
+## 2026-12-22 — Renovación visual completa (Claude · Opus 5.6)
+
+Pedido de Luis: revamp con gráficos AAA, menú nuevo y cabina nueva. **Reglas, puntuación,
+pedagogía y samples no cambian.**
+
+**Motor (`src/3d/`):** `atmosphere.ts` (cielo, nubes, niebla y luz comunes a todos los
+materiales), `post.ts` (HDR, bloom, rayos de sol, AgX), `terrain.ts` (relieve continuo),
+`flora.ts` (árboles, impostores y hierba), `materials.ts` (superficies procedurales),
+`steam.ts` y `quality.ts` (niveles LIGERO–ULTRA y gobernador de resolución). Sustituyen a
+`metal-env.ts` y a la escenografía anterior.
+
+**Cabina v2 (`art/blender/modelar-cabina.py`, `cab.ts`):** esmalte verde, nogal y latón;
+carátulas con numerales; faroles que se encienden al oscurecer; lluvia sobre el cristal.
+El JSON va cuantizado en base64 (`pack`) con oclusión y luz horneadas por vértice.
+
+**Menú y consola:** panel lateral con el paisaje de la ruta vivo al lado
+(`JourneyRenderer.showcase`), rutas ordenadas por tierra y hora, selector de gráficos.
+La consola ya no es una franja opaca.
+
+**Defectos antiguos corregidos:**
+1. La vía seguía en curva dentro de la Terminal y el tren cruzaba los andenes.
+   `TrackManager.straighten` la endereza desde 60 u antes. Regresión: `npm run qa:recta`.
+2. En el ramal el tren se deslizaba de lado; ahora gira con los rieles (`lateralSlope`) y la
+   garganta es más larga (`THROAT` 0.36; el tablero del viaducto la cubre).
+3. Los postes de telégrafo (11 u) caían sobre el ramal (13 u): ahora van a 7.2 u.
+
+**Trampas:** `ATMO` son uniforms compartidos: se mutan, nunca se reemplazan. Para revisar
+encuadres: `?dev=1`, iniciar ruta y `foto("C", 200, { cab: true })` en la consola. Tras
+editar módulos en caliente, `import()` desde la consola puede dar otra copia del módulo.
+
+**Al publicar:** `npm ci` en esta carpeta antes de `npm run deploy` (otra versión de Vite da
+otro hash y falla `apps:check`), y después `node scripts/instrument-standalone.mjs` desde la
+raíz del sitio: `copy-dist` pisa el script de medición del HTML.

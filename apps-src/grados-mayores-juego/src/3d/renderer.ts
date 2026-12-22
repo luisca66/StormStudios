@@ -21,6 +21,10 @@ import { StormSound } from "@/audio/storm-sound";
 import { FireworksSound } from "@/audio/fireworks-sound";
 import { Station, VAULT_DEPTH } from "./station";
 import { ARCH_NOTE_GAP_S } from "@/config";
+import { installAtmosphere } from "./atmosphere";
+import { PostChain } from "./post";
+import { gpuName, pickQuality, ResolutionGovernor, type Quality, type QualityId } from "./quality";
+import { Steam } from "./steam";
 
 /** Guion de la llegada (§12): ritardando con pulso musical constante. */
 const ARCH_COUNT = 8;
@@ -52,6 +56,11 @@ export class JourneyRenderer {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera: THREE.PerspectiveCamera;
+  private quality: Quality;
+  private readonly post: PostChain;
+  private readonly governor = new ResolutionGovernor();
+  private readonly steam: Steam;
+  private progress = 0;
   private readonly track: TrackManager;
   private readonly train: TrainController;
   private readonly sound = new TrainSound();
@@ -88,30 +97,43 @@ export class JourneyRenderer {
   /** Lo llama el frame loop para que el juego avance con la distancia real del tren. */
   onTick: ((dt: number, distance: number, speed: number) => void) | null = null;
   private lastTime = 0;
+  private lastFrame = 0;
   private active = false;
+  /** Paseo del menú: el mundo vivo, sin cabina, sin sonido y sin juego. */
+  private showcasing = false;
+  private showTime = 0;
+  private readonly seat = new THREE.Vector3();
   private paused = false;
   private cruiseSpeed = 11;
   private smoothedFps = 60;
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  constructor(canvas: HTMLCanvasElement, quality: QualityId = "AUTO") {
+    installAtmosphere();
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
-    this.renderer.shadowMap.enabled = false;
+    // El revelado (AgX) lo hace la cadena de posproceso sobre luz lineal.
+    this.renderer.toneMapping = THREE.NoToneMapping;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.info.autoReset = false;
+    this.quality = pickQuality(quality, gpuName(this.renderer.getContext()));
+    this.post = new PostChain(this.renderer, this.quality);
 
-    this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.08, 900);
+    this.camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.12, 3600);
     this.track = new TrackManager(this.scene);
     this.train = new TrainController(this.track, this.camera, canvas);
     this.scene.add(this.train.root);
+    this.seat.copy(this.camera.position);
     this.cab = new Cab(this.train.cabAnchor);
-    this.environment = new Environment(this.scene);
-    this.scenery = new Scenery(this.scene, this.track);
+    this.environment = new Environment(this.scene, this.renderer);
+    this.environment.configureShadows(this.quality);
+    this.scenery = new Scenery(this.scene, this.track, this.renderer, this.quality);
+    this.steam = new Steam(this.scene);
     this.signals = new Signals(this.scene, this.track);
     this.detour = new Detour(this.scene, this.track);
     this.station = new Station(this.scene, this.track);
     // Ni árboles ni postes dentro de la Terminal: el decorado se recorta con su huella.
-    this.station.onBuilt = () => this.scenery.setKeepOut((p) => this.station.contains(p));
+    this.station.onBuilt = () => this.scenery.setStation(this.station.footprint(), (p) => this.station.contains(p));
     this.storm = new Storm(this.scene);
     this.crossing = new CrossingTrain(
       this.scene, this.track,
@@ -122,7 +144,59 @@ export class JourneyRenderer {
     this.resize();
   }
 
+  /** Pasea la cámara por la ruta elegida mientras el menú está abierto. */
+  showcase(scale: string): void {
+    this.stop();
+    this.load({ scale, volume: 0, speed: { unitsPerSecond: 5 } as JourneyOptions["speed"], tonicPitchClass: "C" });
+    this.crossing.setSuppressed(true);
+    this.train.distance = 24;
+    this.track.ensureBuilt(24);
+    this.train.setRunning(true);
+    this.showTime = 0;
+    this.setShowcase(true);
+    this.run();
+  }
+
+  isShowcasing(): boolean { return this.showcasing; }
+
+  private setShowcase(on: boolean): void {
+    this.showcasing = on;
+    this.cab.group.visible = !on;
+    this.camera.position.copy(this.seat);
+    this.camera.rotation.set(0, 0, 0);
+  }
+
+  setQuality(choice: QualityId): void {
+    this.quality = pickQuality(choice, gpuName(this.renderer.getContext()));
+    this.post.setQuality(this.quality);
+    this.environment.configureShadows(this.quality);
+    this.scenery.setQuality(this.quality);
+    this.governor.scale = 1;
+    this.resize();
+  }
+
   start(options: JourneyOptions): void {
+    this.setShowcase(false);
+    this.load(options);
+    this.crossing.setSuppressed(false);
+    // §7.1: primero la cadencia con el tren parado; `releaseBrakes()` lo suelta después.
+    this.train.setRunning(false);
+    this.sound.start(options.volume / 100);
+    this.stormSound.setVolume(options.volume / 100);
+    // 9 MB: se van bajando durante el viaje para que el desvío no espere.
+    this.stormSound.preload();
+    this.run();
+  }
+
+  private run(): void {
+    this.active = true;
+    this.paused = false;
+    this.lastTime = performance.now();
+    cancelAnimationFrame(this.animationFrame);
+    this.animationFrame = requestAnimationFrame(this.frame);
+  }
+
+  private load(options: JourneyOptions): void {
     const routeIndex = Math.max(0, SCALES.indexOf(options.scale as (typeof SCALES)[number]));
     const seed = WORLD_SEED_BASE + routeIndex * 7919;
     const route = routeForScale(options.scale);
@@ -134,19 +208,10 @@ export class JourneyRenderer {
     this.crossing.reset(seed, DECISIONS_TO_ARRIVE, route.biome === "SIERRA" ? 6 : 2);
     this.tonicPitchClass = options.tonicPitchClass;
     this.gameProgress = 0;
+    this.progress = 0;
+    this.steam.reset();
     this.cruiseSpeed = options.speed.unitsPerSecond;
     this.train.startJourney(this.cruiseSpeed);
-    // §7.1: primero la cadencia con el tren parado; `releaseBrakes()` lo suelta después.
-    this.train.setRunning(false);
-    this.sound.start(options.volume / 100);
-    this.stormSound.setVolume(options.volume / 100);
-    // 9 MB: se van bajando durante el viaje para que el desvío no espere.
-    this.stormSound.preload();
-    this.active = true;
-    this.paused = false;
-    this.lastTime = performance.now();
-    cancelAnimationFrame(this.animationFrame);
-    this.animationFrame = requestAnimationFrame(this.frame);
   }
 
   pause(): void {
@@ -378,7 +443,7 @@ export class JourneyRenderer {
   }
 
   isActive(): boolean {
-    return this.active;
+    return this.active && !this.showcasing;
   }
 
   getSnapshot(): {
@@ -387,6 +452,9 @@ export class JourneyRenderer {
     trackChunks: number;
     sceneryChunks: number;
     drawCalls: number;
+    triangles: number;
+    quality: string;
+    scale: number;
     fps: number;
     paused: boolean;
   } {
@@ -396,6 +464,9 @@ export class JourneyRenderer {
       trackChunks: this.track.chunkCount(),
       sceneryChunks: this.scenery.chunkCount(),
       drawCalls: this.renderer.info.render.calls,
+      triangles: this.renderer.info.render.triangles,
+      quality: this.quality.id,
+      scale: this.governor.scale,
       fps: this.smoothedFps,
       paused: this.paused,
     };
@@ -404,9 +475,13 @@ export class JourneyRenderer {
   private readonly resize = (): void => {
     const width = Math.max(1, window.innerWidth);
     const height = Math.max(1, window.innerHeight);
+    // Presupuesto de píxeles: en 4K se dibuja a menos resolución y se amplía.
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const fit = Math.min(1, Math.sqrt(this.quality.maxPixels / (width * height * dpr * dpr)));
+    const scale = dpr * fit * this.governor.scale;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(width, height, false);
+    this.post.resize(Math.round(width * scale), Math.round(height * scale));
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
   };
@@ -422,7 +497,10 @@ export class JourneyRenderer {
       // posición y el mundo se dibujaría con otra durante un frame.
       this.detour.update(dt);
       this.train.lateralOffset = this.detour.offsetFor(this.train.distance);
+      this.train.lateralSlope = this.detour.slopeFor(this.train.distance);
       this.updateArrival(dt);
+      // Al llegar, el guion detiene el viaje aquí mismo: la última imagen es la del andén.
+      if (!this.active) return;
       for (const cue of this.fireworksSound.update()) {
         this.station.cueFirework(cue.delay, cue.strength);
       }
@@ -432,7 +510,7 @@ export class JourneyRenderer {
       const tunnel = this.scenery.update(this.train.distance, dt);
       this.signals.update(this.train.distance, dt);
       this.crossing.update(this.train.distance, dt);
-      const progress = Math.min(1, this.train.distance / (SEGMENT_LENGTH * DECISIONS_TO_ARRIVE));
+      const progress = this.progress = Math.min(1, this.train.distance / (SEGMENT_LENGTH * DECISIONS_TO_ARRIVE));
       // La Terminal asoma en el acto 3 (§5.2) y se planta en un PUNTO FIJO: a partir de
       // ahí solo crece porque el tren se acerca, que es lo que se espera de un edificio.
       if (!this.station.isBuilt() && this.gameProgress >= STATION_REVEAL_AT) {
@@ -454,6 +532,7 @@ export class JourneyRenderer {
       this.environment.update(this.train.root.position, progress, tunnel, dt);
       this.sound.update(this.train.speed, this.cruiseSpeed);
       this.sound.setTunnel(tunnel);
+      this.steam.update(dt, this.train.root, this.train.speed, this.crossing.chimney());
       // Traqueteo amortiguado en el apartadero (§5.5), sin pisar el ducking de pregunta.
       if (!this.questionLive) this.sound.setDuck(1 - 0.45 * grey);
 
@@ -469,9 +548,22 @@ export class JourneyRenderer {
           ? 0.12
           : THREE.MathUtils.clamp((this.train.speed - this.cruiseSpeed) / sprintRange, 0, 1),
         whistlePull: this.whistlePull,
+        dusk: this.environment.dusk,
+        rain: this.storm.level(),
       });
     }
-    this.renderer.render(this.scene, this.camera);
+    if (this.showcasing) {
+      // Vuelo lento a un costado de la vía: deja el paisaje libre a la derecha del panel.
+      const t = this.showTime += dt;
+      this.camera.position.set(Math.sin(t * 0.07) * 2.4 - 1.2, 2.3 + Math.sin(t * 0.11) * 0.7, 0);
+      this.camera.rotation.set(-0.03 + Math.sin(t * 0.09) * 0.02, 0.24 + Math.sin(t * 0.05) * 0.1, 0, "YXZ");
+    }
+    this.renderer.info.reset();
+    this.environment.bake(this.progress);
+    this.post.setLook(this.environment.look);
+    this.post.render(this.scene, this.camera, this.environment.sunDirection, this.environment.rayStrength, now / 1000, this.storm.flashLevel());
+    if (!this.paused && this.governor.update((now - this.lastFrame) / 1000)) this.resize();
+    this.lastFrame = now;
     this.animationFrame = requestAnimationFrame(this.frame);
   };
 }
