@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { INSTRUMENT_OPTIONS, instrumentLabel } from "../config.js";
 import { t } from "../i18n.js";
 import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from "./fullscreen.js";
-import { IconClose, IconExit, IconFull, IconMic, IconNote, IconRepeat, InstrumentGlyph } from "./icons.jsx";
+import { IconClose, IconExit, IconFull, IconMic, IconRepeat, IconSpeaker, InstrumentGlyph } from "./icons.jsx";
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -120,9 +120,9 @@ export function FlightHud({ score, timeLeft, awake, near, speed, singing, notice
 }
 
 // Sin letras ni aguja a propósito: es entrenamiento auditivo puro.
-export function SingPanel({ planet, statuses, current, phase, matching, hold, volume, elapsed, points, solo, onReplay, onLeave }) {
-    const total = planet.notes.length, listening = phase === 'listening';
-    const title = phase === 'playing' ? (solo ? t.listenNote(current + 1, total) : t.listenPrompt) : phase === 'success' ? t.completedPrompt : matching ? t.holdPrompt : t.singPrompt(current + 1, total);
+export function SingPanel({ planet, statuses, current, phase, matching, hold, volume, elapsed, points, muted, onMute, onReplay, onLeave }) {
+    const total = planet.notes.length, audible = total - muted.length, listening = phase === 'listening';
+    const title = phase === 'playing' ? (total === 1 ? t.listenNote : t.listenPrompt) : phase === 'success' ? t.completedPrompt : matching ? t.holdPrompt : t.singPrompt(current + 1, total);
     return (
         <section className={`sing ${phase} ${matching ? 'match' : ''}`}>
             <p className="sing-world">{planet.name}<span>{clock(elapsed)}</span></p>
@@ -130,15 +130,16 @@ export function SingPanel({ planet, statuses, current, phase, matching, hold, vo
             {phase === 'success' ? <p className="points">+{points}</p> : (
                 <ol className="sing-moons">
                     {planet.notes.map((_, i) => (
-                        <li key={i} className={statuses[i] === 'correct' ? 'done' : listening && i === current ? 'now' : ''} style={listening && i === current ? { '--hold': hold } : undefined}><span>{i + 1}</span></li>
+                        <li key={i} className={statuses[i] === 'correct' ? 'done' : listening && i === current ? 'now' : ''} style={listening && i === current ? { '--hold': hold } : undefined}><span>{i + 1}</span>
+                            {total > 1 && <button type="button" aria-pressed={muted.includes(i)} aria-label={t.muteMoon(i + 1)} title={(muted.includes(i) ? t.unmuteMoon : t.muteMoon)(i + 1)} onClick={() => onMute(i)}><IconSpeaker off={muted.includes(i)} /></button>}
+                        </li>
                     ))}
                 </ol>
             )}
             <div className="voice" aria-hidden="true"><i style={{ transform: `scaleX(${listening ? Math.min(1, volume / 70) : 0})` }} /></div>
             {phase !== 'success' && (
                 <div className="sing-actions">
-                    <button type="button" className="ghost" onClick={() => onReplay(false)}><IconRepeat />{total === 1 ? t.replayNote : t.replayChord}<kbd>R</kbd></button>
-                    {total > 1 && <button type="button" className="ghost" onClick={() => onReplay(true)}><IconNote />{t.hearMoon(current + 1)}<kbd>N</kbd></button>}
+                    <button type="button" className="ghost" disabled={audible === 0} onClick={onReplay}><IconRepeat />{total === 1 ? t.replayNote : audible === total ? t.replayChord : t.replaySome(audible, total)}<kbd>R</kbd></button>
                     <button type="button" className="ghost" onClick={onLeave}><IconClose />{t.leave}</button>
                 </div>
             )}
