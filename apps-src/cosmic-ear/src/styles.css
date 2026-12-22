@@ -100,6 +100,12 @@ kbd { font: 500 12px var(--text); padding: 2px 7px; margin-right: 7px; border-ra
 .sing.match h2, .sing.success h2 { color: #ffdc98; }
 .sing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .sing-moons { list-style: none; display: flex; gap: 12px; margin: 3px 0; }
+.sing-moons li { position: relative; margin-bottom: 38px; }
+.sing-moons li button { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); width: 40px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--ivory); opacity: .75; transition: opacity .2s, background .2s; }
+.sing-moons li button:hover { opacity: 1; background: rgba(244, 234, 216, .12); }
+.sing-moons li button[aria-pressed="true"] { color: #ff9d78; opacity: 1; }
+.sing-moons li:only-child { margin-bottom: 0; }
+.sing-actions .ghost:disabled { opacity: .5; cursor: default; }
 .sing-moons li { --hold: 0; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--brass) calc(var(--hold) * 360deg), rgba(244, 234, 216, .2) 0); transition: opacity .4s; }
 .sing-moons span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #14101c; font-size: 15px; color: var(--muted); }
 .sing-moons .now span { color: var(--ivory); background: #2b2130; }

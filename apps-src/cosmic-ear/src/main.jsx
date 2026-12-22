@@ -33,7 +33,7 @@ function App() {
     const [isMatching, setIsMatching] = useState(false);
     const [holdProgress, setHoldProgress] = useState(0);
     const [tunerPhase, setTunerPhase] = useState('playing');
-    const [soloNote, setSoloNote] = useState(false);
+    const [muted, setMuted] = useState([]);   // lunas que no suenan al repetir el acorde
     const [earned, setEarned] = useState(0);
     const [gameTimeLeft, setGameTimeLeft] = useState(5 * 60); // Ahora usa gameDuration
     const [gameOver, setGameOver] = useState(false);
@@ -198,6 +198,7 @@ function App() {
             world.startTime = Date.now();
         }
 
+        setMuted([]);
         soundNotes(world, pl.notes);
     };
 
@@ -209,7 +210,6 @@ function App() {
         pitchTrackerRef.current.stop();
         setHoldProgress(0);
         setIsMatching(false);
-        setSoloNote(alone);
         setTunerPhase('playing');
         sounds.hushNotes(world.data.notes.filter(n => !notes.includes(n)));
         sounds.playChord(notes, world.data.instrument);
@@ -224,22 +224,28 @@ function App() {
         }, alone ? NOTE_REPLAY_MS : TUNER_LISTENING_DELAY_MS);
     };
 
-    // Repetir sin límite: el acorde entero o solo la luna que toca. Las lunas ya cantadas se conservan.
-    const replay = (solo) => {
+    // Repetir sin límite, conservando las lunas ya cantadas. El alumno desglosa el acorde:
+    // elige qué notas callar, pero el juego nunca le ofrece la nota suelta.
+    const replay = () => {
         const world = activeWorldRef.current;
         if (!world || world.data.completed) return;
-        const { notes } = world.data;
-        soundNotes(world, solo ? [notes[currentNoteIndex]] : notes);
+        const audible = world.data.notes.filter((_, i) => !muted.includes(i));
+        if (audible.length) soundNotes(world, audible);
     };
-    const replayRef = useRef(null);
-    replayRef.current = replay;
+    const toggleMute = (i) => {
+        const world = activeWorldRef.current;
+        if (!world || world.data.completed || world.data.notes.length < 2 || i >= world.data.notes.length) return;
+        if (!muted.includes(i)) soundsRef.current.hushNotes([world.data.notes[i]]);
+        setMuted(muted.includes(i) ? muted.filter(m => m !== i) : [...muted, i]);
+    };
+    const singKeysRef = useRef(null);
+    singKeysRef.current = { replay, toggleMute };
     useEffect(() => {
         if (!tunerActive) return;
         const onKey = (e) => {
             if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-            const key = e.key.toLowerCase();
-            if (key === 'r') replayRef.current(false);
-            else if (key === 'n') replayRef.current(true);
+            if (e.key.toLowerCase() === 'r') singKeysRef.current.replay();
+            else if (/^[1-6]$/.test(e.key)) singKeysRef.current.toggleMute(Number(e.key) - 1);
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
@@ -409,7 +415,7 @@ function App() {
 
             {gameState === 'playing' && !gameOver && tunerActive && activePlanet && (
                 <SingPanel planet={activePlanet} statuses={noteStatuses} current={currentNoteIndex} phase={tunerPhase} matching={isMatching}
-                    hold={holdProgress} volume={inputVolume} elapsed={planetTimeElapsed} points={earned} solo={soloNote} onReplay={replay} onLeave={() => closeTuner()} />
+                    hold={holdProgress} volume={inputVolume} elapsed={planetTimeElapsed} points={earned} muted={muted} onMute={toggleMute} onReplay={replay} onLeave={() => closeTuner()} />
             )}
 
             {gameOver && <EndScreen score={score} awake={awakeCount} notes={notesSung} minutes={gameDuration} onAgain={exitGame} />}
