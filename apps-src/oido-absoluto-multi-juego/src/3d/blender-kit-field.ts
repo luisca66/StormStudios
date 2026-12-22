@@ -19,11 +19,14 @@ export interface Kit {
   model(): ModelData;
 }
 
+/** Descargas en curso: el primer mundo espera a que terminen (assets-ready.ts). */
+export const pendingKits: Promise<void>[] = [];
+
 /** Pide el kit al cargar el módulo que lo declara: para cuando empieza el nivel ya está en memoria. */
 export function loadKit(url: string, label: string): Kit {
   let data: ModelData | undefined;
-  loadModel(url).then((model) => { data = model; })
-    .catch((error: unknown) => console.error(`${label} de Blender:`, error));
+  pendingKits.push(loadModel(url).then((model) => { data = model; })
+    .catch((error: unknown) => console.error(`${label} de Blender:`, error)));
   return {
     ready: () => data !== undefined,
     model: () => {

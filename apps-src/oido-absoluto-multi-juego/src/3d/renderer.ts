@@ -9,7 +9,22 @@ import { BlenderClam, buildBlenderClam, isClamReady } from "./blender-clam";
 import { BlenderBalloon, buildBlenderBalloon, isBalloonReady } from "./blender-balloon";
 import { buildModel } from "../../../shared-3d/src";
 import { noteCubeKit } from "./blender-pradera-kits";
-import { buildNoteCrystal, noteCrystalKit } from "./blender-cosmos";
+import { buildNoteCrystal, noteCrystalKit, radialTexture } from "./blender-cosmos";
+import { assetsReady } from "./assets-ready";
+import { installAtmosphere } from "./art/atmosphere";
+import { PostChain } from "./art/post";
+import { gpuName, pickQuality, ResolutionGovernor, savedQuality, saveQuality, type Quality, type QualityChoice } from "./art/quality";
+import { SHOWCASE } from "./art/showcase";
+import { Stage } from "./art/stage";
+import type { GameState } from "@/game/state";
+
+/** Qué mundo se ve detrás de cada pantalla. */
+function worldFor(state: GameState, manager: GameStateManager, current: number): number {
+  if (state.activeScreen === "level-selection") return state.selectedWorld;
+  if (state.activeScreen === "menu") return manager.continueScenario();
+  if (state.activeScreen === "statistics" && current) return current;
+  return state.scenario;
+}
 
 export class Game3DRenderer {
   private canvas: HTMLCanvasElement;
@@ -44,6 +59,22 @@ export class Game3DRenderer {
   private cutsceneDuration = 3.0; // 3 seconds total
   private snapCamera = false; // place the camera behind the player on the first frame of a level
 
+  // Imagen: cielo y luz del mundo, revelado de película y nivel de gráficos
+  private readonly stage: Stage;
+  private readonly post: PostChain;
+  private readonly governor = new ResolutionGovernor();
+  private readonly gpu: string;
+  private choice: QualityChoice = savedQuality();
+  private quality: Quality;
+  /** 0 = imagen plena · 1 = negro. Tapa el cambio de mundo. */
+  private veil = 1;
+  private wantedWorld = 0;
+  private ready = false;
+  private pan = 0;
+  private lift = 0;
+  private readonly forward = new THREE.Vector3();
+  private readonly lookTarget = new THREE.Vector3();
+
   constructor(canvasId: string, private stateManager: GameStateManager) {
     this.canvas = document.getElementById(canvasId) as HTMLCanvasElement;
     if (!this.canvas) throw new Error("Canvas element not found");
@@ -60,14 +91,20 @@ export class Game3DRenderer {
       1000
     );
 
+    installAtmosphere(); // antes de compilar cualquier material
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      antialias: true,
+      antialias: false, // el suavizado vive en el lienzo HDR
       powerPreference: "high-performance"
     });
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.info.autoReset = false;
+    this.gpu = gpuName(this.renderer.getContext());
+    this.quality = pickQuality(this.choice, this.gpu);
+    this.post = new PostChain(this.renderer, this.quality);
+    this.stage = new Stage(this.scene, this.renderer);
+    this.onWindowResize();
 
     // Solo en desarrollo: acceso desde la consola para revisar niveles (mover al jugador, leer
     // renderer.info con draw calls y triángulos). No llega al build publicado.
@@ -79,26 +116,23 @@ export class Game3DRenderer {
     // Subscribe to state changes to reload environment/players
     this.stateManager.subscribe((state) => {
       const entering = state.isPlaying && !this.wasPlaying;
+      const leaving = !state.isPlaying && this.wasPlaying;
       this.wasPlaying = state.isPlaying;
-      if (entering) {
-        if (!this.player || this.loadedScenario !== state.scenario) {
-          this.loadScenario(state.scenario);
-        } else {
-          // Keep the scenery; only reset the player, portal and exercise.
-          this.player.resetPosition();
-          this.gate?.clear();
-          this.gate = new LevelGate(state.scenario, this.scene, ARENA_SIZES[state.scenario]);
-          this.snapCamera = true;
-        }
-        this.spawnNextChallenge();
-      } else if (!state.isPlaying && state.activeScreen === "menu" && this.player) {
-        this.clearLevel();
-      }
+      this.wantedWorld = worldFor(state, this.stateManager, this.loadedScenario);
+      if (entering) this.enterGame();
+      else if (leaving) this.leaveGame();
 
       // Handle Gate Unlocking
       if (state.isGateUnlocked && this.gate) {
         this.gate.unlock();
       }
+    });
+
+    // Los modelos llegan por red: el primer mundo se arma cuando ya están todos (o fallaron,
+    // y entonces entran las reservas de primitivas).
+    assetsReady().then(() => {
+      this.ready = true;
+      if (this.stateManager.getState().isPlaying) this.enterGame();
     });
 
     // Atajo de desarrollo (solo en `npm run dev`): permite inspeccionar y teletransportar
@@ -110,10 +144,58 @@ export class Game3DRenderer {
   }
 
   private onWindowResize = () => {
-    this.camera.aspect = window.innerWidth / window.innerHeight;
+    const width = window.innerWidth, height = window.innerHeight;
+    this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    const budget = Math.sqrt(this.quality.maxPixels / (width * height));
+    const ratio = Math.min(window.devicePixelRatio, 2, budget) * this.governor.scale;
+    this.renderer.setPixelRatio(ratio);
+    this.renderer.setSize(width, height, false);
+    this.post.resize(Math.max(2, Math.round(width * ratio)), Math.max(2, Math.round(height * ratio)));
   };
+
+  public getQuality(): QualityChoice { return this.choice; }
+
+  /** Cambia el nivel de gráficos. Rehace el mundo si no hay una partida en curso. */
+  public setQuality(choice: QualityChoice): void {
+    this.choice = choice;
+    saveQuality(choice);
+    this.quality = pickQuality(choice, this.gpu);
+    this.post.setQuality(this.quality);
+    this.governor.scale = 1;
+    this.onWindowResize();
+    if (this.loadedScenario) {
+      if (this.stateManager.getState().isPlaying) this.stage.configureShadows(this.quality);
+      else this.loadedScenario = 0; // el fondo del menú se rehace con la nueva densidad
+    }
+  }
+
+  private enterGame(): void {
+    if (!this.ready) return;
+    const state = this.stateManager.getState();
+    if (!this.player || this.loadedScenario !== state.scenario) {
+      this.loadScenario(state.scenario);
+    } else {
+      // Keep the scenery; only reset the player, portal and exercise.
+      this.player.resetPosition();
+      this.gate?.clear();
+      this.gate = new LevelGate(state.scenario, this.scene, ARENA_SIZES[state.scenario]);
+    }
+    if (state.isGateUnlocked) this.gate?.unlock();
+    this.snapCamera = true;
+    this.veil = Math.max(this.veil, 0.85);
+    this.spawnNextChallenge();
+  }
+
+  private leaveGame(): void {
+    if (this.activeNoteMesh) this.scene.remove(this.activeNoteMesh);
+    this.activeNoteMesh = null;
+    this.activeNoteChallenge = null;
+    this.activeClam = null;
+    this.activeBalloon = null;
+    this.cutsceneActive = false;
+    this.veil = Math.max(this.veil, 0.85);
+  }
 
   public loadScenario(scenario: number): void {
     this.clearLevel();
@@ -121,7 +203,12 @@ export class Game3DRenderer {
     const arenaSize = ARENA_SIZES[scenario];
 
     // 1. Spawnea el environment
-    this.environment = new LevelEnvironment(scenario, this.scene, arenaSize);
+    this.stage.setWorld(scenario, this.quality);
+    this.post.setLook(this.stage.world.look);
+    this.post.rayMat.uniforms.uRayFloor.value = this.stage.world.rayFloor;
+    this.camera.far = this.stage.world.far;
+    this.camera.updateProjectionMatrix();
+    this.environment = new LevelEnvironment(scenario, this.scene, arenaSize, this.quality.density);
 
     // 2. Spawnea el Player
     this.player = new PlayerController(scenario, this.stateManager.audio);
@@ -131,8 +218,10 @@ export class Game3DRenderer {
     this.gate = new LevelGate(scenario, this.scene, arenaSize);
 
     this.loadedScenario = scenario;
+    if (this.stateManager.getState().isGateUnlocked) this.gate.unlock();
 
     this.snapCamera = true;
+    this.governor.rest(5);
     this.clock.getDelta(); // reset clock
   }
 
@@ -163,6 +252,7 @@ export class Game3DRenderer {
     while (this.scene.children.length > 0) {
       this.scene.remove(this.scene.children[0]);
     }
+    this.loadedScenario = 0;
   }
 
   // Triggered when note is answered or initial warmup confirmed
@@ -260,7 +350,7 @@ export class Game3DRenderer {
       roughness: 0.1,
       metalness: 0.2,
       emissive: color,
-      emissiveIntensity: 0.5
+      emissiveIntensity: 1.5
     });
 
     if (level === 1 && noteCubeKit.ready()) {
@@ -413,6 +503,12 @@ export class Game3DRenderer {
       group.add(env, basket);
     }
 
+    if (level !== 2 && level !== 5) {
+      // Resplandor propio: el objetivo es la luz más viva del paisaje.
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTexture(), color, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      halo.scale.setScalar(level === 3 ? 17 : level === 4 ? 6.5 : 4.6);
+      group.add(halo);
+    }
     return group;
   }
 
@@ -426,14 +522,56 @@ export class Game3DRenderer {
     this.cutsceneTime = 0;
   }
 
+  /** Fondo de los menús: el mundo elegido, vivo, con su personaje en una toma lenta. */
+  private showcase(delta: number, time: number, state: GameState): void {
+    if (!this.player || !this.environment || !this.gate) return;
+    const shot = SHOWCASE[this.loadedScenario];
+    this.player.mesh.position.fromArray(shot.at);
+    if (this.loadedScenario !== 1 && this.loadedScenario !== 4) this.player.mesh.position.y += Math.sin(time * 0.8) * 0.12;
+    this.player.mesh.rotation.set(0, shot.yaw, 0);
+    this.player.idle(delta);
+    this.gate.update(delta, time);
+    this.environment.focus.copy(this.player.mesh.position);
+    this.environment.update(delta, time, this.camera.position);
+    const swing = shot.angle + Math.sin(time * 0.09) * shot.sway;
+    this.camera.up.set(0, 1, 0);
+    this.camera.position.copy(this.player.mesh.position).add(this.lookTarget.set(Math.sin(swing) * shot.distance, shot.height + Math.sin(time * 0.13) * 0.15, Math.cos(swing) * shot.distance));
+    this.camera.lookAt(this.lookTarget.copy(this.player.mesh.position).add(new THREE.Vector3(0, shot.look, 0)));
+    // El personaje cede el lado donde está el panel de cada pantalla.
+    const side = state.activeScreen === "level-selection" ? 0.27 : state.activeScreen === "menu" ? -0.2 : state.activeScreen === "warmup" ? -0.25 : 0;
+    // En el menú, además, sube por encima del camino de mundos.
+    this.lift = THREE.MathUtils.damp(this.lift, state.activeScreen === "menu" && window.innerWidth > 900 ? 0.13 : 0, this.snapCamera ? 1000 : 3, delta);
+    this.setPan(THREE.MathUtils.damp(this.pan, window.innerWidth > 900 ? side : 0, this.snapCamera ? 1000 : 3, delta));
+    this.snapCamera = false;
+  }
+
+  private setPan(pan: number): void {
+    this.pan = pan;
+    const w = window.innerWidth, h = window.innerHeight;
+    if (Math.abs(pan) > 0.001 || this.lift > 0.001) this.camera.setViewOffset(w, h, pan * w, this.lift * h, w, h);
+    else if (this.camera.view?.enabled) this.camera.clearViewOffset();
+  }
+
   private animate = () => {
     if (this.isDisposed) return;
     requestAnimationFrame(this.animate);
 
-    const delta = Math.min(this.clock.getDelta(), 0.1); // clamp delta
-    const time = this.clock.getElapsedTime();
+    const raw = this.clock.getDelta();
+    const delta = Math.min(raw, 0.1); // clamp delta
+    const time = this.clock.elapsedTime;
 
     const state = this.stateManager.getState();
+    if (!state.isPlaying && this.ready) {
+      if (this.wantedWorld !== this.loadedScenario) {
+        // Primero a negro, luego se arma el mundo nuevo.
+        this.veil = Math.min(1, this.veil + delta * 5);
+        if (this.veil >= 1) this.loadScenario(this.wantedWorld);
+      } else this.veil = Math.max(0, this.veil - delta * 1.6);
+      this.showcase(delta, time, state);
+    } else if (state.isPlaying) {
+      this.veil = Math.max(0, this.veil - delta * 1.6);
+      if (this.pan !== 0 || this.lift !== 0) { this.lift = 0; this.setPan(0); }
+    }
 
     if (state.isPlaying && this.player && this.environment && this.gate) {
       try {
@@ -457,7 +595,7 @@ export class Game3DRenderer {
 
       // 4. Update decorative moving meshes
       this.environment.focus.copy(this.player.mesh.position);
-      this.environment.update(delta, time);
+      this.environment.update(delta, time, this.camera.position);
 
       // 5. Float and rotate active Note Object
       if (this.activeNoteMesh) {
@@ -511,12 +649,13 @@ export class Game3DRenderer {
           // Terrestrial follow behind. The crocodile (lvl 4) is larger, so sit
           // the camera further back and higher (matches Godot's croc cam).
           const isCroc = state.scenario === 4;
-          const relativeOffset = isCroc ? new THREE.Vector3(0, 4.0, -8.5) : new THREE.Vector3(0, 2.5, -6.0);
+          const relativeOffset = isCroc ? new THREE.Vector3(0, 3.7, -9.0) : new THREE.Vector3(0, 3.1, -7.4);
           camOffset = relativeOffset.applyMatrix4(this.player.mesh.matrixWorld);
           this.camera.position.lerp(camOffset, this.snapCamera ? 1 : delta * 6.0);
-          const lookY = this.player.mesh.position.y + (isCroc ? 0.6 : 1.2);
-          this.camera.lookAt(this.player.mesh.position.x, lookY, this.player.mesh.position.z);
+          // Mira un poco por delante: el personaje queda en el tercio bajo y manda el paisaje.
+          const lookY = this.player.mesh.position.y + (isCroc ? 1.5 : 2.1);
           this.camera.up.set(0, 1, 0); // Always upright in terrestrial
+          this.camera.lookAt(this.lookTarget.copy(this.player.mesh.position).addScaledVector(playerForward, 3).setY(lookY));
         } else {
           // 6DOF follow behind and copy local up vector for rolls.
           // Level 5's unicorn is taller, so pull the camera further back and higher
@@ -561,7 +700,12 @@ export class Game3DRenderer {
     }
 
     // Render step
-    this.renderer.render(this.scene, this.camera);
+    if (!this.loadedScenario) return;
+    this.camera.getWorldDirection(this.forward).setY(0).normalize();
+    this.stage.update(this.player?.mesh.position ?? this.camera.position, this.forward, time, this.renderer.getPixelRatio());
+    this.renderer.info.reset();
+    this.post.render(this.scene, this.camera, this.stage.sunDirection, this.stage.world.rays, time, -this.veil * this.veil * (3 - 2 * this.veil));
+    if (this.governor.update(raw)) this.onWindowResize();
   };
 
   public getActiveNotePosition(): THREE.Vector3 | null {
