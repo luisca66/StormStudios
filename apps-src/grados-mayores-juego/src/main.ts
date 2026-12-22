@@ -11,6 +11,7 @@ import { SPEEDS, answerWindowSeconds, routeForScale, type BiomeId, type SpeedId,
 import { JourneyRenderer } from "./3d/renderer";
 import type { QualityId } from "./3d/quality";
 import { Hud } from "./ui/hud";
+import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from "./ui/fullscreen";
 import { GameStateManager, type ArrivalInfo, type GameSnapshot, type ResolutionInfo } from "./game/state";
 import { SamplePlayer } from "./audio/samples";
 import { Salon } from "./ui/salon";
@@ -181,24 +182,38 @@ function tonicOf(scale: Scale): string {
   return entry ? entry[0] : "C";
 }
 
+/** Cambia al salir o empezar un viaje: calla la cadencia de uno que ya se dejó. */
+let journeyToken = 0;
+
 /** Cadencia de salida I–IV–V–I (§3.5): establece el centro tonal antes de rodar. */
 async function playDepartureCadence(scale: Scale, timbreDir: string): Promise<void> {
+  const token = journeyToken;
   for (const triad of ["I", "IV", "V", "I"] as const) {
+    if (token !== journeyToken) return;
     await samples.playTriad(triadFiles(scale, triad, timbreDir), 0.9);
     await new Promise((r) => window.setTimeout(r, CADENCE_CHORD_GAP_S * 1000));
   }
 }
 
+function setPauseOpen(open: boolean): void {
+  if (open) journey?.pause();
+  else journey?.resume();
+  if (hud) hud.paused = open;
+  $("pause-screen").classList.toggle("hidden", !open);
+  $("pause-screen").classList.toggle("active", open);
+  if (open) $("pause-resume").focus();
+  else (document.activeElement as HTMLElement | null)?.blur();
+}
+
 function abandonJourney(): void {
+  journeyToken++;
+  setPauseOpen(false);
+  $("menu-btn").classList.add("hidden");
   journey?.stop();
   if (journey) journey.onTick = null;
   game?.stop();
   hud?.hide();
   samples.stopAll();
-  for (const id of ["pause-screen", "summary-screen"]) {
-    $(id).classList.add("hidden");
-    $(id).classList.remove("active");
-  }
   openMenu();
 }
 
@@ -253,6 +268,7 @@ function showSummary(info: ArrivalInfo): void {
   journey?.stop();
   if (journey) journey.onTick = null;
   hud?.hide();
+  $("menu-btn").classList.add("hidden");
 
   $("summary-medal").textContent =
     `${MEDAL_ICON[info.medal]} ${t(`medal.${info.medal}`)}${info.gala ? ` · ${t("summary.gala")}` : ""}`;
@@ -540,10 +556,13 @@ function wireMenu(): void {
 
     $("menu-screen").classList.add("hidden");
     $("menu-screen").classList.remove("active");
+    $("menu-btn").classList.remove("hidden");
 
     // Cadencia de salida con el tren PARADO; al acabar se sueltan los frenos (§7.1).
     const timbreDir = resolveTimbre(settings.timbre);
+    const token = ++journeyToken;
     void playDepartureCadence(settings.scale as Scale, timbreDir).then(() => {
+      if (token !== journeyToken) return;
       if (ui.game.getPhase() !== "DEPARTING") return; // se abandonó durante la cadencia
       ui.game.beginRolling();
       journey?.releaseBrakes();
@@ -556,12 +575,8 @@ function wireMenu(): void {
     $("salon-screen").classList.remove("active");
   };
 
-  const resume = () => {
-    journey?.resume();
-    $("pause-screen").classList.add("hidden");
-    $("pause-screen").classList.remove("active");
-  };
-  $("pause-resume").onclick = resume;
+  $("pause-resume").onclick = () => setPauseOpen(false);
+  $("menu-btn").onclick = () => setPauseOpen(true);
   $("pause-quit").onclick = () => abandonJourney();
 
   $("summary-menu").onclick = () => {
@@ -576,21 +591,33 @@ function wireMenu(): void {
   };
   $("summary-salon").onclick = () => openSalon();
 
+  if (fullscreenSupported()) {
+    const button = $("fullscreen-btn");
+    const paint = () => { $("fullscreen-label").textContent = t(isFullscreen() ? "game.exitFullscreen" : "game.fullscreen"); };
+    paint();
+    onFullscreenChange(paint);
+    button.classList.remove("hidden");
+    button.onclick = () => { button.blur(); void toggleFullscreen(); };
+    window.addEventListener("keydown", (event) => {
+      if (event.key.toLowerCase() !== "f" || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target instanceof HTMLSelectElement) return; // ahí la F busca una opción
+      event.preventDefault();
+      void toggleFullscreen();
+    });
+  }
+
   window.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !journey?.isActive()) return;
+    if (!$("pause-screen").classList.contains("hidden")) {
+      setPauseOpen(false);
+      return;
+    }
     // Durante la ceremonia de llegada Esc NO pausa: salta la secuencia (§12).
     if (journey.isArriving()) {
       if (performance.now() >= arrivalSkippableAt) journey.skipArrival();
       return;
     }
-    const pause = $("pause-screen");
-    if (pause.classList.contains("hidden")) {
-      journey.pause();
-      pause.classList.remove("hidden");
-      pause.classList.add("active");
-    } else {
-      resume();
-    }
+    setPauseOpen(true);
   });
 }
 

@@ -155,6 +155,12 @@ select {
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .menu-actions { display: flex; justify-content: center; gap: 0.8rem; margin-top: 1.3rem; flex-wrap: wrap; }
 
+/* Controles fijos en las esquinas: volver al menú y pantalla completa. */
+.corner { position: absolute; top: clamp(0.6rem, 1.8vh, 1.1rem); pointer-events: auto; font-size: 1.05rem; padding: 0.45rem 0.9rem; box-shadow: inset 0 0 0 1px rgba(240, 207, 148, 0.5); }
+.corner.left { left: clamp(0.7rem, 1.6vw, 1.6rem); }
+.corner.right { right: clamp(0.7rem, 1.6vw, 1.6rem); }
+.corner.hidden { display: none; }
+
 /* ---------- Resumen / Salón ---------- */
 .summary-stats { margin: 1rem 0; display: grid; gap: 0.4rem; }
 .summary-row {

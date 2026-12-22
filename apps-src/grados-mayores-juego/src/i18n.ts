@@ -77,8 +77,13 @@ const dict: Record<Lang, Record<string, string>> = {
     "salon.wipeConfirm": "¿Seguro? Pulsa otra vez",
 
     "pause.title": "Pausa",
-    "pause.resume": "Reanudar",
-    "pause.quit": "Abandonar viaje",
+    "pause.note": "Si vuelves al menú, este viaje se pierde.",
+    "pause.resume": "Seguir el viaje",
+    "pause.quit": "Volver al menú",
+
+    "game.menu": "Menú",
+    "game.fullscreen": "Pantalla completa",
+    "game.exitFullscreen": "Salir de pantalla completa",
 
     "hud.points": "Puntos",
     "hud.streak": "Racha",
@@ -184,8 +189,13 @@ const dict: Record<Lang, Record<string, string>> = {
     "salon.wipeConfirm": "Sure? Press again",
 
     "pause.title": "Paused",
-    "pause.resume": "Resume",
-    "pause.quit": "Abandon journey",
+    "pause.note": "If you go back to the menu, this journey is lost.",
+    "pause.resume": "Continue journey",
+    "pause.quit": "Back to menu",
+
+    "game.menu": "Menu",
+    "game.fullscreen": "Full screen",
+    "game.exitFullscreen": "Exit full screen",
 
     "hud.points": "Points",
     "hud.streak": "Streak",
