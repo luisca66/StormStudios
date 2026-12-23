@@ -9,7 +9,7 @@ import type { MazeWall } from "../maze";
 /** El suelo del laberinto; el robot pisa en ~0.65. */
 export const FLOOR_Y = 0.6;
 /** Por dónde puede andar el robot cuando el laberinto se retira. */
-export const BOUNDS = { x: 18, north: -74, south: 54 };
+export const BOUNDS = { x: 18, north: -70, south: 54 };
 export const PORTAL_Z = -70;
 
 const WALL_X = 5.34, WALL_Z = 6.04;
@@ -65,18 +65,18 @@ export class SkyStrings {
   private readonly time = { value: 0 };
   private readonly glow: THREE.MeshBasicMaterial[] = [];
 
-  constructor(paths: THREE.Vector3[][], private readonly color: string, radius = 0.045) {
+  constructor(paths: THREE.Vector3[][], private readonly color: string, radius = 0.045, axis: "x" | "y" = "y") {
     paths.forEach((path, i) => {
       const material = new THREE.MeshBasicMaterial({ color });
       material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, { uAmp: this.amp, uT: this.time, uI: { value: i } });
         shader.vertexShader = shader.vertexShader
           .replace("#include <common>", "#include <common>\nuniform float uAmp; uniform float uT; uniform float uI;")
-          .replace("#include <begin_vertex>", "#include <begin_vertex>\nfloat along = uv.x; transformed.y += uAmp * sin(along * 3.1416) * sin(along * (12.0 + uI * 3.0)) * sin(uT * (34.0 + uI * 5.0)) * 0.55;");
+          .replace("#include <begin_vertex>", `#include <begin_vertex>\nfloat along = uv.x; transformed.${axis} += uAmp * sin(along * 3.1416) * sin(along * (12.0 + uI * 3.0)) * sin(uT * (34.0 + uI * 5.0)) * 0.55;`);
       };
-      material.customProgramCacheKey = () => "cuerda";
+      material.customProgramCacheKey = () => `cuerda-${axis}`;
       this.glow.push(material);
-      const mesh = new THREE.Mesh(tube(path, radius * (1.35 - i * 0.12), 90, 5), material);
+      const mesh = new THREE.Mesh(tube(path, radius * Math.max(0.7, 1.35 - i * 0.12), 90, 5), material);
       mesh.frustumCulled = false;
       this.root.add(mesh);
     });

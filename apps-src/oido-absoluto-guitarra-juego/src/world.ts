@@ -337,8 +337,9 @@ export class GuitarWorld {
     if (this.disposed) return;
     requestAnimationFrame(this.animate);
     const real = this.clock.getDelta();
-    this.step(Math.min(real, 0.05));
+    // Antes de dibujar: cambiar el tamaño borra el lienzo y, después, dejaría un destello negro.
     if (this.governor.update(real)) this.resize();
+    this.step(Math.min(real, 0.05));
   };
 
   /** Un cuadro. Público para poder avanzar a mano en las pruebas. */

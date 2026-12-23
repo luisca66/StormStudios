@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Resonance — Classical Guitar Perfect Pitch Game",
     description:
       locale === "es"
-        ? "Resuelve laberintos en seis paisajes 3D, escucha muestras reales de guitarra y otros cinco timbres, y abre el rosetón reconociendo veinte notas seguidas."
-        : "Solve mazes across six 3D landscapes, hear real samples of guitar and five other timbres, and open the rose window by recognizing twenty notes in a row.",
+        ? "Resuelve laberintos junto a seis instrumentos gigantes, escucha muestras reales de guitarra y otros cinco timbres, y abre el rosetón reconociendo veinte notas seguidas."
+        : "Solve mazes beside six giant instruments, hear real samples of guitar and five other timbres, and open the rose window by recognizing twenty notes in a row.",
     noIndex: true,
   });
 }

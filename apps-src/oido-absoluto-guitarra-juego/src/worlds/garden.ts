@@ -7,6 +7,7 @@ import { Builder, broadleaf, conifer, crossGeometry, hsl, leafTexture, needleTex
 import { groundMaterial } from "../art/ground";
 import { box, extrude, fuse, lump, makeRng, painted, rod, scatter, tint, tube, wobble, type Placement } from "../art/kit";
 import { surface } from "../art/surfaces";
+import { giantBassoon, giantGuitar, giantHorn } from "./instruments";
 import { lampPost, overhead, SkyStrings, wallPart, type Scenery } from "./common";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -81,18 +82,10 @@ export function patio(): Scenery {
   const sconce = scatter(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffb45e").multiplyScalar(2.2) }), Array.from({ length: 22 }, (_, i) => ({ x: i % 2 ? 29.5 : -29.5, y: 4.3, z: -80 + bay / 2 + Math.floor(i / 2) * bay * 2 })));
   root.add(sconce);
 
-  // Portada del rosetón: gran arco con alfiz de azulejo.
-  const gate = new THREE.Shape([V(-11.2, 0), V(11.2, 0), V(11.2, 16), V(-11.2, 16)].map((p) => new THREE.Vector2(p.x, p.y)));
-  const eye = new THREE.Path(); eye.absarc(0, 6.2, 5.55, 0, Math.PI * 2, true); gate.holes.push(eye);
-  const gateParts = [tint(extrude(gate, 1.4, 40), "#c09a7c", (p) => 0.7 + 0.3 * Math.min(1, p.y / 9))];
-  for (let i = 0; i < 44; i++) {
-    const a = (i / 44) * Math.PI * 2;
-    gateParts.push(tint(box(0.72, 0.72, 1.75).rotateZ(a).translate(Math.cos(a) * 5.95, 6.2 + Math.sin(a) * 5.95, 0), i % 2 ? "#a5472a" : "#e2d0b4"));
-  }
-  gateParts.push(tint(box(20.6, 0.9, 0.3, 0, 14.4, 0.75), "#1b4a7a"), tint(box(0.8, 13.4, 0.3, -9.9, 7.5, 0.75), "#1b4a7a"), tint(box(0.8, 13.4, 0.3, 9.9, 7.5, 0.75), "#1b4a7a"), tint(box(23.4, 0.5, 2.3, 0, 16.2, 0), "#8b5a3c"));
-  const gateMesh = new THREE.Mesh(fuse(gateParts), plaster); gateMesh.position.z = -72.6; gateMesh.castShadow = true;
-  const dusk = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: "#0d1024" })); dusk.position.set(0, 6.2, -73.5);
-  root.add(gateMesh, dusk);
+  // Al fondo, la guitarra: su boca es el rosetón.
+  const guitar = giantGuitar();
+  const dusk = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: "#0d1024" })); dusk.position.set(0, 6.2, -78);
+  root.add(guitar.root, guitar.strings!.root, dusk);
 
   // Cipreses tras los tejados y naranjos en tiesto entre las lámparas.
   const cypressLeaf = plantMaterial({ map: leafTexture(112, 26, 20, 16), wind: 0.4, translucency: 0.2 });
@@ -131,7 +124,7 @@ export function patio(): Scenery {
     root, accent: "#ffb45e", portalY: 6.2,
     walls: { parts: [wallPart(body, hedge), wallPart(leaves, plantMaterial({ map: leafMap, wind: 0.2, translucency: 0.35 }), false)], posts: [{ geometry: post, material: stone }] },
     lamp: { geometry: lampPost("#2a2622", 3.1, 0.24), material: painted(0.4, 0.7), y: 3.1, radius: 0.2 },
-    update: (t, d) => strings.update(t, d), pulse: () => strings.pulse(),
+    update: (t, d) => { strings.update(t, d); guitar.strings!.update(t, d); }, pulse: () => { strings.pulse(); guitar.strings!.pulse(); },
   };
 }
 
@@ -150,7 +143,7 @@ export function forest(): Scenery {
     const map = leafTexture(hue, sat, light, 18), material = plantMaterial({ map, wind: 0.8, translucency: 0.9 });
     [0, 1].forEach((v) => {
       const tree = broadleaf(31 + i * 7 + v * 3, 9 + v * 3.5, 4 + v * 0.8, 1, i === 2 ? "#8f8578" : "#4b3626", `otono${i}`, 120);
-      const spots = sow(17, 100 + i * 10 + v, { inner: 26, outer: 92, s: [0.8, 1.35], y: hill });
+      const spots = sow(15, 100 + i * 10 + v, { inner: 26, outer: 92, s: [0.8, 1.35], y: hill });
       root.add(scatter(tree.wood!, painted(0.92), spots, false), scatter(tree.leaf!, material, spots, false));
     });
   });
@@ -165,15 +158,7 @@ export function forest(): Scenery {
   const rockMat = surface(painted(0.92), "rock", { scale: 0.45, world: true, top: "#5d6a2a", topAmount: 0.7 });
   root.add(scatter(tint(rockModel(3), "#bdb6ab"), rockMat, sow(46, 19, { inner: 22.5, outer: 48, s: [0.5, 1.9], y: hill }), true));
 
-  // El corno: un pabellón de latón muy fino alrededor del rosetón, con su tubo enroscado detrás.
-  const brass = painted(0.46, 0.92), horn: THREE.BufferGeometry[] = [];
-  const bell = Array.from({ length: 22 }, (_, i) => { const t = i / 21; return new THREE.Vector2(5.6 + 3.2 * Math.pow(t, 3.2), -5 + 5.6 * t); });
-  horn.push(tint(new THREE.LatheGeometry(bell, 80).rotateX(Math.PI / 2), "#c08a3c", (p) => 0.22 + 0.78 * Math.max(0, (Math.hypot(p.x, p.y) - 5.4) / 3.4)));
-  horn.push(tint(new THREE.TorusGeometry(8.8, 0.13, 8, 110).translate(0, 0, 0.6), "#f0cd86"));
-  for (let c = 0; c < 3; c++) horn.push(tint(tube(Array.from({ length: 40 }, (_, i) => { const a = (i / 39) * Math.PI * 2; return V(Math.cos(a) * (9.9 + c * 0.95), Math.sin(a) * (9.9 + c * 0.95) * 0.94, -2.6 - c * 0.5 + Math.sin(a) * 0.5); }), 0.15 - c * 0.02, 120, 8), ["#d8a24c", "#c78d3c", "#e8bf72"][c]));
-  const hornMesh = new THREE.Mesh(fuse(horn), brass); brass.side = THREE.DoubleSide;
-  hornMesh.position.set(0, 6.4, -72.4); hornMesh.castShadow = true;
-  root.add(hornMesh, scatter(tint(rockModel(9), "#bdb6ab"), rockMat, [{ x: -8, z: -73.5, s: 2.6, ry: 1 }, { x: 8.4, z: -73.2, s: 2.9, ry: 2.4 }, { x: -11.5, z: -72.6, s: 1.8 }, { x: 12, z: -73.4, s: 2.1, ry: 4 }], true));
+  root.add(giantHorn().root, scatter(tint(rockModel(9), "#bdb6ab"), rockMat, [{ x: -15.5, z: -71, s: 2.6, ry: 1 }, { x: 15.8, z: -71.4, s: 2.9, ry: 2.4 }, { x: -20, z: -73, s: 1.8 }, { x: 20.4, z: -73.4, s: 2.1, ry: 4 }], true));
 
   root.add(motes({ count: 150, size: 52, colors: ["#d9641c", "#e39a2c", "#a8331a"], scale: 0.24, opacity: 0.95, drift: [0.7, -0.75, 0.3], wander: 1.1, additive: false }));
   root.add(motes({ count: 26, size: 120, colors: ["#e8c6a4"], scale: 30, opacity: 0.07, drift: [0.6, 0, 0], band: [0.5, 5], additive: false, far: true }));
@@ -264,7 +249,7 @@ export function reeds(): Scenery {
   }
   for (const y of [0.35, 0.75, 1.15]) blade.push(tint(new THREE.TorusGeometry(3.5 + y * 0.9, 0.09, 6, 60).rotateX(Math.PI / 2).scale(1, 1, 0.4).translate(0, y, -0.7), "#8c2f22"));
   const bladeMesh = new THREE.Mesh(fuse(blade), surface(painted(0.55), "wood", { scale: 0.5 })); bladeMesh.position.z = -71.6; bladeMesh.castShadow = true;
-  root.add(bladeMesh);
+  root.add(bladeMesh, giantBassoon().root);
 
   root.add(motes({ count: 150, size: 60, colors: ["#ffd16a", "#ffe79c"], scale: 0.11, opacity: 0.9, wander: 1.6, blink: 1, band: [0.3, 5], gain: 2.6 }));
   root.add(motes({ count: 30, size: 130, colors: ["#f2b678"], scale: 28, opacity: 0.075, drift: [0.5, 0, 0.2], band: [-0.5, 3], additive: false, far: true }));

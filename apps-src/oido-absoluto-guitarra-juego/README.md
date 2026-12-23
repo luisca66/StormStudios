@@ -33,21 +33,24 @@ cielo y el rosetón. Un error apaga todo.
 
 | Timbre | Lugar |
 | --- | --- |
-| Guitarra | Patio al anochecer |
-| Corno | Bosque de otoño al amanecer |
-| Piano | Lago helado bajo la aurora |
-| Fagot | Cañaveral |
-| Coro | Catedral en ruinas sobre las nubes |
-| Cello | Cañón |
+| Guitarra | Patio bajo la luna; el fondo es la guitarra y su boca, el rosetón |
+| Corno | Bosque de otoño; el tubo serpentea entre los árboles hasta la campana |
+| Piano | Lago helado; un piano de cola con la tapa abierta a la aurora |
+| Fagot | Cañaveral; el fagot baja su tudel hasta la caña del rosetón |
+| Coro | Catedral en ruinas; dos atriles monumentales, sillas y atriles |
+| Cello | Cañón; el puente es un arco sobre el camino y la voluta asoma arriba |
 
 - `src/art/`: luz, bruma, cielo, posproceso, suelos y vegetación. `worlds.ts` es la
   tabla de luz de los seis; para cambiar el ambiente de uno, se empieza ahí.
 - `src/worlds/`: `garden.ts` (patio, bosque, cañaveral), `stone.ts` (lago, catedral,
   cañón) y `common.ts` (muros, lámparas, cuerdas, rosetón y nodo).
+- `src/worlds/instruments.ts`: los seis instrumentos. `awaken` les da la luz que sube con
+  la racha; `gain` es cuánto se encienden (Luis prefiere luz contenida).
 - Todo es procedural. Los `mundo-*.glb` anteriores ya no se usan; sus fuentes siguen
   en `art/blender/`.
 - La calidad gráfica se ajusta sola y también se elige en el menú. Medido en una Intel
-  UHD 770 a 1440×810: de 52 a 60 fps, y 45 en el bosque.
+  UHD 770 a 1440×810: entre 47 y 54 fps.
+- El ajuste de resolución va antes de dibujar: después, deja un cuadro negro.
 
 ## Autómata luthier (Blender)
 

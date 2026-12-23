@@ -7,7 +7,8 @@ import { conifer, needleTexture, plantMaterial, rockModel } from "../art/flora";
 import { groundMaterial } from "../art/ground";
 import { archPath, box, extrude, fuse, lump, makeRng, painted, rod, scatter, tint, tube, wobble, type Placement } from "../art/kit";
 import { surface } from "../art/surfaces";
-import { lampPost, overhead, SkyStrings, wallPart, type Scenery } from "./common";
+import { choirStalls, giantCello, giantPiano } from "./instruments";
+import { lampPost, wallPart, type Scenery } from "./common";
 import { path, terrain } from "./garden";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -17,14 +18,14 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export function lake(): Scenery {
   const root = new THREE.Group();
   const shore = (x: number, z: number) => {
-    const out = Math.max(0, Math.abs(x) - 27) + Math.max(0, -z - 96) + Math.max(0, z - 82);
+    const out = Math.max(0, Math.abs(x) - (z < -70 ? 34 : 27)) + Math.max(0, -z - (Math.abs(x) < 46 ? 140 : 96)) + Math.max(0, z - 82);
     return -0.35 + Math.min(1, out / 9) * (1.4 + wobble(x * 0.08, 0, z * 0.07)) + Math.max(0, out - 6) * 0.13 + Math.min(1, out / 34) * 4 * wobble(x * 0.028, 2, z * 0.03);
   };
-  root.add(path(groundMaterial("ice"), 62, -104, 90), terrain(groundMaterial("snow"), shore));
+  root.add(path(groundMaterial("ice"), 76, -146, 90), terrain(groundMaterial("snow"), shore));
   const fir = conifer(12, 13, 5.6, "nevado"), rng = makeRng(31), firs: Placement[] = [];
   while (firs.length < 150) {
     const x = (rng() * 2 - 1) * 110, z = -170 + rng() * 270;
-    if (Math.abs(x) < 33 && z > -104 && z < 88) continue;
+    if (Math.abs(x) < (z < -66 ? 42 : 33) && z > -142 && z < 88) continue;
     firs.push({ x, z, y: shore(x, z) - 0.2, ry: rng() * 6, s: 0.6 + rng() * 0.8, shade: 0.75 + rng() * 0.35 });
   }
   root.add(scatter(fir.leaf!, plantMaterial({ map: needleTexture(165, 20, 0.6), wind: 0.3, translucency: 0.25 }), firs), scatter(fir.wood!, painted(0.95), firs));
@@ -35,24 +36,9 @@ export function lake(): Scenery {
   const shards: Placement[] = Array.from({ length: 40 }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (23.5 + rng() * 6), z: 66 - i * 3.9 + rng() * 2, ry: rng() * 6, s: 0.55 + rng() * 0.95 }));
   root.add(scatter(shard, iceMat, shards, true));
 
-  // El arpa del piano: curva de laca negra y un abanico de cuerdas que no llega a tapar el rosetón.
+  const piano = giantPiano(), strings = piano.strings!;
+  root.add(piano.root, strings.root);
   const lacquer = painted(0.12, 0.1);
-  const outline = [V(-10.6, -1, 0), V(-10.6, 8, 0), V(-10.2, 17, 0), V(-6.4, 20.4, 0), V(-1.4, 18.6, 0), V(2.4, 14.4, 0), V(6.8, 12.4, 0), V(10.4, 9, 0), V(10.8, 3, 0), V(10.6, -1, 0)];
-  const curve = new THREE.CatmullRomCurve3(outline);
-  const harp = [tint(new THREE.TubeGeometry(curve, 140, 0.34, 10), "#0c0e14"), tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outline.map((p) => p.clone().setZ(0.36))), 140, 0.06, 6), "#d9b061")];
-  harp.push(tint(new THREE.TorusGeometry(5.6, 0.22, 10, 90).translate(0, 6.4, 0), "#0c0e14"), tint(new THREE.TorusGeometry(5.6, 0.05, 6, 90).translate(0, 6.4, 0.22), "#d9b061"));
-  const harpMesh = new THREE.Mesh(fuse(harp), lacquer); harpMesh.position.z = -72; harpMesh.castShadow = true;
-  root.add(harpMesh);
-  // Cuerdas verticales: del borde de la tapa al hielo, interrumpidas por el aro del rosetón.
-  const wires: THREE.Vector3[][] = [];
-  for (let i = 0; i < 25; i++) {
-    const x = -9.8 + i * (19.6 / 24); let top = 0;
-    for (let k = 0; k <= 200; k++) { const p = curve.getPoint(k / 200); if (Math.abs(p.x - x) < 0.35) top = Math.max(top, p.y); }
-    const inside = Math.abs(x) < 5.6, low = inside ? 6.4 + Math.sqrt(5.6 ** 2 - x * x) : 0;
-    if (top > low + 0.4) wires.push([V(x, low, -72), V(x, (low + top) / 2, -72), V(x, top, -72)]);
-  }
-  const strings = new SkyStrings(wires, "#cfe0f0", 0.042);
-  root.add(strings.root);
 
   root.add(motes({ count: 420, size: 48, colors: ["#e8f3ff", "#cfe4fa"], scale: 0.1, opacity: 0.85, drift: [0.5, -0.9, 0.25], wander: 0.7, additive: false }));
 
@@ -122,7 +108,7 @@ export function cathedral(): Scenery {
   for (let i = 0; i < 3; i++) facade.push(tint(new THREE.TorusGeometry(5.75 + i * 0.42, 0.13, 8, 90).translate(0, 6.6, 0.75 - i * 0.05), i % 2 ? "#cbb9a6" : "#f0e4d5"));
   for (const x of [-12.2, 12.2]) facade.push(tint(rod(1.1, 0.95, 17, x, 0, 0, 8), "#d8c8b6"), tint(new THREE.ConeGeometry(1.25, 6.4, 8).translate(x, 20.2, 0), "#e8dac9"));
   const face = new THREE.Mesh(fuse(facade), stone); face.position.z = -72.4; face.castShadow = true;
-  root.add(face);
+  root.add(face, choirStalls().root);
 
   root.add(motes({ count: 200, size: 60, colors: ["#fff0d8", "#ffdcb8"], scale: 0.07, opacity: 0.7, wander: 1.6, drift: [0.15, 0.08, 0], gain: 1.3 }));
   root.add(motes({ count: 22, size: 150, colors: ["#ffe3d6"], scale: 34, opacity: 0.1, drift: [1, 0, 0.2], band: [-9, -3], additive: false, far: true }));
@@ -157,7 +143,7 @@ export function canyon(): Scenery {
     return 1.7 * Math.sin(h * 0.62) + 0.7 * Math.sin(h * 1.55 + 1) + y * 0.1 + 5.5 * Math.sin(z * 0.075 + 0.6) * Math.min(1, y / 16) + 2.4 * wobble(z * 0.11, y * 0.05, 1.4);
   };
   for (const side of [-1, 1]) {
-    const g = new THREE.PlaneGeometry(210, 40, 190, 56), a = g.attributes.position;
+    const g = new THREE.PlaneGeometry(210, 40, 150, 44), a = g.attributes.position;
     for (let i = 0; i < a.count; i++) {
       const z = a.getX(i) - 12, v = (a.getY(i) + 20) / 40, crest = 27 + 9 * wobble(z * 0.06, side, 0.3) + side * 2, y = v * crest - 0.6;
       a.setXYZ(i, side * Math.max(22.6, 27.5 + profile(y, z + side * 40) + (v > 0.97 ? 7 : 0)), y, z);
@@ -189,12 +175,12 @@ export function canyon(): Scenery {
   const rng = makeRng(12), rocks: Placement[] = Array.from({ length: 46 }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (21.4 + rng() * 2.4), z: 66 - rng() * 138, ry: rng() * 6, s: 0.35 + rng() ** 2 * 1.5, y: -0.1 }));
   root.add(scatter(layer(rockModel(15)), rock, rocks, true));
 
-  const strings = new SkyStrings(overhead(4, 12, 13.2, 17), "#ffd9a0", 0.05);
-  root.add(strings.root);
+  const cello = giantCello(), strings = cello.strings!;
+  root.add(cello.root, strings.root);
   root.add(motes({ count: 170, size: 56, colors: ["#ffdcae", "#ffc88a"], scale: 0.07, opacity: 0.6, wander: 1.2, drift: [0.5, 0.04, 0.3], gain: 1.1 }));
 
   // Muro de estratos: capas duras que sobresalen, vetadas como la madera.
-  const ledge = (L: number) => layer(lump(L, 1.5, 0.66, [20, 12, 2], (p) => {
+  const ledge = (L: number) => layer(lump(L, 1.5, 0.66, [14, 9, 1], (p) => {
     const y = p.y, out = 0.05 * Math.sin(y * 8.4 + 0.5 * Math.sin(p.x * 1.3)) + 0.035 * Math.sin(y * 19 + p.x) + 0.05 * wobble(p.x * 1.6, y, 0.2) - 0.05 * (y / 1.5);
     p.z += Math.sign(p.z) * out; if (y > 1.4) p.y += 0.07 * Math.sin(p.x * 2.2) + 0.05 * Math.sin(p.x * 5.1);
   }), (p) => 0.6 + 0.4 * Math.min(1, p.y / 1.1));
