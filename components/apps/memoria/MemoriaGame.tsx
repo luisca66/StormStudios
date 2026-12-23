@@ -1,27 +1,27 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { AUDIO_ASSETS, AUDIO_BASE_URL, GameData, MnemonicSet } from "@/data/apps/memoria-data";
-import { MAX_MNEMONIC_WORD_LENGTH } from './mnemonic-schema';
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { GameData, MnemonicSet } from "@/data/apps/memoria-data";
+import CodeBook from "./CodeBook";
+import { DecodedWord, NumberBlocks } from "./CodeMarks";
+import { DIGIT_COLORS, isCodeRange, rangeDigit } from "./colors";
+import { formatTime, useMusic, useSfx, useTimeouts } from "./hooks";
+import type { Stage } from "./stage";
+import styles from "./memoria.module.css";
 
-type MemoriaGameProps = {
+type Props = {
   locale: string;
+  ranges: string[];
   wordsData: GameData;
   onSaveWords: (range: string, newSet: MnemonicSet) => Promise<void>;
+  stage: Stage;
 };
 
-type CardData = {
-  id: string; // The number (key)
-  text: string; // Either the number or the word
-  uniqueId: string; // React key
-};
+type Card = { id: string; face: "number" | "word"; uniqueId: string };
+type Message = { text: string; type: "info" | "success" | "error" | "final" };
 
-// Helpers impuros a nivel de módulo: solo se llaman desde event handlers,
-// así quedan fuera del análisis de pureza del React Compiler.
-function pickRandomTrack(tracks: readonly string[]) {
-  return tracks[Math.floor(Math.random() * tracks.length)];
-}
-
+// Helper impuro a nivel de módulo: solo se llama desde event handlers,
+// así queda fuera del análisis de pureza del React Compiler.
 function shuffle<T>(items: T[]): T[] {
   const arr = [...items];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -31,356 +31,231 @@ function shuffle<T>(items: T[]): T[] {
   return arr;
 }
 
-export default function MemoriaGame({ locale, wordsData, onSaveWords }: MemoriaGameProps) {
+const wallOf = (range: string) => {
+  const digit = rangeDigit(range);
+  return digit ? DIGIT_COLORS[digit] : { wall: "#ead9cd", on: "#2a1a33" };
+};
+
+export default function MemoriaGame({ locale, ranges, wordsData, onSaveWords, stage }: Props) {
   const isEN = locale === "en";
-
-  const [currentRange, setCurrentRange] = useState<string>("");
-  const [cards, setCards] = useState<CardData[]>([]);
+  const [currentRange, setCurrentRange] = useState("");
+  const [cards, setCards] = useState<Card[]>([]);
   const [flippedIds, setFlippedIds] = useState<string[]>([]);
-  const [matchedPairs, setMatchedPairs] = useState<Set<string>>(new Set());
-  
+  const [matched, setMatched] = useState<Set<string>>(new Set());
+  const [completed, setCompleted] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
-  const [elapsedTime, setElapsedTime] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
-  
-  const [message, setMessage] = useState({ text: "", type: "info" });
-  const [isMuted, setIsMuted] = useState(false);
-  const [musicStarted, setMusicStarted] = useState(false);
-  
-  const [showModal, setShowModal] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editedWords, setEditedWords] = useState<MnemonicSet>({});
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const [message, setMessage] = useState<Message>({ text: "", type: "info" });
+  const [showCode, setShowCode] = useState(false);
+  const roomsRef = useRef<HTMLDivElement>(null);
+  const music = useMusic();
+  const playSfx = useSfx();
+  const { later, clear } = useTimeouts();
 
-  // Audio refs
-  const bgMusicRef = useRef<HTMLAudioElement | null>(null);
-  const flipSoundRef = useRef<HTMLAudioElement | null>(null);
-
-  // Translations
   const T = {
     selectionTitle: isEN ? "Which numbers do you want to practice?" : "¿Qué números quieres trabajar?",
-    gameTitle: isEN ? "Mnemonic Memory App" : "App Memoria (nemotecnia)",
     findPairs: isEN ? "Find the pairs." : "Encuentra los pares.",
     correct: isEN ? "Correct!" : "¡Correcto!",
-    congrats: isEN ? "Congratulations!" : "¡Felicidades!",
-    completedIn: isEN ? "Completed in" : "Completaste en",
+    congrats: isEN ? "Congratulations! Completed in" : "¡Felicidades! Completaste en",
     moves: isEN ? "moves and" : "movimientos y",
     tryAgain: isEN ? "Try again." : "Intenta de nuevo.",
-    movesLabel: isEN ? "Moves:" : "Movimientos:",
-    timeLabel: isEN ? "Time:" : "Tiempo:",
+    movesLabel: isEN ? "Moves" : "Movimientos",
+    timeLabel: isEN ? "Time" : "Tiempo",
     btnReset: isEN ? "Reset Game" : "Reiniciar Juego",
     btnShowCode: isEN ? "View/Edit Code" : "Ver Código",
     btnBack: isEN ? "Change Range" : "Cambiar Rango",
     btnMute: isEN ? "Mute Music" : "Silenciar Música",
     btnUnmute: isEN ? "Unmute Music" : "Activar Música",
-    modalTitle: isEN ? "Mnemonic Code" : "Código Nemotécnico",
-    btnEdit: isEN ? "Edit" : "Editar",
-    btnSave: isEN ? "Save" : "Guardar",
-    btnCancel: isEN ? "Cancel" : "Cancelar",
-    codeLabel: isEN ? "Code" : "Código",
-    codeBtnLabel: isEN ? "Code (Letters)" : "Código (Letras)",
+    codeLabel: isEN ? "Code (Letters)" : "Código (Letras)",
     wordsLabel: isEN ? "(Words)" : "(Palabras)",
+    done: isEN ? "completed" : "completado",
+    hidden: isEN ? "Card" : "Carta",
+    faceDown: isEN ? "face down" : "boca abajo",
   };
 
-  // Timer effect
+  // La cámara sigue al rango elegido.
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (timerRunning) {
-      interval = setInterval(() => {
-        setElapsedTime((prev) => prev + 1);
-      }, 1000);
-    }
+    if (currentRange) stage.show({ place: "room", index: ranges.indexOf(currentRange) }, 0);
+    else stage.show({ place: "palace" }, 0.4);
+  }, [stage, ranges, currentRange]);
+
+  // Con cada par el sol avanza: la partida es un día completo en el cuarto.
+  const pairs = cards.length / 2;
+  useEffect(() => {
+    if (currentRange && pairs) stage.setLight(matched.size / pairs);
+  }, [stage, currentRange, matched, pairs]);
+
+  useEffect(() => {
+    stage.setDone(completed.map((range) => ranges.indexOf(range)));
+  }, [stage, ranges, completed]);
+
+  // Los botones se posan sobre los cuartos dibujados.
+  useEffect(() => {
+    if (currentRange) return;
+    return stage.onRooms((rects) => {
+      Array.from(roomsRef.current?.children ?? []).forEach((element, index) => {
+        const rect = rects[index];
+        if (!rect || !(element instanceof HTMLElement)) return;
+        element.style.setProperty("--x", `${rect.left}%`);
+        element.style.setProperty("--y", `${rect.top}%`);
+        element.style.setProperty("--w", `${rect.width}%`);
+        element.style.setProperty("--h", `${rect.height}%`);
+      });
+    });
+  }, [stage, currentRange]);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const interval = setInterval(() => setElapsed((seconds) => seconds + 1), 1000);
     return () => clearInterval(interval);
   }, [timerRunning]);
 
-  // Audio setup
-  useEffect(() => {
-    bgMusicRef.current = new Audio();
-    bgMusicRef.current.loop = true;
-    flipSoundRef.current = new Audio(`${AUDIO_BASE_URL}/${AUDIO_ASSETS.effects.flip}`);
-
-    return () => {
-      if (bgMusicRef.current) {
-        bgMusicRef.current.pause();
-        bgMusicRef.current.src = "";
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (bgMusicRef.current) {
-      bgMusicRef.current.muted = isMuted;
-    }
-  }, [isMuted]);
-
-  const playSound = (audio: HTMLAudioElement | null) => {
-    if (!audio) return;
-    audio.currentTime = 0;
-    audio.play().catch(() => {});
-  };
-
-  const setRandomMusic = () => {
-    if (!bgMusicRef.current) return;
-    const track = pickRandomTrack(AUDIO_ASSETS.tracks);
-    bgMusicRef.current.src = `${AUDIO_BASE_URL}/${AUDIO_ASSETS.musicPath}/${track}.mp3`;
-    bgMusicRef.current.load();
-  };
-
-  const formatTime = (totalSeconds: number) => {
-    const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
-    const seconds = String(totalSeconds % 60).padStart(2, "0");
-    return `${minutes}:${seconds}`;
-  };
-
   const startGame = (range: string) => {
+    clear();
+    music.stop();
+    stage.setHover(null);
     setCurrentRange(range);
-    setMatchedPairs(new Set());
+    setMatched(new Set());
     setFlippedIds([]);
     setMoves(0);
-    setElapsedTime(0);
+    setElapsed(0);
     setTimerRunning(false);
     setMessage({ text: T.findPairs, type: "info" });
-    
-    if (bgMusicRef.current) {
-      bgMusicRef.current.pause();
-    }
-    setMusicStarted(false);
-    setRandomMusic();
-
-    const dataSet = wordsData[range] || {};
-    const newCards: CardData[] = [];
-    Object.keys(dataSet).forEach((key) => {
-      newCards.push({ id: key, text: key, uniqueId: `${key}-num` });
-      newCards.push({ id: key, text: dataSet[key], uniqueId: `${key}-word` });
-    });
-    
-    setCards(shuffle(newCards));
+    setCards(shuffle(Object.keys(wordsData[range] ?? {}).flatMap((id): Card[] => [
+      { id, face: "number", uniqueId: `${id}-num` },
+      { id, face: "word", uniqueId: `${id}-word` },
+    ])));
   };
 
-  const resetBoard = () => {
-    if (currentRange) startGame(currentRange);
-  };
-
-  const handleCardClick = (card: CardData) => {
-    // Prevent clicking if board is locked (2 cards flipped) or card is already flipped/matched
-    if (flippedIds.length === 2 || flippedIds.includes(card.uniqueId) || matchedPairs.has(card.id)) {
-      return;
-    }
-
-    if (!timerRunning) setTimerRunning(true);
-    if (!musicStarted && !isMuted) {
-      playSound(bgMusicRef.current);
-      setMusicStarted(true);
-    }
-    playSound(flipSoundRef.current);
-
-    const newFlipped = [...flippedIds, card.uniqueId];
-    setFlippedIds(newFlipped);
-
-    if (newFlipped.length === 2) {
-      setMoves((m) => m + 1);
-      
-      const card1 = cards.find((c) => c.uniqueId === newFlipped[0]);
-      const card2 = cards.find((c) => c.uniqueId === newFlipped[1]);
-
-      if (card1 && card2 && card1.id === card2.id) {
-        // Match!
-        const numberText = /^\d+$/.test(card1.text) || (currentRange === T.codeLabel && card1.text.length <= 2) ? card1.text : card2.text;
-        const wordText = numberText === card1.text ? card2.text : card1.text;
-        
-        setMessage({ text: `${T.correct} ${numberText} = ${wordText}`, type: "success" });
-        
-        setMatchedPairs((prev) => {
-          const newSet = new Set(prev).add(card1.id);
-          if (newSet.size === cards.length / 2) {
-            setTimerRunning(false);
-            setTimeout(() => {
-              setMessage({ text: `${T.congrats} ${T.completedIn} ${moves + 1} ${T.moves} ${formatTime(elapsedTime)}.`, type: "final" });
-            }, 500);
-          }
-          return newSet;
-        });
-
-        setTimeout(() => setFlippedIds([]), 800);
-      } else {
-        // No match
-        setMessage({ text: T.tryAgain, type: "error" });
-        setTimeout(() => {
-          setFlippedIds([]);
-          setMessage({ text: T.findPairs, type: "info" });
-        }, 1200);
-      }
-    }
-  };
-
-  const handleBack = () => {
+  const goBack = () => {
+    clear();
+    music.stop();
     setTimerRunning(false);
-    if (bgMusicRef.current) bgMusicRef.current.pause();
     setCurrentRange("");
   };
 
-  const toggleMute = () => {
-    setIsMuted(!isMuted);
-    if (isMuted && musicStarted && bgMusicRef.current?.paused) {
-      playSound(bgMusicRef.current);
+  const flip = (card: Card) => {
+    if (flippedIds.length === 2 || flippedIds.includes(card.uniqueId) || matched.has(card.id)) return;
+    if (!timerRunning) setTimerRunning(true);
+    music.start();
+    playSfx("flip");
+
+    const flipped = [...flippedIds, card.uniqueId];
+    setFlippedIds(flipped);
+    if (flipped.length < 2) return;
+
+    const totalMoves = moves + 1;
+    setMoves(totalMoves);
+    const first = cards.find((item) => item.uniqueId === flipped[0]);
+    if (first?.id === card.id) {
+      const nextMatched = new Set(matched).add(card.id);
+      setMatched(nextMatched);
+      setMessage({ text: `${T.correct} ${card.id} = ${wordsData[currentRange]?.[card.id] ?? ""}`, type: "success" });
+      later(() => setFlippedIds([]), 800);
+      if (nextMatched.size === pairs) {
+        setTimerRunning(false);
+        setCompleted((previous) => (previous.includes(currentRange) ? previous : [...previous, currentRange]));
+        later(() => setMessage({ text: `${T.congrats} ${totalMoves} ${T.moves} ${formatTime(elapsed)}.`, type: "final" }), 500);
+      }
+    } else {
+      setMessage({ text: T.tryAgain, type: "error" });
+      later(() => {
+        setFlippedIds([]);
+        setMessage({ text: T.findPairs, type: "info" });
+      }, 1200);
     }
   };
 
-  const openModal = () => {
-    setSaveError(false);
-    setEditedWords(wordsData[currentRange] || {});
-    setIsEditing(false);
-    setShowModal(true);
-  };
-
-  const handleSaveModal = async () => {
-    setSaveError(false);
-    setIsSaving(true);
-    try {
-      await onSaveWords(currentRange, editedWords);
-      setIsEditing(false);
-      setTimeout(() => setShowModal(false), 600);
-    } catch {
-      setSaveError(true);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const ranges = Object.keys(wordsData).sort((a, b) => {
-    if (a === T.codeLabel || a === "Code") return -1;
-    if (b === T.codeLabel || b === "Code") return 1;
-    return a.localeCompare(b);
-  });
-
-  return (
-    <div className="w-full max-w-4xl mx-auto p-4 md:p-8 bg-slate-100 rounded-2xl shadow-xl font-sans">
-      
-      {!currentRange ? (
-        <div className="bg-white/95 p-8 rounded-xl shadow-lg text-center max-w-3xl mx-auto backdrop-blur-sm">
-          <h2 className="mb-6 text-2xl font-bold text-gray-800">{T.selectionTitle}</h2>
-          <div className="flex flex-wrap justify-center gap-4">
-            {ranges.map((range) => (
+  if (!currentRange) {
+    return (
+      <section className={styles.palace}>
+        <h2>{T.selectionTitle}</h2>
+        <div ref={roomsRef} className={styles.rooms}>
+          {ranges.map((range, index) => {
+            const isDone = completed.includes(range);
+            const name = isCodeRange(range) ? T.codeLabel : `${range} ${T.wordsLabel}`;
+            return (
               <button
                 key={range}
+                type="button"
+                aria-label={isDone ? `${name}, ${T.done}` : name}
+                style={{ "--wall": wallOf(range).wall, "--on": wallOf(range).on } as CSSProperties}
                 onClick={() => startGame(range)}
-                className="px-6 py-3 rounded-lg text-white font-semibold bg-indigo-600 hover:bg-indigo-700 hover:-translate-y-0.5 transition-all shadow-md min-w-[160px]"
+                onPointerEnter={() => stage.setHover(index)}
+                onPointerLeave={() => stage.setHover(null)}
+                onFocus={() => stage.setHover(index)}
+                onBlur={() => stage.setHover(null)}
               >
-                {range === T.codeLabel || range === "Code" ? T.codeBtnLabel : `${range} ${T.wordsLabel}`}
+                <span>{isCodeRange(range) ? T.codeLabel : range.replace("-", "–")}</span>
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      ) : (
-        <div className="flex flex-col items-center bg-white/80 p-6 rounded-xl mt-4 backdrop-blur-sm">
-          <h1 className="mb-6 text-center text-3xl font-bold text-gray-900">{T.gameTitle}</h1>
-          
-          <div className={`min-h-[3.5rem] w-full max-w-lg mb-4 p-3 rounded-lg shadow-sm text-center font-semibold transition-colors duration-300
-            ${message.type === 'success' ? 'bg-green-100 text-green-800' : 
-              message.type === 'error' ? 'bg-red-100 text-red-800' : 
-              message.type === 'final' ? 'bg-yellow-100 text-yellow-800' : 
-              'bg-sky-100 text-sky-900'}`}
-          >
-            {message.text}
-          </div>
+      </section>
+    );
+  }
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 w-full max-w-3xl mx-auto p-6 bg-white/90 rounded-xl shadow-md">
-            {cards.map((card) => {
-              const isFlipped = flippedIds.includes(card.uniqueId) || matchedPairs.has(card.id);
-              return (
-                <div
-                  key={card.uniqueId}
-                  onClick={() => handleCardClick(card)}
-                  className="relative w-full aspect-[1/1.4] cursor-pointer"
-                  style={{ perspective: "1000px" }}
-                >
-                  <div className={`absolute w-full h-full transition-transform duration-500 ease-in-out`} style={{ transformStyle: "preserve-3d", transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)" }}>
-                    <div className="absolute w-full h-full bg-blue-500 text-white text-4xl flex items-center justify-center rounded-lg shadow-md font-bold" style={{ backfaceVisibility: "hidden" }}>
-                      ?
-                    </div>
-                    <div className="absolute w-full h-full bg-slate-50 text-gray-800 flex items-center justify-center rounded-lg shadow-md font-bold p-2 text-center" 
-                         style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)", fontSize: card.text.length > 10 ? "0.85rem" : card.text.length > 6 ? "1rem" : "1.2rem" }}>
-                      {card.text}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+  return (
+    <section className={styles.game} style={{ "--wall": wallOf(currentRange).wall } as CSSProperties}>
+      <div className={styles.hud}>
+        <h2>{isCodeRange(currentRange) ? T.codeLabel : currentRange.replace("-", "–")}</h2>
+        <p className={styles.message} data-type={message.type} role="status">{message.text}</p>
+        <dl>
+          <div><dt>{T.movesLabel}</dt><dd>{moves}</dd></div>
+          <div><dt>{T.timeLabel}</dt><dd>{formatTime(elapsed)}</dd></div>
+        </dl>
+      </div>
 
-          <div className="flex justify-around items-center w-full max-w-sm mt-6 p-3 bg-white/95 rounded-lg shadow-sm text-lg text-gray-700 font-medium">
-            <div>{T.movesLabel} <span className="font-bold text-gray-900 ml-1">{moves}</span></div>
-            <div>{T.timeLabel} <span className="font-bold text-gray-900 ml-1">{formatTime(elapsedTime)}</span></div>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-3 mt-6">
-            <button onClick={resetBoard} className="px-6 py-3 rounded-lg text-white font-semibold bg-emerald-500 hover:brightness-110 shadow-md transition-all">
-              {T.btnReset}
-            </button>
-            <button onClick={openModal} className="px-6 py-3 rounded-lg text-white font-semibold bg-blue-500 hover:brightness-110 shadow-md transition-all">
-              {T.btnShowCode}
-            </button>
-            <button onClick={handleBack} className="px-6 py-3 rounded-lg text-white font-semibold bg-gray-500 hover:brightness-110 shadow-md transition-all">
-              {T.btnBack}
-            </button>
-            <button onClick={toggleMute} className={`px-6 py-3 rounded-lg text-white font-semibold shadow-md transition-all ${isMuted ? 'bg-red-500' : 'bg-orange-500'} hover:brightness-110`}>
-              {isMuted ? T.btnUnmute : T.btnMute}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black/75 flex justify-center items-center z-50 animate-in fade-in duration-200">
-          <div className="bg-white p-8 rounded-xl shadow-2xl w-full max-w-lg relative" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => setShowModal(false)} className="absolute top-4 right-4 bg-gray-200 hover:bg-gray-300 text-gray-700 w-8 h-8 rounded-full flex items-center justify-center font-bold transition-colors">
-              &times;
-            </button>
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">{T.modalTitle} - {currentRange}</h2>
-            {isEditing && <p className="text-sm text-gray-600 mb-3">{isEN ? 'Up to 100 characters per word.' : 'Hasta 100 caracteres por palabra.'}</p>}
-            {saveError && <p role="alert" className="text-sm text-red-700 mb-3">{isEN ? 'Your words could not be saved. Try again.' : 'No se pudieron guardar tus palabras. Intenta de nuevo.'}</p>}
-            
-            <ul className="max-h-[60vh] overflow-y-auto border border-gray-200 rounded-lg p-2 space-y-1">
-              {Object.keys(editedWords).sort((a,b) => parseInt(a)-parseInt(b) || a.localeCompare(b)).map((key) => (
-                <li key={key} className="flex justify-between items-center p-3 border-b border-gray-100 last:border-0 text-gray-800">
-                  <span className="font-bold mr-4">{key}</span>
-                  {isEditing ? (
-                    <input 
-                      type="text" 
-                      maxLength={MAX_MNEMONIC_WORD_LENGTH}
-                      aria-label={`${isEN ? 'Word for' : 'Palabra para'} ${key}`}
-                      value={editedWords[key]} 
-                      onChange={(e) => setEditedWords({...editedWords, [key]: e.target.value})}
-                      className="text-right p-1.5 rounded bg-indigo-50 border-2 border-indigo-500 focus:outline-none focus:ring-0 min-w-[100px] w-full max-w-[200px]"
-                    />
+      <div className={styles.cards}>
+        {cards.map((card, index) => {
+          const isMatched = matched.has(card.id);
+          const isUp = isMatched || flippedIds.includes(card.uniqueId);
+          const word = wordsData[currentRange]?.[card.id] ?? "";
+          return (
+            <button
+              key={card.uniqueId}
+              type="button"
+              className={styles.card}
+              data-up={isUp}
+              data-matched={isMatched}
+              aria-label={isUp ? (card.face === "number" ? card.id : word) : `${T.hidden} ${index + 1}, ${T.faceDown}`}
+              onClick={() => flip(card)}
+            >
+              <span className={styles.cardInner}>
+                <span className={styles.cardBack} />
+                <span className={styles.cardFront} style={{ "--chars": Math.max(4, word.length) } as CSSProperties}>
+                  {/* La cara solo existe en la página cuando la carta está vista. */}
+                  {isUp && (card.face === "number" ? (
+                    <NumberBlocks number={card.id} />
+                  ) : isMatched && !isCodeRange(currentRange) ? (
+                    <DecodedWord word={word} number={card.id} locale={locale} />
                   ) : (
-                    <span className="text-right p-1.5 min-w-[100px]">{editedWords[key]}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
+                    <span className={styles.word}>{word}</span>
+                  ))}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-            <div className="flex justify-end gap-3 mt-6">
-              {!isEditing ? (
-                <button onClick={() => setIsEditing(true)} className="px-5 py-2.5 rounded-lg text-white font-semibold bg-orange-500 hover:brightness-110 shadow-md">
-                  {T.btnEdit}
-                </button>
-              ) : (
-                <>
-                  <button onClick={handleSaveModal} disabled={isSaving} className="px-5 py-2.5 rounded-lg text-white font-semibold bg-green-600 hover:brightness-110 shadow-md disabled:opacity-50">
-                    {isSaving ? "..." : T.btnSave}
-                  </button>
-                  <button onClick={() => { setIsEditing(false); setEditedWords(wordsData[currentRange] || {}); }} className="px-5 py-2.5 rounded-lg text-white font-semibold bg-gray-500 hover:brightness-110 shadow-md">
-                    {T.btnCancel}
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+      <div className={styles.actions}>
+        <button type="button" onClick={goBack}>{T.btnBack}</button>
+        <button type="button" onClick={() => startGame(currentRange)}>{T.btnReset}</button>
+        <button type="button" onClick={() => setShowCode(true)}>{T.btnShowCode}</button>
+        <button type="button" onClick={music.toggle}>{music.muted ? T.btnUnmute : T.btnMute}</button>
+      </div>
+
+      {showCode && (
+        <CodeBook
+          locale={locale}
+          range={currentRange}
+          words={wordsData[currentRange] ?? {}}
+          onSave={onSaveWords}
+          onClose={() => setShowCode(false)}
+        />
       )}
-    </div>
+    </section>
   );
 }
