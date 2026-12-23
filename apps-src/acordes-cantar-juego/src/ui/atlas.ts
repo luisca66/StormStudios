@@ -7,7 +7,6 @@ import { FAMILY_GLOW, LAYER_FAMILIES, LAYERS, MEDAL_THRESHOLDS, medalFor } from 
 import { loadAtlas, type AtlasEntry } from "@/game/persistence";
 import { t, getLang } from "../i18n";
 
-const MEDAL_EMOJI = { gold: "🥇", silver: "🥈", bronze: "🥉" } as const;
 
 export function renderAtlas(grid: HTMLElement, counter: HTMLElement): void {
   const atlas = loadAtlas();
@@ -19,7 +18,7 @@ export function renderAtlas(grid: HTMLElement, counter: HTMLElement): void {
     const fams = LAYER_FAMILIES[layer.num] ?? [];
     const header = document.createElement("h3");
     header.className = "atlas-layer";
-    header.textContent = `${layer.num} · ${t(layer.i18nKey)}`;
+    header.textContent = t(layer.i18nKey);
     grid.appendChild(header);
 
     const row = document.createElement("div");
@@ -63,8 +62,8 @@ function buildCard(type: ChordType, entry: AtlasEntry | undefined, lang: "es" | 
     ];
     if (entry.bestStreak > 0) lines.push(`${t("atlas.bestStreak")}: ×${entry.bestStreak}`);
     if (entry.bestAvgCents !== null) {
-      const medal = MEDAL_EMOJI[medalFor(entry.bestAvgCents)];
-      lines.push(`${medal} ${entry.bestAvgCents.toFixed(1)} ¢`);
+      const medal = medalFor(entry.bestAvgCents);
+      lines.push(`<i class="prize ${medal}" style="margin-left:0"></i> ${entry.bestAvgCents.toFixed(1)} ¢`);
     }
     if (entry.firstCompletedISO) {
       lines.push(new Date(entry.firstCompletedISO).toLocaleDateString(lang === "es" ? "es-MX" : "en-US"));
@@ -89,7 +88,7 @@ function constellation(type: ChordType, status: "unseen" | "tried" | "done"): HT
   ctx.scale(2, 2);
   const maxInterval = 21; // escala común: todas las cartas comparables
   const color =
-    status === "done" ? FAMILY_GLOW[type.family] : status === "tried" ? "#7c96b5" : "#4a4038";
+    status === "done" ? FAMILY_GLOW[type.family] : status === "tried" ? "#9fa6d8" : "#6a6fa6";
   for (const interval of type.intervals) {
     const y = h - 8 - (interval / maxInterval) * (h - 16);
     ctx.beginPath();

@@ -22,6 +22,8 @@ export class LanternManager {
   showNames = false;
   lang: "es" | "en" = "es";
   private nextId = 1;
+  /** Chispas y linternas que se quedan en el cielo (lo conecta renderer.ts). */
+  onSpark: LanternString["onSpark"] = null;
 
   constructor(private scene: THREE.Scene) {}
 
@@ -73,13 +75,14 @@ export class LanternManager {
       this.showNames,
       this.lang,
     );
+    str.onSpark = this.onSpark;
     str.group.position.copy(pos);
     this.scene.add(str.group);
     this.strings.push(str);
   }
 
   update(dt: number, playerPos: THREE.Vector3, elapsed: number, wind: THREE.Vector3): void {
-    for (const s of this.strings) s.update(dt, elapsed, wind);
+    for (const s of this.strings) s.update(dt, elapsed, wind, playerPos);
 
     // Reciclado: muertas, o vivas no amarradas que se alejaron > 90 u.
     const toRemove = this.strings.filter(
@@ -97,6 +100,7 @@ export class LanternManager {
   /** Cuerda externa (la de la Ballena Celeste): entra al raycast/blips. */
   addPersistent(str: LanternString): void {
     str.persistent = true;
+    str.onSpark = this.onSpark;
     this.scene.add(str.group);
     this.strings.push(str);
   }

@@ -804,3 +804,20 @@ visto bueno para integrarla y continuar.
   tres cristales turquesa inclinados hacia fuera y atrás. La aleta dorsal toma el color de la piel.
   Mismos nombres de nodos y de materiales, así que `scenery.ts` no cambia y el pulso sigue igual.
   15 674 tri; el script pasa todas sus comprobaciones.
+
+## Renovación visual completa · 2026-12-22 · PUBLICADA (Claude)
+
+Un día entero en un solo ascenso: amanecer en un lago alpino, mar de nubes, cúmulos, auroras y
+borde del espacio. No cambian preguntas, puntuación, desbloqueos ni samples.
+
+- **Mundo** (`src/3d/art/`, `valley.ts`, `life.ts`, `locks.ts`): cielo, nubes volumétricas,
+  auroras, lago con reflejo, aves y ballena. Sustituyen a `environment.ts` y `scenery.ts`.
+- **Góndola** (`gondola.ts`): canasta, quemador, toldo que se rasga en Supervivencia y guirnalda
+  que enciende la cuota. Sustituye a `basket.ts` y al modelo `canasta.json`.
+- **Voz**: una llama con trazo sube y baja junto a la cuerda según los cents. Las cuerdas
+  completadas se quedan encendidas en el cielo.
+- **Interfaz**: menú nuevo sobre el lago, botones de menú y pantalla completa siempre visibles.
+- **Rendimiento** (Intel UHD 770, 1280×720, calidad media): de 19-26 ms a 7-16 ms por cuadro.
+  Casi todo el coste era `Volume.render`; se bajaron pasos, muestras de luz y resolución.
+- `?qa=1` conserva los saltos de capa 1-5; `?fakemic=1` simula la voz.
+- Pendiente: probarla con voz real.

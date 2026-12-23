@@ -1,4 +1,4 @@
-// La CONSOLA DE LATÓN (PLAN §6): overlay HTML inferior — afinador al centro,
+// Instrumentos de vuelo (PLAN §6): overlay HTML — afinador al centro,
 // cuerda actual con medallones-linterna, temporizador de viento, altímetro,
 // catalejo y score/racha. F5 la monta con datos reales de altitud y blips
 // falsos; F6 conecta el loop de canto.
@@ -28,6 +28,7 @@ export class HUD {
   private windWrap: HTMLElement;
   private refBtn: HTMLButtonElement;
   private modeEl: HTMLElement;
+  private readonly root: HTMLElement;
   private lastStreak = 0;
 
   /** F6: re-escuchar la referencia (ilimitado, sin penalización). */
@@ -39,6 +40,7 @@ export class HUD {
       if (!el) throw new Error(`HUD: falta #${id}`);
       return el;
     };
+    this.root = $("hud");
     this.tuner = new TunerView($("console-tuner") as HTMLCanvasElement);
     this.compass = new CompassView($("compass-canvas") as HTMLCanvasElement);
     this.altMeters = $("alt-meters");
@@ -80,8 +82,11 @@ export class HUD {
 
   /** Cuerda actual: nombre anunciado + medallones. null = sin cuerda amarrada. */
   setChord(name: string | null, medallions: Medallion[]): void {
-    this.chordNameEl.textContent = name ?? "—";
-    this.refBtn.style.visibility = name ? "visible" : "hidden";
+    // Al soltar se conserva el texto mientras el panel se desvanece.
+    this.root.classList.toggle("free", !name);
+    this.refBtn.disabled = !name;
+    if (!name) return;
+    this.chordNameEl.textContent = name;
     this.medalsEl.innerHTML = "";
     for (const m of medallions) {
       const el = document.createElement("span");
@@ -96,7 +101,7 @@ export class HUD {
 
   /** frac 1→0 (cuerda deshilachándose). null = oculto. */
   setWindTimer(frac: number | null): void {
-    this.windWrap.style.visibility = frac === null ? "hidden" : "visible";
+    this.windWrap.classList.toggle("idle", frac === null);
     if (frac !== null) {
       const f = Math.max(0, Math.min(1, frac));
       this.windFill.style.width = `${f * 100}%`;

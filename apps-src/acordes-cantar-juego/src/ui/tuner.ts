@@ -1,9 +1,9 @@
-// El afinador de la consola (PLAN §12) — canvas 2D redibujado cada frame con
-// getCurrentState(). Es el instrumento central del juego.
+// Afinador (PLAN §12): arco graduado que se redibuja cada cuadro con getCurrentState().
+// La aguja es una llama; el arco se llena de luz mientras se sostiene la nota.
 
 import type { PitchState } from "@/audio/mic";
-import { TUNER_GREEN_ZONE_CENTS, TUNER_NEEDLE_LERP, PALETTE } from "@/config";
-import { midiToNote, midiToFrequency } from "@/music/theory";
+import { TUNER_GREEN_ZONE_CENTS, TUNER_NEEDLE_LERP } from "@/config";
+import { midiToNote } from "@/music/theory";
 import { t } from "../i18n";
 
 export interface TunerRenderInput {
@@ -15,178 +15,71 @@ export interface TunerRenderInput {
 }
 
 const SCALE_CENTS = 50; // escala visible −50…+50
+const HALF_ANGLE = 0.42, CREAM = "255,243,223", FONT = '"Asap Condensed", "Arial Narrow", sans-serif';
 
 export class TunerView {
   private readonly ctx: CanvasRenderingContext2D;
   private needleCents = 0; // aguja suavizada (lerp exponencial)
-  private readonly cssWidth: number;
-  private readonly cssHeight: number;
+  private readonly w: number;
+  private readonly h: number;
 
   constructor(canvas: HTMLCanvasElement) {
-    const dpr = window.devicePixelRatio || 1;
-    this.cssWidth = canvas.width;
-    this.cssHeight = canvas.height;
-    canvas.style.width = `${this.cssWidth}px`;
-    canvas.style.height = `${this.cssHeight}px`;
-    canvas.width = Math.round(this.cssWidth * dpr);
-    canvas.height = Math.round(this.cssHeight * dpr);
+    const dpr = Math.max(1.5, window.devicePixelRatio || 1);
+    this.w = canvas.width; this.h = canvas.height;
+    canvas.style.width = `${this.w}px`; canvas.style.height = `${this.h}px`;
+    canvas.width = Math.round(this.w * dpr); canvas.height = Math.round(this.h * dpr);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D no disponible");
     ctx.scale(dpr, dpr);
     this.ctx = ctx;
   }
 
-  render(input: TunerRenderInput): void {
-    const { state, listening, familyColor, showNames, targetMidi } = input;
-    const ctx = this.ctx;
-    const w = this.cssWidth;
-    const h = this.cssHeight;
-    const voiced = listening && state.frequency > 0;
-
+  render({ state, listening, familyColor, showNames, targetMidi }: TunerRenderInput): void {
+    const { ctx, w, h } = this, voiced = listening && state.frequency > 0;
     // Aguja: sin voz cae al centro atenuada (§12).
-    const targetNeedle = voiced ? Math.max(-SCALE_CENTS, Math.min(SCALE_CENTS, state.centsOff)) : 0;
-    this.needleCents += (targetNeedle - this.needleCents) * TUNER_NEEDLE_LERP;
-
+    const goal = voiced ? Math.max(-SCALE_CENTS, Math.min(SCALE_CENTS, state.centsOff)) : 0;
+    this.needleCents += (goal - this.needleCents) * TUNER_NEEDLE_LERP;
     ctx.clearRect(0, 0, w, h);
+    ctx.lineCap = "round"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
 
-    // Fondo del instrumento: placa de latón oscuro.
-    ctx.fillStyle = "rgba(36, 24, 17, 0.92)";
-    roundRect(ctx, 1.5, 1.5, w - 3, h - 3, 10);
-    ctx.fill();
+    const cx = w / 2, R = 440, cy = 26 + R, angle = (c: number) => -Math.PI / 2 + (c / SCALE_CENTS) * HALF_ANGLE;
+    const at = (c: number, r: number): [number, number] => [cx + Math.cos(angle(c)) * r, cy + Math.sin(angle(c)) * r];
+    const arc = (a: number, b: number, r: number) => { ctx.beginPath(); ctx.arc(cx, cy, r, angle(a), angle(b)); ctx.stroke(); };
 
-    const scaleY = h * 0.42;
-    const margin = 22;
-    const scaleW = w - margin * 2;
-    const centsToX = (c: number) => margin + ((c + SCALE_CENTS) / (2 * SCALE_CENTS)) * scaleW;
-
-    // Zona verde central ±TUNER_GREEN_ZONE_CENTS [tunable solo visual].
-    ctx.fillStyle = "rgba(143, 214, 148, 0.18)";
-    ctx.fillRect(
-      centsToX(-TUNER_GREEN_ZONE_CENTS),
-      scaleY - 14,
-      centsToX(TUNER_GREEN_ZONE_CENTS) - centsToX(-TUNER_GREEN_ZONE_CENTS),
-      28,
-    );
-
-    // Escala: línea + marcas cada 10 cents.
-    ctx.strokeStyle = "rgba(201, 162, 39, 0.55)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(margin, scaleY);
-    ctx.lineTo(w - margin, scaleY);
-    ctx.stroke();
-    ctx.font = "600 9px Rajdhani, sans-serif";
-    ctx.textAlign = "center";
-    for (let c = -SCALE_CENTS; c <= SCALE_CENTS; c += 10) {
-      const x = centsToX(c);
-      const major = c === 0;
-      ctx.strokeStyle = major ? PALETTE.brass : "rgba(201, 162, 39, 0.45)";
-      ctx.lineWidth = major ? 2 : 1;
-      ctx.beginPath();
-      ctx.moveTo(x, scaleY - (major ? 12 : 7));
-      ctx.lineTo(x, scaleY + (major ? 12 : 7));
-      ctx.stroke();
-      if (c % 25 === 0 && !major) {
-        ctx.fillStyle = "rgba(243, 234, 215, 0.55)";
-        ctx.fillText(`${c > 0 ? "+" : ""}${c}`, x, scaleY + 22);
-      }
+    ctx.strokeStyle = `rgba(${CREAM},0.4)`; ctx.lineWidth = 1; arc(-SCALE_CENTS, SCALE_CENTS, R);
+    // Zona afinada [tunable solo visual].
+    ctx.strokeStyle = state.isOnPitch && voiced ? familyColor : `rgba(${CREAM},0.75)`; ctx.lineWidth = 3; arc(-TUNER_GREEN_ZONE_CENTS, TUNER_GREEN_ZONE_CENTS, R);
+    ctx.font = `500 13px ${FONT}`;
+    for (let c = -SCALE_CENTS; c <= SCALE_CENTS; c += 5) {
+      const major = c % 25 === 0, [x0, y0] = at(c, R - 6), [x1, y1] = at(c, R - (c === 0 ? 20 : major ? 15 : 10));
+      ctx.strokeStyle = `rgba(${CREAM},${major ? 0.85 : 0.38})`; ctx.lineWidth = c === 0 ? 1.8 : 1;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      if (major && c) { const [x, y] = at(c, R - 31); ctx.fillStyle = `rgba(${CREAM},0.75)`; ctx.fillText(`${c > 0 ? "+" : "−"}${Math.abs(c)}`, x, y); }
     }
-
-    // Fuera de rango grueso (> 200 cents): flecha de dirección (§12).
-    if (voiced && Math.abs(state.centsOff) > 200) {
-      ctx.fillStyle = PALETTE.brass;
-      ctx.font = "700 16px Rajdhani, sans-serif";
-      ctx.fillText(state.centsOff < 0 ? "▲" : "▼", w / 2, scaleY - 18);
-      ctx.font = "600 9px Rajdhani, sans-serif";
-    }
-
-    // Aguja.
-    const needleX = centsToX(this.needleCents);
-    const needleColor = !voiced
-      ? "rgba(243, 234, 215, 0.35)"
-      : state.isOnPitch
-        ? familyColor
-        : PALETTE.cream;
-    ctx.strokeStyle = needleColor;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(needleX, scaleY - 16);
-    ctx.lineTo(needleX, scaleY + 16);
-    ctx.stroke();
-    if (voiced && state.isOnPitch) {
-      ctx.shadowColor = familyColor;
-      ctx.shadowBlur = 8;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    }
-
-    // Anillo de hold: el borde del instrumento se llena con holdProgress (§12).
-    const perimeterPath = new Path2D();
-    addRoundRect(perimeterPath, 1.5, 1.5, w - 3, h - 3, 10);
+    // Sostén: la luz crece desde el centro hacia ambos lados.
     if (listening && state.holdProgress > 0) {
-      const perimeter = 2 * (w - 3) + 2 * (h - 3);
-      ctx.strokeStyle = state.isOnPitch ? familyColor : "rgba(201, 162, 39, 0.8)";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([perimeter * state.holdProgress, perimeter]);
-      ctx.stroke(perimeterPath);
-      ctx.setLineDash([]);
-    } else {
-      ctx.strokeStyle = "rgba(201, 162, 39, 0.4)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke(perimeterPath);
+      const reach = SCALE_CENTS * Math.min(1, state.holdProgress);
+      ctx.strokeStyle = familyColor; ctx.lineWidth = 4; ctx.shadowColor = familyColor; ctx.shadowBlur = 12;
+      arc(-reach, reach, R + 9); ctx.shadowBlur = 0;
     }
 
-    // Lectura inferior: nombre+Hz SOLO con "Mostrar nombres" ON; si está OFF,
-    // únicamente la desviación (el jugador no debe leer la respuesta aquí).
-    ctx.textAlign = "center";
-    ctx.font = "600 12px Rajdhani, sans-serif";
-    const readoutY = h - 10;
-    if (!voiced) {
-      ctx.fillStyle = "rgba(243, 234, 215, 0.5)";
-      ctx.fillText(listening ? t("tuner.listening") : "—", w / 2, readoutY);
-    } else if (showNames) {
-      const detectedMidi = targetMidi + Math.round(state.centsOff / 100);
-      ctx.fillStyle = PALETTE.cream;
-      ctx.fillText(
-        `${midiToNote(detectedMidi)} · ${state.frequency.toFixed(1)} Hz`,
-        w / 2,
-        readoutY,
-      );
-    } else {
-      ctx.fillStyle = PALETTE.cream;
+    // Llama-aguja.
+    const [nx, ny] = at(this.needleCents, R), [tx, ty] = at(this.needleCents, R - 26);
+    const color = !voiced ? `rgba(${CREAM},0.4)` : state.isOnPitch ? familyColor : "#ffb44a";
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(nx, ny); ctx.stroke();
+    ctx.fillStyle = color; if (voiced) { ctx.shadowColor = color; ctx.shadowBlur = 16; }
+    ctx.beginPath(); ctx.arc(nx, ny, voiced ? 6.5 : 4, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+
+    // Fuera de rango grueso (> 200 cents): hacia dónde llevar la voz (§12).
+    ctx.fillStyle = `rgb(${CREAM})`; ctx.font = `600 19px ${FONT}`;
+    let text = listening ? t("tuner.listening") : "";
+    if (voiced) {
       const c = Math.round(state.centsOff);
-      ctx.fillText(`${c > 0 ? "+" : ""}${c} ¢`, w / 2, readoutY);
-    }
+      // Nombre y Hz SOLO con «Mostrar nombres»: si no, sería leer la respuesta.
+      if (showNames) text = `${midiToNote(targetMidi + Math.round(state.centsOff / 100))}, ${state.frequency.toFixed(1)} Hz`;
+      else if (Math.abs(c) > 200) text = t(c < 0 ? "tuner.higher" : "tuner.lower");
+      else text = `${c > 0 ? "+" : c < 0 ? "−" : ""}${Math.abs(c)} ¢`;
+    } else ctx.fillStyle = `rgba(${CREAM},0.75)`;
+    ctx.fillText(text, cx, h - 14);
   }
-}
-
-function roundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-): void {
-  ctx.beginPath();
-  traceRoundRect(ctx, x, y, w, h, r);
-}
-
-function addRoundRect(path: Path2D, x: number, y: number, w: number, h: number, r: number): void {
-  traceRoundRect(path, x, y, w, h, r);
-}
-
-// Trazo de rectángulo redondeado empezando en el centro-arriba (así el anillo de
-// hold se llena desde las 12 en punto). CanvasPath cubre ctx y Path2D.
-function traceRoundRect(p: CanvasPath, x: number, y: number, w: number, h: number, r: number): void {
-  p.moveTo(x + w / 2, y);
-  p.arcTo(x + w, y, x + w, y + h, r);
-  p.arcTo(x + w, y + h, x, y + h, r);
-  p.arcTo(x, y + h, x, y, r);
-  p.arcTo(x, y, x + w, y, r);
-  p.closePath();
-}
-
-export function targetFrequencyForMidi(midi: number): number {
-  return midiToFrequency(midi);
 }

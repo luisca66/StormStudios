@@ -2,7 +2,7 @@
 // blips relativos al RUMBO del globo — arriba = hacia donde apunta la proa.
 // Canvas 2D autónomo; recibe datos por frame desde hud.renderCompass().
 
-import { GAMEPLAY, PALETTE } from "@/config";
+import { GAMEPLAY } from "@/config";
 
 export interface CompassBlip {
   /** Rumbo relativo a la proa: 0 = al frente, + = a la derecha (radianes). */
@@ -23,7 +23,7 @@ export class CompassView {
   private readonly h: number;
 
   constructor(canvas: HTMLCanvasElement) {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.max(1.5, window.devicePixelRatio || 1);
     this.w = canvas.width;
     this.h = canvas.height;
     canvas.style.width = `${this.w}px`;
@@ -43,44 +43,44 @@ export class CompassView {
     const radius = Math.min(cx, cy) - 3;
     ctx.clearRect(0, 0, w, h);
 
-    // Fondo de madera oscura y anillos de latón.
-    ctx.fillStyle = "rgba(36, 24, 17, 0.92)";
+    // Cristal índigo y anillos finos.
+    ctx.fillStyle = "rgba(18, 22, 58, 0.66)";
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(201, 162, 39, 0.4)";
+    ctx.strokeStyle = "rgba(255, 243, 223, 0.26)";
     ctx.lineWidth = 1;
-    for (const f of [1, 0.66, 0.33]) {
+    for (const f of [1, 0.66]) {
       ctx.beginPath();
       ctx.arc(cx, cy, radius * f, 0, Math.PI * 2);
       ctx.stroke();
     }
-    // Anillo verde punteado: alcance real del amarre (click o E).
-    ctx.strokeStyle = "rgba(74, 222, 128, 0.62)";
+    // Anillo punteado: alcance real del amarre (click o E).
+    ctx.strokeStyle = "rgba(255, 180, 74, 0.85)";
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
     ctx.arc(cx, cy, radius * (GAMEPLAY.interactMaxDistance / RANGE), 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
     // Marca de proa (arriba = hacia donde apuntas).
-    ctx.strokeStyle = PALETTE.cream;
+    ctx.strokeStyle = "#fff3df";
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(cx, cy - radius);
     ctx.lineTo(cx, cy - radius + 6);
     ctx.stroke();
 
-    // Barrido dorado.
+    // Barrido.
     const grad = ctx.createConicGradient((elapsed * 1.6) % (Math.PI * 2), cx, cy);
-    grad.addColorStop(0, "rgba(201, 162, 39, 0.30)");
-    grad.addColorStop(0.12, "rgba(201, 162, 39, 0)");
-    grad.addColorStop(1, "rgba(201, 162, 39, 0)");
+    grad.addColorStop(0, "rgba(255, 243, 223, 0.16)");
+    grad.addColorStop(0.12, "rgba(255, 243, 223, 0)");
+    grad.addColorStop(1, "rgba(255, 243, 223, 0)");
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Blips de cuerdas: color de familia; halo verde cuando ya puedes amarrar (E).
+    // Blips de cuerdas: color de familia; halo azafrán cuando ya puedes amarrar (E).
     for (const b of blips) {
       const d = Math.min(1, b.distance / RANGE) * radius * 0.92;
       const x = cx + Math.sin(b.bearing) * d;
@@ -92,7 +92,7 @@ export class CompassView {
       ctx.fill();
       ctx.globalAlpha = 1;
       if (b.inRange && !b.active) {
-        ctx.strokeStyle = "rgba(74, 222, 128, 0.9)";
+        ctx.strokeStyle = "rgba(255, 180, 74, 1)";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.arc(x, y, 5.5, 0, Math.PI * 2);

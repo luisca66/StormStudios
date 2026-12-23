@@ -5,6 +5,7 @@
 // a propósito: el RNG sembrado del mundo no debe consumirse aquí (reproducibilidad de nubes).
 
 import * as THREE from "three";
+import { mood, onNearLayer } from "./art/air";
 import { FLYBY, LAYERS, WORLD, layerAtY } from "@/config";
 import planeUrl from "./assets/aeronaves/avioneta.json?url";
 import jetUrl from "./assets/aeronaves/jet.json?url";
@@ -84,6 +85,7 @@ class Flyby {
   private prop: THREE.Object3D | null = null;
   private readonly panels: { mesh: THREE.Object3D; phase: number }[] = [];
   private readonly velocity: THREE.Vector3;
+  private trail: THREE.MeshBasicMaterial | null = null;
   private readonly disposables: (THREE.BufferGeometry | THREE.Material)[] = [];
   private satelliteBodyMat: THREE.MeshStandardMaterial | null = null;
   private satelliteBeaconMat: THREE.MeshStandardMaterial | null = null;
@@ -102,6 +104,7 @@ class Flyby {
   }
 
   update(dt: number, elapsed: number): void {
+    this.trail?.color.copy(mood.key).multiplyScalar(0.26);
     this.group.position.addScaledVector(this.velocity, dt);
     if (this.prop) this.prop.rotation.z += 26 * dt; // hélice
     if (this.kind === "satellite") {
@@ -198,7 +201,8 @@ class Flyby {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 4));
-    const mat = new THREE.MeshBasicMaterial({
+    // La estela toma la luz del momento: dorada al alba, apenas visible de noche.
+    const mat = this.trail = new THREE.MeshBasicMaterial({
       vertexColors: true,
       transparent: true,
       depthWrite: false,
@@ -291,6 +295,7 @@ export class FlybyManager {
       -Math.sin(a) * r + Math.cos(a) * lateral,
     );
     this.active = new Flyby(kind, model, from, to);
+    onNearLayer(this.active.group);
     this.scene.add(this.active.group);
   }
 }

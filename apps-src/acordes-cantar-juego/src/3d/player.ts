@@ -10,6 +10,7 @@ import { PHYSICS, WORLD } from "@/config";
 
 const CLICK_MAX_PX = 5;
 const CLICK_MAX_MS = 250;
+const DEV_JUMPS = new URLSearchParams(window.location.search).get("qa") === "1";
 
 export class PlayerController {
   // Rig: yaw (rumbo del globo) → lookYaw (vista lateral) → pitch (vista vertical) → cámara.
@@ -34,6 +35,12 @@ export class PlayerController {
   /** Última posición del cursor (hover-raycast del renderer). */
   readonly pointer = { x: -9999, y: -9999 };
 
+  /** Punto y rumbo de amarre: el globo se desliza hasta encuadrar la cuerda. */
+  private moorAt: THREE.Vector3 | null = null;
+  private moorYaw = 0;
+  private moorPitch = 0;
+  private moorSpeed = 0;
+
   /** El renderer conecta aquí el raycast de "amarrarse" (F6). */
   onTap: ((clientX: number, clientY: number) => void) | null = null;
   /** Pausa (Esc) — lo conecta main.ts. */
@@ -56,27 +63,10 @@ export class PlayerController {
         this.onEscape?.();
         return;
       }
-      // Atajo dev: tecla 'c' para colocarse frente a la Nube Heroica y probar atravesarla
-      if (e.key.toLowerCase() === "c" && this.enabled) {
-        this.setPose(42, 28, -35, Math.PI, 0);
+      // Saltos de capa solo para desarrollo (?qa=1).
+      if (this.enabled && DEV_JUMPS && /^[1-5]$/.test(e.key)) {
+        this.setPose(0, (Number(e.key) - 1) * 150 + 25, 20);
         return;
-      }
-      // Atajo dev: tecla 'f' para colocarse frente al Faro Atmosférico y Aguja Alpina
-      if (e.key.toLowerCase() === "f" && this.enabled) {
-        this.setPose(-115, 140, -85, 0, 0);
-        return;
-      }
-      // Atajos directos para teletransportarse a cualquiera de las 5 capas:
-      if (this.enabled) {
-        if (e.key === "1") { this.setPose(0, 25, -20, 0, 0); return; }
-        if (e.key === "2") { this.setPose(-115, 140, -85, 0, 0); return; }
-        if (e.key === "3") { this.setPose(0, 325, -20, 0, 0); return; }
-        if (e.key === "4") { this.setPose(0, 475, -20, 0, 0); return; }
-        if (e.key === "5" || e.key.toLowerCase() === "b") {
-          // Coloca al jugador frente a la órbita de la ballena (Y=675, X=50) a 35m
-          this.setPose(50, 672, -35, Math.PI, 0);
-          return;
-        }
       }
       this.keys.add(e.key.toLowerCase());
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) {
@@ -209,6 +199,7 @@ export class PlayerController {
     this.yawObject.position.set(x, y, z);
     this.yawObject.rotation.y = yaw;
     this.lookYawObject.rotation.y = 0;
+    this.moor(null);
     this.turnVelSmoothed = 0;
     this.accelDip = 0;
     this.pitchObject.rotation.x = THREE.MathUtils.clamp(
@@ -218,6 +209,24 @@ export class PlayerController {
     );
     this.velocity.set(0, 0, 0);
   }
+
+  /** Amarra: desliza el globo a `at` mirando a `yaw`. null = suelta donde esté. */
+  moor(at: THREE.Vector3 | null, yaw = 0, pitch = 0): void {
+    if (!at) { this.moorAt = null; this.moorSpeed = 0; return; }
+    (this.moorAt ??= new THREE.Vector3()).copy(at);
+    this.moorYaw = yaw;
+    this.moorPitch = pitch;
+  }
+
+  /** Vista libre de la portada (sin física). */
+  setView(at: THREE.Vector3, yaw: number, pitch: number): void {
+    this.yawObject.position.copy(at);
+    this.yawObject.rotation.y = yaw;
+    this.lookYawObject.rotation.y = 0;
+    this.pitchObject.rotation.x = pitch;
+  }
+
+  get lookPitch(): number { return this.pitchObject.rotation.x; }
 
   getLookDirection(target: THREE.Vector3): THREE.Vector3 {
     return this.camera.getWorldDirection(target);
@@ -266,7 +275,7 @@ export class PlayerController {
       this.lookYawObject.rotation.y +=
         (0 - this.lookYawObject.rotation.y) * Math.min(1, PHYSICS.lookRecenterLerp * dt);
       this.pitchObject.rotation.x +=
-        (0 - this.pitchObject.rotation.x) * Math.min(1, PHYSICS.peekRecenterLerp * dt);
+        ((this.moorAt ? this.moorPitch : 0) - this.pitchObject.rotation.x) * Math.min(1, PHYSICS.peekRecenterLerp * dt);
     }
 
     // ── Thrust: SIEMPRE en el plano horizontal del rumbo + eje vertical ──
@@ -286,6 +295,15 @@ export class PlayerController {
 
     // Deriva de viento constante por capa (no amortiguada por la inercia).
     if (!this.docked) pos.addScaledVector(this.wind, dt);
+
+    // Amarrado: acercamiento con arranque y freno suaves hasta encuadrar la cuerda.
+    if (this.moorAt) {
+      this.moorSpeed = Math.min(1, this.moorSpeed + dt * 0.9);
+      const k = 1 - Math.exp(-dt * 1.9 * this.moorSpeed);
+      pos.lerp(this.moorAt, k);
+      const turn = Math.atan2(Math.sin(this.moorYaw - yaw), Math.cos(this.moorYaw - yaw));
+      this.yawObject.rotation.y += turn * k;
+    }
 
     // ── Cosmética: banqueo al girar + cabeceo al acelerar ──
     const bank = THREE.MathUtils.clamp(

@@ -31,10 +31,11 @@ export default async function AerostatoPage({ params }: Props) {
   return (
     <GameShell
       locale={locale}
-      background="#0a1428"
+      background="#12163a"
       backHref={`/${locale}/apps/acordes-cantar`}
       backLabel={es ? "Volver" : "Back"}
       backAsksGame
+      immersive
       title={es ? "Aerostato" : "Aerostat"}
       badge={{
         label: es ? "Modo juego 3D" : "3D game mode",
@@ -42,7 +43,7 @@ export default async function AerostatoPage({ params }: Props) {
         border: "rgba(255,210,127,0.35)",
         color: "#ffd27f",
       }}
-      tagline={es ? "Asciende · Canta · Ilumina" : "Ascend · Sing · Illuminate"}
+      tagline={es ? "Asciende. Canta. Ilumina." : "Ascend. Sing. Illuminate."}
       taglineHiddenOnMobile
     >
       {/* allow="microphone" es OBLIGATORIO: sin él getUserMedia falla dentro del
@@ -50,7 +51,7 @@ export default async function AerostatoPage({ params }: Props) {
       <iframe
         src={`/apps/acordes-cantar-juego/index.html?lang=${locale}`}
         title={es ? "Aerostato" : "Aerostat"}
-        allow="autoplay; microphone"
+        allow="autoplay; microphone; fullscreen"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />
     </GameShell>
