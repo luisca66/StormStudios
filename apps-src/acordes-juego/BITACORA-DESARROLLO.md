@@ -521,3 +521,13 @@ Checklist §13 (resultado final):
 - Tres luces rosas débiles dentro del modelo: en la zona 4 no hay luz de escena y el hueso no se veía. Astra lo renderizó con el faro de la Batisfera, que el juego no tiene.
 - Verificado: build, QA y vista en juego, sin errores de consola en pestaña limpia. Publicado.
 - Falta la pieza 5 (chimeneas hidrotermales), encargada a Astra.
+
+### ✅ Renovación AAA: cabina de cristal y latón, océano vivo (2026-12-22, Claude)
+- A pedido de Luis, la cabina es la protagonista: esfera de cristal con aro fino de latón, sonar, profundímetro, brújula flotante, diapasón que vibra con el acorde y una vitrina de frascos. Cada captura manda la luz de la criatura a su frasco. En Supervivencia, cada error agrieta el cristal.
+- Agua por absorción según la profundidad, superficie vista desde abajo, cortinas de luz, roca con relieve y vetas vivas, ballena, tortugas y cardúmenes de ambiente. Imagen HDR con ajuste automático de nitidez.
+- Portada con sonda: elegir zona baja la cámara hasta ahí. Botones de menú y pantalla completa siempre visibles. Bitácora con retratos 3D.
+- Sin cambios en preguntas, puntuación, desbloqueo ni samples.
+- Leviatán con hileras de fotóforos. La aureola del canto ya no usa prueba de profundidad: su plano «rebanaba» a los animales grandes. Las ondas miden su grosor en píxeles para verse finas de cerca.
+- `quality.ts`: si bajar la resolución no mejora los cuadros, el límite es la pantalla y no la gráfica; se devuelve la nitidez.
+- Medido en Intel UHD 770 a 1430×804: 13–17 ms por cuadro en las cinco zonas.
+- Verificado: partida de 20 capturas en la zona 1, capturas en las zonas 2 a 4, Leviatán, tres modos, pausa, teclado, clic, inglés y ventanas estrecha y baja. Falta oírlo con altavoces reales: volumen de los efectos nuevos.
