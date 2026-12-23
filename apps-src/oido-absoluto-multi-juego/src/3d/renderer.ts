@@ -701,11 +701,12 @@ export class Game3DRenderer {
 
     // Render step
     if (!this.loadedScenario) return;
+    // Antes de dibujar: cambiar el tamaño borra el lienzo y, después, dejaría un destello negro.
+    if (this.governor.update(raw)) this.onWindowResize();
     this.camera.getWorldDirection(this.forward).setY(0).normalize();
     this.stage.update(this.player?.mesh.position ?? this.camera.position, this.forward, time, this.renderer.getPixelRatio());
     this.renderer.info.reset();
     this.post.render(this.scene, this.camera, this.stage.sunDirection, this.stage.world.rays, time, -this.veil * this.veil * (3 - 2 * this.veil));
-    if (this.governor.update(raw)) this.onWindowResize();
   };
 
   public getActiveNotePosition(): THREE.Vector3 | null {
