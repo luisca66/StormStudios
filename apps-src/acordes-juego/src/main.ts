@@ -1,8 +1,7 @@
 // Bootstrap de Batisfera: i18n, menú, settings, audio y mundo 3D (F0–F2).
 
-import "./style.css";
 import * as THREE from "three";
-import { initI18n, t, getLang } from "./i18n";
+import { t, getLang } from "./i18n";
 import { Game3D } from "@/3d/renderer";
 import { HUD } from "@/ui/hud";
 import {
@@ -27,6 +26,9 @@ import { loadBitacora, recordAttempt, saveUnlockedZone } from "@/game/persistenc
 import { SPECIES } from "@/3d/creatures/species";
 import { AMBIENT_BUBBLES_URL, AMBIENT_THRUSTERS_URL, FAMILY_GLOW, WORLD } from "@/config";
 import { SamplePlayer, resolveInstrument } from "@/audio/samples";
+import { Sfx } from "@/audio/sfx";
+import { Portraits } from "@/3d/portraits";
+import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from "@/ui/fullscreen";
 import type { Creature } from "@/3d/creatures/base";
 import type { Instrument } from "@/config";
 
@@ -76,6 +78,8 @@ let selectedStartZone = 1;
 
 const player = new SamplePlayer();
 player.setVolume(settings.volume);
+const sfx = new Sfx();
+sfx.setVolume(settings.volume);
 
 // ---------- Helpers de DOM ----------
 function el<T extends HTMLElement>(id: string): T {
@@ -115,25 +119,22 @@ function renderChipRow<T extends string | number>(
 }
 
 function renderMenu(): void {
-  renderChipRow<GameMode>(
-    el("mode-options"),
-    (["EXPEDITION", "TIME_ATTACK", "SURVIVAL"] as GameMode[]).map((m) => ({
-      value: m,
-      label: t(`mode.${m}`),
-    })),
-    selectedMode,
-    (m) => {
-      selectedMode = m;
-    },
-  );
-  el("mode-desc").textContent = t(`mode.${selectedMode}.desc`);
+  const modes = el("mode-options");
+  modes.innerHTML = "";
+  for (const mode of ["EXPEDITION", "TIME_ATTACK", "SURVIVAL"] as GameMode[]) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mode" + (mode === selectedMode ? " selected" : "");
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(mode === selectedMode));
+    btn.innerHTML = `<b>${t(`mode.${mode}`)}</b><span>${t(`mode.${mode}.desc`)}</span>`;
+    btn.addEventListener("click", () => { selectedMode = mode; renderMenu(); });
+    modes.appendChild(btn);
+  }
 
   renderChipRow<InstrumentChoice>(
     el("timbre-options"),
-    ([...INSTRUMENTS, "Aleatorio"] as InstrumentChoice[]).map((i) => ({
-      value: i,
-      label: t(`timbre.${i}`),
-    })),
+    ([...INSTRUMENTS, "Aleatorio"] as InstrumentChoice[]).map((i) => ({ value: i, label: t(`timbre.${i}`) })),
     settings.instrument,
     (i) => {
       settings.instrument = i;
@@ -141,51 +142,60 @@ function renderMenu(): void {
     },
   );
 
+  // La sonda: cada zona es un tramo del cable; elegirla baja la cámara hasta ahí.
   const maxZone = unlockedZone();
   if (selectedStartZone > maxZone) selectedStartZone = maxZone;
-  renderChipRow<number>(
-    el("zone-options"),
-    ZONES.map((z) => ({
-      value: z.index,
-      label: `${z.index} · ${t(z.nameKey)}`,
-      disabled: z.index > maxZone,
-    })),
-    selectedStartZone,
-    (z) => {
-      selectedStartZone = z;
-    },
-  );
+  const line = el("zone-options");
+  line.innerHTML = "";
+  for (const zone of ZONES) {
+    const locked = zone.index > maxZone, btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "depth-stop" + (zone.index === selectedStartZone ? " selected" : "");
+    btn.disabled = locked;
+    btn.style.setProperty("--glow", `#${FAMILY_GLOW[zone.families[0]].toString(16).padStart(6, "0")}`);
+    btn.innerHTML = `<i></i><b>${t(zone.nameKey)}</b><span>${zone.metersTop.toLocaleString()}–${zone.metersBottom.toLocaleString()} m</span><em>${
+      locked ? t("menu.locked") : zone.families.map((f) => FAMILY_NAMES[f][getLang()]).join(" · ")}</em>`;
+    btn.addEventListener("click", () => {
+      if (selectedStartZone !== zone.index) sfx.play("glide");
+      selectedStartZone = zone.index;
+      game.previewZone(zone.index);
+      renderMenu();
+    });
+    line.appendChild(btn);
+  }
 }
 
 // ---------- Arranque ----------
-initI18n();
-renderMenu();
-
 const volumeSlider = el<HTMLInputElement>("volume-slider");
 volumeSlider.value = String(Math.round(settings.volume * 100));
 volumeSlider.addEventListener("input", () => {
   settings.volume = Number(volumeSlider.value) / 100;
   player.setVolume(settings.volume);
+  sfx.setVolume(settings.volume);
   saveSettings(settings);
 });
 
 // ---------- Mundo 3D (F2) y HUD (F3) ----------
 const game = new Game3D(el<HTMLCanvasElement>("game-canvas"));
-const hud = new HUD(el("hud"));
+const hud = new HUD(el("hud"), game.cockpit);
 hud.setLayout(game.cockpit.layout);
 game.cockpit.onLayout = (layout) => hud.setLayout(layout);
+game.cockpit.onLightStored = () => sfx.play("store");
+game.setMenuChords((zone) => CHORD_TYPES.find((c) => c.family === ZONES[zone - 1].families[0])!);
+renderMenu();
 
 function showScreen(id: string): void {
   for (const section of document.querySelectorAll<HTMLElement>("#ui-root .screen")) {
     section.classList.toggle("hidden", section.id !== id);
     section.classList.toggle("active", section.id === id);
   }
+  document.body.dataset.screen = id;
 }
+showScreen("menu-screen");
 
 function returnToMenu(): void {
-  game.stopDive();
-  game.creatures.clear();
   cancelListening(false);
+  game.leaveDive(selectedStartZone);
   player.stopLoop("bubbles");
   player.stopLoop("thrusters");
   player.stopPlaylist("music");
@@ -200,7 +210,7 @@ function returnToMenu(): void {
 let debugFreeDepth = false;
 
 game.onDepth = (meters, y) => {
-  hud.setDepth(meters, t(zoneAtY(y).nameKey));
+  hud.setDepth(meters, t(zoneAtY(y).nameKey), zoneAtY(y).index);
   if (!dive || dive.ended) return;
   dive.trackDepth(meters);
 
@@ -217,7 +227,7 @@ game.onDepth = (meters, y) => {
 };
 
 game.onFrame = (dt) => {
-  hud.tick(dt, game.creatures.blips(game.player.position, game.player.yaw));
+  hud.tick(dt, game.blips);
   if (listening && dive && !paused && !dive.ended) {
     listeningElapsedSec += dt;
     const distance = listening.position.distanceTo(game.player.position);
@@ -226,7 +236,7 @@ game.onFrame = (dt) => {
   // Contrarreloj: el O₂ drena solo mientras no haya pausa (F6).
   if (dive && !paused && !dive.ended && dive.mode === "TIME_ATTACK") {
     const out = dive.tickO2(dt);
-    hud.setO2(dive.o2 / 90);
+    hud.setO2(dive.o2);
     if (out) endDive("O2_OUT");
   }
 
@@ -296,6 +306,7 @@ async function playCreatureChord(creature: Creature): Promise<void> {
     return;
   }
   creature.pulse(notes.length); // H4a: un destello por nota, escalonados
+  game.sing(creature);
 }
 
 game.onCreatureTapped = (creature) => {
@@ -347,6 +358,12 @@ function answerCurrent(chordId: string): void {
   const zoneProgressBefore = dive.capturesInZone; // H1: para avisar racha perdida
   const result = dive.answer(creature.chord.id, chordId, creature.isLeviathan);
   recordAttempt(creature.chord.id, result.correct, creature.speciesId); // F7: guarda YA
+  // La luz se lanza antes de contar la captura: así sabe a qué frasco va.
+  if (result.correct) game.catchLight(creature);
+  else {
+    game.hurt(dive.mode === "SURVIVAL");
+    sfx.play(dive.mode === "SURVIVAL" ? "crack" : "creak");
+  }
   hud.setScore(dive.score);
   hud.setStreak(dive.streak);
   hud.setQuota(dive.capturesInZone, dive.quota);
@@ -357,6 +374,7 @@ function answerCurrent(chordId: string): void {
     if (result.thermoclineOpened) {
       game.player.depthLimit = dive.allowedBottomY();
       game.environment.setThermoclineOpen(dive.zoneIndex, true);
+      sfx.play("thermocline");
       hud.showFeedback(true, `${t("feedback.correct")} +${result.points} — ${t("feedback.zoneOpen")}`);
       // Solo Expedición desbloquea zonas de forma persistente (PLAN §6.4).
       if (dive.mode === "EXPEDITION") saveUnlockedZone(dive.zoneIndex + 1);
@@ -371,7 +389,6 @@ function answerCurrent(chordId: string): void {
       `${t("feedback.wrong")} ${t("feedback.was")} ${chordName(creature.chord, getLang())}`,
     );
     if (dive.mode === "SURVIVAL") {
-      hud.addCrack();
       hud.setHull(result.hullRemaining, 3);
       if (result.hullRemaining === 0) endDive("HULL_OUT");
     }
@@ -412,6 +429,7 @@ function showZoneTransition(zoneIndex: number): void {
 
 function startDive(): void {
   player.unlock(); // debe ejecutarse sincrónicamente dentro del gesto del botón
+  sfx.unlock();
   void player.preloadEffects(); // primer gesto: desbloquea y precarga SFX
   questions.reset();
   dive = new DiveState(selectedMode, selectedStartZone);
@@ -420,11 +438,12 @@ function startDive(): void {
   game.creatures.clear();
   game.creatures.spawningEnabled = true;
   hud.clearQuestion();
+  hud.setModeMeters(selectedMode);
   hud.setScore(0);
   hud.setStreak(0);
   hud.setQuota(dive.capturesInZone, dive.quota);
-  hud.setModeMeters(selectedMode);
-  if (selectedMode === "TIME_ATTACK") hud.setO2(1);
+  game.cockpit.reset(selectedMode);
+  if (selectedMode === "TIME_ATTACK") hud.setO2(dive.o2);
   if (selectedMode === "SURVIVAL") hud.setHull(3, 3);
   game.player.depthLimit = dive.allowedBottomY();
   for (let boundary = 1; boundary <= 4; boundary++) {
@@ -432,6 +451,7 @@ function startDive(): void {
   }
   showScreen("hud");
   game.startDive(selectedStartZone);
+  sfx.play("seal");
   showZoneTransition(selectedStartZone);
   player.startLoop("bubbles", AMBIENT_BUBBLES_URL, 0.35);
   player.startPlaylist("music", MUSIC_TRACK_URLS, MUSIC_VOLUME_SCALE);
@@ -498,13 +518,28 @@ if ("ontouchstart" in window || navigator.maxTouchPoints > 0) {
 
 el("pause-resume").addEventListener("click", resumeDive);
 el("pause-quit").addEventListener("click", returnToMenu);
-hud.abortBtn.addEventListener("click", returnToMenu);
+el("home-btn").addEventListener("click", returnToMenu);
+
+// Pantalla completa, siempre a la mano.
+const fullscreenBtn = el<HTMLButtonElement>("fullscreen-btn");
+const paintFullscreen = (): void => {
+  const label = t(isFullscreen() ? "menu.exitFullscreen" : "menu.fullscreen");
+  el("fullscreen-label").textContent = label;
+  fullscreenBtn.title = label;
+  fullscreenBtn.setAttribute("aria-label", label);
+};
+fullscreenBtn.hidden = !fullscreenSupported();
+fullscreenBtn.addEventListener("click", () => { void toggleFullscreen(); fullscreenBtn.blur(); });
+onFullscreenChange(paintFullscreen);
+paintFullscreen();
 el("summary-retry").addEventListener("click", startDive);
 el("summary-menu").addEventListener("click", returnToMenu);
 
 el("start-btn").addEventListener("click", startDive);
 
 // ---------- Bitácora del biólogo (F7): colección = estadísticas ----------
+const portraits = new Portraits(game.renderer);
+
 function buildBitacora(): void {
   const data = loadBitacora();
   const lang = getLang();
@@ -529,12 +564,14 @@ function buildBitacora(): void {
         ? `${t("bitacora.seen")} · ${entry!.attempts} ${t("bitacora.attempts").toLowerCase()}`
         : t("bitacora.unseen");
 
-    return `<div class="bit-card ${stateClass}" style="border-left-color:${color}">
-      <b>${name}</b><span>${detail}</span>
+    const portrait = isCaptured && species ? `<canvas data-species="${species.id}" data-color="${FAMILY_GLOW[chord.family]}" width="150" height="110"></canvas>` : "";
+    return `<div class="bit-card ${stateClass}" style="--glow:${color}">
+      <div class="specimen">${portrait}</div><b>${name}</b><span>${detail}</span>
     </div>`;
   }).join("");
 
   el("bitacora-count").textContent = `${captured}/${CHORD_TYPES.length}`;
+  portraits.fill(grid.querySelectorAll<HTMLCanvasElement>("canvas[data-species]"));
 }
 
 el("bitacora-btn").addEventListener("click", () => {
@@ -734,6 +771,12 @@ window.__batisfera = {
   game,
   hud,
   getDive: () => dive,
+  /** Inspección: coloca la cámara en cualquier punto del pozo. */
+  view: (x: number, y: number, z: number, yaw = 0, pitch = 0) => {
+    debugFreeDepth = true;
+    game.player.depthLimit = null;
+    game.player.setPose(x, y, z, yaw, pitch);
+  },
   answerCurrent,
   showToast,
 };

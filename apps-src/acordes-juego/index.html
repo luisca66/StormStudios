@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Marcellus&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -15,40 +15,30 @@
     <canvas id="game-canvas"></canvas>
 
     <div id="ui-root">
-      <!-- MENÚ PRINCIPAL -->
+      <!-- PORTADA: el océano es el fondo -->
       <section id="menu-screen" class="screen active">
-        <div class="card menu-card">
-          <h1 class="title" data-i18n="app.title">BATISFERA</h1>
-          <p class="subtitle" data-i18n="app.subtitle">Desciende. Escucha. Cataloga.</p>
-
-          <div class="config-group">
-            <h3 data-i18n="menu.mode">Modo de inmersión</h3>
-            <div id="mode-options" class="chip-row"></div>
-            <p id="mode-desc" class="mode-desc"></p>
-          </div>
-
-          <div class="config-group">
-            <h3 data-i18n="menu.instrument">Timbre</h3>
+        <div class="menu-left">
+          <h1 class="logo" data-i18n="app.title">BATISFERA</h1>
+          <p class="tagline" data-i18n="app.subtitle">Desciende. Escucha. Cataloga.</p>
+          <div id="mode-options" class="mode-list" role="radiogroup"></div>
+          <div class="fine-row">
+            <span class="fine-label" data-i18n="menu.instrument">Timbre</span>
             <div id="timbre-options" class="chip-row"></div>
           </div>
-
-          <div class="config-group">
-            <h3 data-i18n="menu.startZone">Zona inicial</h3>
-            <div id="zone-options" class="chip-row"></div>
-          </div>
-
-          <div class="config-group volume-group">
-            <h3 data-i18n="menu.volume">Volumen</h3>
+          <label class="fine-row">
+            <span class="fine-label" data-i18n="menu.volume">Volumen</span>
             <input id="volume-slider" type="range" min="0" max="100" value="80" />
-          </div>
-
+          </label>
           <div class="menu-actions">
-            <button id="bitacora-btn" class="btn secondary" data-i18n="menu.bitacora">Bitácora</button>
-            <button id="start-btn" class="btn primary" data-i18n="menu.start">INICIAR INMERSIÓN</button>
+            <button id="start-btn" class="btn primary" data-i18n="menu.start">Iniciar inmersión</button>
+            <button id="bitacora-btn" class="btn quiet" data-i18n="menu.bitacora">Bitácora</button>
           </div>
-
           <p class="credit" data-i18n="credit"></p>
         </div>
+        <nav class="sounding" aria-labelledby="sounding-title">
+          <h2 id="sounding-title" data-i18n="menu.map">¿Desde qué profundidad?</h2>
+          <div id="zone-options" class="sounding-line"></div>
+        </nav>
       </section>
 
       <!-- HUD / CONSOLA (F3) -->
@@ -65,39 +55,49 @@
 
       <!-- RESUMEN -->
       <section id="summary-screen" class="screen hidden">
-        <div class="card menu-card">
-          <h2 class="title" style="font-size:1.5rem" data-i18n="summary.title">Informe de inmersión</h2>
+        <div class="card">
+          <h2 class="title" data-i18n="summary.title">Informe de inmersión</h2>
           <p id="summary-reason" class="subtitle"></p>
           <div id="summary-stats" class="summary-stats"></div>
           <div class="menu-actions">
             <button id="summary-retry" class="btn primary" data-i18n="summary.retry">Reintentar</button>
-            <button id="summary-menu" class="btn secondary" data-i18n="summary.menu">Menú</button>
+            <button id="summary-menu" class="btn quiet" data-i18n="summary.menu">Menú</button>
           </div>
         </div>
       </section>
 
       <!-- BITÁCORA -->
       <section id="bitacora-screen" class="screen hidden">
-        <div class="card menu-card">
-          <h2 class="title" style="font-size:1.25rem" data-i18n="bitacora.title">Bitácora del biólogo</h2>
+        <div class="card">
+          <h2 class="title" data-i18n="bitacora.title">Bitácora del biólogo</h2>
           <p class="subtitle"><span id="bitacora-count">0/33</span> <span data-i18n="bitacora.progress">catalogados</span></p>
           <div id="bitacora-grid" class="bitacora-grid"></div>
           <div class="menu-actions">
-            <button id="bitacora-back" class="btn secondary" data-i18n="bitacora.back">Volver</button>
+            <button id="bitacora-back" class="btn quiet" data-i18n="bitacora.back">Volver</button>
           </div>
         </div>
       </section>
 
       <!-- PAUSA -->
       <section id="pause-screen" class="screen hidden">
-        <div class="card" style="text-align:center">
-          <h2 class="title" style="font-size:1.4rem" data-i18n="pause.title">Pausa</h2>
+        <div class="card small">
+          <h2 class="title" data-i18n="pause.title">Pausa</h2>
           <div class="menu-actions">
             <button id="pause-resume" class="btn primary" data-i18n="pause.resume">Reanudar</button>
-            <button id="pause-quit" class="btn secondary" data-i18n="pause.quit">Abandonar inmersión</button>
+            <button id="pause-quit" class="btn quiet" data-i18n="pause.quit">Abandonar inmersión</button>
           </div>
         </div>
       </section>
+
+      <!-- Siempre a mano -->
+      <div class="corner">
+        <button id="home-btn" class="corner-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7" /></svg><span data-i18n="menu.home">Menú</span>
+        </button>
+        <button id="fullscreen-btn" class="corner-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg><span id="fullscreen-label"></span>
+        </button>
+      </div>
 
       <!-- Utilidades -->
       <div id="toast" class="toast"></div>

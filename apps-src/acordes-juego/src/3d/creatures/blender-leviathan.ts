@@ -57,6 +57,25 @@ export function buildBlenderLeviathan(color: number): CreatureVisual {
     roughness: skinData.roughness,
   });
 
+  // Fotóforos: tres hileras de luces vivas por costado, continuas de pieza a pieza (4.6 / 8).
+  const lights = { value: new THREE.Color(color) };
+  skin.onBeforeCompile = (shader) => {
+    shader.uniforms.uLights = lights;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vSkinP; varying vec3 vSkinN;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSkinP = position; vSkinN = normal;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 uLights; varying vec3 vSkinP; varying vec3 vSkinN;")
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        float lvUp = normalize(vSkinN).y, lvGlow = 0.0;
+        for (int i = 0; i < 3; i++) {
+          float f = float(i), z = (fract(vSkinP.z / 0.575 + f * 0.5) - 0.5) * 0.575;
+          float d = length(vec2(z, (lvUp + 0.02 + f * 0.24) * 2.2));
+          lvGlow += smoothstep(0.1 - f * 0.018, 0.02, d) * (1.0 - f * 0.22) + 0.1 * exp(-d * 5.0);
+        }
+        totalEmissiveRadiance += uLights * lvGlow * 1.5 + uLights * 0.035;`);
+  };
+
   let head!: THREE.Mesh;
   let tail!: THREE.Mesh;
   const bodies: THREE.Mesh[] = [];
