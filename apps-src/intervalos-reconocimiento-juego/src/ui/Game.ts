@@ -74,6 +74,7 @@ export class Game {
     } catch (error) {
       console.warn('[Synth-Kong] Audio no disponible:', error);
     }
+    this.world.onGate = () => this.sfx?.gate();
     this.world.musicBeat = () => this.music?.beat() ?? null;
     this.show('menu');
     new ResizeObserver(() => this.layout()).observe($('app'));
@@ -389,7 +390,7 @@ export class Game {
         this.world.foeHit(color, streak);
         this.world.advance(state.getSector(), streak);
         this.sfx?.explosion();
-        this.sfx?.warp();
+        this.sfx?.boost(streak);
         this.setMood(streak >= 3 ? 'cool' : 'happy', 1300);
         this.updateHud();
       });
