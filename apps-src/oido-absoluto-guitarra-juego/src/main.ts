@@ -457,8 +457,8 @@ function renderMenu() {
         </div>
         <div class="env-picker" role="group" aria-label="Paisaje">
           ${ENVIRONMENTS.map((item) => `
-            <button class="env-card ${environment === item.id ? "is-on" : ""}" data-action="choose-env" data-env="${item.id}" aria-pressed="${environment === item.id}" style="--sky:${item.swatch[0]};--haze:${item.swatch[1]};--earth:${item.swatch[2]}">
-              <i aria-hidden="true"></i><strong>${item.name}</strong><span>${item.instrument}</span>
+            <button class="env-card ${environment === item.id ? "is-on" : ""}" data-action="choose-env" data-env="${item.id}" aria-pressed="${environment === item.id}" style="background-image:url('${item.thumb}')">
+              <strong>${item.name}</strong><span>${item.instrument}</span>
             </button>`).join("")}
         </div>
         <p class="env-place">${env.place}</p>

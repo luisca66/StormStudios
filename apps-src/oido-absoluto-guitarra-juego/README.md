@@ -73,3 +73,5 @@ Modelado por Claude con bpy (2026-09-14). Fuente y renders en `art/blender/robot
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\Luis\blender-bpy\bpy-run.ps1 apps-src\oido-absoluto-guitarra-juego\art\blender\robot\modelar-robot.py
 ```
+
+Las miniaturas del menú (`src/assets/miniaturas/*.webp`, 400×360) son capturas de cada mundo con la racha a medias; hay que rehacerlas si cambia el paisaje.
