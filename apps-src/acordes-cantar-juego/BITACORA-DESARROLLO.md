@@ -805,7 +805,7 @@ visto bueno para integrarla y continuar.
   Mismos nombres de nodos y de materiales, así que `scenery.ts` no cambia y el pulso sigue igual.
   15 674 tri; el script pasa todas sus comprobaciones.
 
-## Renovación visual completa · 2026-12-22 · LISTA, SIN PUBLICAR (Claude)
+## Renovación visual completa · 2026-12-22 · PUBLICADA (Claude)
 
 Un día entero en un solo ascenso: amanecer en un lago alpino, mar de nubes, cúmulos, auroras y
 borde del espacio. No cambian preguntas, puntuación, desbloqueos ni samples.
