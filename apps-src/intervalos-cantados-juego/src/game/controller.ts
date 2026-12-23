@@ -2,6 +2,7 @@ import { Challenge, LEVEL_INTERVALS, getChallengesForInterval, noteSpellingMatch
 import { AudioEngine } from "@/audio/engine";
 import { MicPitchDetector } from "@/audio/pitch";
 
+export type VoiceType = "low" | "high";
 export type ScreenType = "menu" | "setup" | "game";
 
 export interface GameState {
@@ -9,6 +10,8 @@ export interface GameState {
   selectedLevel: number;
   selectedInstrument: string;
   difficulty: string;
+  /** Aguda (damas y niños): todo el ejercicio sube una octava, la nota que suena y la que se canta. */
+  voice: VoiceType;
   score: number;
   streak: number;
   strikes: number;
@@ -52,6 +55,7 @@ export class GameController {
       selectedLevel: 1,
       selectedInstrument: "Piano",
       difficulty: "Normal",
+      voice: "low",
       score: 0,
       streak: 0,
       strikes: 0,
@@ -127,6 +131,10 @@ export class GameController {
     this.patch({ difficulty: diff });
   }
 
+  selectVoice(voice: VoiceType): void {
+    this.patch({ voice });
+  }
+
   async initMic(): Promise<boolean> {
     this.patch({ isLoadingMic: true, micError: null });
     try {
@@ -152,7 +160,10 @@ export class GameController {
       // Fallback
       list = getChallengesForInterval("5J");
     }
-    list = shuffle(list);
+    // Único punto donde se transpone: el sample y la nota pedida salen los dos de rootMidi.
+    // No se aceptan octavas al cantar; confundirían los intervalos ascendentes con los descendentes.
+    const shift = this.state.voice === "high" ? 12 : 0;
+    list = shuffle(list).map((ch) => ({ ...ch, rootMidi: ch.rootMidi + shift }));
 
     this.gameEpoch++;
     this.challengeInstruments = list.map(() =>
