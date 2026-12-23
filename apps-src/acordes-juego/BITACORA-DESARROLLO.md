@@ -531,3 +531,18 @@ Checklist §13 (resultado final):
 - `quality.ts`: si bajar la resolución no mejora los cuadros, el límite es la pantalla y no la gráfica; se devuelve la nitidez.
 - Medido en Intel UHD 770 a 1430×804: 13–17 ms por cuadro en las cinco zonas.
 - Verificado: partida de 20 capturas en la zona 1, capturas en las zonas 2 a 4, Leviatán, tres modos, pausa, teclado, clic, inglés y ventanas estrecha y baja. Falta oírlo con altavoces reales: volumen de los efectos nuevos.
+
+### ✅ La cabina pasa a ser una nave sci-fi (2026-12-22, Claude)
+- Luis aclaró el rumbo: «sci fi, casi como nave espacial pero de las profundidades». Fuera latón, cuero y filamentos.
+- Ventanal angular de cerámica y grafito con una línea de luz del color de la zona, que se aviva con el canto y se pone roja al fallar. Profundímetro digital con arco de luz, cinta de rumbo proyectada en lugar de la brújula, barras de estado por segmentos y celdas hexagonales en lugar de frascos.
+- El diapasón colgante se queda como estaba: a Luis le encanta. No quitarlo.
+- Interfaz en blanco hielo con letra Jura; teclas de respuesta de cerámica.
+- Verificado: zonas 1, 3, 4 y 5, los tres modos, errores, Leviatán, ventana estrecha y ancha, sin errores de consola. Costo por cuadro similar al de la versión anterior, medidas alternadas en la misma PC.
+
+### ✅ La cabina se vuelve una sala (2026-12-22, Claude)
+- Luis: «todavía la siento muy plana, hace falta sentirse adentro» (con fotos de submarinos reales) y luego «oscurécela más».
+- `src/3d/cabin-room.ts`: sala de 1.5 m de fondo con mamparo, ventanal de pared gruesa, muros con ventanas laterales, costillas, techo y tableros de interruptores, perillas, teclas y pantallitas en relieve.
+- La nave queda fija y el piloto voltea dentro de ella; además asoma la cabeza hacia el puntero. El tablero de respuestas va con el piloto.
+- Penumbra: luz del mar por la proa, rincones oscuros y derrame de la línea de luz, todo en el sombreador de `cabin-kit.ts`. El acero del diapasón queda fuera de la penumbra.
+- `seesOut()` evita tocar criaturas a través de los muros; `seaBand()` deja de dibujar el mar que tapan techo y consola.
+- Costo por cuadro igual o menor que el de la versión en vivo, medidas una tras otra (15.2–15.6 contra 15.7–16.1 ms).

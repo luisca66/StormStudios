@@ -5,7 +5,7 @@ Renovación completa del 22 de diciembre de 2026. Esencia: retro y simple.
 ## Lo que no cambia
 
 - Escuchar un intervalo, elegir la respuesta. Acierto sube un sector, error baja uno, se gana en el 20.
-- Los mismos grupos de intervalos, instrumentos, modos y grabaciones. Sin música de fondo.
+- Los mismos grupos de intervalos, instrumentos, modos y grabaciones. Sin música durante la partida: solo suena en la portada.
 - Repetir no tiene límite.
 
 ## El mundo

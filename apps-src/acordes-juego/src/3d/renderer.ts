@@ -178,6 +178,7 @@ export class Game3D {
 
   private creatureAt(clientX: number, clientY: number): Creature | null {
     this.ndc.set((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+    if (!this.cockpit.seesOut(this.ndc.x, this.ndc.y)) return null;
     // El clic cae sobre el cristal curvo: se lleva al punto del mundo que se ve ahí.
     this.dome.worldNdc(this.ndc);
     this.raycaster.setFromCamera(this.ndc, this.camera);
@@ -230,11 +231,11 @@ export class Game3D {
     this.onDepth?.(depthMeters(pos.y), pos.y);
     this.onFrame?.(dt, this.elapsed);
     const zone = Math.max(1, Math.min(5, Math.floor(-pos.y / 150) + 1));
-    this.cockpit.update(dt, pos.y, zone, { yaw: this.player.yaw, look: this.player.lookYaw, ...this.player.motion }, this.blips);
+    this.cockpit.update(dt, pos.y, zone, { yaw: this.player.yaw, look: this.player.lookYaw, pitch: this.player.lookPitch, ...this.player.motion, ...this.player.lean }, this.blips);
 
     this.flash = Math.max(0, this.flash - dt * 1.6);
     this.post.setLook({ exposure: mood.exposure, contrast: 1.12, saturation: mood.saturation, shadow: mood.shadow, light: mood.light, bloom: 0.42 });
-    this.dome.render(this.renderer, this.scene, this.post.target, { dt, time: this.elapsed, presence: this.cockpit.presence, song: this.cockpit.presence * song, tint: this.songTint });
+    this.dome.render(this.renderer, this.scene, this.post.target, { dt, time: this.elapsed, presence: this.cockpit.presence, song: this.cockpit.presence * song, tint: this.songTint, band: this.cockpit.seaBand() });
     this.cockpit.render(this.renderer);
     this.post.develop(this.elapsed, this.flash * this.flash, this.flashTint);
   }

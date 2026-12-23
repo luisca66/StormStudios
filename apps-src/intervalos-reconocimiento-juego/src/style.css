@@ -50,6 +50,11 @@ canvas { image-rendering: pixelated; }
 .btn-start:hover { background: #ffe07f; }
 .btn-small { padding: 11px 14px 13px; }
 .btn-icon { position: absolute; z-index: 6; top: 12px; right: 12px; padding: 11px; line-height: 0; }
+#music-button { right: 62px; }
+body:not([data-screen='menu']) #music-button { display: none; }
+#music-button .off { display: none; }
+#music-button[aria-pressed='false'] { color: var(--soft); }
+#music-button[aria-pressed='false'] .off { display: block; fill: #ff6b6b; }
 :focus-visible { outline: 4px solid var(--cyan); outline-offset: -4px; }
 
 /* Portada y final */
@@ -171,6 +176,7 @@ kbd { font: 19px/0.6 var(--body); color: #7fb8a8; }
   .route-text { font-size: 10px; }
   .stats div { min-width: 62px; padding: 5px 8px 6px; }
   .btn-icon { top: 8px; right: 8px; }
+  #music-button { right: 58px; }
   .callout { top: 112px; }
   .answers, .column { gap: 5px; }
   .answer { font-size: 12px; }

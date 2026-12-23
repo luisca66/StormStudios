@@ -73,7 +73,7 @@ export class HUD {
   private refresh(): void {
     const s = this.state, quota = `${Math.min(s.current, s.total)}/${s.total}`, note = this.note();
     this.cockpit.setGauges({ streak: s.streak, o2: Math.min(1, s.o2 / TIME_ATTACK_O2_START), hull: s.hull / 3 });
-    if (!this.narrow) { this.cockpit.dial.draw(s.meters, s.zone, s.zoneName, s.score, note, quota); return; }
+    if (!this.narrow) { this.cockpit.dial.draw(s.meters, s.zone, s.zoneName, s.score, note, quota, this.cockpit.depth); return; }
     this.q("#c-depth").textContent = `${s.meters.toLocaleString()} m`;
     this.q("#c-quota").textContent = quota;
     this.q("#c-score").textContent = String(s.score);

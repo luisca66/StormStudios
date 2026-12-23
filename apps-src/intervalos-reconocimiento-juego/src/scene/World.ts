@@ -38,6 +38,8 @@ export class World {
   private h = 0;
   private unit = 3; // píxeles CSS por píxel del juego
   private mode: SceneMode = 'title';
+  /** Pulso de la música de la portada; null si no suena. */
+  musicBeat: () => number | null = () => null;
   private insetCss = 0;
   private stageCss: Rect | null = null;
   private readonly calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -73,7 +75,7 @@ export class World {
   /** Dibujos por adelantar, uno por fotograma, para no trabarse en plena acción. */
   private pending: (() => void)[] = [];
   private pressed: number[] = [];
-  private nextKey = 0;
+  private keyStep = -1;
   private nextParty = 0;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -649,8 +651,11 @@ export class World {
     this.drawFloor(0, h, cx);
 
     // Kong toca: cada pulso elige teclas y cabecea.
-    if (this.time > this.nextKey) {
-      this.nextKey = this.time + (this.calm.matches ? 0.6 : 0.28);
+    const pulse = this.musicBeat() ?? this.time / 0.28;
+    const beat = Math.floor(pulse);
+    const step = Math.floor(beat / (this.calm.matches ? 2 : 1));
+    if (step !== this.keyStep) {
+      this.keyStep = step;
       const l = 2 + Math.floor(Math.random() * 6);
       const r = WHITE_KEYS - 3 - Math.floor(Math.random() * 6);
       this.pressed = [l, r];
@@ -661,9 +666,8 @@ export class World {
         }
       }
     }
-    const beat = Math.floor(this.time / 0.28);
     const [l, r] = this.pressed;
-    const down = this.nextKey - this.time > 0.13;
+    const down = pulse - beat < 0.54;
     const pose: KongPose = {
       mood: beat % 24 === 23 ? 'blink' : beat % 48 > 30 ? 'cool' : 'idle',
       frame: beat % 8,
