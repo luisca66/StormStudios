@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Resonance — Classical Guitar Perfect Pitch Game",
     description:
       locale === "es"
-        ? "Recorre un diapasón 3D, escucha muestras reales de guitarra clásica y abre la roseta reconociendo veinte notas consecutivas."
-        : "Explore a 3D fretboard, hear real classical-guitar samples, and unlock the rosette by recognizing twenty consecutive notes.",
+        ? "Resuelve laberintos en seis paisajes 3D, escucha muestras reales de guitarra y otros cinco timbres, y abre el rosetón reconociendo veinte notas seguidas."
+        : "Solve mazes across six 3D landscapes, hear real samples of guitar and five other timbres, and open the rose window by recognizing twenty notes in a row.",
     noIndex: true,
   });
 }
@@ -30,6 +30,7 @@ export default async function ResonanciaGuitarraPage({ params }: Props) {
 
   return (
     <GameShell
+      immersive
       locale={locale}
       background="#080e10"
       borderColor="rgba(232,216,181,0.18)"
@@ -52,7 +53,7 @@ export default async function ResonanciaGuitarraPage({ params }: Props) {
       <iframe
         src={`/apps/oido-absoluto-guitarra-juego/index.html?lang=${locale}`}
         title={es ? "Resonancia — Oído Absoluto Guitarra" : "Resonance — Classical Guitar Perfect Pitch"}
-        allow="autoplay"
+        allow="autoplay; fullscreen"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />
     </GameShell>
