@@ -7,6 +7,8 @@ const DUCKED = 0.01;
 export class Sfx {
   private readonly ctx: AudioContext;
   private readonly out: GainNode;
+  /** Acelerón y aro: se callan en cuanto empieza a sonar un intervalo. */
+  private readonly flight: GainNode;
   private readonly thruster: GainNode;
   private readonly thrusterFilter: BiquadFilterNode;
   private readonly noise: AudioBuffer;
@@ -17,6 +19,8 @@ export class Sfx {
     this.out = this.ctx.createGain();
     this.out.gain.value = 0.55;
     this.out.connect(engine.master);
+    this.flight = this.ctx.createGain();
+    this.flight.connect(this.out);
 
     this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
     const data = this.noise.getChannelData(0);
@@ -39,7 +43,7 @@ export class Sfx {
     loop.start();
   }
 
-  private tone(type: OscillatorType, from: number, to: number, at: number, length: number, level: number) {
+  private tone(type: OscillatorType, from: number, to: number, at: number, length: number, level: number, out: AudioNode = this.out) {
     const t = this.ctx.currentTime + at;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -49,13 +53,13 @@ export class Sfx {
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.exponentialRampToValueAtTime(level, t + 0.006);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    osc.connect(gain).connect(this.out);
+    osc.connect(gain).connect(out);
     osc.start(t);
     osc.stop(t + length + 0.02);
     osc.onended = () => gain.disconnect();
   }
 
-  private burst(at: number, length: number, level: number, from: number, to: number) {
+  private burst(at: number, length: number, level: number, from: number, to: number, out: AudioNode = this.out) {
     const t = this.ctx.currentTime + at;
     const source = this.ctx.createBufferSource();
     const filter = this.ctx.createBiquadFilter();
@@ -66,7 +70,7 @@ export class Sfx {
     filter.frequency.exponentialRampToValueAtTime(to, t + length);
     gain.gain.setValueAtTime(level, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    source.connect(filter).connect(gain).connect(this.out);
+    source.connect(filter).connect(gain).connect(out);
     source.start(t, Math.random());
     source.stop(t + length);
     source.onended = () => gain.disconnect();
@@ -94,8 +98,76 @@ export class Sfx {
     this.burst(0, big ? 0.6 : 0.4, 0.5, 3600, 160);
   }
 
-  /** Paso por el portal de sector. */
-  warp() { this.burst(0, 0.8, 0.16, 300, 4200); }
+  /**
+   * Acelerón tras el acierto: el motor sube y baja con la velocidad de la nave.
+   * Solo glissandos, sin notas fijas, para no sugerir un intervalo antes de la pregunta.
+   */
+  boost(streak: number) {
+    const t = this.ctx.currentTime;
+    const peak = t + 0.52;
+    const end = t + 1.05;
+    const top = streak >= 6 ? 1.35 : streak >= 3 ? 1.18 : 1;
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+    filter.type = 'lowpass';
+    filter.Q.value = 5;
+    filter.frequency.setValueAtTime(260, t);
+    filter.frequency.exponentialRampToValueAtTime(3000 * top, peak);
+    filter.frequency.exponentialRampToValueAtTime(240, end);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.2, t + 0.4);
+    gain.gain.exponentialRampToValueAtTime(0.0001, end);
+    this.flight.gain.cancelScheduledValues(t);
+    this.flight.gain.setValueAtTime(1, t);
+    filter.connect(gain).connect(this.flight);
+    for (const [type, ratio] of [['sawtooth', 1], ['square', 1.012]] as const) {
+      const osc = this.ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(58 * ratio, t);
+      osc.frequency.exponentialRampToValueAtTime(330 * ratio * top, peak);
+      osc.frequency.exponentialRampToValueAtTime(95 * ratio, end);
+      osc.connect(filter);
+      osc.start(t);
+      osc.stop(end + 0.02);
+      if (type === 'sawtooth') osc.onended = () => gain.disconnect();
+    }
+    const wind = this.ctx.createBufferSource();
+    const windGain = this.ctx.createGain();
+    wind.buffer = this.noise;
+    windGain.gain.value = 0.5;
+    wind.connect(windGain).connect(filter);
+    wind.start(t, Math.random() * 0.8);
+    wind.stop(end);
+  }
+
+  /** Cruce del aro: chispa que sube y ráfaga que pasa de largo. */
+  gate() {
+    const t = this.ctx.currentTime;
+    this.burst(0, 0.38, 0.4, 7000, 260, this.flight);
+    this.tone('triangle', 240, 70, 0, 0.3, 0.4, this.flight);
+    const osc = this.ctx.createOscillator();
+    const chop = this.ctx.createOscillator();
+    const depth = this.ctx.createGain();
+    const chopped = this.ctx.createGain();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(620, t);
+    osc.frequency.exponentialRampToValueAtTime(2900, t + 0.34);
+    chop.type = 'square';
+    chop.frequency.value = 34;
+    depth.gain.value = 0.5;
+    chopped.gain.value = 0.5;
+    chop.connect(depth).connect(chopped.gain);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.14, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+    osc.connect(chopped).connect(gain).connect(this.flight);
+    for (const o of [osc, chop]) {
+      o.start(t);
+      o.stop(t + 0.38);
+    }
+    osc.onended = () => gain.disconnect();
+  }
 
   win() {
     const tune: [number, number][] = [[523.25, 0], [523.25, 0.13], [523.25, 0.26], [659.25, 0.39], [783.99, 0.65], [659.25, 0.91], [783.99, 1.04], [1046.5, 1.17]];
@@ -113,8 +185,9 @@ export class Sfx {
 
   /** Baja el motor mientras suena el intervalo: lo importante es escuchar. */
   duck(seconds = 2.8) {
-    if (!this.cruising) return;
     const now = this.ctx.currentTime;
+    this.flight.gain.setTargetAtTime(0, now, 0.015);
+    if (!this.cruising) return;
     this.thruster.gain.cancelScheduledValues(now);
     this.thruster.gain.setTargetAtTime(DUCKED, now, 0.05);
     this.thruster.gain.setTargetAtTime(CRUISE, now + seconds, 0.3);

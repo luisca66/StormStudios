@@ -40,6 +40,8 @@ export class World {
   private mode: SceneMode = 'title';
   /** Pulso de la música de la portada; null si no suena. */
   musicBeat: () => number | null = () => null;
+  /** La nave cruza el aro: el sonido sale del dibujo, no de un reloj aparte. */
+  onGate: () => void = () => undefined;
   private insetCss = 0;
   private stageCss: Rect | null = null;
   private readonly calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -299,7 +301,9 @@ export class World {
     this.travel += this.speed * dt;
     this.progress += (this.progressTarget - this.progress) * Math.min(1, dt * 2.6);
     if (this.gate > 0) {
+      const before = this.gate;
       this.gate -= Math.max(7, this.speed) * dt * 1.15;
+      if (before > 1 && this.gate <= 1) this.onGate();
       if (this.gate < 0.35) this.gate = 0;
     }
     if (this.foe) {
