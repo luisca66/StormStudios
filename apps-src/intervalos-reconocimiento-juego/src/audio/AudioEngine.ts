@@ -11,6 +11,12 @@ export interface Question extends GeneratedInterval {
 // Web Audio usa fetch(): el dominio de samples permite CORS para el sitio; en desarrollo va por proxy.
 const SAMPLES_URL = import.meta.env.DEV ? '/api/audio' : 'https://samples.stormstudios.com.mx';
 
+/**
+ * Margen para que nada sature, ni con el volumen al máximo. Medido con todas las parejas:
+ * dos grabaciones juntas llegan a 1.98 y los efectos a 0.54; (1.98 + 0.54) × 0.39 < 1.
+ */
+const HEADROOM = 0.39;
+
 export class AudioEngine {
   readonly context: AudioContext;
   readonly master: GainNode;
@@ -23,7 +29,7 @@ export class AudioEngine {
   constructor(volume: number) {
     this.context = new AudioContext();
     this.master = this.context.createGain();
-    this.master.gain.value = volume;
+    this.master.gain.value = volume * HEADROOM;
     this.master.connect(this.context.destination);
     this.analyser = this.context.createAnalyser();
     this.analyser.fftSize = 1024;
@@ -35,7 +41,7 @@ export class AudioEngine {
   }
 
   setVolume(volume: number): void {
-    this.master.gain.setTargetAtTime(volume, this.context.currentTime, 0.05);
+    this.master.gain.setTargetAtTime(volume * HEADROOM, this.context.currentTime, 0.05);
   }
 
   private load(timbre: string, note: string): Promise<AudioBuffer | null> {
