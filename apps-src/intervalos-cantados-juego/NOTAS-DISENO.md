@@ -23,7 +23,11 @@ Verificadas contra el código actual; rutas y funciones son reales.
 
 ---
 
-## 1. Rango vocal / tesitura por nivel — ⚠️ EN ESPERA DE DATOS DE LUIS (NO implementar aún)
+## 1. Rango vocal — RESUELTO el 2026-12-23
+
+> **Decisión de Luis (2026-12-23):** «las damas cantan una octava arriba todo». Selector «Tu voz»:
+> Hombre (como siempre) o Dama o niño (+12 en la nota que suena y en la pedida). Se transpone en un
+> solo punto, `startGame`. Se sigue exigiendo la octava exacta. Lo de abajo queda como historia.
 
 > **CORRECCIÓN de Luis (2026-07-05, sesión posterior a Fable):** este punto es más
 > complejo que un toggle de octava. **Descartado** el enfoque de abajo (transposición

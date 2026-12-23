@@ -13,6 +13,7 @@ import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen
 
 const INSTRUMENTS = ["Piano", "Cello", "Corno", "Coro", "Fagot", "Aleatorio"] as const;
 const DIFFICULTIES = ["Lento", "Normal", "Rapido", "Maestro"] as const;
+const VOICES = ["low", "high"] as const;
 const LEVELS = Array.from({ length: 13 }, (_, i) => i + 1);
 const SAVE_KEY = "intervalos-cantados:menu";
 
@@ -41,6 +42,7 @@ $("app").innerHTML = `
       ${LEVELS.map((n) => `<button type="button" class="level" data-level="${n}" style="--c:${ACCENTS[n]}"><b>${n}</b><span>${interval(LEVEL_INTERVALS[n])}</span><i>${t.worldNames[n - 1]}</i></button>`).join("")}
     </nav>
     <div class="setup">
+      <fieldset><legend>${t.voice}</legend><div class="chips" id="voices">${VOICES.map((v) => `<button type="button" data-v="${v}">${t.voices[v]}</button>`).join("")}</div></fieldset>
       <fieldset><legend>${t.instrument}</legend><div class="chips" id="instruments">${INSTRUMENTS.map((v) => `<button type="button" data-v="${v}">${t.instruments[v]}</button>`).join("")}</div></fieldset>
       <fieldset><legend>${t.enemySpeed}</legend><div class="chips" id="speeds">${DIFFICULTIES.map((v) => `<button type="button" data-v="${v}">${t.difficulties[v]}</button>`).join("")}</div></fieldset>
       <div class="mic" id="mic"><span class="dot"></span><p><b>${t.microphone}</b><span id="mic-text" role="status"></span></p><button type="button" id="mic-btn">${t.testMic}</button></div>
@@ -119,11 +121,12 @@ function restore(): void {
     if (LEVELS.includes(s.level)) controller.selectLevel(s.level);
     if (INSTRUMENTS.includes(s.instrument)) controller.selectInstrument(s.instrument);
     if (DIFFICULTIES.includes(s.speed)) controller.selectDifficulty(s.speed);
+    if (VOICES.includes(s.voice)) controller.selectVoice(s.voice);
   } catch { /* sin memoria guardada: valores de siempre */ }
 }
 function save(): void {
   const s = controller.getState();
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ level: s.selectedLevel, instrument: s.selectedInstrument, speed: s.difficulty })); } catch { /* navegación privada */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ level: s.selectedLevel, instrument: s.selectedInstrument, speed: s.difficulty, voice: s.voice })); } catch { /* navegación privada */ }
 }
 
 async function showWorld(level: number): Promise<void> {
@@ -147,6 +150,7 @@ async function start(): Promise<void> {
 function bind(): void {
   document.querySelectorAll<HTMLButtonElement>(".level").forEach((b) => b.addEventListener("click", () => { controller.selectLevel(Number(b.dataset.level)); save(); }));
   $("instruments").addEventListener("click", (e) => { const v = (e.target as HTMLElement).dataset.v; if (v) { controller.selectInstrument(v); save(); } });
+  $("voices").addEventListener("click", (e) => { const v = (e.target as HTMLElement).dataset.v; if (v === "low" || v === "high") { controller.selectVoice(v); save(); } });
   $("speeds").addEventListener("click", (e) => { const v = (e.target as HTMLElement).dataset.v; if (v) { controller.selectDifficulty(v); save(); } });
   $("mic-btn").addEventListener("click", () => void controller.initMic());
   $("start").addEventListener("click", () => void start());
@@ -219,6 +223,7 @@ function render(s: GameState): void {
 function renderMenu(s: GameState): void {
   document.querySelectorAll<HTMLButtonElement>(".level").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.level) === s.selectedLevel)));
   $("instruments").querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.selectedInstrument)));
+  $("voices").querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.voice)));
   $("speeds").querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.difficulty)));
   const state = s.micError ? "bad" : s.isLoadingMic ? "wait" : s.micReady ? "ok" : "";
   $("mic").dataset.state = state;
