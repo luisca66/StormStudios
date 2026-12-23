@@ -640,8 +640,8 @@ export class World {
     const cx = Math.round(stage.x + stage.w / 2);
     g.drawImage(this.backdrop(0), 0, 0);
     this.drawTwinkles();
-    const roomy = stage.h >= 205 && stage.w >= 176;
-    const size = !roomy ? 2 : stage.h >= 245 ? 4 : 3;
+    const roomy = stage.h >= 205 && stage.w >= 150;
+    const size = !roomy ? 2 : stage.h >= 245 && stage.w >= 200 ? 4 : 3;
     const logo = this.cached(`logo${size}`, () => drawLogo(roomy ? ['SYNTH', 'KONG'] : ['SYNTH-KONG'], size));
     const base = Math.round(Math.min(stage.y + stage.h - 8, h - 4));
     const sunR = roomy ? 76 : 56;
