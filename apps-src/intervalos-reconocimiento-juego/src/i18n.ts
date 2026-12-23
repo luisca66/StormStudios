@@ -1,129 +1,121 @@
 const TRANSLATIONS = {
   es: {
-    "meta.title": "Synth-Kong - Retro Edition",
-    "app.title": "Synth-Kong",
-    "app.subtitle": "Entrenamiento Auditivo Avanzado",
-    "config.intervals": "Seleccionar Intervalos",
-    "config.timbre": "Timbre (Instrumento)",
-    "config.playMode": "Modo de Reproduccion",
-    "timbre.piano": "Piano",
-    "timbre.choir": "Coro",
-    "timbre.horn": "Corno",
-    "timbre.cello": "Cello",
-    "timbre.bassoon": "Fagot",
-    "timbre.random": "Aleatorio",
-    "playMode.harmonic": "Armonico",
-    "playMode.melodic": "Melodico",
-    "playMode.random": "Aleatorio",
-    "action.start": "INICIAR PARTIDA",
-    "action.loading": "CARGANDO...",
-    "action.back": "VOLVER",
-    "hud.sector": "SECTOR",
-    "hud.heading": "RUMBO AL PLANETA",
-    "hud.errors": "ERRORES",
-    "volume.short": "VOL",
-    "action.replay": "REPETIR AUDIO (Espacio)",
-    "credit": "Desarrollado por Luis Cardenas para Storm Studios Learning",
-    "alert.selectInterval": "Por favor selecciona al menos un grupo de intervalos.",
-    "alert.victory.title": "Llegaste al planeta!",
-    "alert.victory.errors": "Errores",
-    "alert.victory.perfect": "Aterrizaje perfecto",
-    "common.yes": "SI",
-    "common.no": "NO",
+    'meta.title': 'Synth-Kong',
+    'app.subtitle': 'Escucha. Reconoce. Dispara.',
+    'config.intervals': 'Intervalos',
+    'config.timbre': 'Instrumento',
+    'config.playMode': 'Cómo suenan',
+    'timbre.Piano': 'Piano',
+    'timbre.Coro': 'Coro',
+    'timbre.Corno': 'Corno',
+    'timbre.Cello': 'Cello',
+    'timbre.Fagot': 'Fagot',
+    'timbre.Random': 'Aleatorio',
+    'playMode.harmonic': 'Armónico',
+    'playMode.melodic': 'Melódico',
+    'playMode.random': 'Aleatorio',
+    'action.start': 'Iniciar partida',
+    'action.loading': 'Cargando…',
+    'action.menu': 'Menú',
+    'action.again': 'Jugar otra vez',
+    'action.replay': 'Repetir',
+    'action.fullscreen': 'Pantalla completa',
+    'key.space': 'Espacio',
+    'hud.sector': 'Sector',
+    'hud.errors': 'Errores',
+    'hud.streak': 'Racha',
+    'hud.volume': 'Volumen',
+    'hud.answers': 'Respuestas',
+    'zone.0': 'Ciudad Neón',
+    'zone.1': 'Mar de Cristal',
+    'zone.2': 'Cinturón de Rocas',
+    'zone.3': 'Nebulosa Fuzz',
+    'zone.4': 'Selva Orbital',
+    'say.right': '¡Correcto!',
+    'say.wrong': 'Era',
+    'say.nosound': 'No se pudo cargar el sonido. Pulsa Repetir para intentarlo de nuevo.',
+    'menu.pick': 'Elige al menos un grupo de intervalos.',
+    'menu.help': 'Flechas y Enter para responder. Espacio para repetir.',
+    'credit': 'Desarrollado por Luis Cárdenas para Storm Studios Learning',
+    'win.title': '¡Llegaste al planeta!',
+    'win.perfect': 'Aterrizaje perfecto',
+    'win.errors': 'Errores',
+    'win.streak': 'Mejor racha',
+    'win.record': 'Tu récord',
+    'win.newRecord': '¡Nuevo récord!',
+    'win.trouble': 'Para repasar',
   },
   en: {
-    "meta.title": "Synth-Kong - Retro Edition",
-    "app.title": "Synth-Kong",
-    "app.subtitle": "Advanced Ear Training",
-    "config.intervals": "Select Intervals",
-    "config.timbre": "Timbre (Instrument)",
-    "config.playMode": "Playback Mode",
-    "timbre.piano": "Piano",
-    "timbre.choir": "Choir",
-    "timbre.horn": "Horn",
-    "timbre.cello": "Cello",
-    "timbre.bassoon": "Bassoon",
-    "timbre.random": "Random",
-    "playMode.harmonic": "Harmonic",
-    "playMode.melodic": "Melodic",
-    "playMode.random": "Random",
-    "action.start": "START GAME",
-    "action.loading": "LOADING...",
-    "action.back": "BACK",
-    "hud.sector": "SECTOR",
-    "hud.heading": "TO THE PLANET",
-    "hud.errors": "ERRORS",
-    "volume.short": "VOL",
-    "action.replay": "REPLAY AUDIO (Space)",
-    "credit": "Developed by Luis Cardenas for Storm Studios Learning",
-    "alert.selectInterval": "Please select at least one interval group.",
-    "alert.victory.title": "You reached the planet!",
-    "alert.victory.errors": "Errors",
-    "alert.victory.perfect": "Perfect landing",
-    "common.yes": "YES",
-    "common.no": "NO",
+    'meta.title': 'Synth-Kong',
+    'app.subtitle': 'Listen. Recognize. Fire.',
+    'config.intervals': 'Intervals',
+    'config.timbre': 'Instrument',
+    'config.playMode': 'How they sound',
+    'timbre.Piano': 'Piano',
+    'timbre.Coro': 'Choir',
+    'timbre.Corno': 'Horn',
+    'timbre.Cello': 'Cello',
+    'timbre.Fagot': 'Bassoon',
+    'timbre.Random': 'Random',
+    'playMode.harmonic': 'Harmonic',
+    'playMode.melodic': 'Melodic',
+    'playMode.random': 'Random',
+    'action.start': 'Start game',
+    'action.loading': 'Loading…',
+    'action.menu': 'Menu',
+    'action.again': 'Play again',
+    'action.replay': 'Replay',
+    'action.fullscreen': 'Fullscreen',
+    'key.space': 'Space',
+    'hud.sector': 'Sector',
+    'hud.errors': 'Errors',
+    'hud.streak': 'Streak',
+    'hud.volume': 'Volume',
+    'hud.answers': 'Answers',
+    'zone.0': 'Neon City',
+    'zone.1': 'Crystal Sea',
+    'zone.2': 'Rock Belt',
+    'zone.3': 'Fuzz Nebula',
+    'zone.4': 'Jungle Orbit',
+    'say.right': 'Correct!',
+    'say.wrong': 'It was',
+    'say.nosound': 'The sound could not load. Press Replay to try again.',
+    'menu.pick': 'Choose at least one interval group.',
+    'menu.help': 'Arrows and Enter to answer. Space to replay.',
+    'credit': 'Developed by Luis Cárdenas for Storm Studios Learning',
+    'win.title': 'You reached the planet!',
+    'win.perfect': 'Perfect landing',
+    'win.errors': 'Errors',
+    'win.streak': 'Best streak',
+    'win.record': 'Your record',
+    'win.newRecord': 'New record!',
+    'win.trouble': 'To review',
   },
 } as const;
 
-const INTERVAL_LABELS = {
-  es: {
-    "2m": "2m",
-    "2M": "2M",
-    "3m": "3m",
-    "3M": "3M",
-    "4J": "4J",
-    "5dis": "5dis",
-    "5J": "5J",
-    "6m": "6m",
-    "6M": "6M",
-    "7m": "7m",
-    "7M": "7M",
-    "8J": "8J",
-    "9m": "9m",
-    "9M": "9M",
-  },
-  en: {
-    "2m": "m2",
-    "2M": "M2",
-    "3m": "m3",
-    "3M": "M3",
-    "4J": "P4",
-    "5dis": "d5",
-    "5J": "P5",
-    "6m": "m6",
-    "6M": "M6",
-    "7m": "m7",
-    "7M": "M7",
-    "8J": "P8",
-    "9m": "m9",
-    "9M": "M9",
-  },
-} as const;
+const ENGLISH_LABELS: Record<string, string> = {
+  '2m': 'm2', '2M': 'M2', '3m': 'm3', '3M': 'M3', '4J': 'P4', '5dis': 'd5', '5J': 'P5',
+  '6m': 'm6', '6M': 'M6', '7m': 'm7', '7M': 'M7', '8J': 'P8', '9m': 'm9', '9M': 'M9',
+};
 
 export type Lang = keyof typeof TRANSLATIONS;
 export type TranslationKey = keyof typeof TRANSLATIONS.es;
-export type IntervalId = keyof typeof INTERVAL_LABELS.es;
 
-export function getLanguage(): Lang {
-  const lang = new URL(window.location.href).searchParams.get("lang");
-  return lang === "en" ? "en" : "es";
-}
+export const lang: Lang = new URL(window.location.href).searchParams.get('lang') === 'en' ? 'en' : 'es';
 
-export function t(lang: Lang, key: TranslationKey): string {
-  return TRANSLATIONS[lang][key] ?? TRANSLATIONS.es[key];
-}
+export const t = (key: TranslationKey): string => TRANSLATIONS[lang][key];
 
-export function intervalLabel(lang: Lang, intervalId: string): string {
-  return INTERVAL_LABELS[lang][intervalId as IntervalId] ?? intervalId;
-}
+export const intervalLabel = (id: string): string => (lang === 'en' ? ENGLISH_LABELS[id] ?? id : id);
 
-export function applyStaticTranslations(lang: Lang) {
+export function applyStaticTranslations(): void {
   document.documentElement.lang = lang;
-  document.title = t(lang, "meta.title");
-
-  document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((element) => {
-    const key = element.dataset.i18n as TranslationKey | undefined;
-    if (!key) return;
-    element.textContent = t(lang, key);
+  document.title = t('meta.title');
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n as TranslationKey);
+  });
+  document.querySelectorAll<HTMLElement>('[data-i18n-label]').forEach((el) => {
+    const text = t(el.dataset.i18nLabel as TranslationKey);
+    el.setAttribute('aria-label', text);
+    el.title = text;
   });
 }

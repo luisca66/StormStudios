@@ -1,119 +1,111 @@
+import type { GeneratedInterval } from '../game/IntervalLogic';
+
+export type PlayMode = 'harmonic' | 'melodic-asc' | 'melodic-desc';
+
+/** Una pregunta con todo ya decidido, para que «Repetir» suene siempre idéntico. */
+export interface Question extends GeneratedInterval {
+  timbre: string;
+  mode: PlayMode;
+}
+
+// Web Audio usa fetch(): el dominio de samples permite CORS para el sitio; en desarrollo va por proxy.
+const SAMPLES_URL = import.meta.env.DEV ? '/api/audio' : 'https://samples.stormstudios.com.mx';
+
 export class AudioEngine {
-  private context: AudioContext | null = null;
-  private buffers: Map<string, AudioBuffer> = new Map();
-  private initialized = false;
-  private masterGain: GainNode | null = null;
-  private currentVolume: number = 0.72;
+  readonly context: AudioContext;
+  readonly master: GainNode;
+  /** Solo el intervalo pasa por aquí: alimenta el osciloscopio. */
+  readonly analyser: AnalyserNode;
+  private readonly buffers = new Map<string, Promise<AudioBuffer | null>>();
+  private playing: { source: AudioBufferSourceNode; gain: GainNode }[] = [];
+  private request = 0;
 
-  // Web Audio usa fetch(): el dominio de samples permite CORS para el sitio y localhost:3000.
-  private readonly R2_BASE_URL = 'https://samples.stormstudios.com.mx';
-
-  constructor() {}
-
-  private resumeContext() {
-    if (this.context?.state === 'suspended') {
-      void this.context.resume().catch((error) => {
-        console.warn('[AudioEngine] No se pudo reanudar el AudioContext:', error);
-      });
-    }
+  constructor(volume: number) {
+    this.context = new AudioContext();
+    this.master = this.context.createGain();
+    this.master.gain.value = volume;
+    this.master.connect(this.context.destination);
+    this.analyser = this.context.createAnalyser();
+    this.analyser.fftSize = 1024;
+    this.analyser.connect(this.master);
   }
 
-  public async initialize(): Promise<void> {
-    if (this.initialized) return;
-    
-    const Ctor = window.AudioContext || (window as any).webkitAudioContext;
-    this.context = new Ctor();
-    
-    this.masterGain = this.context.createGain();
-    this.masterGain.gain.value = this.currentVolume;
-    this.masterGain.connect(this.context.destination);
-
-    this.resumeContext();
-    
-    this.initialized = true;
-    console.log("AudioEngine initialized. Context state:", this.context.state);
-    // Preload ya no es bloqueante y masivo, lo hacemos lazy en playNote
+  async resume(): Promise<void> {
+    if (this.context.state !== 'running') await this.context.resume();
   }
 
-  public setVolume(volume: number) {
-    this.currentVolume = volume;
-    if (this.masterGain) {
-      // Ramp for smooth volume change
-      this.masterGain.gain.setTargetAtTime(volume, this.context!.currentTime, 0.05);
-    }
+  setVolume(volume: number): void {
+    this.master.gain.setTargetAtTime(volume, this.context.currentTime, 0.05);
   }
 
-  private async loadBuffer(timbre: string, note: string): Promise<AudioBuffer | null> {
-    if (!this.context) return null;
+  private load(timbre: string, note: string): Promise<AudioBuffer | null> {
     const key = `${timbre}_${note}`;
-    if (this.buffers.has(key)) return this.buffers.get(key)!;
+    let pending = this.buffers.get(key);
+    if (!pending) {
+      pending = this.fetchBuffer(timbre, note).catch((error) => {
+        console.warn(`[AudioEngine] Error cargando ${key}:`, error);
+        this.buffers.delete(key); // un fallo de red no debe quedarse guardado
+        return null;
+      });
+      this.buffers.set(key, pending);
+    }
+    return pending;
+  }
 
-    try {
-      const url = `${this.R2_BASE_URL}/${encodeURIComponent(timbre)}/${encodeURIComponent(note)}.mp3`;
-      // no-cache: un <audio> sin crossOrigin puede dejar en caché la respuesta sin CORS; revalidar la evita.
-      const response = await fetch(url, { cache: 'no-cache' });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      
-      const arrayBuffer = await response.arrayBuffer();
-      const audioBuffer = await this.context.decodeAudioData(arrayBuffer);
-      this.buffers.set(key, audioBuffer);
-      return audioBuffer;
-    } catch (error) {
-      console.warn(`[AudioEngine] Error cargando ${key}:`, error);
-      return null;
+  private async fetchBuffer(timbre: string, note: string): Promise<AudioBuffer> {
+    const url = `${SAMPLES_URL}/${encodeURIComponent(timbre)}/${encodeURIComponent(note)}.mp3`;
+    // no-cache: un <audio> sin crossOrigin puede dejar en caché la respuesta sin CORS; revalidar la evita.
+    const response = await fetch(url, { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return this.context.decodeAudioData(await response.arrayBuffer());
+  }
+
+  /** Adelanta la carga de la siguiente pregunta mientras corre la animación. */
+  preload(q: Question): void {
+    void this.load(q.timbre, q.rootNote);
+    void this.load(q.timbre, q.intervalNote);
+  }
+
+  /** Devuelve false si el sonido no se pudo cargar. */
+  async play(q: Question): Promise<boolean> {
+    const request = ++this.request;
+    void this.resume().catch((error) => console.warn('[AudioEngine] No se pudo reanudar:', error));
+    const [root, upper] = await Promise.all([this.load(q.timbre, q.rootNote), this.load(q.timbre, q.intervalNote)]);
+    if (request !== this.request) return true; // otra petición o el menú la reemplazó
+    if (!root || !upper) return false;
+    this.silence();
+    const start = this.context.currentTime + 0.05;
+    const [first, second] = q.mode === 'melodic-desc' ? [upper, root] : [root, upper];
+    this.start(first, start);
+    this.start(second, q.mode === 'harmonic' ? start : start + 1);
+    return true;
+  }
+
+  private start(buffer: AudioBuffer, when: number) {
+    const source = this.context.createBufferSource();
+    const gain = this.context.createGain();
+    source.buffer = buffer;
+    source.connect(gain).connect(this.analyser);
+    source.start(when);
+    const voice = { source, gain };
+    this.playing.push(voice);
+    source.onended = () => {
+      this.playing = this.playing.filter((v) => v !== voice);
+      gain.disconnect();
+    };
+  }
+
+  /** Apaga lo que suena sin chasquido, para que las repeticiones no se encimen. */
+  private silence() {
+    const now = this.context.currentTime;
+    for (const { source, gain } of this.playing) {
+      gain.gain.setTargetAtTime(0, now, 0.03);
+      source.stop(now + 0.2);
     }
   }
 
-  private async playNote(timbre: string, note: string, startTime: number): Promise<void> {
-    if (!this.context) return;
-    this.resumeContext();
-
-    const buffer = await this.loadBuffer(timbre, note);
-    if (buffer && this.masterGain) {
-      const source = this.context.createBufferSource();
-      source.buffer = buffer;
-      source.connect(this.masterGain);
-      source.start(startTime);
-    }
-  }
-
-  public async playInterval(timbre: string, root: string, intervalNote: string, mode: string): Promise<void> {
-    if (!this.context) return;
-    this.resumeContext();
-    
-    // Lazy load the buffers first so they are ready at the same time
-    await Promise.all([
-      this.loadBuffer(timbre, root),
-      this.loadBuffer(timbre, intervalNote)
-    ]);
-    
-    // Agregar 50ms para evitar jitter
-    const startTime = this.context.currentTime + 0.05;
-
-    let resolvedMode = mode;
-    if (resolvedMode === 'random') {
-      const modes = ['harmonic', 'melodic'];
-      resolvedMode = modes[Math.floor(Math.random() * modes.length)];
-    }
-
-    if (resolvedMode === 'melodic') {
-      const melodicModes = ['melodic-asc', 'melodic-desc'];
-      resolvedMode = melodicModes[Math.floor(Math.random() * melodicModes.length)];
-    }
-
-    if (resolvedMode === 'harmonic') {
-      this.playNote(timbre, root, startTime);
-      this.playNote(timbre, intervalNote, startTime);
-    } else if (resolvedMode === 'melodic-desc') {
-      this.playNote(timbre, intervalNote, startTime);
-      this.playNote(timbre, root, startTime + 1.0); 
-    } else {
-      this.playNote(timbre, root, startTime);
-      this.playNote(timbre, intervalNote, startTime + 1.0); 
-    }
-  }
-
-  public getContext(): AudioContext | null {
-    return this.context;
+  stop(): void {
+    this.request++;
+    this.silence();
   }
 }

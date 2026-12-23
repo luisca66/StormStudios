@@ -1,15 +1,18 @@
 import { defineConfig } from 'vite';
 
-// public/ solo trae favicon.svg e icons.svg, que el bundle publicado sirve en la raíz.
+// En desarrollo los samples pasan por este proxy: el dominio solo permite CORS al sitio.
+const samples = {
+  '/api/audio': {
+    target: 'https://samples.stormstudios.com.mx',
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/api\/audio/, ''),
+  },
+};
+
 export default defineConfig({
+  // Configuración propia y vacía: sin esto Vite hereda la de Tailwind del sitio.
+  css: { postcss: {} },
   base: '/apps/intervalos-reconocimiento-juego/',
-  server: {
-    proxy: {
-      '/api/audio': {
-        target: 'https://pub-16e19eafae5742d9b4b9472f6e0faed8.r2.dev',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/audio/, '')
-      }
-    }
-  }
+  server: { proxy: samples },
+  preview: { proxy: samples },
 });

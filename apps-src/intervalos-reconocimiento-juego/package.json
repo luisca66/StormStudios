@@ -1,18 +1,20 @@
 {
-  "name": "juego-intervalos",
+  "name": "synth-kong-juego",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 127.0.0.1 --port 5199 --strictPort",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview --host 127.0.0.1 --port 5199",
+    "deploy": "npm run build && node scripts/copy-dist.mjs"
   },
   "devDependencies": {
     "typescript": "~6.0.2",
     "vite": "^8.3.8"
   },
   "dependencies": {
-    "tone": "^15.1.22"
+    "@fontsource/press-start-2p": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1"
   }
 }
