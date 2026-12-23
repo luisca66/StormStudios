@@ -243,6 +243,16 @@ export class PlayerController {
     return this.velocity.lengthSq() > 0.05 || Math.abs(this.turnVelSmoothed) > 0.15;
   }
 
+  /** Inercia de la nave (−1…1 por eje) para que la cabina la acuse. */
+  get motion(): { turn: number; forward: number; vertical: number } {
+    const yaw = this.yawObject.rotation.y;
+    return {
+      turn: this.turnVelSmoothed / PHYSICS.turnSpeed,
+      forward: (-Math.sin(yaw) * this.velocity.x - Math.cos(yaw) * this.velocity.z) / PHYSICS.maxSpeed,
+      vertical: this.velocity.y / PHYSICS.maxSpeed,
+    };
+  }
+
   /** Rumbo (rotación Y) — el sonar orienta sus blips con esto. */
   get yaw(): number {
     return this.yawObject.rotation.y;

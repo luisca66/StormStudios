@@ -188,6 +188,19 @@ export class CreatureManager {
     return null;
   }
 
+  /** Menú: tres habitantes de la zona nadan ante la cámara (sin acorde que responder). */
+  showcase(zoneIndex: number, center: THREE.Vector3, yaw: number, chord: ChordType): void {
+    this.clear();
+    const pool = speciesForZone(zoneIndex), spots = [[2.5, 0.5, 15], [-8, 3.5, 24], [11, -4.5, 27]];
+    spots.forEach(([x, y, z], i) => {
+      const species = pool[i % pool.length], creature = new Creature(species.build(FAMILY_GLOW[chord.family]), species.id, chord, "C4");
+      creature.setHome(new THREE.Vector3(x, y, -z).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).add(center));
+      creature.group.rotation.y = yaw + 0.7 + i * 1.9;
+      this.creatures.push(creature);
+      this.scene.add(creature.group);
+    });
+  }
+
   /** Blips del sonar: rumbo relativo a la mirada (0 = al frente, + = derecha). */
   blips(playerPos: THREE.Vector3, playerYaw: number): SonarBlip[] {
     const fx = -Math.sin(playerYaw);

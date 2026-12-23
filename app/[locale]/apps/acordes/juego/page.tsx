@@ -43,11 +43,12 @@ export default async function AcordesJuegoPage({ params }: Props) {
       }}
       tagline={es ? "Desciende · Escucha · Cataloga" : "Descend · Listen · Catalogue"}
       taglineHiddenOnMobile
+      immersive
     >
       <iframe
         src={`/apps/acordes-juego/index.html?lang=${locale}`}
         title="Batisfera"
-        allow="autoplay"
+        allow="autoplay; fullscreen"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />
     </GameShell>

@@ -63,7 +63,8 @@ export function preloadBlenderCorals(): Promise<void> {
 const PULSE_HZ = 0.07;
 const PULSE_AMOUNT = 0.16;
 
-export function buildBlenderCoralGarden(placements: CoralPlacement[]): BlenderCoralGarden {
+/** `look`: tiñe cada colonia y regula su brillo propio (el arrecife soleado casi no brilla). */
+export function buildBlenderCoralGarden(placements: CoralPlacement[], look?: { palette: number[]; emission: number }): BlenderCoralGarden {
   if (!data) throw new Error("El jardín de corales debe precargarse antes de armarlo.");
   const group = new THREE.Group();
   group.name = "Jardín de corales · Blender";
@@ -83,13 +84,13 @@ export function buildBlenderCoralGarden(placements: CoralPlacement[]): BlenderCo
     geometry.computeBoundingSphere();
 
     const material = new THREE.MeshStandardMaterial({
-      color: new THREE.Color().setRGB(part.color[0], part.color[1], part.color[2]),
-      vertexColors: Boolean(part.vertexColor),
+      color: look ? new THREE.Color(0xffffff) : new THREE.Color().setRGB(part.color[0], part.color[1], part.color[2]),
+      vertexColors: !look && Boolean(part.vertexColor),
       metalness: part.metalness,
       roughness: part.roughness,
     });
     applyVertexEmission(material, {
-      emission: part.emission, time, hz: PULSE_HZ, amount: PULSE_AMOUNT, cacheKey: "coral-vertex-glow",
+      emission: part.emission * (look?.emission ?? 1), time, hz: PULSE_HZ, amount: PULSE_AMOUNT, cacheKey: "coral-vertex-glow",
     });
 
     const mesh = new THREE.InstancedMesh(geometry, material, mine.length);
@@ -103,6 +104,7 @@ export function buildBlenderCoralGarden(placements: CoralPlacement[]): BlenderCo
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
       phases[i] = spot.phase;
+      if (look) mesh.setColorAt(i, new THREE.Color(look.palette[Math.floor(spot.phase * 97) % look.palette.length]));
     });
     mesh.instanceMatrix.needsUpdate = true;
     geometry.setAttribute("aPhase", new THREE.InstancedBufferAttribute(phases, 1));

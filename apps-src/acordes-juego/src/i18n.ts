@@ -9,6 +9,17 @@ const dict: Record<Lang, Record<string, string>> = {
     "app.subtitle": "Desciende. Escucha. Cataloga.",
     "app.loading": "Preparando inmersión…",
 
+    "app.loadingCreatures": "Despertando criaturas…",
+    "app.retry": "Reintentar carga",
+    "menu.map": "¿Desde qué profundidad?",
+    "menu.home": "Menú",
+    "menu.fullscreen": "Pantalla completa",
+    "menu.exitFullscreen": "Salir de pantalla completa",
+    "hud.light": "Luces",
+    "hud.idle": "Acércate a una criatura y tócala para oír su acorde",
+    "hud.idleNear": "Hay una criatura al alcance: tócala",
+    "hud.keys": "W S avanzar · A D girar · Q E subir y bajar · arrastra para mirar",
+
     "menu.mode": "Modo de inmersión",
     "mode.EXPEDITION": "Expedición",
     "mode.EXPEDITION.desc": "Desciende las 5 zonas a tu ritmo. Sin muerte: los errores solo espantan a la criatura.",
@@ -29,7 +40,7 @@ const dict: Record<Lang, Record<string, string>> = {
     "menu.startZone": "Zona inicial",
     "menu.locked": "Bloqueada",
     "menu.bitacora": "Bitácora",
-    "menu.start": "INICIAR INMERSIÓN",
+    "menu.start": "Iniciar inmersión",
     "credit": "Desarrollado por Luis Cardenas para Storm Studios Learning",
 
     "zone.1.name": "Zona Soleada",
@@ -90,6 +101,17 @@ const dict: Record<Lang, Record<string, string>> = {
     "app.subtitle": "Descend. Listen. Catalogue.",
     "app.loading": "Preparing the dive…",
 
+    "app.loadingCreatures": "Waking the creatures…",
+    "app.retry": "Retry loading",
+    "menu.map": "Start from what depth?",
+    "menu.home": "Menu",
+    "menu.fullscreen": "Full screen",
+    "menu.exitFullscreen": "Exit full screen",
+    "hud.light": "Lights",
+    "hud.idle": "Get close to a creature and tap it to hear its chord",
+    "hud.idleNear": "A creature is within reach: tap it",
+    "hud.keys": "W S move · A D turn · Q E up and down · drag to look",
+
     "menu.mode": "Dive mode",
     "mode.EXPEDITION": "Expedition",
     "mode.EXPEDITION.desc": "Descend the 5 zones at your own pace. No death: mistakes only scare the creature away.",
@@ -110,7 +132,7 @@ const dict: Record<Lang, Record<string, string>> = {
     "menu.startZone": "Starting zone",
     "menu.locked": "Locked",
     "menu.bitacora": "Field journal",
-    "menu.start": "START THE DIVE",
+    "menu.start": "Start the dive",
     "credit": "Developed by Luis Cardenas for Storm Studios Learning",
 
     "zone.1.name": "Sunlit Zone",

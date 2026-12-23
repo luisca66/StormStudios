@@ -7,6 +7,12 @@ import type { ChordType } from "@/music/chords";
 import { FAMILY_GLOW, INTERACTION } from "@/config";
 import { noteToMidi } from "@/music/theory";
 import { CaptureBurst } from "./capture-burst";
+import { SongAura } from "./song-aura";
+import { livingSkin } from "../art/surfaces";
+import { additiveFade } from "../art/water";
+
+/** Contraluz del agua sobre las criaturas; lo actualiza el renderer con la profundidad. */
+export const creatureRim = { value: new THREE.Color(0.1, 0.2, 0.25) };
 
 export type CreatureState = "IDLE" | "LISTENING" | "FLEEING" | "CAPTURED" | "GONE";
 
@@ -63,6 +69,8 @@ export class Creature {
   private pulseTime = 0;
   private burst: CaptureBurst | null = null;
   private toPlayer = new THREE.Vector3();
+  /** Aureola, ondas de canto y aro de enfoque. */
+  readonly aura: SongAura;
   /** H4b: escala por registro (fundamental grave = criatura grande). */
   readonly baseScale: number;
 
@@ -91,6 +99,12 @@ export class Creature {
     );
     this.clickSphere.userData.creature = this;
     this.group.add(this.clickSphere);
+    livingSkin(this.group, creatureRim);
+    this.group.traverse((o) => {
+      if ((o instanceof THREE.Sprite || o instanceof THREE.Points) && o.material.blending === THREE.AdditiveBlending) additiveFade(o.material);
+    });
+    this.aura = new SongAura(FAMILY_GLOW[chord.family], Math.min(5, visual.bodyRadius * this.baseScale));
+    this.group.add(this.aura.mesh);
   }
 
   setHome(position: THREE.Vector3): void {
@@ -107,7 +121,11 @@ export class Creature {
     this.glowEnvelope = 1;
     this.pulseNotes = noteCount;
     this.pulseTime = 0;
+    this.aura.sing();
   }
+
+  /** Cuánto brilla ahora mismo por su canto (0…1). */
+  get glow(): number { return this.glowEnvelope; }
 
   /** Fallo: huye a la oscuridad (PLAN §6.1 — un solo intento). */
   flee(playerPos: THREE.Vector3): void {
@@ -135,6 +153,7 @@ export class Creature {
   /** Devuelve false cuando debe retirarse de la escena. */
   update(dt: number, elapsed: number, playerPos: THREE.Vector3): boolean {
     this.stateTime += dt;
+    this.aura.update(dt, this.state === "LISTENING", this.state === "IDLE" || this.state === "LISTENING");
 
     // Envolvente de brillo (ataque instantáneo en pulse(), caída ~1.6 s).
     this.glowEnvelope = Math.max(0, this.glowEnvelope - dt / GLOW_DECAY_SECONDS);
@@ -207,7 +226,7 @@ export class Creature {
         const k = Math.max(0, 1 - progress ** 2.2) * swell;
         this.group.scale.setScalar(Math.max(0.001, k) * this.baseScale); // H4b: respeta el tamaño base
         this.group.visible = progress < 1;
-        for (const m of this.visual.glowMaterials) m.emissiveIntensity += progress * 3;
+        for (const m of this.visual.glowMaterials) m.emissiveIntensity += progress * 0.9;
         this.visual.animate(dt * 1.5, elapsed);
 
         if (!this.burst && this.group.parent) {

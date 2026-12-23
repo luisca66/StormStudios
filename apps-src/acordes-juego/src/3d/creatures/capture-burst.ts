@@ -4,6 +4,7 @@
 
 import * as THREE from "three";
 import { getGlowTexture } from "./halo";
+import { additiveFade } from "../art/water";
 
 const SPARKS = 56;
 
@@ -60,6 +61,7 @@ export class CaptureBurst {
     }));
     this.points.frustumCulled = false;
 
+    for (const m of [this.halo.material, this.core.material, this.points.material as THREE.Material]) additiveFade(m);
     this.root.add(this.halo, this.core, this.points);
     parent.add(this.root);
   }
@@ -74,11 +76,11 @@ export class CaptureBurst {
     const bloom = Math.min(1, t / 0.18);
     const haloFade = Math.max(0, 1 - t / 1.1);
     this.halo.scale.setScalar(this.radius * (2 + 3.2 * easeOut(Math.min(1, t / 0.9))));
-    this.halo.material.opacity = 0.75 * bloom * haloFade * haloFade;
+    this.halo.material.opacity = 0.36 * bloom * haloFade * haloFade;
     // Núcleo blanco: destello breve al inicio y otro pequeño cuando la criatura se apaga.
     const flash = Math.exp(-t * 7) + 0.55 * Math.exp(-((t - 1.15) ** 2) / 0.012);
-    this.core.scale.setScalar(this.radius * (1.2 + 1.6 * flash));
-    this.core.material.opacity = Math.min(1, flash);
+    this.core.scale.setScalar(this.radius * (0.8 + 0.8 * flash));
+    this.core.material.opacity = Math.min(0.5, flash * 0.5);
 
     // Chispas: se dispersan con arrastre, suben un poco y titilan hasta apagarse.
     const drag = Math.exp(-dt * 1.8);
