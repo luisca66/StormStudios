@@ -263,6 +263,14 @@ export class PlayerController {
     return this.lookYawObject.rotation.y;
   }
 
+  get lookPitch(): number { return this.pitchObject.rotation.x; }
+
+  /** Puntero respecto al centro: el piloto asoma la cabeza hacia donde apunta. */
+  get lean(): { leanX: number; leanY: number } {
+    if (!this.enabled || this.dragging || this.pointer.x < -9000) return { leanX: 0, leanY: 0 };
+    return { leanX: THREE.MathUtils.clamp((this.pointer.x / window.innerWidth) * 2 - 1, -1, 1), leanY: THREE.MathUtils.clamp(1 - (this.pointer.y / window.innerHeight) * 2, -1, 1) };
+  }
+
   setPose(x: number, y: number, z: number, yaw = 0, pitch = 0): void {
     this.yawObject.position.set(x, y, z);
     this.yawObject.rotation.y = yaw;
