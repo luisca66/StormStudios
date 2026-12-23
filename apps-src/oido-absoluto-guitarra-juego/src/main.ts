@@ -20,6 +20,8 @@ import {
 } from "./catalog";
 import { GuitarWorld } from "./world";
 import { ENVIRONMENTS, type EnvironmentId } from "./environments";
+import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from "./fullscreen";
+import { savedQuality, saveQuality, type QualityChoice } from "./art/quality";
 import { ProgressRepository, type AnswerTally } from "./progress";
 
 type Screen = "menu" | "groups" | "warmup" | "gameplay" | "victory" | "stats";
@@ -38,6 +40,9 @@ const QA_MODE = import.meta.env.DEV && new URLSearchParams(window.location.searc
 const TARGET_STREAK = QA_MODE ? 3 : 20;
 const progressRepository = new ProgressRepository(QA_MODE ? "resonancia-guitar-progress-qa-v1" : "resonancia-guitar-progress-v1");
 let progress = progressRepository.get();
+
+const QUALITY_CYCLE: QualityChoice[] = ["AUTO", "LOW", "MEDIUM", "HIGH"];
+const QUALITY_LABEL: Record<QualityChoice, string> = { AUTO: "automáticos", LOW: "ligeros", MEDIUM: "medios", HIGH: "altos", ULTRA: "máximos" };
 
 const ENV_KEY = "resonancia-entorno-v1";
 const readEnvironment = (): EnvironmentId => {
@@ -89,7 +94,7 @@ const world = new GuitarWorld(canvas, {
 });
 
 world.setGameplay(false);
-void world.setEnvironment(environment);
+world.setEnvironment(environment);
 render();
 
 app.addEventListener("click", (event) => {
@@ -114,6 +119,8 @@ app.addEventListener("click", (event) => {
   if (action === "next-level") advanceLevel();
   if (action === "restart") startGame();
   if (action === "stats") openStats();
+  if (action === "fullscreen") void toggleFullscreen();
+  if (action === "quality") cycleQuality();
   if (action === "qa-reach") world.debugReachNode();
   if (action === "qa-correct") void answerQaCorrect();
   if (action === "qa-wrong") void answerQaWrong();
@@ -123,6 +130,10 @@ app.addEventListener("click", (event) => {
 app.addEventListener("input", (event) => {
   const target = event.target as HTMLInputElement;
   if (target.matches("[data-volume]")) audio.setVolume(Number(target.value));
+});
+
+onFullscreenChange(() => {
+  document.querySelectorAll("[data-action=fullscreen]").forEach((button) => { button.innerHTML = fullscreenLabel(); });
 });
 
 const endVirtualControl = (event: PointerEvent) => {
@@ -141,6 +152,7 @@ app.addEventListener("pointerup", endVirtualControl);
 app.addEventListener("pointercancel", endVirtualControl);
 
 window.setInterval(updateTelemetry, 90);
+if (import.meta.env.DEV) Object.assign(window, { __world: world });
 
 function toggleString(stringId: StringId) {
   if (selectedStrings.has(stringId)) {
@@ -251,14 +263,15 @@ async function answer(pitch: Pitch) {
   if (correct) {
     streak += 1;
     hits += 1;
+    world.setStreak(streak, TARGET_STREAK);
     progress = progressRepository.recordAnswer(sample, true, LEVELS[levelIndex].id, streak);
     world.resolveCorrect();
     void audio.playCorrect();
     feedback = {
       kind: streak >= TARGET_STREAK ? "gate" : "correct",
-      title: streak >= TARGET_STREAK ? "La roseta está abierta" : `Correcto · ${sample.pitch}`,
+      title: streak >= TARGET_STREAK ? "El rosetón está abierto" : `Correcto · ${sample.pitch}`,
       detail: streak >= TARGET_STREAK
-        ? "Las seis cuerdas están en resonancia. Entra al portal."
+        ? "El mundo entero está encendido. Camina hacia la luz."
         : describe(sample, true),
     };
     currentChallenge = null;
@@ -275,6 +288,7 @@ async function answer(pitch: Pitch) {
 
   mistakes += 1;
   streak = 0;
+  world.setStreak(0, TARGET_STREAK);
   progress = progressRepository.recordAnswer(sample, false, LEVELS[levelIndex].id, streak);
   void audio.playWrong();
   feedback = {
@@ -355,7 +369,7 @@ function updateTelemetry() {
   const route = document.querySelector<HTMLElement>("[data-route]");
   if (distance) distance.textContent = `${telemetry.distance} m`;
   if (needle) needle.style.transform = `rotate(${telemetry.bearing}rad)`;
-  if (label) label.textContent = telemetry.destination === "portal" ? "Roseta" : "Resonancia";
+  if (label) label.textContent = telemetry.destination === "portal" ? "Rosetón" : "Resonancia";
   if (route) route.textContent = telemetry.routeSeconds ? `Ruta mínima ~${telemetry.routeSeconds} s` : "Camino liberado";
 }
 
@@ -373,92 +387,81 @@ function chooseEnvironment(id: EnvironmentId) {
   if (!ENVIRONMENTS.some((e) => e.id === id)) return;
   environment = id;
   try { localStorage.setItem(ENV_KEY, id); } catch { /* no se recuerda, no pasa nada */ }
-  void world.setEnvironment(id);
+  world.setEnvironment(id);
   render();
 }
 
+function cycleQuality() {
+  const next = QUALITY_CYCLE[(QUALITY_CYCLE.indexOf(savedQuality()) + 1) % QUALITY_CYCLE.length];
+  saveQuality(next);
+  world.setQuality();
+  render();
+}
+
+function fullscreenLabel() {
+  return isFullscreen() ? "Salir de pantalla completa" : "Pantalla completa";
+}
+
+function renderFullscreenButton() {
+  return fullscreenSupported() ? `<button class="chip" data-action="fullscreen">${fullscreenLabel()}</button>` : "";
+}
+
 function renderMenu() {
+  const env = envInfo();
   return `
     <main class="menu-layout">
       <section class="identity-panel">
-        <div class="string-signature" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>
         <p class="kicker">Oído absoluto · ${soundLabel()}</p>
         <h1>Resonancia</h1>
-        <p class="intro">Resuelve un laberinto nuevo ${envInfo().where}. La música borra la referencia anterior; al final, reconoce la nota que emerge sobre ella.</p>
-        <div class="rule-copy">
-          <span>La misión</span>
-          <strong>${TARGET_STREAK} aciertos consecutivos</strong>
-          <p>Cada resonancia exige un camino distinto. Un error reinicia la racha y oculta la misma nota tras otro laberinto.</p>
+        <p class="intro">Resuelve un laberinto nuevo ${env.where}. La música borra la referencia anterior; al final, reconoce la nota que emerge sobre ella.</p>
+        <p class="mission"><strong>${TARGET_STREAK} aciertos seguidos</strong> encienden las lámparas y abren el rosetón. Un error las apaga.</p>
+        <div class="level-list">
+          ${LEVELS.map((level, index) => {
+            const record = progress.levels[String(level.id)];
+            const progressLabel = record?.completions
+              ? `Completado ×${record.completions}`
+              : record?.sessions
+                ? `Mejor racha ${record.bestStreak}`
+                : level.place;
+            return `
+            <button class="level-row" data-action="choose-level" data-level="${index}" style="--level-accent:${level.accent}">
+              <span class="level-number">${level.id}</span>
+              <span><strong>${levelName(level)}</strong><small>${progressLabel}</small></span>
+              ${record?.completions ? `<b class="completion-mark" aria-label="Nivel completado">◆</b>` : `<i aria-hidden="true">→</i>`}
+            </button>`;
+          }).join("")}
         </div>
         <button class="ledger-link" data-action="stats">
           <span>Bitácora del luthier</span>
           <strong>${progress.total ? `${accuracy(progress)}% de precisión` : "Sin sesiones todavía"}</strong>
-          <i>→</i>
+          <i aria-hidden="true">→</i>
         </button>
       </section>
 
+      <div class="menu-tools">
+        <button class="chip" data-action="quality">Gráficos ${QUALITY_LABEL[savedQuality()]}</button>
+        ${renderFullscreenButton()}
+      </div>
+
       <section class="setup-panel">
-        <header class="section-head">
-          <span>01</span>
-          <div><p>Fuente sonora</p><h2>${usesStrings(selection()) ? "Elige las cuerdas" : "Elige el registro"}</h2></div>
-        </header>
-        <div class="string-picker timbre-picker">
-          <button class="string-choice ${timbreMode === "entorno" ? "is-on" : ""}" data-action="timbre-mode" data-mode="entorno" aria-pressed="${timbreMode === "entorno"}">
-            <span>Timbre</span><strong>Del entorno · ${timbreInfo(envTimbre()).label}</strong>
-          </button>
-          <button class="string-choice ${timbreMode === "aleatorio" ? "is-on" : ""}" data-action="timbre-mode" data-mode="aleatorio" aria-pressed="${timbreMode === "aleatorio"}">
-            <span>Timbre</span><strong>Aleatorio · avanzado</strong>
-          </button>
+        <div class="sound-row">
+          <div class="chip-group" role="group" aria-label="Timbre">
+            <button class="chip ${timbreMode === "entorno" ? "is-on" : ""}" data-action="timbre-mode" data-mode="entorno" aria-pressed="${timbreMode === "entorno"}">Timbre: ${timbreInfo(envTimbre()).label}</button>
+            <button class="chip ${timbreMode === "aleatorio" ? "is-on" : ""}" data-action="timbre-mode" data-mode="aleatorio" aria-pressed="${timbreMode === "aleatorio"}">Aleatorio (avanzado)</button>
+          </div>
+          <div class="chip-group" role="group" aria-label="${usesStrings(selection()) ? "Cuerdas" : "Registros"}">
+            ${usesStrings(selection())
+              ? GUITAR_STRINGS.map((string) => `<button class="chip ${selectedStrings.has(string.id) ? "is-on" : ""}" data-action="toggle-string" data-string="${string.id}" aria-pressed="${selectedStrings.has(string.id)}">${string.label}</button>`).join("")
+              : REGISTERS.map((register) => `<button class="chip ${selectedRegisters.has(register.id) ? "is-on" : ""}" data-action="toggle-register" data-register="${register.id}" aria-pressed="${selectedRegisters.has(register.id)}" title="${register.hint}">${register.label}</button>`).join("")}
+          </div>
         </div>
-        <div class="string-picker">
-          ${usesStrings(selection())
-            ? GUITAR_STRINGS.map((string) => `
-            <button class="string-choice ${selectedStrings.has(string.id) ? "is-on" : ""}" data-action="toggle-string" data-string="${string.id}" aria-pressed="${selectedStrings.has(string.id)}">
-              <span>${string.shortLabel}</span><strong>${string.label}</strong>
-            </button>
-          `).join("")
-            : REGISTERS.map((register) => `
-            <button class="string-choice ${selectedRegisters.has(register.id) ? "is-on" : ""}" data-action="toggle-register" data-register="${register.id}" aria-pressed="${selectedRegisters.has(register.id)}">
-              <span>${register.label}</span><strong>${register.hint}</strong>
-            </button>
-          `).join("")}
+        <div class="env-picker" role="group" aria-label="Paisaje">
+          ${ENVIRONMENTS.map((item) => `
+            <button class="env-card ${environment === item.id ? "is-on" : ""}" data-action="choose-env" data-env="${item.id}" aria-pressed="${environment === item.id}" style="--sky:${item.swatch[0]};--haze:${item.swatch[1]};--earth:${item.swatch[2]}">
+              <i aria-hidden="true"></i><strong>${item.name}</strong><span>${item.instrument}</span>
+            </button>`).join("")}
         </div>
-
-        <header class="section-head level-head">
-          <span>02</span>
-          <div><p>Escenario</p><h2>Elige el entorno</h2></div>
-        </header>
-        <div class="string-picker env-picker">
-          ${ENVIRONMENTS.map((env) => `
-            <button class="string-choice ${environment === env.id ? "is-on" : ""}" data-action="choose-env" data-env="${env.id}" aria-pressed="${environment === env.id}">
-              <span>${env.id[0].toUpperCase() + env.id.slice(1)}</span><strong>${env.name}</strong>
-            </button>
-          `).join("")}
-        </div>
-
-        <header class="section-head level-head">
-          <span>03</span>
-          <div><p>Ruta auditiva</p><h2>Entra al instrumento</h2></div>
-        </header>
-        <div class="level-list">
-          ${LEVELS.map((level, index) => `
-            ${(() => {
-              const record = progress.levels[String(level.id)];
-              const progressLabel = record?.completions
-                ? `Completado ×${record.completions}`
-                : record?.sessions
-                  ? `Mejor racha ${record.bestStreak}`
-                  : level.place;
-              return `
-            <button class="level-row" data-action="choose-level" data-level="${index}" style="--level-accent:${level.accent}">
-              <span class="level-number">${String(level.id).padStart(2, "0")}</span>
-              <span><strong>${levelName(level)}</strong><small>${progressLabel}</small></span>
-              ${record?.completions ? `<b class="completion-mark" aria-label="Nivel completado">◆</b>` : `<i>↗</i>`}
-            </button>
-              `;
-            })()}
-          `).join("")}
-        </div>
+        <p class="env-place">${env.place}</p>
       </section>
     </main>
   `;
@@ -490,7 +493,6 @@ function renderGroups() {
 }
 
 function renderWarmup() {
-  const level = LEVELS[levelIndex];
   const pitches = selectedPitches();
   return `
     <main class="screen-panel warmup-panel">
@@ -521,7 +523,7 @@ function renderGameplay() {
     <main class="game-hud">
       <div class="hud-top">
         <section class="mission-strip">
-          <button class="exit-button" data-action="back-menu" aria-label="Salir al menú">×</button>
+          <button class="exit-button" data-action="back-menu">← Menú</button>
           <div><span>Nivel ${level.id}</span><strong>${levelName(level)}</strong></div>
         </section>
         <section class="streak-meter" style="--progress:${progress}%">
@@ -532,6 +534,7 @@ function renderGameplay() {
           <div><span>Aciertos</span><strong>${hits}</strong></div>
           <div><span>Errores</span><strong>${mistakes}</strong></div>
         </section>
+        ${renderFullscreenButton()}
       </div>
 
       <aside class="compass-card">
@@ -585,7 +588,7 @@ function renderVictory() {
       <div class="victory-rosette" aria-hidden="true"><i></i><i></i><i></i><span>${TARGET_STREAK}</span></div>
       <p class="kicker">Resonancia completa</p>
       <h1>${levelName(level)} vuelve a sonar</h1>
-      <p class="intro narrow">Reconociste ${TARGET_STREAK === 20 ? "veinte" : TARGET_STREAK} alturas consecutivas y activaste las seis cuerdas.</p>
+      <p class="intro narrow">Reconociste ${TARGET_STREAK === 20 ? "veinte" : TARGET_STREAK} alturas consecutivas y encendiste ${envInfo().name.toLowerCase()}.</p>
       <div class="victory-stats"><span><small>Aciertos</small>${hits}</span><span><small>Errores</small>${mistakes}</span><span><small>Racha</small>${TARGET_STREAK}</span></div>
       <p class="record-note">Mejor racha histórica en esta zona: <strong>${levelRecord?.bestStreak ?? TARGET_STREAK}</strong> · Completada <strong>${levelRecord?.completions ?? 1}</strong> ${levelRecord?.completions === 1 ? "vez" : "veces"}</p>
       <div class="victory-actions">
