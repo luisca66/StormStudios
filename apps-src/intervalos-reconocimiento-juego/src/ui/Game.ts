@@ -1,4 +1,5 @@
 import { AudioEngine, type PlayMode, type Question } from '../audio/AudioEngine';
+import { MenuMusic } from '../audio/MenuMusic';
 import { Sfx } from '../audio/Sfx';
 import { drawPortrait, type Mood } from '../art/kong';
 import { COLUMNS, colorOf, INTERVAL_GROUPS, PLAY_MODES, TIMBRES } from '../game/catalog';
@@ -20,11 +21,12 @@ interface Saved {
   timbre: string;
   mode: string;
   volume: number;
+  music: boolean;
   records: Record<string, number>;
 }
 
 function loadSaved(): Saved {
-  const base: Saved = { groups: INTERVAL_GROUPS.filter((g) => g.active).map((g) => g.id), timbre: 'Piano', mode: 'harmonic', volume: 0.72, records: {} };
+  const base: Saved = { groups: INTERVAL_GROUPS.filter((g) => g.active).map((g) => g.id), timbre: 'Piano', mode: 'harmonic', volume: 0.72, music: true, records: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(STORE) ?? '{}') as Partial<Saved>;
     if (Array.isArray(raw.groups)) {
@@ -34,6 +36,7 @@ function loadSaved(): Saved {
     if ([...TIMBRES, 'Random'].includes(raw.timbre as never)) base.timbre = raw.timbre!;
     if (PLAY_MODES.includes(raw.mode as never)) base.mode = raw.mode!;
     if (typeof raw.volume === 'number' && raw.volume >= 0 && raw.volume <= 1) base.volume = raw.volume;
+    if (typeof raw.music === 'boolean') base.music = raw.music;
     if (raw.records && typeof raw.records === 'object') base.records = raw.records;
   } catch {
     // Almacenamiento bloqueado o dañado: se juega con los valores iniciales.
@@ -48,6 +51,7 @@ export class Game {
   private readonly saved = loadSaved();
   private audio: AudioEngine | null = null;
   private sfx: Sfx | null = null;
+  private music: MenuMusic | null = null;
   private screen: Screen = 'menu';
   private state: GameState | null = null;
   private intervals: string[] = [];
@@ -64,11 +68,34 @@ export class Game {
     this.buildMenu();
     this.buildTrack();
     this.bind();
+    try {
+      // El navegador puede dejarlo en pausa hasta el primer toque; ver bind().
+      this.ensureAudio();
+    } catch (error) {
+      console.warn('[Synth-Kong] Audio no disponible:', error);
+    }
+    this.world.musicBeat = () => this.music?.beat() ?? null;
     this.show('menu');
     new ResizeObserver(() => this.layout()).observe($('app'));
     new ResizeObserver(() => this.layout()).observe(document.querySelector('.console')!);
     window.setInterval(() => this.drawPortrait(), 110);
     requestAnimationFrame(() => this.drawScope());
+  }
+
+  private ensureAudio(): AudioEngine {
+    if (!this.audio) {
+      this.audio = new AudioEngine(this.saved.volume);
+      this.sfx = new Sfx(this.audio);
+      this.music = new MenuMusic(this.audio);
+    }
+    return this.audio;
+  }
+
+  /** La música vive solo en la portada: nunca acompaña a los intervalos. */
+  private updateMusic() {
+    if (this.screen === 'menu' && this.saved.music) void this.music?.play();
+    else this.music?.stop();
+    $('music-button').setAttribute('aria-pressed', String(this.saved.music));
   }
 
   // ─── Construcción ──────────────────────────────────────────────────────
@@ -126,7 +153,22 @@ export class Game {
       (e.currentTarget as HTMLElement).blur();
       void toggleFullscreen();
     });
+    $('music-button').addEventListener('click', (e) => {
+      if (e.detail) (e.currentTarget as HTMLElement).blur(); // con teclado conserva el foco
+      this.saved.music = !this.saved.music;
+      this.save();
+      this.updateMusic();
+      void this.audio?.resume().catch(() => undefined);
+    });
     window.addEventListener('keydown', (e) => this.onKey(e));
+    // Primer toque: despierta la música si el navegador la tenía en pausa.
+    for (const type of ['pointerup', 'keydown'] as const) {
+      window.addEventListener(type, (e) => {
+        const skip = e.target instanceof Element && e.target.closest('#start-button, #music-button');
+        if (this.screen !== 'menu' || skip) return;
+        void this.audio?.resume().catch(() => undefined);
+      });
+    }
     document.addEventListener('visibilitychange', () => {
       if (!this.audio) return;
       if (document.hidden) void this.audio.context.suspend();
@@ -170,6 +212,7 @@ export class Game {
     for (const id of ['menu', 'game', 'win'] as const) $(id).hidden = id !== screen;
     this.world.setMode(screen === 'menu' ? 'title' : screen === 'game' ? 'play' : 'win');
     this.layout();
+    this.updateMusic();
   }
 
   private layout() {
@@ -215,11 +258,9 @@ export class Game {
     button.disabled = true;
     button.textContent = t('action.loading');
     try {
-      if (!this.audio) {
-        this.audio = new AudioEngine(this.saved.volume);
-        this.sfx = new Sfx(this.audio);
-      }
-      await this.audio.resume();
+      const audio = this.ensureAudio();
+      this.music?.stop();
+      await audio.resume();
     } catch (error) {
       console.warn('[Synth-Kong] No se pudo iniciar el audio:', error);
     }
