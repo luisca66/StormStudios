@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Taller de sprites · Synth-Kong</title>
+    <style>
+      body { margin: 0; padding: 8px; background: #3a1457; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+      canvas { image-rendering: pixelated; }
+    </style>
+  </head>
+  <body>
+    <!-- Solo para desarrollo: muestra todos los sprites. No entra en la compilación. -->
+    <script type="module">
+      import { drawKong, drawPortrait, drawSynth } from '/src/art/kong.ts';
+      import { drawFoe, drawPlanet, drawShip } from '/src/art/ships.ts';
+      const show = (canvas, scale) => {
+        canvas.style.width = `${canvas.width * scale}px`;
+        document.body.append(canvas);
+      };
+      const pose = { mood: 'idle', frame: 0, left: [-40, 40], right: [40, 40], bob: 0, tilt: 0, legs: false, level: 0.6 };
+      show(drawKong(pose), 2);
+      show(drawKong({ ...pose, mood: 'happy', legs: true, left: [-52, -78], right: [16, 0], level: 1 }), 2);
+      show(drawSynth([3, 9], 0), 1.5);
+      for (const mood of ['idle', 'listen', 'happy', 'hurt', 'cool']) show(drawPortrait(mood, 2), 2);
+      for (const bank of [-2, 0, 1]) show(drawShip(bank, bank === 0), 2);
+      for (let i = 0; i < 5; i++) show(drawFoe(i, 1), 2);
+      show(drawPlanet(46, 0.2), 2);
+    </script>
+  </body>
+</html>
