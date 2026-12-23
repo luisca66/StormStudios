@@ -14,8 +14,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: locale === "es" ? "Synth-Kong - Videojuego" : "Synth-Kong - Video Game",
     description:
       locale === "es"
-        ? "Avanza por sectores en un videojuego retro mientras reconoces intervalos auditivos."
-        : "Advance through sectors in a retro video game while recognizing musical intervals by ear.",
+        ? "Pilota con Kong en un videojuego retro de pixel art: escucha cada intervalo, reconócelo y cruza 20 sectores hasta su planeta."
+        : "Fly with Kong in a retro pixel-art video game: hear each interval, recognize it, and cross 20 sectors to reach his planet.",
     noIndex: true,
   });
 }
@@ -28,7 +28,9 @@ export default async function IntervalosReconocimientoJuegoPage({ params }: Prop
   return (
     <GameShell
       locale={locale}
-      background="#050510"
+      background="#07051a"
+      immersive
+      backAsksGame
       backHref={`/${locale}/apps/intervalos-reconocimiento`}
       backLabel={es ? "Volver a Intervalos" : "Back to Intervals"}
       title="Synth-Kong"
@@ -43,7 +45,7 @@ export default async function IntervalosReconocimientoJuegoPage({ params }: Prop
       <iframe
         src={`/apps/intervalos-reconocimiento-juego/index.html?lang=${es ? "es" : "en"}`}
         title="Synth-Kong"
-        allow="autoplay"
+        allow="autoplay; fullscreen"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />
     </GameShell>
