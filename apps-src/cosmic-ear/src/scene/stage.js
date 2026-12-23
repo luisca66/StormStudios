@@ -406,8 +406,9 @@ export class Stage {
         this.sun.color.copy(this.sky.sunColor); this.sun.target.position.copy(ship.position); this.sun.position.copy(ship.position).addScaledVector(this.sky.sunDirection, 20);
         this.post.flash *= Math.exp(-2.6 * dt); this.post.warp = this.warp; this.post.dim += (1 - this.post.dim) * damp(1.8, dt);
         this.report();
-        this.post.render(this.scene, this.camera, this.sky.sunDirection, this.time);
+        // Antes de dibujar: cambiar el tamaño borra el lienzo y, después, dejaría un destello negro.
         if (this.governor.update(raw)) this.resize();
+        this.post.render(this.scene, this.camera, this.sky.sunDirection, this.time);
     }
 
     /** Avisos a la interfaz e indicador del mundo elegido, pegado al borde si queda fuera de cuadro. */
