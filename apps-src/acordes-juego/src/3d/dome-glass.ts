@@ -148,12 +148,20 @@ export class DomeGlass {
 
   crack(): void {
     const free = this.cracks.findIndex((c) => c.z <= 0), i = free < 0 ? 0 : free;
-    const spots = [[0.42, 0.2], [-0.4, 0.1], [0.1, 0.33]];
+    const spots = [[0.32, 0.12], [-0.3, 0.02], [0.08, 0.2]];
     this.cracks[i].set(spots[i][0] * (this.aspect / 1.78) + (Math.random() - 0.5) * 0.1, spots[i][1] + (Math.random() - 0.5) * 0.08, 0.01, Math.random());
   }
   heal(): void { for (const c of this.cracks) c.set(0, 0, 0, 0); }
 
-  render(renderer: THREE.WebGLRenderer, world: THREE.Scene, out: THREE.WebGLRenderTarget, state: { dt: number; time: number; presence: number; song: number; tint: THREE.Color }): void {
+  render(renderer: THREE.WebGLRenderer, world: THREE.Scene, out: THREE.WebGLRenderTarget, state: { dt: number; time: number; presence: number; song: number; tint: THREE.Color; band: [number, number] }): void {
+    // Solo se dibuja la franja de mar que las ventanas dejan ver.
+    const { width, height } = this.target, row = (v: number, out: number) => {
+      const at = [0, 1].map((x) => this.worldNdc(new THREE.Vector2(x, v)).y), y = out < 0 ? Math.min(...at) : Math.max(...at);
+      return THREE.MathUtils.clamp(Math.round((y * 0.5 + 0.5 + out * 0.012) * height), 0, height);
+    };
+    const y0 = row(state.band[0], -1), y1 = row(state.band[1], 1);
+    this.target.scissor.set(0, y0, width, Math.max(1, y1 - y0));
+    this.target.scissorTest = true;
     renderer.setRenderTarget(this.target);
     renderer.clear();
     renderer.render(world, this.worldCamera);

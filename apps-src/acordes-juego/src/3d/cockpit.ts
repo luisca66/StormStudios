@@ -1,5 +1,5 @@
-// cockpit.ts — La cabina: una nave de las profundidades. Esfera de cristal, casco de cerámica y
-// grafito, y una sola línea de luz que toma el color de la zona. Se dibuja sobre el mundo, en su
+// cockpit.ts — La cabina: una nave de las profundidades. Una sala con fondo (cabin-room.ts), casco de
+// cerámica y grafito, y una línea de luz que toma el color de la zona. Se dibuja sobre el mundo, en su
 // propia escena y con sus propias luces.
 //
 //   · Celdas de luz: una por captura de la cuota. La luz del acorde viaja desde el mar hasta su
@@ -15,7 +15,8 @@ import * as THREE from "three";
 import type { GameMode } from "@/config";
 import { Sonar, type SonarBlip } from "@/ui/sonar";
 import { mood, WATER } from "./art/water";
-import { CABIN, CabinReflections, PartBin, cabinMaterials, glassMaterial, rod, sweep, type Frame } from "./cabin-kit";
+import { CABIN, ROOM, CabinReflections, PartBin, cabinMaterials, glassMaterial, rod, sweep, type Frame } from "./cabin-kit";
+import { BOW, buildRoom, displayMaterial, merged, shapeRoom, slab, type Led, type Room, type RoomExtras } from "./cabin-room";
 import { DepthDial, canvasTexture, headingTexture, worldFraction, zoneColor } from "./cabin-instruments";
 import { getGlowTexture } from "./creatures/halo";
 
@@ -31,7 +32,7 @@ export interface CockpitLayout {
   answers?: ScreenRect;
 }
 
-export interface ShipMotion { yaw: number; look: number; turn: number; forward: number; vertical: number }
+export interface ShipMotion { yaw: number; look: number; pitch: number; turn: number; forward: number; vertical: number; /** Puntero, −1…1: el piloto se asoma. */ leanX: number; leanY: number }
 
 interface Orb { time: number; from: THREE.Vector3; mid: THREE.Vector3; slot: number; color: THREE.Color; sprite: THREE.Sprite; core: THREE.Sprite }
 
@@ -40,6 +41,12 @@ export class Cockpit {
   private camera = new THREE.PerspectiveCamera(60, 1, 0.05, 6);
   private rig = new THREE.Group();
   private body: THREE.Group | null = null;
+  /** Lo que va con el piloto y no con la nave. */
+  private lap = new THREE.Group();
+  private lapBody: THREE.Group | null = null;
+  private room: Room = shapeRoom(1, H, false);
+  private leds: Led[] = [];
+  private ledMesh: THREE.InstancedMesh | null = null;
   private materials = cabinMaterials();
   private reflections: CabinReflections;
   private current: CockpitLayout = { narrow: false };
@@ -48,10 +55,7 @@ export class Cockpit {
 
   // Luces
   private hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1);
-  private key = new THREE.DirectionalLight(0xffffff, 1);
-  private warm = [new THREE.PointLight(0xcfe9ff, 0, 2.2, 1.6), new THREE.PointLight(0xcfe9ff, 0, 2.2, 1.6)];
   private vialLight = new THREE.PointLight(0xffffff, 0, 1.3, 1.5);
-  private songLight = new THREE.PointLight(0xffffff, 0, 3, 1.4);
 
   // Relojes
   readonly dial = new DepthDial();
@@ -64,6 +68,7 @@ export class Cockpit {
   /** Línea de luz del casco. */
   private strip = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   private accent = new THREE.Color(zoneColor(1));
+  private displays = displayMaterial(this.accent);
   /** Hondura recorrida, 0…1. */
   depth = 0;
 
@@ -93,7 +98,9 @@ export class Cockpit {
   private power = 0;
   private elapsed = 0;
   private mode: GameMode = "EXPEDITION";
-  private motionSmooth = { turn: 0, forward: 0, vertical: 0 };
+  private tint = new THREE.Color();
+  private gaze = new THREE.Euler();
+  private motionSmooth = { turn: 0, forward: 0, vertical: 0, x: 0, y: 0 };
 
   /** main.ts coloca aquí los botones de respuesta. */
   onLayout: ((layout: CockpitLayout) => void) | null = null;
@@ -117,10 +124,8 @@ export class Cockpit {
           gl_FragColor = vec4(c, max(0.62, max(ink, mark)) * edge * uGain); }`,
     });
     this.forkGlow = this.glow(0xffffff, 0.2);
-    this.scene.add(this.rig, this.hemi, this.key, this.key.target);
-    this.key.position.set(0.3, 1, -0.55);
-    this.rig.add(...this.warm, this.vialLight, this.songLight, this.vialGroup, this.fork);
-    this.songLight.position.set(0, 0.05, -1.35);
+    this.scene.add(this.rig, this.lap, this.hemi);
+    this.rig.add(this.vialLight, this.vialGroup, this.fork);
   }
 
   get layout(): CockpitLayout { return this.current; }
@@ -146,115 +151,60 @@ export class Cockpit {
   }
 
   // ---------- Construcción ----------
-  /** Vértices del ventanal en fracciones de pantalla, en sentido antihorario. */
-  private corners(): [number, number][] {
-    return this.current.narrow
-      ? [[0.92, -0.75], [0.92, 0.6], [0.6, 0.95], [-0.6, 0.95], [-0.92, 0.6], [-0.92, -0.75], [-0.6, -1.08], [0.6, -1.08]]
-      : [[0.76, -0.7], [0.87, 0.34], [0.55, 0.945], [-0.55, 0.945], [-0.87, 0.34], [-0.76, -0.7], [-0.5, -1.08], [0.5, -1.08]];
-  }
-
-  private corner(i: number, scale: number, z: number): THREE.Vector3 {
-    const [u, v] = this.corners()[i];
-    return V(u * this.halfW * scale, v * H * scale, z);
-  }
-
-  /** Contorno del ventanal: polígono de esquinas suavizadas, recorrido a paso constante. */
-  private ring(scale: number, z: number): (t: number) => Frame {
-    const pts = this.corners().map(([u, v]) => new THREE.Vector2(u * this.halfW * scale, v * H * scale)), n = pts.length, round = 0.1, shape = new THREE.Path();
-    pts.forEach((p, i) => {
-      const toward = (q: THREE.Vector2) => p.clone().add(q.clone().sub(p).setLength(Math.min(round, p.distanceTo(q) * 0.45)));
-      const a = toward(pts[(i + n - 1) % n]), b = toward(pts[(i + 1) % n]);
-      if (i) shape.lineTo(a.x, a.y); else shape.moveTo(a.x, a.y);
-      shape.quadraticCurveTo(p.x, p.y, b.x, b.y);
-    });
-    shape.closePath();
-    shape.arcLengthDivisions = 40;
-    return (t) => {
-      const k = ((t % 1) + 1) % 1, p = shape.getPointAt(k), d = shape.getTangentAt(k);
-      return { p: V(p.x, p.y, z), out: V(d.y, -d.x, 0), up: V(0, 0, 1) };
-    };
-  }
-
   private build(narrow: boolean): void {
-    this.body?.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
-    this.body?.removeFromParent();
+    for (const old of [this.body, this.lapBody]) { old?.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); old?.removeFromParent(); }
     this.lit = []; this.columns = [];
-    const bin = new PartBin(), extras = new THREE.Group();
+    const bin = new PartBin(), extras = new THREE.Group(), room = this.room = shapeRoom(this.halfW, H, narrow), fittings: RoomExtras = { leds: [], displays: [], lamps: [] };
+    ROOM.uPort.value.set(room.window[1].x, room.window[0].y, room.window[2].y, -BOW);
+    ROOM.uHull.value.set(room.wall, room.shoulder, room.crown, room.top);
+    ROOM.uDesk.value = room.desk;
 
-    this.buildFrame(bin, narrow);
-    this.buildConsole(bin, narrow);
+    buildRoom(bin, fittings, room);
     if (!narrow) {
       this.buildDial(bin, extras, -1);
       this.buildDial(bin, extras, 1);
       this.buildColumn(bin, extras, -1);
       this.buildColumn(bin, extras, 1);
     }
-    this.buildHeading(extras, narrow);
+    this.buildHeading(extras);
     this.buildFork(bin, narrow);
-    if (!narrow) for (const side of [-1, 1]) {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.0035, 0.012), this.lamps);
-      panel.position.copy(this.at(side * 0.845, 0.72, 0.93)).add(V(side * -0.0062, -0.0058, 0.006));
-      panel.rotation.z = side * -0.82;
-      extras.add(panel);
+    const screens = merged(fittings.displays), lamps = merged(fittings.lamps);
+    if (screens) extras.add(new THREE.Mesh(screens, this.displays));
+    if (lamps) extras.add(new THREE.Mesh(lamps, this.lamps));
+    this.leds = fittings.leds;
+    this.ledMesh = null;
+    if (this.leds.length) {
+      const mesh = this.ledMesh = new THREE.InstancedMesh(slab(1, 1, 0.0065, 0.09), new THREE.MeshBasicMaterial(), this.leds.length);
+      this.leds.forEach((l, n) => { mesh.setMatrixAt(n, l.matrix); mesh.setColorAt(n, l.color); });
+      extras.add(mesh);
     }
+    extras.traverse((o) => { o.frustumCulled = false; });
 
     this.body = bin.build({ ...this.materials, light: this.strip });
     this.body.add(extras);
     this.rig.add(this.body);
-    this.warm[0].position.copy(this.at(-0.62, 0.62, 0.62));
-    this.warm[1].position.copy(this.at(0.62, 0.62, 0.62));
+    const near = new PartBin();
+    if (!narrow) this.buildLap(near);
+    this.lapBody = near.build({ ...this.materials, light: this.strip });
+    this.lap.add(this.lapBody);
     this.buildVials();
   }
 
-  /** Marco del ventanal: junta oscura, línea de luz, placas de cerámica y cuadernas hacia atrás. */
-  private buildFrame(bin: PartBin, narrow: boolean): void {
-    const ring = this.ring(1, -1), plates = 22, gap = 0.0011;
-    bin.add("gasket", sweep([[-0.001, -0.012], [-0.001, 0.003], [0.0035, 0.006], [0.0075, 0.006]], ring, 260));
-    bin.add("light", sweep([[0.0038, 0.0064], [0.0062, 0.0068]], ring, 260));
-    bin.add("graphite", sweep([[0.007, 0.004], [0.0085, 0.0095], [0.026, 0.0095], [0.031, 0.002], [0.031, -0.03]], ring, 260));
-    for (let i = 0; i < plates; i++) {
-      const a = i / plates + gap, b = (i + 1) / plates - gap;
-      bin.add("ceramic", sweep([[0.0088, 0.0095], [0.0098, 0.0128], [0.0135, 0.0145], [0.0225, 0.0135], [0.0275, 0.0065], [0.0282, 0]], (t) => ring(a + (b - a) * t), 14));
-    }
-    // Cuadernas: nacen en las esquinas y se pierden detrás del piloto siguiendo la esfera.
-    for (const i of narrow ? [1, 2, 3, 4] : [0, 1, 2, 3, 4, 5]) {
-      const curve = new THREE.CatmullRomCurve3([this.corner(i, 1.0, -1.0), this.corner(i, 1.2, -0.93), this.corner(i, 1.4, -0.8), this.corner(i, 1.6, -0.58)]);
-      const path = (t: number): Frame => {
-        const p = curve.getPoint(t), d = curve.getTangent(t), up = p.clone().negate().normalize();
-        return { p, out: d.clone().cross(up).normalize(), up };
-      };
-      bin.add("graphite", sweep([[-0.0095, -0.012], [-0.0095, 0], [0.0095, 0], [0.0095, -0.012]], path, 24));
-      bin.add("ceramic", sweep([[-0.0082, 0], [-0.0066, 0.0032], [-0.0016, 0.0042]], path, 24));
-      bin.add("ceramic", sweep([[0.0016, 0.0042], [0.0066, 0.0032], [0.0082, 0]], path, 24));
-      bin.add("light", sweep([[-0.0007, 0.0018], [0.0007, 0.0018]], path, 24));
-    }
-    if (!narrow) for (const side of [-1, 1]) {
-      const p = this.at(side * 0.845, 0.72, 0.93);
-      bin.add("ceramic", new THREE.CylinderGeometry(0.0085, 0.013, 0.135, 6).rotateZ(Math.PI / 2 - side * 0.82), new THREE.Matrix4().makeTranslation(p.x, p.y + 0.0025, p.z - 0.004));
-    }
-  }
+  /** Repisa superior de la consola de proa, donde descansan las celdas. */
+  private deck(x: number): THREE.Vector3 { return V(x, this.room.desk + 0.007, -BOW + 0.15); }
 
-  /** Borde superior de la consola: sube suavemente hacia los lados y abraza al piloto. */
-  private deck(u: number): THREE.Vector3 {
-    return V(u * this.halfW * 0.92, -0.352 + 0.026 * u * u, -0.92 + 0.12 * u * u);
-  }
-
-  private buildConsole(bin: PartBin, narrow: boolean): void {
-    const path = (t: number): Frame => ({ p: this.deck((t * 2 - 1) * 1.3), out: V(0, 0, 1), up: V(0, 1, 0) });
-    bin.add("graphite", sweep([[0, -0.08], [0, 0.0085], [0.06, 0.0085], [0.0615, -0.004], [0.068, -0.011], [0.1, -0.05], [0.2, -0.17], [0.26, -0.34]], path, 72));
-    for (let i = 0; i < 11; i++) {
-      const a = i / 11 + 0.0012, b = (i + 1) / 11 - 0.0012;
-      bin.add("ceramic", sweep([[-0.0005, 0], [0.0005, 0.0085], [0.004, 0.0115], [0.05, 0.0115], [0.0585, 0.0085], [0.0615, 0.001]], (t) => path(a + (b - a) * t), 10));
-    }
-    bin.add("light", sweep([[0.0622, -0.0032], [0.0634, -0.0052]], path, 72));
-    if (narrow) return;
-    // Hueco de las respuestas: placa de grafito achaflanada con filo de luz.
+  /** Tablero de respuestas: va con el piloto, siempre a la mano aunque voltee. */
+  private buildLap(bin: PartBin): void {
     const c = [this.at(-0.53, -0.675, 0.8), this.at(0.53, -0.675, 0.8), this.at(0.557, -0.735, 0.795), this.at(0.557, -1.1, 0.72), this.at(-0.557, -1.1, 0.72), this.at(-0.557, -0.735, 0.795)];
     const plate = new THREE.BufferGeometry().setFromPoints([0, 4, 3, 0, 3, 1, 1, 3, 2, 0, 5, 4].map((i) => c[i]));
     plate.computeVertexNormals();
     bin.add("graphite", plate);
     const edge = [c[4], c[5], c[0], c[1], c[2], c[3]];
-    for (let i = 0; i < 5; i++) bin.add("light", new THREE.TubeGeometry(new THREE.LineCurve3(edge[i], edge[i + 1]), 1, 0.0011, 5));
+    for (let i = 0; i < 5; i++) {
+      bin.add("ceramic", new THREE.TubeGeometry(new THREE.LineCurve3(edge[i], edge[i + 1]), 1, 0.0062, 8));
+      const lift = V(0, 0.001, 0.0062);
+      bin.add("light", new THREE.TubeGeometry(new THREE.LineCurve3(edge[i].clone().add(lift), edge[i + 1].clone().add(lift)), 1, 0.0009, 5));
+    }
   }
 
   private lookAtPilot(p: THREE.Vector3, amount = 0.75): THREE.Matrix4 {
@@ -285,22 +235,20 @@ export class Cockpit {
       const at = Math.PI / 2 + i * TAU / 3;
       add("ceramic", [[-0.0012, 0.005], [0.001, 0.0105], [0.012, 0.0085], [0.0165, 0], [0.013, -0.016]], at - 0.78, at + 0.78, 40);
     }
+    // Brazo que sostiene la pantalla desde el pupitre.
+    bin.add("graphite", rod([p.clone().add(V(0, -0.02, -0.03)), p.clone().add(V(side * 0.02, -0.05, -0.16)), V(p.x * 1.18, this.room.desk - 0.03, -1.02)], 0.017, 20, 10));
     const holder = new THREE.Group();
     holder.applyMatrix4(m);
     holder.add(this.screen(side < 0 ? this.sonarTexture : this.dial.texture, R * 0.915, side < 0 ? 1.25 : 1.1));
-    const glass = new THREE.Mesh(new THREE.SphereGeometry(R * 3, 40, 10, 0, TAU, 0, 0.31).rotateX(Math.PI / 2), glassMaterial(0.3, 900));
-    glass.position.z = 0.008 - R * 3 * Math.cos(0.31);
-    glass.renderOrder = 5;
-    holder.add(glass);
     extras.add(holder);
   }
 
   /** Barra de estado: segmentos de luz dentro de un tubo de cristal. */
   private buildColumn(bin: PartBin, extras: THREE.Group, side: -1 | 1): void {
-    const bottom = this.at(side * 0.93, -0.08, 0.93), top = this.at(side * 0.93, 0.5, 0.93), length = top.y - bottom.y, mid = bottom.clone().lerp(top, 0.5);
+    const x = side * (this.room.window[1].x + 0.155), bottom = V(x, -0.2, -BOW + 0.055), top = V(x, 0.24, -BOW + 0.055), length = top.y - bottom.y, mid = bottom.clone().lerp(top, 0.5);
     for (const [p, flip] of [[bottom, 1], [top, -1]] as const) {
       bin.add("ceramic", new THREE.LatheGeometry([[0, -0.014], [0.008, -0.014], [0.014, -0.007], [0.0145, 0.004], [0.0115, 0.008]].map(([r, y]) => new THREE.Vector2(r, y * flip)), 24), new THREE.Matrix4().makeTranslation(p.x, p.y, p.z));
-      const joint = this.at(side * 0.855, p.y / H / 0.98, 0.985);
+      const joint = p.clone().setZ(-BOW);
       bin.add("graphite", rod([p, p.clone().lerp(joint, 0.5).add(V(0, 0.006 * flip, 0)), joint], 0.0032, 10, 6));
     }
     const material = new THREE.ShaderMaterial({
@@ -319,9 +267,9 @@ export class Cockpit {
   }
 
   /** Cinta de rumbo proyectada bajo el borde superior del ventanal. */
-  private buildHeading(extras: THREE.Group, narrow: boolean): void {
-    const p = this.at(0, narrow ? 0.86 : 0.862, 0.95), r = 0.42, span = narrow ? 0.62 : 0.92;
-    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.034, 48, 1, true, -span / 2, span), this.heading);
+  private buildHeading(extras: THREE.Group): void {
+    const p = V(0, this.room.window[2].y - 0.055, -BOW + 0.12), r = 0.6, span = 0.92;
+    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.046, 48, 1, true, -span / 2, span), this.heading);
     ribbon.position.set(p.x, p.y, p.z - r);
     ribbon.renderOrder = 6;
     extras.add(ribbon);
@@ -330,26 +278,26 @@ export class Cockpit {
   /** Diapasón de acero colgado de un hilo: el corazón musical de la nave (a Luis le encanta). */
   private buildFork(bin: PartBin, narrow: boolean): void {
     this.fork.clear(); this.tines = [];
-    this.fork.scale.setScalar(1.75);
+    this.fork.scale.setScalar(2.05);
     if (narrow) return;
-    const hook = this.at(-0.36, 0.97, 0.93);
+    const hook = V(-0.4 * this.halfW, this.room.top - 0.02, -1.1);
     this.fork.position.copy(hook);
     bin.add("titanium", new THREE.TorusGeometry(0.006, 0.0016, 8, 20), new THREE.Matrix4().makeTranslation(hook.x, hook.y, hook.z));
-    const steel = this.materials.steel, thread = new THREE.Mesh(new THREE.CylinderGeometry(0.0006, 0.0006, 0.05, 5), this.materials.titanium);
-    thread.position.y = -0.03;
+    const steel = this.materials.steel, thread = new THREE.Mesh(new THREE.CylinderGeometry(0.0006, 0.0006, 0.112, 5), this.materials.titanium);
+    thread.position.y = -0.058;
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0028, 0.036, 12), steel);
-    stem.position.y = -0.073;
+    stem.position.y = -0.129;
     const bead = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 16, 10), this.materials.titanium);
-    bead.position.y = -0.056;
+    bead.position.y = -0.112;
     this.fork.add(thread, stem, bead);
     for (const s of [-1, 1]) {
       // Origen en la horquilla: al vibrar, la punta se abre y la base queda quieta.
       const tine = new THREE.Mesh(rod([V(0, 0, 0), V(s * 0.0065, -0.0025, 0), V(s * 0.0098, -0.012, 0), V(s * 0.0098, -0.04, 0), V(s * 0.0098, -0.082, 0)], 0.0025, 28, 10), steel);
-      tine.position.y = -0.09;
+      tine.position.y = -0.146;
       this.fork.add(tine);
       this.tines.push(tine);
     }
-    this.forkGlow.position.y = -0.14;
+    this.forkGlow.position.y = -0.196;
     this.fork.add(this.forkGlow);
   }
 
@@ -357,15 +305,15 @@ export class Cockpit {
   private buildVials(): void {
     this.vialGroup.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
     this.vialGroup.clear();
-    const total = this.quota.total, narrow = this.current.narrow, span = narrow ? 0.86 : 0.53;
-    // Las celdas caben siempre entre las dos pantallas, también en ventanas poco anchas.
-    const between = narrow ? Infinity : (this.halfW * 0.775 - 0.225) * 1.78;
-    const reach = Math.min(this.halfW * 0.88 * span * 2, between), step = Math.min(0.078, reach / total), scale = THREE.MathUtils.clamp(step / 0.04, 0.55, 1.35);
+    const total = this.quota.total, sill = this.room.window[0].x * 1.9;
+    // Vistas desde el asiento, todas caben entre el sonar y el profundímetro (con aire para el vaivén de la cabeza).
+    const gap = ((this.halfW * 0.775 * 0.62 - 0.13) * 1.35 / 0.62 - 0.045) * 2, reach = this.current.narrow ? sill : Math.min(sill, gap);
+    const step = Math.min(0.12, reach / total), scale = THREE.MathUtils.clamp(step / 0.04, 0.55, 1.9);
     const previous = this.vials;
     this.vials = Array.from({ length: total }, (_, i) => {
-      const x = (i - (total - 1) / 2) * step, p = this.deck(x / (this.halfW * 0.92));
+      const x = (i - (total - 1) / 2) * step, p = this.deck(x);
       const old = previous.length === total ? previous[i] : undefined;
-      return { position: V(x, p.y + 0.0112, p.z + 0.027), scale, fill: old?.fill ?? 0, target: old?.target ?? 0, color: old?.color ?? new THREE.Color(0xffffff), pop: 0 };
+      return { position: p, scale, fill: old?.fill ?? 0, target: old?.target ?? 0, color: old?.color ?? new THREE.Color(0xffffff), pop: 0 };
     });
     const m = new THREE.Matrix4(), place = (geometry: THREE.BufferGeometry, material: THREE.Material) => {
       const mesh = new THREE.InstancedMesh(geometry, material, total);
@@ -381,7 +329,7 @@ export class Cockpit {
     this.vials.forEach((_, i) => this.liquid!.setColorAt(i, new THREE.Color(0, 0, 0)));
     const glass = place(lathe([[0.0108, 0.0085], [0.0108, 0.0455]]), glassMaterial(1));
     glass.renderOrder = 6;
-    this.vialLight.position.copy(this.deck(0)).add(V(0, 0.075, 0.13));
+    this.vialLight.position.copy(this.deck(0)).add(V(0, 0.12, 0.12));
   }
 
   setQuota(current: number, total: number): void {
@@ -455,28 +403,37 @@ export class Cockpit {
     // Entrada: la esfera se cierra alrededor del piloto; después flota con la inercia de la nave.
     const s = this.motionSmooth;
     s.turn += (motion.turn - s.turn) * ease(3); s.forward += (motion.forward - s.forward) * ease(2.5); s.vertical += (motion.vertical - s.vertical) * ease(2.5);
+    s.x += (motion.leanX - s.x) * ease(2.6); s.y += (motion.leanY - s.y) * ease(2.6);
     const open = (1 - this.arrive) ** 3, k = 1 + open * 1.1;
-    this.rig.scale.set(k, k, 1);
+    this.rig.scale.set(k, k, 1); this.lap.scale.set(k, k, 1);
     const shake = this.jolt ** 2 * 0.012;
-    this.rig.position.set(s.turn * 0.006 + motion.look * 0.03 + Math.sin(T * 71) * shake, -s.vertical * 0.005 + Math.sin(T * 0.8) * 0.0012 + Math.cos(T * 83) * shake, 0);
-    this.rig.rotation.z = -s.turn * 0.006 + Math.sin(T * 0.5) * 0.0015;
+    // La nave está quieta y quien se mueve es el piloto: voltea dentro de ella y asoma la cabeza.
+    this.rig.quaternion.setFromEuler(this.gaze.set(motion.pitch, motion.look + s.turn * 0.03, s.turn * 0.012 + Math.sin(T * 0.5) * 0.0015, "YXZ")).invert();
+    this.rig.position.set(-s.x * 0.055 + s.turn * 0.02 + Math.sin(T * 71) * shake, -s.y * 0.03 - s.vertical * 0.014 + Math.sin(T * 0.8) * 0.003 + Math.cos(T * 83) * shake, s.forward * 0.03);
 
     // Luz: el día entra por arriba; abajo mandan los paneles y las celdas.
-    const day = mood.daylight, night = 1 - day;
+    const day = mood.daylight;
     this.hemi.color.copy(mood.sky); this.hemi.groundColor.copy(mood.ground);
-    this.hemi.intensity = 0.16 + 0.85 * day;
-    this.key.color.copy(mood.sky).lerp(new THREE.Color(1, 1, 1), 0.35);
-    this.key.intensity = 0.12 + 3.0 * day;
-    for (const [i, lamp] of this.warm.entries()) lamp.intensity = power * (0.1 + 0.3 * night) * (1 + 0.03 * Math.sin(T * 9 + i * 2));
-    this.songLight.color.copy(this.songColor);
-    this.songLight.intensity = this.song ** 1.5 * 1.6;
+    this.hemi.intensity = 0.1 + 0.05 * day + 0.05 * power;
+    const sea = WATER.uWSide.value;
+    ROOM.uPortLight.value.setRGB(sea.x, sea.y, sea.z).multiplyScalar(1.15 - 0.4 * day).add(this.tint.copy(mood.sky).multiplyScalar(0.12 + 0.2 * day)).add(this.tint.copy(this.songColor).multiplyScalar(this.song ** 1.5 * 0.9));
 
     for (const { material, gain } of this.lit) material.color.setScalar(Math.max(0.03, power) * gain * (0.75 + 0.35 * day));
-    this.lamps.color.setRGB(0.72, 0.9, 1).multiplyScalar(0.05 + 1.5 * power);
+    this.lamps.color.setRGB(0.42, 0.78, 1).multiplyScalar(0.02 + 0.7 * power);
     // La línea del casco: color de la zona, se aviva con el canto y se pone roja con el golpe.
     this.accent.lerp(new THREE.Color(zoneColor(zone)), ease(2));
     this.strip.color.copy(this.accent).lerp(new THREE.Color(1, 1, 1), 0.22).lerp(new THREE.Color(1, 0.12, 0.06), Math.min(1, this.jolt * 2))
       .multiplyScalar(power * (0.95 + 0.7 * this.song + 0.8 * this.jolt) * (0.95 + 0.05 * Math.sin(T * 1.7)) + 0.02);
+
+    ROOM.uLine.value.copy(this.strip.color).multiplyScalar(0.8);
+    this.displays.uniforms.uTime.value = T; this.displays.uniforms.uPower.value = power; this.displays.uniforms.uSong.value = this.song;
+    if (this.ledMesh) {
+      this.leds.forEach((l, i) => {
+        const on = l.blink ? (Math.sin(T * l.blink * 4 + l.phase) > 0 ? 1 : 0.12) : 0.85 + 0.15 * Math.sin(T * 0.7 + l.phase);
+        this.ledMesh!.setColorAt(i, this.tint.copy(l.color).multiplyScalar(on * power * 0.75 + 0.015));
+      });
+      this.ledMesh.instanceColor!.needsUpdate = true;
+    }
 
     // Pantallas.
     const depth = this.depth = worldFraction(worldY);
@@ -546,6 +503,40 @@ export class Cockpit {
     if (this.liquid) { this.liquid.instanceMatrix.needsUpdate = true; if (this.liquid.instanceColor) this.liquid.instanceColor.needsUpdate = true; }
     if (amount > 0.01) this.vialLight.color.copy(total).multiplyScalar(1 / amount);
     this.vialLight.intensity = Math.min(0.5, amount * 0.034) * (0.5 + 0.5 * power);
+  }
+
+  /** ¿Se ve mar en ese punto de la pantalla, o hay muro? (x, y) en −1…1. */
+  seesOut(x: number, y: number): boolean {
+    if (this.arrive < 0.5) return true;
+    this.rig.updateMatrixWorld();
+    const inverse = this.rig.matrixWorld.clone().invert(), eye = V(0, 0, 0).applyMatrix4(inverse), ray = V(x * this.halfW, y * H, -1).applyMatrix4(inverse).sub(eye);
+    const front = eye.clone().addScaledVector(ray, (-BOW - eye.z) / ray.z);
+    if (ray.z < 0 && Math.abs(front.x) < this.room.wall && front.y < this.room.top) {
+      let inside = false;
+      const w = this.room.window;
+      for (let i = 0, j = w.length - 1; i < w.length; j = i++) if ((w[i].y > front.y) !== (w[j].y > front.y) && front.x < ((w[j].x - w[i].x) * (front.y - w[i].y)) / (w[j].y - w[i].y) + w[i].x) inside = !inside;
+      return inside;
+    }
+    const side = eye.clone().addScaledVector(ray, (Math.sign(ray.x) * this.room.wall - eye.x) / ray.x);
+    return this.room.sides.some(([a, b, y0, y1]) => side.z > a && side.z < b && side.y > y0 && side.y < y1);
+  }
+
+  /** Franja vertical de pantalla (−1…1) por donde puede verse mar; el resto lo tapan techo y consola. */
+  seaBand(): [number, number] {
+    if (this.arrive < 1) return [-1, 1];
+    this.rig.updateMatrixWorld();
+    let low = 1, high = -1;
+    const take = (x: number, y: number, z: number) => {
+      const p = V(x, y, z).applyMatrix4(this.rig.matrixWorld);
+      // Lo que queda fuera de cuadro a los lados, o detrás, no cuenta.
+      if (p.z > -0.05 || Math.abs(p.x) > -p.z * this.halfW * 1.12) return;
+      const v = p.y / (-p.z * H);
+      low = Math.min(low, v); high = Math.max(high, v);
+    };
+    const w = this.room.window;
+    w.forEach((p, i) => { const q = w[(i + 1) % w.length]; for (let k = 0; k < 8; k++) take(p.x + ((q.x - p.x) * k) / 8, p.y + ((q.y - p.y) * k) / 8, -BOW); });
+    for (const [a, b, y0, y1] of this.room.sides) for (const s of [-1, 1]) for (let i = 0; i <= 10; i++) for (const y of [y0, y1]) take(s * this.room.wall, y, a + ((b - a) * i) / 10);
+    return low > high ? [-1, 1] : [Math.max(-1, low - 0.06), Math.min(1, high + 0.06)];
   }
 
   render(renderer: THREE.WebGLRenderer): void {
