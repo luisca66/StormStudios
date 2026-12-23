@@ -15,6 +15,8 @@ type Screen = 'menu' | 'game' | 'win';
 /** Pausa entre la respuesta y la siguiente pregunta. */
 const ROUND_MS = 1700;
 const STORE = 'synth-kong:v2';
+/** Volumen inicial de antes del margen contra saturación: quien no lo movió recibe el nuevo. */
+const OLD_VOLUME = 0.72;
 
 interface Saved {
   groups: string[];
@@ -26,7 +28,7 @@ interface Saved {
 }
 
 function loadSaved(): Saved {
-  const base: Saved = { groups: INTERVAL_GROUPS.filter((g) => g.active).map((g) => g.id), timbre: 'Piano', mode: 'harmonic', volume: 0.72, music: true, records: {} };
+  const base: Saved = { groups: INTERVAL_GROUPS.filter((g) => g.active).map((g) => g.id), timbre: 'Piano', mode: 'harmonic', volume: 1, music: true, records: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(STORE) ?? '{}') as Partial<Saved>;
     if (Array.isArray(raw.groups)) {
@@ -35,7 +37,7 @@ function loadSaved(): Saved {
     }
     if ([...TIMBRES, 'Random'].includes(raw.timbre as never)) base.timbre = raw.timbre!;
     if (PLAY_MODES.includes(raw.mode as never)) base.mode = raw.mode!;
-    if (typeof raw.volume === 'number' && raw.volume >= 0 && raw.volume <= 1) base.volume = raw.volume;
+    if (typeof raw.volume === 'number' && raw.volume >= 0 && raw.volume <= 1 && raw.volume !== OLD_VOLUME) base.volume = raw.volume;
     if (typeof raw.music === 'boolean') base.music = raw.music;
     if (raw.records && typeof raw.records === 'object') base.records = raw.records;
   } catch {
@@ -120,7 +122,7 @@ export class Game {
     $('interval-options').append(...INTERVAL_GROUPS.map((g) => this.chip('checkbox', 'groups', g.id, g.name[lang], this.saved.groups.includes(g.id), colorOf(g.intervals[0]))));
     $('timbre-options').append(...[...TIMBRES, 'Random'].map((v) => this.chip('radio', 'timbre', v, t(`timbre.${v}` as TranslationKey), this.saved.timbre === v)));
     $('mode-options').append(...PLAY_MODES.map((v) => this.chip('radio', 'mode', v, t(`playMode.${v}` as TranslationKey), this.saved.mode === v)));
-    $<HTMLInputElement>('volume').value = String(this.saved.volume);
+    this.volumeInputs().forEach((input) => { input.value = String(this.saved.volume); });
     this.menuMessage();
   }
 
@@ -142,11 +144,15 @@ export class Game {
     $('menu-button').addEventListener('click', () => this.toMenu());
     $('win-menu-button').addEventListener('click', () => this.toMenu());
     $('again-button').addEventListener('click', () => void this.start());
-    $('volume').addEventListener('input', (e) => {
-      this.saved.volume = Number((e.target as HTMLInputElement).value);
-      this.audio?.setVolume(this.saved.volume);
-      this.save();
-    });
+    // Un mismo volumen con dos controles: menú y partida.
+    for (const input of this.volumeInputs()) {
+      input.addEventListener('input', () => {
+        this.saved.volume = Number(input.value);
+        this.volumeInputs().forEach((other) => { other.value = input.value; });
+        this.audio?.setVolume(this.saved.volume);
+        this.save();
+      });
+    }
     // Tras mover el volumen, las flechas vuelven a las respuestas.
     $('volume').addEventListener('change', (e) => (e.target as HTMLElement).blur());
     $('fullscreen-button').hidden = !fullscreenSupported();
@@ -181,6 +187,10 @@ export class Game {
       if (this.screen === 'menu') window.parent.postMessage({ type: 'storm:back-exit' }, window.location.origin);
       else this.toMenu();
     });
+  }
+
+  private volumeInputs() {
+    return [$<HTMLInputElement>('volume'), $<HTMLInputElement>('menu-volume')];
   }
 
   private readConfig() {
