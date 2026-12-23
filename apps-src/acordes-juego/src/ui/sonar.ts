@@ -34,7 +34,7 @@ export class Sonar {
     this.sweep = (this.sweep + dt * 1.6) % (Math.PI * 2);
     const { ctx, canvas } = this, S = canvas.width, c = S / 2, R = c - 1, u = S / 320;
     const face = ctx.createRadialGradient(c, c, 0, c, c, R);
-    face.addColorStop(0, "#0b2a2c"); face.addColorStop(0.7, "#061719"); face.addColorStop(1, "#02090b");
+    face.addColorStop(0, "#08222b"); face.addColorStop(0.7, "#051218"); face.addColorStop(1, "#040d12");
     ctx.fillStyle = face; ctx.fillRect(0, 0, S, S);
 
     // Retícula fina con graduación de rumbo.
@@ -44,7 +44,7 @@ export class Sonar {
     ctx.beginPath(); ctx.moveTo(c - plot, c); ctx.lineTo(c + plot, c); ctx.moveTo(c, c - plot); ctx.lineTo(c, c + plot); ctx.stroke();
     for (let i = 0; i < 72; i++) {
       const a = i / 72 * Math.PI * 2, major = i % 6 === 0, r0 = plot + 3 * u, r1 = r0 + (major ? 9 : 4) * u;
-      ctx.strokeStyle = major ? "rgba(246,230,196,.75)" : "rgba(246,230,196,.28)";
+      ctx.strokeStyle = major ? "rgba(206,236,245,.75)" : "rgba(206,236,245,.28)";
       ctx.beginPath(); ctx.moveTo(c + Math.sin(a) * r0, c - Math.cos(a) * r0); ctx.lineTo(c + Math.sin(a) * r1, c - Math.cos(a) * r1); ctx.stroke();
     }
     // Alcance real para escuchar a una criatura.
@@ -67,6 +67,6 @@ export class Sonar {
       if (blip.strong || blip.active) { ctx.strokeStyle = `rgba(${rgb},.6)`; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 7); ctx.stroke(); }
     }
     // La nave.
-    ctx.fillStyle = "#f6e6c4"; ctx.beginPath(); ctx.moveTo(c, c - 7 * u); ctx.lineTo(c + 5 * u, c + 5 * u); ctx.lineTo(c - 5 * u, c + 5 * u); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(c, c - 7 * u); ctx.lineTo(c + 5 * u, c + 5 * u); ctx.lineTo(c - 5 * u, c + 5 * u); ctx.fill();
   }
 }

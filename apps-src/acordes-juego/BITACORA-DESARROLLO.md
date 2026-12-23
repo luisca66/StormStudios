@@ -531,3 +531,10 @@ Checklist §13 (resultado final):
 - `quality.ts`: si bajar la resolución no mejora los cuadros, el límite es la pantalla y no la gráfica; se devuelve la nitidez.
 - Medido en Intel UHD 770 a 1430×804: 13–17 ms por cuadro en las cinco zonas.
 - Verificado: partida de 20 capturas en la zona 1, capturas en las zonas 2 a 4, Leviatán, tres modos, pausa, teclado, clic, inglés y ventanas estrecha y baja. Falta oírlo con altavoces reales: volumen de los efectos nuevos.
+
+### ✅ La cabina pasa a ser una nave sci-fi (2026-12-22, Claude)
+- Luis aclaró el rumbo: «sci fi, casi como nave espacial pero de las profundidades». Fuera latón, cuero y filamentos.
+- Ventanal angular de cerámica y grafito con una línea de luz del color de la zona, que se aviva con el canto y se pone roja al fallar. Profundímetro digital con arco de luz, cinta de rumbo proyectada en lugar de la brújula, barras de estado por segmentos y celdas hexagonales en lugar de frascos.
+- El diapasón colgante se queda como estaba: a Luis le encanta. No quitarlo.
+- Interfaz en blanco hielo con letra Jura; teclas de respuesta de cerámica.
+- Verificado: zonas 1, 3, 4 y 5, los tres modos, errores, Leviatán, ventana estrecha y ancha, sin errores de consola. Costo por cuadro similar al de la versión anterior, medidas alternadas en la misma PC.

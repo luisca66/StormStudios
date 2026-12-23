@@ -1,4 +1,4 @@
-// cabin-kit.ts — Taller de la cabina: barridos, latón, cuero, cristal y reflejos.
+// cabin-kit.ts — Taller de la cabina: barridos, cerámica, grafito, luz, cristal y reflejos.
 // Todo se genera a medida de la pantalla: el aro y la consola siguen el aspecto sin deformarse.
 
 import * as THREE from "three";
@@ -6,7 +6,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { noiseTextures } from "./art/noise";
 import { mood } from "./art/water";
 
-export type Finish = "brass" | "bronze" | "enamel" | "leather" | "rubber" | "steel" | "void";
+/** `light` no refleja: es la línea de luz de la nave, del color de la zona. */
+export type Finish = "ceramic" | "graphite" | "titanium" | "gasket" | "steel" | "light";
 
 /** x cáusticas · y tiempo · z desgaste · w encendido */
 export const CABIN = { value: new THREE.Vector4(1, 0, 1, 0) };
@@ -68,11 +69,6 @@ export function rod(points: THREE.Vector3[], radius: number, steps = 24, sides =
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), steps, radius, sides, false);
 }
 
-/** Pieza torneada; el eje queda en +Z (mirando al piloto). */
-export function turned(profile: [number, number][], segments = 48): THREE.BufferGeometry {
-  return new THREE.LatheGeometry(profile.map(([r, z]) => new THREE.Vector2(r, z)), segments).rotateX(Math.PI / 2);
-}
-
 function finishMaterial(spec: { color: string; metalness: number; roughness: number; grain: number; bump: number; wear: number; env: number; scale: number }): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({
     color: spec.color, metalness: spec.metalness, roughness: spec.roughness, envMapIntensity: spec.env, side: THREE.DoubleSide,
@@ -109,19 +105,17 @@ function finishMaterial(spec: { color: string; metalness: number; roughness: num
   return m;
 }
 
-export function cabinMaterials(): Record<Finish, THREE.MeshStandardMaterial> {
+export function cabinMaterials(): Record<Exclude<Finish, "light">, THREE.MeshStandardMaterial> {
   return {
-    brass: finishMaterial({ color: "#efc27a", metalness: 1, roughness: 0.22, grain: 0.24, bump: 0.04, wear: 0.35, env: 1.45, scale: 5 }),
-    bronze: finishMaterial({ color: "#8a5a34", metalness: 1, roughness: 0.38, grain: 0.35, bump: 0.08, wear: 0.9, env: 1, scale: 5 }),
-    enamel: finishMaterial({ color: "#15424c", metalness: 0.25, roughness: 0.36, grain: 0.22, bump: 0.05, wear: 0.4, env: 0.75, scale: 4 }),
-    leather: finishMaterial({ color: "#5a2a16", metalness: 0, roughness: 0.56, grain: 0.35, bump: 0.32, wear: 0.65, env: 0.55, scale: 16 }),
-    rubber: finishMaterial({ color: "#0c0f11", metalness: 0, roughness: 0.7, grain: 0.2, bump: 0.1, wear: 0.2, env: 0.35, scale: 8 }),
+    ceramic: finishMaterial({ color: "#c3ced3", metalness: 0.08, roughness: 0.34, grain: 0.08, bump: 0.012, wear: 0.1, env: 0.95, scale: 4 }),
+    graphite: finishMaterial({ color: "#182126", metalness: 0.55, roughness: 0.42, grain: 0.14, bump: 0.03, wear: 0.15, env: 0.9, scale: 7 }),
+    titanium: finishMaterial({ color: "#8fa0a9", metalness: 1, roughness: 0.27, grain: 0.14, bump: 0.02, wear: 0.12, env: 1.2, scale: 6 }),
+    gasket: finishMaterial({ color: "#07090b", metalness: 0, roughness: 0.7, grain: 0.1, bump: 0.04, wear: 0, env: 0.3, scale: 8 }),
     steel: finishMaterial({ color: "#eef4f6", metalness: 1, roughness: 0.16, grain: 0.14, bump: 0.01, wear: 0.05, env: 2, scale: 6 }),
-    void: finishMaterial({ color: "#030608", metalness: 0, roughness: 0.6, grain: 0.1, bump: 0.02, wear: 0, env: 0.25, scale: 4 }),
   };
 }
 
-/** Lo que el latón refleja: el mar delante, claridad arriba y las lámparas cálidas detrás. */
+/** Lo que el casco refleja: el mar delante, claridad arriba y dos paneles de luz fría detrás. */
 export class CabinReflections {
   private scene = new THREE.Scene();
   private material: THREE.ShaderMaterial;
@@ -140,10 +134,10 @@ export class CabinReflections {
         float spot(vec3 d, vec3 at, float k) { return pow(max(dot(d, normalize(at)), 0.0), k); }
         void main() { vec3 d = normalize(vD);
           float front = smoothstep(0.1, -0.5, d.z);
-          vec3 c = mix(vec3(0.05, 0.036, 0.026) + uSky * uDay * 0.12, uSea * 1.3, front) + uSky * smoothstep(0.1, 1.0, d.y) * front * (0.35 + 1.5 * uDay);
+          vec3 c = mix(vec3(0.03, 0.038, 0.045) + uSky * uDay * 0.12, uSea * 1.3, front) + uSky * smoothstep(0.1, 1.0, d.y) * front * (0.35 + 1.5 * uDay);
           c += uSky * spot(d, vec3(0.3, 0.75, -0.6), 26.0) * (0.6 + 5.0 * uDay);
-          vec3 warm = vec3(1.0, 0.7, 0.43);
-          c += warm * (spot(d, vec3(-0.75, 0.6, 0.25), 60.0) + spot(d, vec3(0.75, 0.6, 0.25), 60.0)) * mix(7.0, 2.2, uDay);
+          vec3 warm = vec3(0.74, 0.9, 1.0);
+          c += warm * (spot(d, vec3(-0.75, 0.6, 0.25), 60.0) + spot(d, vec3(0.75, 0.6, 0.25), 60.0)) * mix(4.2, 1.6, uDay);
           c += warm * spot(d, vec3(0.0, 0.35, 1.0), 8.0) * mix(0.35, 0.2, uDay);
           c += vec3(0.25, 0.8, 0.9) * spot(d, vec3(0.0, -0.6, 0.6), 30.0) * 0.5;
           gl_FragColor = vec4(c, 1.0); }`,
@@ -185,7 +179,7 @@ export function glassMaterial(strength = 1, focus = 60): THREE.ShaderMaterial {
     fragmentShader: `varying vec3 vN; varying vec3 vV; uniform vec3 uSky; uniform vec4 uCabin; uniform float uK;
       void main() { vec3 n = normalize(vN); float f = pow(1.0 - abs(dot(n, vV)), 2.6); vec3 r = reflect(-vV, n);
         float key = pow(max(dot(r, normalize(vec3(0.35, 0.75, 0.55))), 0.0), ${focus.toFixed(1)}), warm = pow(max(dot(r, normalize(vec3(-0.7, 0.55, 0.4))), 0.0), ${(focus * 0.8).toFixed(1)});
-        vec3 c = uSky * (f * 0.42 + key * 1.5) + vec3(1.0, 0.62, 0.3) * warm * 0.7 * uCabin.w;
+        vec3 c = uSky * (f * 0.42 + key * 1.5) + vec3(0.7, 0.9, 1.0) * warm * 0.45 * uCabin.w;
         gl_FragColor = vec4(c * uK, 1.0); }`,
   });
 }
