@@ -1,7 +1,8 @@
-# Resonancia — prototipo de Oído Absoluto Guitarra
+# Resonancia — juego 3D de Oído Absoluto Guitarra
 
-Prototipo aislado del modo juego para la app de oído absoluto con guitarra clásica.
-No está conectado al catálogo, a rutas de Next.js ni a `public/apps`.
+Modo juego de la app de oído absoluto con guitarra. Se publica en
+`public/apps/oido-absoluto-guitarra-juego` y se abre en
+`/apps/oido-absoluto-guitarra/juego`.
 
 ```powershell
 npm install
@@ -21,9 +22,35 @@ altura y cuerda, sesiones, mejor racha y niveles completados. La pantalla
 
 Durante desarrollo, `http://127.0.0.1:5178/?qa=1` reduce temporalmente la meta
 a tres aciertos y muestra controles de prueba para recorrer error, repetición,
-apertura de la roseta y victoria. Ese panel no se incluye en builds de producción.
+apertura del rosetón y victoria. Ese panel no se incluye en builds de producción.
 También usa una clave de almacenamiento separada, por lo que las pruebas no
 alteran la bitácora normal.
+
+## Paisajes (rediseño de diciembre de 2026)
+
+Cada timbre tiene su lugar, y la racha lo enciende: 20 lámparas, las cuerdas del
+cielo y el rosetón. Un error apaga todo.
+
+| Timbre | Lugar |
+| --- | --- |
+| Guitarra | Patio bajo la luna; el fondo es la guitarra y su boca, el rosetón |
+| Corno | Bosque de otoño; el tubo serpentea entre los árboles hasta la campana |
+| Piano | Lago helado; un piano de cola con la tapa abierta a la aurora |
+| Fagot | Cañaveral; el fagot baja su tudel hasta la caña del rosetón |
+| Coro | Catedral en ruinas; dos atriles monumentales, sillas y atriles |
+| Cello | Cañón; el puente es un arco sobre el camino y la voluta asoma arriba |
+
+- `src/art/`: luz, bruma, cielo, posproceso, suelos y vegetación. `worlds.ts` es la
+  tabla de luz de los seis; para cambiar el ambiente de uno, se empieza ahí.
+- `src/worlds/`: `garden.ts` (patio, bosque, cañaveral), `stone.ts` (lago, catedral,
+  cañón) y `common.ts` (muros, lámparas, cuerdas, rosetón y nodo).
+- `src/worlds/instruments.ts`: los seis instrumentos. `awaken` les da la luz que sube con
+  la racha; `gain` es cuánto se encienden (Luis prefiere luz contenida).
+- Todo es procedural. Los `mundo-*.glb` anteriores ya no se usan; sus fuentes siguen
+  en `art/blender/`.
+- La calidad gráfica se ajusta sola y también se elige en el menú. Medido en una Intel
+  UHD 770 a 1440×810: entre 47 y 54 fps.
+- El ajuste de resolución va antes de dibujar: después, deja un cuadro negro.
 
 ## Autómata luthier (Blender)
 
