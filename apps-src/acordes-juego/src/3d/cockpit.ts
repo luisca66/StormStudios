@@ -1,21 +1,22 @@
-// cockpit.ts — La cabina: una esfera de cristal con costillas finas de latón, pensada por y para
-// la música. Se dibuja sobre el mundo, en su propia escena y con sus propias luces.
+// cockpit.ts — La cabina: una nave de las profundidades. Esfera de cristal, casco de cerámica y
+// grafito, y una sola línea de luz que toma el color de la zona. Se dibuja sobre el mundo, en su
+// propia escena y con sus propias luces.
 //
-//   · Vitrina de luz: un frasco por captura de la cuota. La luz del acorde viaja desde el mar
-//     hasta su frasco y se queda. Abajo, donde ya no hay sol, esa colección alumbra la cabina.
+//   · Celdas de luz: una por captura de la cuota. La luz del acorde viaja desde el mar hasta su
+//     celda y se queda. Abajo, donde ya no hay sol, esa colección alumbra la cabina.
 //   · Diapasón colgante: se mece con la nave y vibra cuando una criatura canta.
-//   · Relojes reales: sonar, profundímetro de aguja y brújula de bola.
-//   · Dos columnas de cristal: hondura recorrida, y racha / oxígeno / casco según el modo.
+//   · Pantallas proyectadas: sonar, profundímetro y cinta de rumbo.
+//   · Dos barras de estado: hondura recorrida, y racha / oxígeno / casco según el modo.
 //
-// Nada aquí delata la respuesta: los frascos y el diapasón responden al hecho de que suena un
+// Nada aquí delata la respuesta: las celdas y el diapasón responden al hecho de que suena un
 // acorde, nunca a qué notas lleva.
 
 import * as THREE from "three";
 import type { GameMode } from "@/config";
 import { Sonar, type SonarBlip } from "@/ui/sonar";
 import { mood, WATER } from "./art/water";
-import { CABIN, CabinReflections, PartBin, cabinMaterials, glassMaterial, rod, sweep, turned, type Frame } from "./cabin-kit";
-import { DepthDial, canvasTexture, compassTexture, dialAngle, worldFraction, zoneColor } from "./cabin-instruments";
+import { CABIN, CabinReflections, PartBin, cabinMaterials, glassMaterial, rod, sweep, type Frame } from "./cabin-kit";
+import { DepthDial, canvasTexture, headingTexture, worldFraction, zoneColor } from "./cabin-instruments";
 import { getGlowTexture } from "./creatures/halo";
 
 const H = Math.tan(Math.PI / 6); // media altura de pantalla a distancia 1
@@ -48,7 +49,7 @@ export class Cockpit {
   // Luces
   private hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1);
   private key = new THREE.DirectionalLight(0xffffff, 1);
-  private warm = [new THREE.PointLight(0xffc596, 0, 2.2, 1.6), new THREE.PointLight(0xffc596, 0, 2.2, 1.6)];
+  private warm = [new THREE.PointLight(0xcfe9ff, 0, 2.2, 1.6), new THREE.PointLight(0xcfe9ff, 0, 2.2, 1.6)];
   private vialLight = new THREE.PointLight(0xffffff, 0, 1.3, 1.5);
   private songLight = new THREE.PointLight(0xffffff, 0, 3, 1.4);
 
@@ -57,12 +58,14 @@ export class Cockpit {
   private sonar: Sonar;
   private sonarTexture: THREE.CanvasTexture;
   private sonarClock = 0;
-  private needle = new THREE.Group();
-  private needleAt = 0;
-  private compass = new THREE.Group();
-  private compassMaterial: THREE.MeshBasicMaterial;
+  private heading: THREE.ShaderMaterial;
   private lit: { material: THREE.MeshBasicMaterial; gain: number }[] = [];
-  private filaments = new THREE.MeshBasicMaterial({ color: 0xffb066 });
+  private lamps = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  /** Línea de luz del casco. */
+  private strip = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  private accent = new THREE.Color(zoneColor(1));
+  /** Hondura recorrida, 0…1. */
+  depth = 0;
 
   // Columnas
   private columns: { liquid: THREE.Mesh; material: THREE.ShaderMaterial; level: number; target: number }[] = [];
@@ -103,11 +106,20 @@ export class Cockpit {
     sonarCanvas.width = sonarCanvas.height = 320;
     this.sonar = new Sonar(sonarCanvas);
     this.sonarTexture = canvasTexture(sonarCanvas);
-    this.compassMaterial = new THREE.MeshBasicMaterial({ map: compassTexture() });
+    this.heading = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uMap: { value: headingTexture() }, uAt: { value: 0 }, uSpan: { value: 0.3 }, uGain: { value: 0 }, uTint: { value: this.accent } },
+      vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `varying vec2 vUv; uniform sampler2D uMap; uniform vec3 uTint; uniform float uAt, uSpan, uGain;
+        void main() { float x = vUv.x - 0.5, edge = 1.0 - smoothstep(0.3, 0.5, abs(x)), ink = texture2D(uMap, vec2(uAt + x * uSpan, vUv.y)).r;
+          float mark = (1.0 - smoothstep(0.002, 0.005, abs(x))) * step(vUv.y, 0.36);
+          vec3 c = mix(vec3(0.004, 0.016, 0.024), mix(uTint, vec3(1.0), 0.6) * 1.15, max(ink, mark));
+          gl_FragColor = vec4(c, max(0.62, max(ink, mark)) * edge * uGain); }`,
+    });
     this.forkGlow = this.glow(0xffffff, 0.2);
     this.scene.add(this.rig, this.hemi, this.key, this.key.target);
     this.key.position.set(0.3, 1, -0.55);
-    this.rig.add(...this.warm, this.vialLight, this.songLight, this.vialGroup, this.fork, this.compass);
+    this.rig.add(...this.warm, this.vialLight, this.songLight, this.vialGroup, this.fork);
     this.songLight.position.set(0, 0.05, -1.35);
   }
 
@@ -134,15 +146,32 @@ export class Cockpit {
   }
 
   // ---------- Construcción ----------
-  private ring(scale: number, z: number, dy = 0): (t: number) => Frame {
-    const rx = this.halfW * (this.current.narrow ? 0.9 : 0.815), ry = H * 0.9, e = 2 / 2.5;
-    const point = (a: number) => {
-      const c = Math.cos(a), s = Math.sin(a);
-      return V(Math.sign(c) * Math.abs(c) ** e * rx * scale, Math.sign(s) * Math.abs(s) ** e * ry * scale + H * 0.06 + dy, z);
-    };
+  /** Vértices del ventanal en fracciones de pantalla, en sentido antihorario. */
+  private corners(): [number, number][] {
+    return this.current.narrow
+      ? [[0.92, -0.75], [0.92, 0.6], [0.6, 0.95], [-0.6, 0.95], [-0.92, 0.6], [-0.92, -0.75], [-0.6, -1.08], [0.6, -1.08]]
+      : [[0.76, -0.7], [0.87, 0.34], [0.55, 0.945], [-0.55, 0.945], [-0.87, 0.34], [-0.76, -0.7], [-0.5, -1.08], [0.5, -1.08]];
+  }
+
+  private corner(i: number, scale: number, z: number): THREE.Vector3 {
+    const [u, v] = this.corners()[i];
+    return V(u * this.halfW * scale, v * H * scale, z);
+  }
+
+  /** Contorno del ventanal: polígono de esquinas suavizadas, recorrido a paso constante. */
+  private ring(scale: number, z: number): (t: number) => Frame {
+    const pts = this.corners().map(([u, v]) => new THREE.Vector2(u * this.halfW * scale, v * H * scale)), n = pts.length, round = 0.1, shape = new THREE.Path();
+    pts.forEach((p, i) => {
+      const toward = (q: THREE.Vector2) => p.clone().add(q.clone().sub(p).setLength(Math.min(round, p.distanceTo(q) * 0.45)));
+      const a = toward(pts[(i + n - 1) % n]), b = toward(pts[(i + 1) % n]);
+      if (i) shape.lineTo(a.x, a.y); else shape.moveTo(a.x, a.y);
+      shape.quadraticCurveTo(p.x, p.y, b.x, b.y);
+    });
+    shape.closePath();
+    shape.arcLengthDivisions = 40;
     return (t) => {
-      const a = t * Math.PI * 2, p = point(a), tangent = point(a + 0.01).sub(point(a - 0.01)).normalize();
-      return { p, out: V(tangent.y, -tangent.x, 0), up: V(0, 0, 1) };
+      const k = ((t % 1) + 1) % 1, p = shape.getPointAt(k), d = shape.getTangentAt(k);
+      return { p: V(p.x, p.y, z), out: V(d.y, -d.x, 0), up: V(0, 0, 1) };
     };
   }
 
@@ -160,15 +189,16 @@ export class Cockpit {
       this.buildColumn(bin, extras, -1);
       this.buildColumn(bin, extras, 1);
     }
-    this.buildCompass(bin, narrow);
+    this.buildHeading(extras, narrow);
     this.buildFork(bin, narrow);
     if (!narrow) for (const side of [-1, 1]) {
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.011, 20, 12), this.filaments);
-      bulb.position.copy(this.at(side * 0.7, 0.93, 0.9)).add(V(0, -0.013, 0));
-      extras.add(bulb);
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.0035, 0.012), this.lamps);
+      panel.position.copy(this.at(side * 0.845, 0.72, 0.93)).add(V(side * -0.0062, -0.0058, 0.006));
+      panel.rotation.z = side * -0.82;
+      extras.add(panel);
     }
 
-    this.body = bin.build(this.materials);
+    this.body = bin.build({ ...this.materials, light: this.strip });
     this.body.add(extras);
     this.rig.add(this.body);
     this.warm[0].position.copy(this.at(-0.62, 0.62, 0.62));
@@ -176,28 +206,31 @@ export class Cockpit {
     this.buildVials();
   }
 
-  /** Aro del gran ventanal, meridianos y remaches. */
+  /** Marco del ventanal: junta oscura, línea de luz, placas de cerámica y cuadernas hacia atrás. */
   private buildFrame(bin: PartBin, narrow: boolean): void {
-    const ring = this.ring(1, -1);
-    bin.add("brass", sweep([[0.0035, -0.012], [0.0035, 0.008], [0.0065, 0.014], [0.012, 0.016], [0.0195, 0.013], [0.0235, 0.005], [0.0235, -0.03]], ring, 160));
-    bin.add("rubber", sweep([[0.0015, -0.012], [0.0015, 0.003], [0.0035, 0.006]], ring, 160));
-    const rivets = 52;
-    for (let i = 0; i < rivets; i++) {
-      const f = ring((i + 0.5) / rivets), p = f.p.addScaledVector(f.out, 0.0125);
-      bin.add("brass", new THREE.SphereGeometry(0.003, 8, 5), new THREE.Matrix4().makeTranslation(p.x, p.y, p.z + 0.0155));
+    const ring = this.ring(1, -1), plates = 22, gap = 0.0011;
+    bin.add("gasket", sweep([[-0.001, -0.012], [-0.001, 0.003], [0.0035, 0.006], [0.0075, 0.006]], ring, 260));
+    bin.add("light", sweep([[0.0038, 0.0064], [0.0062, 0.0068]], ring, 260));
+    bin.add("graphite", sweep([[0.007, 0.004], [0.0085, 0.0095], [0.026, 0.0095], [0.031, 0.002], [0.031, -0.03]], ring, 260));
+    for (let i = 0; i < plates; i++) {
+      const a = i / plates + gap, b = (i + 1) / plates - gap;
+      bin.add("ceramic", sweep([[0.0088, 0.0095], [0.0098, 0.0128], [0.0135, 0.0145], [0.0225, 0.0135], [0.0275, 0.0065], [0.0282, 0]], (t) => ring(a + (b - a) * t), 14));
     }
-    // Meridianos: nacen del aro y se pierden detrás del piloto siguiendo la esfera.
-    for (const deg of narrow ? [48, 90, 132] : [14, 38, 62, 90, 118, 142, 166, -16, 196]) {
-      const t = ((deg + 360) % 360) / 360, a = this.ring(1.015, -1)(t).p, b = this.ring(1.22, -0.93)(t).p, c = this.ring(1.4, -0.8)(t).p, d = this.ring(1.58, -0.6)(t).p;
-      bin.add("brass", rod([a, b, c, d], 0.0046, 20, 8));
-      const collar = new THREE.CylinderGeometry(0.0075, 0.0095, 0.02, 14);
-      const m = new THREE.Matrix4().compose(a.clone().lerp(b, 0.08), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()), V(1, 1, 1));
-      bin.add("bronze", collar, m);
+    // Cuadernas: nacen en las esquinas y se pierden detrás del piloto siguiendo la esfera.
+    for (const i of narrow ? [1, 2, 3, 4] : [0, 1, 2, 3, 4, 5]) {
+      const curve = new THREE.CatmullRomCurve3([this.corner(i, 1.0, -1.0), this.corner(i, 1.2, -0.93), this.corner(i, 1.4, -0.8), this.corner(i, 1.6, -0.58)]);
+      const path = (t: number): Frame => {
+        const p = curve.getPoint(t), d = curve.getTangent(t), up = p.clone().negate().normalize();
+        return { p, out: d.clone().cross(up).normalize(), up };
+      };
+      bin.add("graphite", sweep([[-0.0095, -0.012], [-0.0095, 0], [0.0095, 0], [0.0095, -0.012]], path, 24));
+      bin.add("ceramic", sweep([[-0.0082, 0], [-0.0066, 0.0032], [-0.0016, 0.0042]], path, 24));
+      bin.add("ceramic", sweep([[0.0016, 0.0042], [0.0066, 0.0032], [0.0082, 0]], path, 24));
+      bin.add("light", sweep([[-0.0007, 0.0018], [0.0007, 0.0018]], path, 24));
     }
-    // Lámparas de filamento bajo el dosel.
     if (!narrow) for (const side of [-1, 1]) {
-      const p = this.at(side * 0.7, 0.93, 0.9);
-      bin.add("brass", turned([[0, 0.012], [0.02, 0.012], [0.026, 0.004], [0.026, -0.012], [0.016, -0.02]], 28).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(p.x, p.y, p.z));
+      const p = this.at(side * 0.845, 0.72, 0.93);
+      bin.add("ceramic", new THREE.CylinderGeometry(0.0085, 0.013, 0.135, 6).rotateZ(Math.PI / 2 - side * 0.82), new THREE.Matrix4().makeTranslation(p.x, p.y + 0.0025, p.z - 0.004));
     }
   }
 
@@ -208,21 +241,20 @@ export class Cockpit {
 
   private buildConsole(bin: PartBin, narrow: boolean): void {
     const path = (t: number): Frame => ({ p: this.deck((t * 2 - 1) * 1.3), out: V(0, 0, 1), up: V(0, 1, 0) });
-    bin.add("leather", sweep([[0, -0.08], [0, 0], [0.005, 0.01], [0.016, 0.0165], [0.032, 0.018], [0.047, 0.013], [0.056, 0.002], [0.058, -0.008]], path, 72));
-    bin.add("brass", sweep([[0.058, -0.008], [0.0625, -0.005], [0.066, -0.01], [0.064, -0.017]], path, 72));
-    bin.add("enamel", sweep([[0.064, -0.017], [0.1, -0.05], [0.2, -0.17], [0.26, -0.34]], path, 72));
-    // Costura del cuero.
-    for (let i = -46; i <= 46; i++) {
-      const p = this.deck(i / 46 * 1.05);
-      bin.add("brass", new THREE.CapsuleGeometry(0.0011, 0.007, 2, 5).rotateZ(Math.PI / 2 + 0.25), new THREE.Matrix4().makeTranslation(p.x, p.y + 0.0085, p.z + 0.0515));
+    bin.add("graphite", sweep([[0, -0.08], [0, 0.0085], [0.06, 0.0085], [0.0615, -0.004], [0.068, -0.011], [0.1, -0.05], [0.2, -0.17], [0.26, -0.34]], path, 72));
+    for (let i = 0; i < 11; i++) {
+      const a = i / 11 + 0.0012, b = (i + 1) / 11 - 0.0012;
+      bin.add("ceramic", sweep([[-0.0005, 0], [0.0005, 0.0085], [0.004, 0.0115], [0.05, 0.0115], [0.0585, 0.0085], [0.0615, 0.001]], (t) => path(a + (b - a) * t), 10));
     }
+    bin.add("light", sweep([[0.0622, -0.0032], [0.0634, -0.0052]], path, 72));
     if (narrow) return;
-    // Hueco de las respuestas: placa oscura con filete de latón.
-    const c = [this.at(-0.545, -0.675, 0.8), this.at(0.545, -0.675, 0.8), this.at(0.545, -1.1, 0.72), this.at(-0.545, -1.1, 0.72)];
-    const plate = new THREE.BufferGeometry().setFromPoints([c[0], c[3], c[1], c[1], c[3], c[2]]);
+    // Hueco de las respuestas: placa de grafito achaflanada con filo de luz.
+    const c = [this.at(-0.53, -0.675, 0.8), this.at(0.53, -0.675, 0.8), this.at(0.557, -0.735, 0.795), this.at(0.557, -1.1, 0.72), this.at(-0.557, -1.1, 0.72), this.at(-0.557, -0.735, 0.795)];
+    const plate = new THREE.BufferGeometry().setFromPoints([0, 4, 3, 0, 3, 1, 1, 3, 2, 0, 5, 4].map((i) => c[i]));
     plate.computeVertexNormals();
-    bin.add("enamel", plate);
-    bin.add("brass", rod([c[3], c[0].clone().lerp(c[3], 0.12), c[0].clone().lerp(c[1], 0.02), c[0].clone().lerp(c[1], 0.98), c[1].clone().lerp(c[2], 0.12), c[2]], 0.0028, 90, 6));
+    bin.add("graphite", plate);
+    const edge = [c[4], c[5], c[0], c[1], c[2], c[3]];
+    for (let i = 0; i < 5; i++) bin.add("light", new THREE.TubeGeometry(new THREE.LineCurve3(edge[i], edge[i + 1]), 1, 0.0011, 5));
   }
 
   private lookAtPilot(p: THREE.Vector3, amount = 0.75): THREE.Matrix4 {
@@ -236,51 +268,48 @@ export class Cockpit {
     return new THREE.Mesh(new THREE.CircleGeometry(radius, 64), material);
   }
 
-  /** Relojes grandes: sonar a babor, profundímetro a estribor. */
+  /** Pantallas proyectadas: sonar a babor, profundímetro a estribor. */
   private buildDial(bin: PartBin, extras: THREE.Group, side: -1 | 1): void {
     const R = 0.146, p = this.at(side * 0.775, -0.6, 0.62), m = this.lookAtPilot(p, 0.12).scale(V(0.775, 0.775, 0.775));
-    bin.add("brass", turned([[R * 0.93, 0.004], [R * 0.95, 0.017], [R * 0.99, 0.022], [R * 1.045, 0.019], [R * 1.075, 0.008], [R * 1.075, -0.006]], 72), m);
-    bin.add("bronze", turned([[R * 1.075, -0.006], [R * 1.13, -0.012], [R * 1.15, -0.03], [R * 1.05, -0.09], [R * 0.7, -0.14]], 72), m);
-    bin.add("void", turned([[R * 0.86, 0.0005], [R * 0.93, 0.0045]], 64), m);
-    // Moleteado del bisel.
-    for (let i = 0; i < 48; i++) {
-      const a = i / 48 * Math.PI * 2;
-      bin.add("brass", new THREE.CapsuleGeometry(0.0021, 0.011, 2, 5).rotateX(Math.PI / 2), new THREE.Matrix4().multiplyMatrices(m, new THREE.Matrix4().makeTranslation(Math.cos(a) * R * 1.078, Math.sin(a) * R * 1.078, 0)));
+    const arc = (from: number, to: number, z = 0) => (t: number): Frame => {
+      const a = from + (to - from) * t, out = V(Math.cos(a), Math.sin(a), 0);
+      return { p: out.clone().multiplyScalar(R).setZ(z), out, up: V(0, 0, 1) };
+    };
+    const add = (finish: "ceramic" | "graphite" | "titanium" | "light", profile: [number, number][], from: number, to: number, steps: number) => bin.add(finish, sweep(profile, arc(from, to), steps), m);
+    const TAU = Math.PI * 2;
+    add("titanium", [[-0.013, 0.001], [-0.011, 0.004], [-0.0075, 0.004], [-0.0065, 0.001]], 0, TAU, 96);
+    add("light", [[-0.0052, 0.002], [-0.0032, 0.002]], 0, TAU, 96);
+    add("graphite", [[-0.0025, 0], [-0.0005, 0.007], [0.011, 0.005], [0.014, -0.004], [0.004, -0.045], [-0.05, -0.06]], 0, TAU, 96);
+    // Tres mandíbulas de cerámica sujetan la pantalla.
+    for (let i = 0; i < 3; i++) {
+      const at = Math.PI / 2 + i * TAU / 3;
+      add("ceramic", [[-0.0012, 0.005], [0.001, 0.0105], [0.012, 0.0085], [0.0165, 0], [0.013, -0.016]], at - 0.78, at + 0.78, 40);
     }
     const holder = new THREE.Group();
     holder.applyMatrix4(m);
-    holder.add(this.screen(side < 0 ? this.sonarTexture : this.dial.texture, R * 0.92, side < 0 ? 1.25 : 1.05));
-    if (side > 0) {
-      const shape = new THREE.Shape();
-      shape.moveTo(-0.0016, 0.066); shape.lineTo(0, R * 0.84); shape.lineTo(0.0016, 0.066); shape.closePath();
-      this.needle.clear();
-      this.needle.add(new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: 0xff7a4a })));
-      this.needle.position.z = 0.006;
-      holder.add(this.needle);
-    }
-    const glass = new THREE.Mesh(new THREE.SphereGeometry(R * 1.9, 40, 10, 0, Math.PI * 2, 0, 0.51).rotateX(Math.PI / 2), glassMaterial(0.45, 900));
-    glass.position.z = 0.02 - R * 1.9 * Math.cos(0.5);
+    holder.add(this.screen(side < 0 ? this.sonarTexture : this.dial.texture, R * 0.915, side < 0 ? 1.25 : 1.1));
+    const glass = new THREE.Mesh(new THREE.SphereGeometry(R * 3, 40, 10, 0, TAU, 0, 0.31).rotateX(Math.PI / 2), glassMaterial(0.3, 900));
+    glass.position.z = 0.008 - R * 3 * Math.cos(0.31);
     glass.renderOrder = 5;
     holder.add(glass);
     extras.add(holder);
   }
 
-  /** Columna de cristal con líquido luminoso y graduación de latón. */
+  /** Barra de estado: segmentos de luz dentro de un tubo de cristal. */
   private buildColumn(bin: PartBin, extras: THREE.Group, side: -1 | 1): void {
     const bottom = this.at(side * 0.93, -0.08, 0.93), top = this.at(side * 0.93, 0.5, 0.93), length = top.y - bottom.y, mid = bottom.clone().lerp(top, 0.5);
     for (const [p, flip] of [[bottom, 1], [top, -1]] as const) {
-      bin.add("brass", new THREE.LatheGeometry([[0, -0.014], [0.008, -0.014], [0.014, -0.007], [0.0145, 0.004], [0.0115, 0.008]].map(([r, y]) => new THREE.Vector2(r, y * flip)), 24), new THREE.Matrix4().makeTranslation(p.x, p.y, p.z));
+      bin.add("ceramic", new THREE.LatheGeometry([[0, -0.014], [0.008, -0.014], [0.014, -0.007], [0.0145, 0.004], [0.0115, 0.008]].map(([r, y]) => new THREE.Vector2(r, y * flip)), 24), new THREE.Matrix4().makeTranslation(p.x, p.y, p.z));
       const joint = this.at(side * 0.855, p.y / H / 0.98, 0.985);
-      bin.add("brass", rod([p, p.clone().lerp(joint, 0.5).add(V(0, 0.006 * flip, 0)), joint], 0.0032, 10, 6));
+      bin.add("graphite", rod([p, p.clone().lerp(joint, 0.5).add(V(0, 0.006 * flip, 0)), joint], 0.0032, 10, 6));
     }
-    for (let i = 0; i <= 10; i++) bin.add("brass", new THREE.BoxGeometry(i % 5 ? 0.006 : 0.011, 0.0011, 0.001), new THREE.Matrix4().makeTranslation(mid.x - side * 0.0165, bottom.y + length * (0.05 + 0.09 * i), mid.z + 0.004));
     const material = new THREE.ShaderMaterial({
       uniforms: { uColor: { value: new THREE.Color(zoneColor(1)) }, uLevel: { value: 0 }, uTime: { value: 0 }, uGain: { value: 1 } },
       vertexShader: "varying vec2 vUv; varying vec3 vN; void main() { vUv = uv; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: `varying vec2 vUv; varying vec3 vN; uniform vec3 uColor; uniform float uLevel, uTime, uGain;
-        void main() { float top = uLevel + sin(vUv.x * 12.6 + uTime * 2.0) * 0.004; if (vUv.y > top) discard;
-          float core = pow(abs(normalize(vN).z), 1.5), rise = smoothstep(0.93, 1.0, sin(vUv.y * 60.0 - uTime * 2.4 + sin(vUv.x * 25.0) * 1.5));
-          gl_FragColor = vec4(uColor * (0.22 + core * 0.95 + rise * 0.5 + smoothstep(0.03, 0.0, top - vUv.y) * 1.2) * uGain, 1.0); }`,
+        void main() { float n = 26.0, cell = floor(vUv.y * n) / n, seg = fract(vUv.y * n), bar = smoothstep(0.1, 0.2, seg) * smoothstep(0.98, 0.88, seg);
+          float on = step(cell, uLevel), core = 0.45 + 0.55 * abs(normalize(vN).z), pulse = smoothstep(0.85, 1.0, sin(vUv.y * 9.0 - uTime * 2.2)), tip = on * step(uLevel, cell + 1.0 / n);
+          gl_FragColor = vec4(uColor * bar * core * (0.07 + on * (0.85 + 0.35 * pulse) + tip * 0.7) * uGain, 1.0); }`,
     });
     const liquid = new THREE.Mesh(new THREE.CylinderGeometry(0.0072, 0.0072, length, 16, 1, true), material);
     const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0105, length, 20, 1, true), glassMaterial(1.1));
@@ -289,39 +318,28 @@ export class Cockpit {
     this.columns.push({ liquid, material, level: 0, target: 0 });
   }
 
-  private buildCompass(bin: PartBin, narrow: boolean): void {
-    const p = this.at(0, narrow ? 0.9 : 0.835, 0.93), r = 0.033;
-    this.compass.clear();
-    this.compass.position.copy(p);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(r * 0.84, 40, 24), this.compassMaterial);
-    this.compass.add(ball);
-    const glass = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), glassMaterial(0.9));
-    glass.position.copy(p); glass.renderOrder = 6;
-    const lubber = new THREE.Mesh(new THREE.PlaneGeometry(0.0013, r * 0.9), new THREE.MeshBasicMaterial({ color: 0xff7a4a }));
-    lubber.position.set(p.x, p.y, p.z + r * 0.93);
-    const fixed = new THREE.Group(); fixed.add(glass, lubber);
-    this.compass.userData.fixed?.removeFromParent();
-    this.compass.userData.fixed = fixed;
-    this.rig.add(fixed);
-    const at = new THREE.Matrix4().makeTranslation(p.x, p.y, p.z);
-    bin.add("brass", new THREE.TorusGeometry(r * 1.06, 0.0024, 10, 48).rotateX(Math.PI / 2 + 0.2), at);
-    bin.add("brass", new THREE.TorusGeometry(r * 1.12, 0.0018, 8, 40, Math.PI), at);
-    bin.add("bronze", new THREE.CylinderGeometry(0.004, 0.007, 0.06, 12), new THREE.Matrix4().makeTranslation(p.x, p.y + r * 1.1 + 0.03, p.z));
+  /** Cinta de rumbo proyectada bajo el borde superior del ventanal. */
+  private buildHeading(extras: THREE.Group, narrow: boolean): void {
+    const p = this.at(0, narrow ? 0.86 : 0.862, 0.95), r = 0.42, span = narrow ? 0.62 : 0.92;
+    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.034, 48, 1, true, -span / 2, span), this.heading);
+    ribbon.position.set(p.x, p.y, p.z - r);
+    ribbon.renderOrder = 6;
+    extras.add(ribbon);
   }
 
-  /** Diapasón de acero colgado de un hilo: el corazón musical de la nave. */
+  /** Diapasón de acero colgado de un hilo: el corazón musical de la nave (a Luis le encanta). */
   private buildFork(bin: PartBin, narrow: boolean): void {
     this.fork.clear(); this.tines = [];
     this.fork.scale.setScalar(1.75);
     if (narrow) return;
     const hook = this.at(-0.36, 0.97, 0.93);
     this.fork.position.copy(hook);
-    bin.add("brass", new THREE.TorusGeometry(0.006, 0.0016, 8, 20), new THREE.Matrix4().makeTranslation(hook.x, hook.y, hook.z));
-    const steel = this.materials.steel, thread = new THREE.Mesh(new THREE.CylinderGeometry(0.0006, 0.0006, 0.05, 5), this.materials.brass);
+    bin.add("titanium", new THREE.TorusGeometry(0.006, 0.0016, 8, 20), new THREE.Matrix4().makeTranslation(hook.x, hook.y, hook.z));
+    const steel = this.materials.steel, thread = new THREE.Mesh(new THREE.CylinderGeometry(0.0006, 0.0006, 0.05, 5), this.materials.titanium);
     thread.position.y = -0.03;
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0028, 0.036, 12), steel);
     stem.position.y = -0.073;
-    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 16, 10), this.materials.brass);
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 16, 10), this.materials.titanium);
     bead.position.y = -0.056;
     this.fork.add(thread, stem, bead);
     for (const s of [-1, 1]) {
@@ -345,7 +363,7 @@ export class Cockpit {
     this.vials = Array.from({ length: total }, (_, i) => {
       const x = (i - (total - 1) / 2) * step, p = this.deck(x / (this.halfW * 0.92));
       const old = previous.length === total ? previous[i] : undefined;
-      return { position: V(x, p.y + 0.0175, p.z + 0.027), scale, fill: old?.fill ?? 0, target: old?.target ?? 0, color: old?.color ?? new THREE.Color(0xffffff), pop: 0 };
+      return { position: V(x, p.y + 0.0112, p.z + 0.027), scale, fill: old?.fill ?? 0, target: old?.target ?? 0, color: old?.color ?? new THREE.Color(0xffffff), pop: 0 };
     });
     const m = new THREE.Matrix4(), place = (geometry: THREE.BufferGeometry, material: THREE.Material) => {
       const mesh = new THREE.InstancedMesh(geometry, material, total);
@@ -354,22 +372,13 @@ export class Cockpit {
       this.vialGroup.add(mesh);
       return mesh;
     };
-    const lathe = (points: [number, number][]) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 18);
-    place(lathe([[0, 0], [0.0125, 0], [0.0135, 0.003], [0.0135, 0.007], [0.0115, 0.009]]), this.materials.brass);
-    place(lathe([[0.0068, 0.05], [0.0082, 0.051], [0.0082, 0.057], [0.004, 0.0605], [0.0022, 0.064], [0, 0.0645]]), this.materials.brass);
-    this.liquid = place(lathe([[0, 0.0095], [0.0082, 0.0095], [0.0088, 0.014], [0.0088, 0.036], [0.0064, 0.042], [0, 0.043]]), new THREE.MeshBasicMaterial());
+    const lathe = (points: [number, number][]) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 6);
+    place(lathe([[0, 0], [0.0135, 0], [0.0135, 0.0045], [0.0118, 0.0085], [0, 0.0085]]), this.materials.titanium);
+    place(lathe([[0, 0.0455], [0.0118, 0.0455], [0.013, 0.0485], [0.013, 0.0525], [0.0098, 0.0555], [0, 0.0555]]), this.materials.titanium);
+    this.liquid = place(lathe([[0, 0.0095], [0.0076, 0.0095], [0.0076, 0.0445], [0, 0.0445]]), new THREE.MeshBasicMaterial());
     this.vials.forEach((_, i) => this.liquid!.setColorAt(i, new THREE.Color(0, 0, 0)));
-    const glass = place(lathe([[0.0112, 0.008], [0.0112, 0.037], [0.0095, 0.043], [0.0068, 0.047], [0.0068, 0.051]]), glassMaterial(1));
+    const glass = place(lathe([[0.0108, 0.0085], [0.0108, 0.0455]]), glassMaterial(1));
     glass.renderOrder = 6;
-    // Dos barandas finas que los unen.
-    const first = this.vials[0].position, last = this.vials[total - 1].position;
-    for (const y of [0.0052, 0.044]) {
-      const pts = Array.from({ length: 13 }, (_, i) => {
-        const x = THREE.MathUtils.lerp(first.x - 0.02, last.x + 0.02, i / 12), p = this.deck(x / (this.halfW * 0.92));
-        return V(x, p.y + 0.0175 + y * scale, p.z + 0.027 - 0.0115 * scale);
-      });
-      this.vialGroup.add(new THREE.Mesh(rod(pts, 0.0012, 60, 6), this.materials.brass));
-    }
     this.vialLight.position.copy(this.deck(0)).add(V(0, 0.075, 0.13));
   }
 
@@ -429,7 +438,7 @@ export class Cockpit {
     const T = this.elapsed, ease = (k: number) => 1 - Math.exp(-dt * k);
     this.arrive = THREE.MathUtils.clamp(this.arrive + (this.wanted ? dt / 1.5 : -dt / 0.5), 0, 1);
     if (this.arrive <= 0) { this.power = 0; return; }
-    // Las lámparas prenden cuando la esfera ya cerró, con un titubeo de filamento.
+    // Los sistemas arrancan cuando la esfera ya cerró, con un titubeo.
     const ready = this.arrive > 0.72 ? 1 : 0;
     this.power += (ready - this.power) * ease(3.2);
     const flicker = this.power < 0.9 && Math.sin(T * 61) * Math.sin(T * 37) > 0.35 ? 0.35 : 1;
@@ -450,7 +459,7 @@ export class Cockpit {
     this.rig.position.set(s.turn * 0.006 + motion.look * 0.03 + Math.sin(T * 71) * shake, -s.vertical * 0.005 + Math.sin(T * 0.8) * 0.0012 + Math.cos(T * 83) * shake, 0);
     this.rig.rotation.z = -s.turn * 0.006 + Math.sin(T * 0.5) * 0.0015;
 
-    // Luz: el día entra por arriba; abajo mandan filamentos y frascos.
+    // Luz: el día entra por arriba; abajo mandan los paneles y las celdas.
     const day = mood.daylight, night = 1 - day;
     this.hemi.color.copy(mood.sky); this.hemi.groundColor.copy(mood.ground);
     this.hemi.intensity = 0.16 + 0.85 * day;
@@ -461,14 +470,16 @@ export class Cockpit {
     this.songLight.intensity = this.song ** 1.5 * 1.6;
 
     for (const { material, gain } of this.lit) material.color.setScalar(Math.max(0.03, power) * gain * (0.75 + 0.35 * day));
-    this.compassMaterial.color.setScalar(0.18 + 0.5 * day + 0.42 * power * night);
-    this.filaments.color.setRGB(3 * power, 1.7 * power, 0.7 * power);
+    this.lamps.color.setRGB(0.72, 0.9, 1).multiplyScalar(0.05 + 1.5 * power);
+    // La línea del casco: color de la zona, se aviva con el canto y se pone roja con el golpe.
+    this.accent.lerp(new THREE.Color(zoneColor(zone)), ease(2));
+    this.strip.color.copy(this.accent).lerp(new THREE.Color(1, 1, 1), 0.22).lerp(new THREE.Color(1, 0.12, 0.06), Math.min(1, this.jolt * 2))
+      .multiplyScalar(power * (0.95 + 0.7 * this.song + 0.8 * this.jolt) * (0.95 + 0.05 * Math.sin(T * 1.7)) + 0.02);
 
-    // Relojes.
-    const depth = worldFraction(worldY), sweepIn = this.power < 0.98 ? Math.sin(Math.min(1, this.power) * Math.PI) * 0.8 : 0;
-    this.needleAt += (depth + sweepIn - this.needleAt) * ease(5);
-    this.needle.rotation.z = -dialAngle(Math.min(1, this.needleAt)) + Math.sin(T * 23) * 0.004;
-    this.compass.rotation.set(0.1 + s.forward * 0.12, -motion.yaw - Math.PI / 2 + s.turn * 0.2, -s.turn * 0.16);
+    // Pantallas.
+    const depth = this.depth = worldFraction(worldY);
+    this.heading.uniforms.uAt.value = -motion.yaw / (Math.PI * 2);
+    this.heading.uniforms.uGain.value = power;
     this.sonarClock += dt;
     if (this.sonarClock > 1 / 30) { this.sonar.update(this.sonarClock, blips); this.sonarTexture.needsUpdate = true; this.sonarClock = 0; }
 

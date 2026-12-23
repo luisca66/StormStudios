@@ -1,4 +1,4 @@
-// cabin-instruments.ts — Carátulas dibujadas en lienzo que viven dentro de los relojes de latón.
+// cabin-instruments.ts — Pantallas dibujadas en lienzo que la nave proyecta sobre la consola.
 
 import * as THREE from "three";
 import { FAMILY_GLOW, WORLD, ZONES } from "@/config";
@@ -18,79 +18,66 @@ export function canvasTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
   return texture;
 }
 
-/** Profundímetro: escala por zonas en el borde y cifras de la inmersión al centro. */
+const ICE = "#e6f6fa", FAINT = "rgba(198,232,242,.6)", TICKS = 100;
+
+/** Profundímetro: un arco de luz que se llena según la hondura, con las cifras al centro. */
 export class DepthDial {
   readonly texture: THREE.CanvasTexture;
   private canvas = document.createElement("canvas");
-  private face = document.createElement("canvas");
   private ctx: CanvasRenderingContext2D;
   private key = "";
+  private last: Parameters<DepthDial["draw"]> | null = null;
 
   constructor(private size = 512) {
-    this.canvas.width = this.canvas.height = this.face.width = this.face.height = size;
+    this.canvas.width = this.canvas.height = size;
     this.ctx = this.canvas.getContext("2d")!;
     this.texture = canvasTexture(this.canvas);
-    this.paintFace();
-    void document.fonts?.ready.then(() => { this.paintFace(); this.key = ""; });
+    void document.fonts?.ready.then(() => { this.key = ""; if (this.last) this.draw(...this.last); });
   }
 
-  private paintFace(): void {
-    const c = this.face.getContext("2d")!, S = this.size, R = S / 2;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    const bg = c.createRadialGradient(R, R * 0.8, 0, R, R, R);
-    bg.addColorStop(0, "#0d2027"); bg.addColorStop(0.75, "#071318"); bg.addColorStop(1, "#02070a");
-    c.fillStyle = bg; c.fillRect(0, 0, S, S);
-    c.translate(R, R);
-    const polar = (a: number, r: number): [number, number] => [Math.sin(a) * r, -Math.cos(a) * r];
-    ZONES.forEach((zone, i) => {
-      c.strokeStyle = css(zoneColor(zone.index), 0.85); c.lineWidth = S * 0.012;
-      c.beginPath(); c.arc(0, 0, R * 0.89, dialAngle(i / 5) - Math.PI / 2 + 0.02, dialAngle((i + 1) / 5) - Math.PI / 2 - 0.02); c.stroke();
-    });
-    for (let i = 0; i <= 50; i++) {
-      const a = dialAngle(i / 50), major = i % 10 === 0;
-      c.strokeStyle = major ? "#f6e6c4" : "rgba(246,230,196,.45)"; c.lineWidth = major ? S * 0.007 : S * 0.0035;
-      c.beginPath(); c.moveTo(...polar(a, R * 0.84)); c.lineTo(...polar(a, R * (major ? 0.75 : 0.795))); c.stroke();
-    }
-    c.fillStyle = "#f6e6c4"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `600 ${S * 0.066}px "Barlow Condensed", sans-serif`;
-    [0, ...ZONES.map((z) => z.metersBottom)].forEach((m, i) => i % 5 && c.fillText(m >= 1000 ? `${m / 1000}k` : String(m), ...polar(dialAngle(i / 5), R * 0.62)));
-  }
-
-  draw(meters: number, zone: number, zoneName: string, score: number, note: string, quota: string): void {
-    const key = `${meters}|${zone}|${score}|${note}|${quota}`;
+  /** `at`: hondura recorrida, 0…1 sobre la escala de zonas. */
+  draw(meters: number, zone: number, zoneName: string, score: number, note: string, quota: string, at: number): void {
+    this.last = [meters, zone, zoneName, score, note, quota, at];
+    const key = `${meters}|${zone}|${score}|${note}|${quota}|${Math.round(at * 100)}`;
     if (key === this.key) return;
     this.key = key;
-    const c = this.ctx, S = this.size, R = S / 2;
-    c.drawImage(this.face, 0, 0);
+    const c = this.ctx, S = this.size, R = S / 2, font = (k: number) => { c.font = `600 ${S * k}px "Barlow Condensed", sans-serif`; };
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = "#040d12"; c.fillRect(0, 0, S, S);
+    c.translate(R, R);
+    const polar = (a: number, r: number): [number, number] => [Math.sin(a) * r, -Math.cos(a) * r];
+    for (let i = 0; i < TICKS; i++) {
+      const k = (i + 0.5) / TICKS, a = dialAngle(k), lit = k <= at, color = zoneColor(Math.min(5, Math.floor(k * 5) + 1));
+      c.strokeStyle = css(color, lit ? 1 : 0.24); c.lineWidth = S * 0.0085;
+      c.beginPath(); c.moveTo(...polar(a, R * 0.93)); c.lineTo(...polar(a, R * (lit ? 0.8 : 0.855))); c.stroke();
+    }
+    // Marca de la nave sobre la escala.
+    const here = dialAngle(at);
+    c.fillStyle = "#ffffff"; c.beginPath(); c.moveTo(...polar(here, R * 0.775)); c.lineTo(...polar(here - 0.055, R * 0.7)); c.lineTo(...polar(here + 0.055, R * 0.7)); c.fill();
     c.textAlign = "center"; c.textBaseline = "alphabetic";
-    c.fillStyle = css(zoneColor(zone)); c.shadowColor = css(zoneColor(zone)); c.shadowBlur = S * 0.03;
-    c.font = `600 ${S * 0.18}px "Barlow Condensed", sans-serif`;
-    c.fillText(meters.toLocaleString("es-MX"), R, R * 0.98);
-    c.shadowBlur = 0;
-    c.font = `600 ${S * 0.066}px "Barlow Condensed", sans-serif`; c.fillStyle = "rgba(246,230,196,.86)";
-    c.fillText(zoneName, R, R * 1.15);
-    c.font = `600 ${S * 0.1}px "Barlow Condensed", sans-serif`; c.fillStyle = "#fff3d8";
-    c.fillText(String(score), R * 0.72, R * 1.45); c.fillText(quota, R * 1.28, R * 1.45);
-    c.font = `600 ${S * 0.056}px "Barlow Condensed", sans-serif`; c.fillStyle = "rgba(246,230,196,.62)";
-    c.fillText(t("hud.score"), R * 0.72, R * 1.57); c.fillText(t("hud.light"), R * 1.28, R * 1.57);
-    if (note) { c.fillStyle = "#ffcf7a"; c.font = `600 ${S * 0.064}px "Barlow Condensed", sans-serif`; c.fillText(note, R, R * 1.76); }
+    c.fillStyle = "#ffffff"; font(0.2); c.fillText(meters.toLocaleString("es-MX"), 0, R * 0.02);
+    c.fillStyle = css(zoneColor(zone)); font(0.07); c.fillText(zoneName, 0, R * 0.2);
+    c.strokeStyle = "rgba(198,232,242,.22)"; c.lineWidth = S * 0.003;
+    c.beginPath(); c.moveTo(-R * 0.5, R * 0.29); c.lineTo(R * 0.5, R * 0.29); c.stroke();
+    c.fillStyle = ICE; font(0.105); c.fillText(String(score), -R * 0.28, R * 0.52); c.fillText(quota, R * 0.28, R * 0.52);
+    c.fillStyle = FAINT; font(0.058); c.fillText(t("hud.score"), -R * 0.28, R * 0.65); c.fillText(t("hud.light"), R * 0.28, R * 0.65);
+    if (note) { c.fillStyle = "#ffd98f"; font(0.066); c.fillText(note, 0, R * 0.84); }
     this.texture.needsUpdate = true;
   }
 }
 
-/** Rosa de la brújula flotante: una banda que envuelve la bola. */
-export function compassTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas"); canvas.width = 1024; canvas.height = 256;
+/** Cinta de rumbo: los 360° del horizonte en una franja que se desliza. */
+export function headingTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas"); canvas.width = 2048; canvas.height = 128;
   const c = canvas.getContext("2d")!;
-  c.fillStyle = "#081216"; c.fillRect(0, 0, 1024, 256);
-  c.fillStyle = "#efe2c4"; c.fillRect(0, 74, 1024, 108);
-  c.textAlign = "center"; c.textBaseline = "middle";
-  for (let i = 0; i < 72; i++) {
-    const x = (i / 72) * 1024 + 7, major = i % 6 === 0;
-    c.fillStyle = "#23160c"; c.fillRect(x - 1, 74, major ? 4 : 2, major ? 26 : 14);
-  }
-  ["N", "30", "60", "E", "120", "150", "S", "210", "240", "W", "300", "330"].forEach((label, i) => {
-    c.fillStyle = i === 0 ? "#b5341c" : "#23160c"; c.font = `700 ${label.length === 1 ? 74 : 44}px "Barlow Condensed", sans-serif`;
-    c.fillText(label, (i / 12) * 1024 + 9, 142);
+  c.fillStyle = "#000"; c.fillRect(0, 0, 2048, 128);
+  c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff";
+  for (let i = 0; i < 72; i++) c.fillRect((i / 72) * 2048 - 1.5, 88, 3, i % 6 ? 14 : 28);
+  const labels = ["N", "30", "60", "E", "120", "150", "S", "210", "240", "W", "300", "330"];
+  // N se dibuja también al final: su mitad izquierda cae en el otro extremo de la franja.
+  [...labels, "N"].forEach((label, i) => {
+    c.font = `600 ${label.length === 1 ? 74 : 52}px "Barlow Condensed", sans-serif`;
+    c.fillText(label, (i / 12) * 2048, 46);
   });
   const texture = canvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
