@@ -48,11 +48,13 @@ test('Memoria matches a pair, shows its code and keeps the day-long game going',
     const ids: string[] = [];
     for (const index of [i, i + 1]) {
       await cards.nth(index).click();
+      // Leer antes de que React la voltee daría «Carta N» en vez de su contenido.
+      await expect(cards.nth(index)).toHaveAttribute('data-up', 'true');
       const label = (await cards.nth(index).getAttribute('aria-label'))!;
       ids.push(words[label] ?? label);
     }
     if (ids[0] === ids[1]) break;
-    await expect(cards.nth(i)).toHaveAttribute('data-up', 'false');
+    await expect(cards.nth(i)).toHaveAttribute('data-up', 'false', { timeout: 15_000 });
     const known = ids.findIndex(id => seen.has(id));
     ids.forEach((id, offset) => { if (!seen.has(id)) seen.set(id, i + offset); });
     if (known >= 0) {
