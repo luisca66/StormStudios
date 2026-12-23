@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { Jost } from "next/font/google";
 import type { Locale } from "@/i18n/routing";
 import { setRequestLocale } from "next-intl/server";
 import { createPageMetadata, getLocalizedRouteUrls } from "@/lib/seo/page-alternates";
 import MemoriaApp from "@/components/apps/memoria/MemoriaApp";
 import GameShell from "@/components/apps/GameShell";
+
+const jost = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap" });
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -29,25 +32,25 @@ export default async function MemoriaPage({ params }: Props) {
   return (
     <GameShell
       locale={locale}
-      background="#0f172a"
-      borderColor="rgba(71,85,105,0.6)"
-      dividerColor="#334155"
-      backColor="rgba(148,163,184,0.7)"
-      taglineColor="rgba(148,163,184,0.75)"
+      background="#2a1a33"
+      borderColor="rgba(247,241,238,0.14)"
+      dividerColor="rgba(247,241,238,0.3)"
+      backColor="rgba(247,241,238,0.8)"
+      taglineColor="rgba(247,241,238,0.75)"
       backHref={`/${locale}/apps`}
       backLabel="Apps"
       title={es ? "App Memoria – Nemotecnia" : "Memory App – Mnemonics"}
-      titleColor="#f0eeff"
+      titleColor="#f7f1ee"
       badge={{
         label: "Web App",
-        bg: "rgba(16,185,129,0.15)",
-        border: "rgba(16,185,129,0.3)",
-        color: "rgba(52,211,153,0.9)",
+        bg: "rgba(226,160,28,0.16)",
+        border: "rgba(226,160,28,0.45)",
+        color: "#f0c060",
       }}
+      taglineHiddenOnMobile
       tagline={es ? "Memoriza · Practica · Domina" : "Memorize · Practice · Master"}
     >
-      {/* App Nativa React */}
-      <div style={{ flex: 1, width: "100%", overflowY: "auto" }}>
+      <div className={`${jost.variable} flex min-h-0 flex-1`}>
         <MemoriaApp locale={locale} />
       </div>
     </GameShell>
