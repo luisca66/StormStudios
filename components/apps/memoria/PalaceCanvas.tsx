@@ -14,6 +14,19 @@ type Props = {
 // La comprobación se resuelve al compilar: deja Three.js fuera del Worker.
 const loadPalace = () => (typeof window === "undefined" ? null : import("./scene/palace"));
 
+/**
+ * ¿Hay tarjeta gráfica de verdad? Sin aceleración, el navegador dibuja WebGL con
+ * el procesador: cada cuadro tarda segundos y la página se congela.
+ */
+function hasGraphicsCard() {
+  const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+  if (!gl) return false;
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
 /** Monta la escena. Three.js se descarga aparte y solo en esta página. */
 export default function PalaceCanvas({ stage, ranges, onReady }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -21,7 +34,8 @@ export default function PalaceCanvas({ stage, ranges, onReady }: Props) {
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
+    // Sin escena, la práctica sigue completa sobre muros de color planos.
+    if (!host || !hasGraphicsCard()) return;
     let cancelled = false;
     let palace: Palace | null = null;
     let observer: ResizeObserver | null = null;
