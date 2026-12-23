@@ -120,6 +120,35 @@ export class SynthSfx {
     src.stop(t + 0.6);
   }
 
+  /** Soplo de aire con barrido: sin altura definida, para no estorbar al canto. */
+  private gust(from: number, to: number, seconds: number, level: number, delay = 0): void {
+    const t = this.ctx.currentTime + delay;
+    const src = this.ctx.createBufferSource();
+    src.buffer = makeNoiseBuffer(this.ctx);
+    src.loop = true;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.Q.value = 0.55;
+    bp.frequency.setValueAtTime(from, t);
+    bp.frequency.exponentialRampToValueAtTime(to, t + seconds * 0.7);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(level, t + seconds * 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+    src.connect(bp).connect(g).connect(this.master);
+    src.start(t, Math.random());
+    src.stop(t + seconds + 0.05);
+  }
+
+  /** Subir a la canasta a través de la nube. */
+  board(): void { this.gust(240, 1100, 1.9, 0.28); }
+  /** El iris de viento se abre. */
+  lockOpen(): void { this.gust(160, 900, 2.6, 0.34); this.gust(900, 260, 1.8, 0.14, 0.9); }
+  /** Cruce a otra capa del cielo. */
+  crossLayer(): void { this.gust(300, 1500, 2.2, 0.24); }
+  /** Las linternas dejan la cuerda, una tras otra. */
+  lanternsAway(count: number): void { for (let i = 0; i < count; i++) this.gust(900 + i * 120, 2100, 0.42, 0.1, 0.35 + i * 0.22); }
+
   // Música ambiental por capa: la producirá Luis (PLAN §9). Stub documentado —
   // cuando lleguen las pistas, cargar aquí la lista y hacer crossfade por capa.
   startAmbient(layer: number): void {

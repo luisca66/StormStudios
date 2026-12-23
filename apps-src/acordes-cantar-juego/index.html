@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Marcellus&family=Rajdhani:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Asap+Condensed:wght@400;500;600;700&family=Federo&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -15,146 +15,146 @@
     <canvas id="game-canvas"></canvas>
 
     <div id="ui-root">
-      <!-- MENÚ PRINCIPAL -->
+      <!-- PORTADA: el globo flota en la capa elegida -->
       <section id="menu-screen" class="screen active">
-        <div class="card menu-card">
-          <h1 class="title" data-i18n="app.title">AEROSTATO</h1>
-          <p class="subtitle" data-i18n="app.tagline">Asciende. Canta. Ilumina.</p>
+        <div class="cover-panel">
+          <header>
+            <h1 data-i18n="app.title">Aerostato</h1>
+            <p class="tagline" data-i18n="app.tagline"></p>
+          </header>
 
-          <div class="config-group">
-            <h3 data-i18n="menu.mode">Modo de ascenso</h3>
-            <div id="mode-options" class="chip-row"></div>
-            <p id="mode-desc" class="mode-desc"></p>
+          <div class="field">
+            <h2 data-i18n="menu.mode"></h2>
+            <div id="mode-options" class="choices"></div>
+            <p id="mode-desc" class="note"></p>
+          </div>
+          <div class="field">
+            <h2 data-i18n="menu.register"></h2>
+            <div id="register-options" class="choices"></div>
+          </div>
+          <div class="field">
+            <h2 data-i18n="menu.instrument"></h2>
+            <div id="timbre-options" class="choices"></div>
+          </div>
+          <div class="field">
+            <h2 data-i18n="menu.reference"></h2>
+            <div id="ref-options" class="choices"></div>
+          </div>
+          <div class="field pair">
+            <label class="check"><input id="shownames-toggle" type="checkbox" /><span data-i18n="menu.showNames"></span></label>
+            <label class="volume"><span data-i18n="menu.volume"></span><input id="volume-slider" type="range" min="0" max="100" value="80" /></label>
           </div>
 
-          <div class="config-group">
-            <h3 data-i18n="menu.register">Registro vocal</h3>
-            <div id="register-options" class="chip-row"></div>
+          <div class="actions">
+            <button id="start-btn" class="btn primary" type="button" data-i18n="menu.start"></button>
+            <button id="atlas-btn" class="btn" type="button" data-i18n="menu.atlas"></button>
           </div>
-
-          <div class="config-group">
-            <h3 data-i18n="menu.instrument">Timbre</h3>
-            <div id="timbre-options" class="chip-row"></div>
-          </div>
-
-          <div class="config-group">
-            <h3 data-i18n="menu.reference">Nota de referencia</h3>
-            <div id="ref-options" class="chip-row"></div>
-            <label class="toggle-row">
-              <input id="shownames-toggle" type="checkbox" />
-              <span data-i18n="menu.showNames">Mostrar nombres de nota</span>
-            </label>
-          </div>
-
-          <div class="config-group" id="layer-group">
-            <h3 data-i18n="menu.startLayer">Capa inicial</h3>
-            <div id="layer-options" class="chip-row"></div>
-          </div>
-
-          <div class="config-group volume-group">
-            <h3 data-i18n="menu.volume">Volumen</h3>
-            <input id="volume-slider" type="range" min="0" max="100" value="80" />
-          </div>
-
-          <div class="menu-actions">
-            <button id="atlas-btn" class="btn secondary" data-i18n="menu.atlas">Atlas</button>
-            <button id="start-btn" class="btn primary" data-i18n="menu.start">INICIAR ASCENSO</button>
-          </div>
-
-          <p class="privacy" data-i18n="menu.privacy"></p>
-          <p class="credit" data-i18n="credit"></p>
+          <p class="fine"><span data-i18n="menu.privacy"></span><br /><span data-i18n="credit"></span></p>
         </div>
+
+        <nav id="layer-group" class="ladder" aria-labelledby="ladder-title">
+          <h2 id="ladder-title" data-i18n="menu.startLayer"></h2>
+          <div id="layer-options"></div>
+        </nav>
       </section>
 
       <!-- PERMISO MIC DENEGADO (F2) -->
-      <section id="mic-denied-screen" class="screen hidden">
-        <div class="card menu-card">
-          <h2 class="title small" data-i18n="micdenied.title">Micrófono sin permiso</h2>
-          <p class="subtitle" data-i18n="micdenied.body"></p>
-          <div class="menu-actions">
-            <button id="mic-denied-back" class="btn secondary" data-i18n="micdenied.back">Volver al menú</button>
-          </div>
+      <section id="mic-denied-screen" class="screen sheet-screen hidden">
+        <div class="sheet">
+          <h2 class="sheet-title" data-i18n="micdenied.title"></h2>
+          <p class="lead" data-i18n="micdenied.body"></p>
+          <div class="actions"><button id="mic-denied-back" class="btn primary" type="button" data-i18n="micdenied.back"></button></div>
         </div>
       </section>
 
-      <!-- HUD / CONSOLA DE LATÓN (§6) -->
+      <!-- INSTRUMENTOS DE VUELO -->
       <section id="hud" class="screen hidden hud-screen">
-        <div id="vignette"></div>
-        <div id="tears"></div>
-        <div id="hud-topright">
-          <div class="hud-stat"><span data-i18n="hud.score">Puntos</span> <b id="hud-score">0</b></div>
-          <div class="hud-stat"><span data-i18n="hud.streak">Racha</span> <b id="hud-streak">×0</b></div>
+        <div id="tally">
+          <div><span data-i18n="hud.score"></span><b id="hud-score">0</b></div>
+          <div><span data-i18n="hud.streak"></span><b id="hud-streak">×0</b></div>
         </div>
-        <div id="console">
-          <div class="console-side">
-            <div id="altimeter">
-              <div id="alt-meters">0 m</div>
-              <div id="alt-layer">—</div>
-            </div>
-            <canvas id="compass-canvas" width="110" height="110"></canvas>
-          </div>
-          <div class="console-center">
-            <div id="chord-row">
-              <span id="chord-name">—</span>
-              <span id="lantern-medals"></span>
-              <button id="ref-btn" title="R">🔊 <span data-i18n="hud.reference">Referencia</span></button>
-            </div>
-            <canvas id="console-tuner" width="260" height="90"></canvas>
-            <div id="wind-timer"><div id="wind-fill"></div></div>
-          </div>
-          <div class="console-side right">
+        <div id="flight">
+          <canvas id="compass-canvas" width="124" height="124"></canvas>
+          <div>
+            <div id="alt-meters">0 m</div>
+            <div id="alt-layer">—</div>
             <div id="mode-meter"></div>
           </div>
         </div>
-      </section>
-
-      <!-- TRANSICIÓN DE CAPA (F7) -->
-      <section id="layer-transition" class="screen hidden">
-        <div class="layer-card">
-          <div id="lt-name" class="lt-name"></div>
-          <div id="lt-meters" class="lt-meters"></div>
-          <div id="lt-family" class="lt-family"></div>
+        <div id="singing">
+          <div id="chord-row">
+            <span id="chord-name"></span>
+            <button id="ref-btn" type="button" title="R">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></svg>
+              <span data-i18n="hud.reference"></span><kbd>R</kbd>
+            </button>
+          </div>
+          <canvas id="console-tuner" width="420" height="112"></canvas>
+          <div id="wind-timer"><div id="wind-fill"></div></div>
+          <div id="lantern-medals"></div>
+        </div>
+        <div id="keys">
+          <div class="when-free"><kbd>W</kbd><kbd>S</kbd><span data-i18n="keys.move"></span></div>
+          <div class="when-free"><kbd>A</kbd><kbd>D</kbd><span data-i18n="keys.turn"></span></div>
+          <div class="when-free"><kbd data-i18n="keys.space"></kbd><span data-i18n="keys.up"></span></div>
+          <div class="when-free"><kbd>Z</kbd><span data-i18n="keys.down"></span></div>
+          <div class="when-free"><kbd>E</kbd><span data-i18n="keys.moor"></span></div>
+          <div class="when-moored"><kbd>S</kbd><span data-i18n="keys.release"></span></div>
         </div>
       </section>
 
-      <!-- RESUMEN (F7) -->
-      <section id="summary-screen" class="screen hidden">
-        <div class="card menu-card">
-          <h2 class="title small" data-i18n="summary.title">Informe de ascenso</h2>
-          <p id="summary-reason" class="subtitle"></p>
-          <div id="summary-stats" class="summary-stats"></div>
-          <div class="menu-actions">
-            <button id="summary-retry" class="btn primary" data-i18n="summary.retry">Reintentar</button>
-            <button id="summary-menu" class="btn secondary" data-i18n="summary.menu">Menú</button>
+      <!-- CRUCE DE CAPA (F7) -->
+      <section id="layer-transition" class="screen hidden">
+        <div id="lt-name"></div>
+        <div id="lt-meters"></div>
+        <div id="lt-family"></div>
+      </section>
+
+      <!-- INFORME (F7) -->
+      <section id="summary-screen" class="screen sheet-screen hidden">
+        <div class="sheet">
+          <h2 class="sheet-title" data-i18n="summary.title"></h2>
+          <p id="summary-reason" class="lead"></p>
+          <div id="summary-stats"></div>
+          <div class="actions">
+            <button id="summary-retry" class="btn primary" type="button" data-i18n="summary.retry"></button>
+            <button id="summary-menu" class="btn" type="button" data-i18n="summary.menu"></button>
           </div>
         </div>
       </section>
 
       <!-- ATLAS DEL AERONAUTA (F9) -->
-      <section id="atlas-screen" class="screen hidden">
-        <div class="card menu-card">
-          <h2 class="title small" data-i18n="atlas.title">Atlas del Aeronauta</h2>
-          <p class="subtitle"><span id="atlas-count">0/33</span> <span data-i18n="atlas.progress">catalogadas</span></p>
-          <div id="atlas-grid" class="atlas-grid"></div>
-          <div class="menu-actions">
-            <button id="atlas-back" class="btn secondary" data-i18n="atlas.back">Volver</button>
+      <section id="atlas-screen" class="screen sheet-screen hidden">
+        <div class="sheet wide">
+          <div class="sheet-head">
+            <h2 class="sheet-title" data-i18n="atlas.title"></h2>
+            <p class="lead"><span id="atlas-count">0/33</span> <span data-i18n="atlas.progress"></span></p>
+            <button id="atlas-back" class="btn" type="button" data-i18n="atlas.back"></button>
           </div>
+          <div id="atlas-grid"></div>
         </div>
       </section>
 
       <!-- PAUSA -->
-      <section id="pause-screen" class="screen hidden">
-        <div class="card" style="text-align:center">
-          <h2 class="title small" data-i18n="pause.title">Pausa</h2>
-          <div class="menu-actions">
-            <button id="pause-resume" class="btn primary" data-i18n="pause.resume">Reanudar</button>
-            <button id="pause-quit" class="btn secondary" data-i18n="pause.quit">Abandonar ascenso</button>
+      <section id="pause-screen" class="screen sheet-screen hidden">
+        <div class="sheet slim">
+          <h2 class="sheet-title" data-i18n="pause.title"></h2>
+          <div class="actions">
+            <button id="pause-resume" class="btn primary" type="button" data-i18n="pause.resume"></button>
+            <button id="pause-quit" class="btn" type="button" data-i18n="pause.quit"></button>
           </div>
         </div>
       </section>
 
-      <!-- Utilidades -->
-      <div id="toast" class="toast"></div>
+      <div id="corner">
+        <button id="menu-btn" class="corner-btn" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-6 6 6 6M4 12h16" /></svg><span data-i18n="hud.menu"></span>
+        </button>
+        <button id="fullscreen-btn" class="corner-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg><span id="fullscreen-label"></span>
+        </button>
+      </div>
+      <div id="toast" role="status"></div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

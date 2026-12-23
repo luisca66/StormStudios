@@ -9,5 +9,7 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  // El sitio usa Tailwind por PostCSS; el juego no: sin esto Vite hereda aquella configuración.
+  css: { postcss: { plugins: [] } },
   server: { host: "127.0.0.1", port: 5174 },
 });

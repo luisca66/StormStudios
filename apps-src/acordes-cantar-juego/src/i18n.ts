@@ -5,7 +5,7 @@ export type Lang = "es" | "en";
 
 const dict: Record<Lang, Record<string, string>> = {
   es: {
-    "app.title": "AEROSTATO",
+    "app.title": "Aerostato",
     "app.tagline": "Asciende. Canta. Ilumina.",
     "app.loading": "Preparando ascenso…",
 
@@ -41,8 +41,8 @@ const dict: Record<Lang, Record<string, string>> = {
     "menu.locked": "Bloqueada",
     "menu.volume": "Volumen",
     "menu.atlas": "Atlas",
-    "menu.start": "INICIAR ASCENSO",
-    "menu.privacy": "Audio 100 % local · nada se graba ni se transmite",
+    "menu.start": "Iniciar ascenso",
+    "menu.privacy": "Tu voz se analiza aquí mismo: no se graba ni se envía.",
     "credit": "Desarrollado por Luis Cardenas para Storm Studios Learning",
 
     "layer.1.name": "El Valle",
@@ -89,15 +89,25 @@ const dict: Record<Lang, Record<string, string>> = {
     "hud.score": "Puntos",
     "hud.streak": "Racha",
     "hud.reference": "Referencia",
+    "hud.menu": "Menú",
+    "menu.fullscreen": "Pantalla completa",
+    "menu.exitFullscreen": "Salir de pantalla completa",
+    "keys.move": "Avanzar y retroceder",
+    "keys.turn": "Girar",
+    "keys.space": "Espacio",
+    "keys.up": "Subir",
+    "keys.down": "Bajar",
+    "keys.moor": "Amarrar la cuerda cercana",
+    "keys.release": "Mantener para soltar la cuerda",
+    "tuner.higher": "Canta más agudo",
+    "tuner.lower": "Canta más grave",
+    "mic.unsupported": "Este navegador no permite usar el micrófono aquí",
 
     "tuner.listening": "Escuchando…",
-    "harness.title": "Afinador — arnés QA (A3 · 220 Hz)",
-    "harness.back": "Volver",
 
-    "toast.wip": "El ascenso 3D llega en la siguiente fase",
   },
   en: {
-    "app.title": "AEROSTAT",
+    "app.title": "Aerostat",
     "app.tagline": "Ascend. Sing. Illuminate.",
     "app.loading": "Preparing ascent…",
 
@@ -133,8 +143,8 @@ const dict: Record<Lang, Record<string, string>> = {
     "menu.locked": "Locked",
     "menu.volume": "Volume",
     "menu.atlas": "Atlas",
-    "menu.start": "BEGIN ASCENT",
-    "menu.privacy": "Audio is 100% local · nothing is recorded or transmitted",
+    "menu.start": "Begin ascent",
+    "menu.privacy": "Your voice is analysed right here: never recorded or sent.",
     "credit": "Developed by Luis Cardenas for Storm Studios Learning",
 
     "layer.1.name": "The Valley",
@@ -181,12 +191,22 @@ const dict: Record<Lang, Record<string, string>> = {
     "hud.score": "Score",
     "hud.streak": "Streak",
     "hud.reference": "Reference",
+    "hud.menu": "Menu",
+    "menu.fullscreen": "Full screen",
+    "menu.exitFullscreen": "Exit full screen",
+    "keys.move": "Forward and back",
+    "keys.turn": "Turn",
+    "keys.space": "Space",
+    "keys.up": "Rise",
+    "keys.down": "Descend",
+    "keys.moor": "Moor to the nearest string",
+    "keys.release": "Hold to let the string go",
+    "tuner.higher": "Sing higher",
+    "tuner.lower": "Sing lower",
+    "mic.unsupported": "This browser cannot use the microphone here",
 
     "tuner.listening": "Listening…",
-    "harness.title": "Tuner — QA harness (A3 · 220 Hz)",
-    "harness.back": "Back",
 
-    "toast.wip": "The 3D ascent arrives in the next phase",
   },
 };
 

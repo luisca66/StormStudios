@@ -2,6 +2,7 @@
 // El mundo 3D, el audio y el micrófono llegan en fases siguientes (PLAN §13).
 
 import "./style.css";
+import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from "@/ui/fullscreen";
 import { initI18n, t, applyI18n, getLang } from "./i18n";
 import {
   GAME_MODES,
@@ -123,6 +124,8 @@ function showScreen(id: string): void {
   document.querySelectorAll<HTMLElement>(".screen").forEach((s) => {
     s.classList.toggle("hidden", s.id !== id);
   });
+  document.body.classList.toggle("at-menu", id === "menu-screen");
+  $("menu-btn").hidden = id !== "hud";
 }
 
 let toastTimer = 0;
@@ -164,25 +167,38 @@ function updateModeDesc(): void {
 
 // La capa inicial solo aplica a Expedición (PLAN §7.4).
 function updateLayerGroupVisibility(): void {
-  $("layer-group").style.display = selectedMode === "EXPEDITION" ? "" : "none";
+  $("layer-group").classList.toggle("hidden", selectedMode !== "EXPEDITION");
+  game.setCoverLayer(coverLayer());
 }
 
 // Se rehace al volver al menú: los desbloqueos de la partida deben verse (F9).
 function rebuildLayerChips(): void {
   const maxLayer = unlockedLayer();
   selectedLayer = Math.min(selectedLayer, maxLayer);
-  buildChipRow(
-    $("layer-options"),
-    LAYERS.map((l) => ({
-      value: String(l.num),
-      label: () => (l.num <= maxLayer ? t(l.i18nKey) : `${t(l.i18nKey)} · ${t("menu.locked")}`),
-      disabled: l.num > maxLayer,
-    })),
-    String(selectedLayer),
-    (v) => {
-      selectedLayer = Number(v);
-    },
-  );
+  const box = $("layer-options");
+  box.innerHTML = "";
+  for (const layer of LAYERS) {
+    const rung = document.createElement("button"), name = document.createElement("b"), detail = document.createElement("span");
+    rung.type = "button";
+    rung.className = "rung";
+    rung.disabled = layer.num > maxLayer;
+    rung.classList.toggle("selected", layer.num === selectedLayer);
+    name.textContent = t(layer.i18nKey);
+    const families = (LAYER_FAMILIES[layer.num] ?? []).map((f) => FAMILY_NAMES[f as keyof typeof FAMILY_NAMES][getLang()]).join(", ");
+    detail.textContent = rung.disabled ? t("menu.locked") : families;
+    rung.append(name, detail);
+    rung.addEventListener("click", () => {
+      selectedLayer = layer.num;
+      box.querySelectorAll(".rung").forEach((r) => r.classList.toggle("selected", r === rung));
+      game.setCoverLayer(layer.num); // el globo de la portada viaja hasta allá
+    });
+    box.appendChild(rung);
+  }
+}
+
+/** Capa que muestra la portada: la inicial en Expedición, el valle en los demás modos. */
+function coverLayer(): number {
+  return selectedMode === "EXPEDITION" ? selectedLayer : 1;
 }
 
 function buildMenu(): void {
@@ -339,9 +355,8 @@ function buildQaPanel(): void {
   if (new URLSearchParams(window.location.search).get("qa") !== "1") return;
   const panel = document.createElement("div");
   panel.style.cssText =
-    "position:fixed;top:8px;left:8px;z-index:99;display:flex;flex-direction:column;" +
-    "gap:6px;pointer-events:auto;background:rgba(36,24,17,0.9);border:1px solid #c9a227;" +
-    "border-radius:8px;padding:8px;font-family:Rajdhani,sans-serif";
+    "position:fixed;top:60px;right:8px;z-index:99;display:flex;flex-direction:column;" +
+    "gap:6px;pointer-events:auto;opacity:0.6";
   const cases: { label: string; run: () => void }[] = [
     { label: "Vuelo libre (QA)", run: () => startFreeFlight() },
   ];
@@ -359,7 +374,7 @@ function buildQaPanel(): void {
 const game = new Game3D($("game-canvas") as HTMLCanvasElement);
 window.aerostato.game = game;
 
-// ── Consola de latón (F5) + SFX sintetizados ──
+// ── Instrumentos de vuelo + SFX sintetizados ──
 const hud = new HUD();
 window.aerostato.hud = hud;
 let synth: SynthSfx | null = null;
@@ -478,12 +493,12 @@ function spawnInfoFor(layerNum: number): SpawnInfo {
 }
 
 function announceName(s: ActiveString): string {
-  const base = `${pitchClassName(s.rootMidi, getLang())} · ${chordName(s.type, getLang())}`;
+  const base = `${pitchClassName(s.rootMidi, getLang())} ${chordName(s.type, getLang())}`;
   // El repaso anuncia su familia (§7.3: "la consola lo anuncia con su familia y color").
   const q = dockedString?.question;
   if (q && reviewQuestions.has(q)) {
     const fam = FAMILY_NAMES[s.type.family][getLang()];
-    return `${base} · ${fam}`;
+    return `${base} (${fam})`;
   }
   return base;
 }
@@ -525,6 +540,8 @@ function dockString(str: LanternString): void {
   dockedString = str;
   str.docked = true;
   game.player.docked = true; // auto-hover: inputs de movimiento ignorados (§7.1)
+  game.moor(str); // el globo se acerca y encuadra toda la cuerda
+  lastFamilyColor = `#${str.familyColor.getHexString()}`;
   windSuppressedForSinging = true;
   synth?.setWind(0);
   synth?.click();
@@ -547,6 +564,7 @@ function dockString(str: LanternString): void {
 function undockCleanup(): void {
   dockedString = null;
   game.player.docked = false;
+  game.moor(null);
   pitchDetector?.stopListening();
   hud.setChord(null, []);
   hud.setWindTimer(null);
@@ -596,10 +614,11 @@ state.on("completed", (s) => {
       .playChord(s.noteMidis.map(midiToNote), str.instrument as Instrument)
       .then(() => resumeMusicAfterChord(musicToken));
     str.startAscend();
+    synth?.lanternsAway(str.noteCount);
   } else {
     resumeMusicAfterSinging(musicToken);
   }
-  game.basket.burst();
+  game.gondola.burst();
   synth?.burnerBurst();
   game.player.addImpulse(GAMEPLAY.completeImpulse);
 });
@@ -660,15 +679,19 @@ let stringCents: number[] = [];
 let medalsThisRun: string[] = [];
 let transitionTimer = 0;
 
+/** Color de la última familia encendida: así se prende la guirnalda de la canasta. */
+let lastFamilyColor: string | undefined;
+
 // Medidor de modo combinado: cuota + recurso (gas/tela) según el modo (§7.4).
 let quotaText = "";
 let resourceText = "";
 function refreshModeMeter(): void {
-  hud.setModeText([quotaText, resourceText].filter(Boolean).join(" · "));
+  hud.setModeText([quotaText, resourceText].filter(Boolean).join(", "));
 }
 
 state.on("quota", (done, quota) => {
   quotaText = `${t("hud.quota")} ${Math.min(done, quota)}/${quota}`;
+  game.gondola.setQuota(done, quota, lastFamilyColor);
   refreshModeMeter();
 });
 
@@ -682,7 +705,7 @@ state.on("gas", (seconds) => {
 });
 
 state.on("fabric", (left) => {
-  resourceText = `${t("hud.fabric")} ${"🩹".repeat(Math.max(0, left))}${left <= 0 ? "0" : ""}`;
+  resourceText = `${t("hud.fabric")} ${Math.max(0, left)}/${MODES.SURVIVAL.fabric}`;
   refreshModeMeter();
   renderTears(MODES.SURVIVAL.fabric - left);
   if (left < MODES.SURVIVAL.fabric) synth?.tear();
@@ -692,33 +715,24 @@ state.on("gameOver", (reason) => {
   finishRun(reason === "gas" ? "summary.gasOut" : "summary.fabricOut");
 });
 
-// Rasgaduras de tela (Supervivencia): jirones CSS en las esquinas (§6).
+// Rasgaduras de tela (Supervivencia): se abren en la cenefa y en el globo (§6).
 function renderTears(count: number): void {
-  const wrap = $("tears");
-  wrap.innerHTML = "";
-  const spots = [
-    "top:6%;left:3%;transform:rotate(-14deg)",
-    "top:10%;right:4%;transform:rotate(11deg)",
-    "top:38%;left:6%;transform:rotate(-5deg)",
-  ];
-  for (let i = 0; i < Math.min(count, spots.length); i++) {
-    const tear = document.createElement("div");
-    tear.className = "tear";
-    tear.style.cssText = spots[i];
-    wrap.appendChild(tear);
-  }
+  game.gondola.setTears(count);
 }
 
 state.on("layerCleared", (layer) => {
   applyLockState();
-  if (layer <= 4) showToast(t("feedback.lockOpen"));
+  if (layer <= 4) {
+    showToast(t("feedback.lockOpen"));
+    synth?.lockOpen();
+  }
 });
 
 /** Esclusa b (tope de la capa b) abierta si la capa b está superada o quedó por
  * debajo de la capa inicial de la partida. Cerrada = clamp de altitud (§5.1). */
 function applyLockState(): void {
   for (let b = 1; b <= 4; b++) {
-    game.environment.setLockOpen(b, state.isLayerCleared(b) || b < startLayerOfRun);
+    game.locks.setOpen(b, state.isLayerCleared(b) || b < startLayerOfRun);
   }
   const boundary = state.currentLayer;
   const closed =
@@ -730,15 +744,16 @@ function showLayerTransition(layerNum: number): void {
   const layer = LAYERS[layerNum - 1];
   const fams = (LAYER_FAMILIES[layerNum] ?? [])
     .map((f) => FAMILY_NAMES[f as keyof typeof FAMILY_NAMES][getLang()])
-    .join(" · ");
+    .join(", ");
   $("lt-name").textContent = t(layer.i18nKey);
   $("lt-meters").textContent =
     `${layer.mBottom.toLocaleString("es-MX")} – ${layer.mTop.toLocaleString("es-MX")} m`;
   $("lt-family").textContent = fams;
   const el = $("layer-transition");
   el.classList.remove("hidden");
+  synth?.crossLayer();
   window.clearTimeout(transitionTimer);
-  transitionTimer = window.setTimeout(() => el.classList.add("hidden"), 2500);
+  transitionTimer = window.setTimeout(() => el.classList.add("hidden"), 2600);
 }
 
 // Desbloqueo persistente: solo Expedición (§7.4).
@@ -760,14 +775,13 @@ function finishRun(reasonKey: string): void {
     centsSamples.length > 0
       ? (centsSamples.reduce((a, b) => a + b, 0) / centsSamples.length).toFixed(1)
       : "—";
-  const medalEmoji = { gold: "🥇", silver: "🥈", bronze: "🥉" } as Record<string, string>;
   const rows: [string, string][] = [
     [t("summary.score"), String(state.score)],
     [t("summary.strings"), String(state.totalCompleted)],
     [t("summary.bestStreak"), `×${state.bestStreak}`],
     [t("summary.maxAlt"), `${maxAltitudeM.toLocaleString("es-MX")} m`],
     [t("summary.avgCents"), avg === "—" ? avg : `${avg} ¢`],
-    [t("summary.medals"), medalsThisRun.length > 0 ? medalsThisRun.map((m) => medalEmoji[m]).join("") : "—"],
+    [t("summary.medals"), medalsThisRun.length > 0 ? medalsThisRun.map((m) => `<i class="prize ${m}"></i>`).join("") : "—"],
   ];
   $("summary-stats").innerHTML = rows
     .map(([k, v]) => `<div class="sum-row"><span>${k}</span><b>${v}</b></div>`)
@@ -833,10 +847,10 @@ game.onFrame = (dt, elapsed) => {
 
   // La cuerda de la ballena viaja en su lomo; amarrado a ella, el globo la
   // acompaña (§7.5: "ella sigue nadando lento, el globo la acompaña").
-  if (whaleString && !whaleString.isDying && game.scenery.whaleActive) {
-    whaleString.group.position.copy(game.scenery.whaleBack(whaleBackV));
+  if (whaleString && !whaleString.isDying && game.whale) {
+    whaleString.group.position.copy(game.whale.back(whaleBackV));
     if (dockedString === whaleString) {
-      game.player.position.addScaledVector(game.scenery.whaleVelocity, dt);
+      game.player.position.addScaledVector(game.whale.velocity, dt);
     }
   }
 
@@ -857,6 +871,7 @@ game.onFrame = (dt, elapsed) => {
   });
   if (listening && dockedString) {
     dockedString.setProgress(ds.holdProgress);
+    dockedString.setVoice(ds.frequency > 0 ? ds.centsOff : null, ds.isOnPitch);
     if (ds.holdProgress >= 1) {
       centsSamples.push(Math.abs(ds.centsOff)); // precisión de la partida (resumen)
       stringCents.push(Math.abs(ds.centsOff)); // precisión de la cuerda (Atlas §7.6)
@@ -940,7 +955,7 @@ async function startGame(): Promise<void> {
     if (err instanceof MicDeniedError) {
       showScreen("mic-denied-screen");
     } else if (err instanceof MicUnsupportedError) {
-      showToast("Micrófono no soportado (se requiere HTTPS o localhost)");
+      showToast(t("mic.unsupported"));
     } else {
       console.warn("[Mic] No se pudo preparar el audio", err);
       showScreen("mic-denied-screen");
@@ -977,6 +992,7 @@ async function startGame(): Promise<void> {
   windSuppressedForSinging = false;
   undockCleanup();
   game.startAscent(startLayer);
+  synth?.board();
   showScreen("hud");
   samplePlayer.startPlaylist("music", MUSIC_TRACK_URLS, MUSIC_VOLUME_SCALE);
 }
@@ -990,7 +1006,7 @@ function endGame(): void {
   clearGhostTimers();
   undockCleanup();
   state.setPaused(false);
-  game.stopAscent();
+  game.showCover(coverLayer());
   game.lanterns.reset();
   game.lanterns.onNeedQuestion = null;
   game.flybys.reset();
@@ -1047,7 +1063,7 @@ async function resumeGame(): Promise<void> {
   }
   pausedGame = false;
   state.setPaused(false);
-  game.player.setEnabled(true);
+  game.resumeAscent();
   if (state.active && dockedString) {
     getPitchDetector().startListening(midiToFrequency(currentTargetMidi));
   }
@@ -1062,6 +1078,16 @@ window.addEventListener("pagehide", pauseGame);
 window.addEventListener("beforeunload", releaseMicrophone);
 
 $("pause-quit").addEventListener("click", () => endGame());
+
+// ── Botones de esquina: volver al menú y pantalla completa ──
+$("menu-btn").addEventListener("click", () => { freeFlying = false; endGame(); });
+const fullscreenBtn = $("fullscreen-btn") as HTMLButtonElement;
+function refreshFullscreen(): void {
+  $("fullscreen-label").textContent = t(isFullscreen() ? "menu.exitFullscreen" : "menu.fullscreen");
+}
+fullscreenBtn.hidden = !fullscreenSupported();
+fullscreenBtn.addEventListener("click", () => { void toggleFullscreen(); fullscreenBtn.blur(); });
+onFullscreenChange(refreshFullscreen);
 
 // Protocolo storm:back con el GameShell del sitio: el "← Volver" del marco
 // pregunta antes de salir. Fuera del menú → abandona al menú de configuración;
@@ -1082,5 +1108,6 @@ window.addEventListener("message", (e) => {
 initI18n();
 buildMenu();
 applyI18n();
+refreshFullscreen();
 buildQaPanel();
 showScreen("menu-screen");

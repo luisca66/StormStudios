@@ -71,7 +71,7 @@ navegador no tiene que interpretar megas de texto.
   byte a byte, exporta los tres modos y hornea AO en 2 s sin tocar la escena.
 
 Hallazgos en modelos publicados (no se ven en el juego, se documentan):
-- `salientes-roca` (48 triángulos), `barco-hundido` y `canasta` tienen triángulos de área cero; gltfpack
+- `salientes-roca` (48 triángulos) y `barco-hundido` tienen triángulos de área cero; gltfpack
   los quita. Agrandaban la caja del modelo: la prueba visual encuadra todos los formatos con la del JSON.
 - `barco-hundido`, casco: 4 vértices con normal cero en 2 triángulos.
 - Colores por vértice mayores que 1 en `barco-hundido` (farol) y `cielo`: ver `colorScale`.
