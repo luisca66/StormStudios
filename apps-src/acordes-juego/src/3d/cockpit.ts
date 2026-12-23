@@ -358,7 +358,9 @@ export class Cockpit {
     this.vialGroup.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
     this.vialGroup.clear();
     const total = this.quota.total, narrow = this.current.narrow, span = narrow ? 0.86 : 0.53;
-    const reach = this.halfW * 0.88 * span * 2, step = Math.min(0.078, reach / total), scale = THREE.MathUtils.clamp(step / 0.04, 0.55, 1.35);
+    // Las celdas caben siempre entre las dos pantallas, también en ventanas poco anchas.
+    const between = narrow ? Infinity : (this.halfW * 0.775 - 0.225) * 1.78;
+    const reach = Math.min(this.halfW * 0.88 * span * 2, between), step = Math.min(0.078, reach / total), scale = THREE.MathUtils.clamp(step / 0.04, 0.55, 1.35);
     const previous = this.vials;
     this.vials = Array.from({ length: total }, (_, i) => {
       const x = (i - (total - 1) / 2) * step, p = this.deck(x / (this.halfW * 0.92));
