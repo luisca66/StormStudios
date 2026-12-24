@@ -88,7 +88,8 @@ export function normalizeEvent(input: unknown): MeasurementEvent | null {
   if (event.name === "amazon_click" && !amazonDestinations.has(event.destination)) return null;
   if (event.name === "contact_click" && !(
     (event.destination === "home" && /^\/(es|en)$/.test(path)) ||
-    (event.destination === "lesson" && lessonPaths.has(path))
+    (event.destination === "lesson" && lessonPaths.has(path)) ||
+    (event.destination === "classes" && ["/es/clases-taller", "/en/classes-workshop"].includes(path))
   )) return null;
   if (event.name === "contact_success" && !["/es/contacto", "/en/contact"].includes(path)) return null;
   if (event.name === "store_click" && !STORE_DESTINATIONS.includes(event.destination)) return null;
