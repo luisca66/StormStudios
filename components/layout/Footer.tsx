@@ -24,6 +24,7 @@ export default function Footer() {
             <div className="mt-4 space-y-1 text-sm text-gray-400">
               <p><a href="tel:+525551031758" className="underline">55 5103 1758</a></p>
               <p><a href="mailto:info@stormstudios.com.mx" className="underline">info@stormstudios.com.mx</a></p>
+              <p><a href="https://www.youtube.com/@StormStudiosLearning" target="_blank" rel="noopener noreferrer" className="underline">{locale === "es" ? "Canal de YouTube" : "YouTube channel"}</a></p>
             </div>
           </div>
 

@@ -2,6 +2,7 @@
 
 import { useFullscreen } from "./useFullscreen";
 import { FullscreenIcon } from "./FullscreenIcon";
+import { cn } from "@/lib/utils";
 
 /**
  * FullscreenShell — envoltorio para apps React "a sangre completa" (sin la barra
@@ -45,7 +46,7 @@ export default function FullscreenShell({
   return (
     <div
       ref={ref}
-      className={className}
+      className={cn("ss-app-shell", className)}
       style={{
         ...style,
         // En pantalla completa el contenedor ocupa toda la pantalla; si la app
