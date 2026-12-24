@@ -67,8 +67,9 @@ function degreeNumber(degree) {
 
 function formatDegreeLabel(degree) {
   const number = degreeNumber(degree);
-  if (number === 1) return "F";
-  return `${number}a`;
+  if (language() === "es") return `${number}a`;
+  // "F" por «fundamental» se leía como la nota Fa; en inglés el ordinal cambia.
+  return `${number}${{ 1: "st", 2: "nd", 3: "rd" }[number] ?? "th"}`;
 }
 
 function spellChord(exercise) {

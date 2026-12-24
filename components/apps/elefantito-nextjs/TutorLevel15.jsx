@@ -8,15 +8,15 @@ const MUSIC_TRACKS = Array.from({ length: 24 }, (_, i) => `${MUSIC_BASE}mate-${S
 
 const TX = {
   es: {
-    intro_title: "MULTIPLICACION 2 x 1",
+    intro_title: "MULTIPLICACIÓN 2 x 1",
     intro_sub: "LEY DISTRIBUTIVA",
-    intro_body: "Cuando multiplicas un numero de dos cifras por uno de una cifra, no tienes que verlo como una sola pieza. Puedes partirlo en decenas y unidades, multiplicar cada parte, y luego sumar ambos resultados.",
+    intro_body: "Cuando multiplicas un número de dos cifras por uno de una cifra, no tienes que verlo como una sola pieza. Puedes partirlo en decenas y unidades, multiplicar cada parte, y luego sumar ambos resultados.",
     ex_label: "- EJEMPLO -",
     ex_step1: "42 = 40 + 2",
     ex_step2: "40 x 7 = 280",
     ex_step3: "2 x 7 = 14",
     ex_step4: "280 + 14 = 294",
-    ex_rule: "Descompone en decenas y unidades: 42 = 40 + 2.",
+    ex_rule: "Descompón en decenas y unidades: 42 = 40 + 2.",
     btn_start: "PRACTICAR ->",
     solved: (n) => `Resueltos: ${n}`,
     step: (i) => `PASO ${i}`,
@@ -26,7 +26,7 @@ const TX = {
     hint_label: "PISTA:",
     hint_tens: (num, tens, units) => `Descompón en decenas y unidades: ${num} = ${tens} + ${units}.`,
     hint_units: "Ahora multiplica solo las unidades por el mismo factor.",
-    hint_sum: "Conserva los dos resultados parciales y sumalos al final.",
+    hint_sum: "Conserva los dos resultados parciales y súmalos al final.",
     btn_check: "VERIFICAR",
     btn_done: "¡Entendido, estoy listo!",
     sound_on: "🔊 Sonido ON",

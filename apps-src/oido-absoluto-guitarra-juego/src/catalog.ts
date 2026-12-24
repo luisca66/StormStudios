@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 export const PITCHES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
 
 export type Pitch = (typeof PITCHES)[number];
@@ -32,18 +34,18 @@ export interface TimbreInfo {
 }
 
 export const TIMBRES: TimbreInfo[] = [
-  { id: "guitarra", label: "Guitarra", registers: { grave: [2], medio: [3], agudo: [4, 5] } },
+  { id: "guitarra", label: t("Guitarra", "Guitar"), registers: { grave: [2], medio: [3], agudo: [4, 5] } },
   { id: "piano", label: "Piano", registers: { grave: [2, 3], medio: [4], agudo: [5, 6] } },
-  { id: "corno", label: "Corno", registers: { grave: [2], medio: [3], agudo: [4] } },
-  { id: "fagot", label: "Fagot", registers: { grave: [2], medio: [3], agudo: [4] } },
-  { id: "coro", label: "Coro", registers: { grave: [2, 3], medio: [4], agudo: [5] } },
+  { id: "corno", label: t("Corno", "Horn"), registers: { grave: [2], medio: [3], agudo: [4] } },
+  { id: "fagot", label: t("Fagot", "Bassoon"), registers: { grave: [2], medio: [3], agudo: [4] } },
+  { id: "coro", label: t("Coro", "Choir"), registers: { grave: [2, 3], medio: [4], agudo: [5] } },
   { id: "cello", label: "Cello", registers: { grave: [2], medio: [3], agudo: [4, 5] } },
 ];
 
 export const REGISTERS: { id: RegisterId; label: string; hint: string }[] = [
-  { id: "grave", label: "Grave", hint: "Las notas más bajas" },
-  { id: "medio", label: "Medio", hint: "El centro del instrumento" },
-  { id: "agudo", label: "Agudo", hint: "Las notas más altas" },
+  { id: "grave", label: t("Grave", "Low"), hint: t("Las notas más bajas", "The lowest notes") },
+  { id: "medio", label: t("Medio", "Middle"), hint: t("El centro del instrumento", "The middle of the instrument") },
+  { id: "agudo", label: t("Agudo", "High"), hint: t("Las notas más altas", "The highest notes") },
 ];
 
 export const timbreInfo = (id: TimbreId) => TIMBRES.find((t) => t.id === id) ?? TIMBRES[0];
@@ -61,12 +63,12 @@ interface GuitarString {
 }
 
 export const GUITAR_STRINGS: GuitarString[] = [
-  { id: "low-e", label: "6ª · Mi grave", shortLabel: "E₂", folder: "E String low", openMidi: 40 },
-  { id: "a", label: "5ª · La", shortLabel: "A₂", folder: "A String", openMidi: 45 },
-  { id: "d", label: "4ª · Re", shortLabel: "D₃", folder: "D String", openMidi: 50 },
-  { id: "g", label: "3ª · Sol", shortLabel: "G₃", folder: "G String", openMidi: 55 },
-  { id: "b", label: "2ª · Si", shortLabel: "B₃", folder: "B String", openMidi: 59, unavailableFrets: [9] },
-  { id: "high-e", label: "1ª · Mi agudo", shortLabel: "E₄", folder: "E String high", openMidi: 64 },
+  { id: "low-e", label: t("6ª · Mi grave", "6th · Low E"), shortLabel: "E₂", folder: "E String low", openMidi: 40 },
+  { id: "a", label: t("5ª · La", "5th · A"), shortLabel: "A₂", folder: "A String", openMidi: 45 },
+  { id: "d", label: t("4ª · Re", "4th · D"), shortLabel: "D₃", folder: "D String", openMidi: 50 },
+  { id: "g", label: t("3ª · Sol", "3rd · G"), shortLabel: "G₃", folder: "G String", openMidi: 55 },
+  { id: "b", label: t("2ª · Si", "2nd · B"), shortLabel: "B₃", folder: "B String", openMidi: 59, unavailableFrets: [9] },
+  { id: "high-e", label: t("1ª · Mi agudo", "1st · High E"), shortLabel: "E₄", folder: "E String high", openMidi: 64 },
 ];
 
 const midiToNote = (midi: number) => {
@@ -125,41 +127,41 @@ export interface LevelDefinition {
 export const LEVELS: LevelDefinition[] = [
   {
     id: 1,
-    name: "El puente",
-    place: "Primera resonancia",
-    description: "Dos familias de altura separadas por tritono.",
+    name: t("El puente", "The bridge"),
+    place: t("Primera resonancia", "First resonance"),
+    description: t("Dos familias de altura separadas por tritono.", "Two pitch classes a tritone apart."),
     accent: "#74c7c9",
     groups: [["C", "F#"], ["C#", "G"], ["D", "G#"], ["D#", "A"], ["E", "A#"], ["F", "B"]],
   },
   {
     id: 2,
-    name: "La tapa armónica",
-    place: "Círculos aumentados",
-    description: "Tres alturas relacionadas por terceras mayores.",
+    name: t("La tapa armónica", "The soundboard"),
+    place: t("Círculos aumentados", "Augmented circles"),
+    description: t("Tres alturas relacionadas por terceras mayores.", "Three pitches related by major thirds."),
     accent: "#d8a64b",
     groups: [["C", "E", "G#"], ["C#", "F", "A"], ["D", "F#", "A#"], ["D#", "G", "B"]],
   },
   {
     id: 3,
-    name: "La roseta",
-    place: "Simetría disminuida",
-    description: "Cuatro alturas relacionadas por terceras menores.",
+    name: t("La roseta", "The rosette"),
+    place: t("Simetría disminuida", "Diminished symmetry"),
+    description: t("Cuatro alturas relacionadas por terceras menores.", "Four pitches related by minor thirds."),
     accent: "#cf6d82",
     groups: [["C", "D#", "F#", "A"], ["C#", "E", "G", "A#"], ["D", "F", "G#", "B"]],
   },
   {
     id: 4,
-    name: "El mástil",
-    place: "Dos senderos enteros",
-    description: "Seis alturas dentro de una escala de tonos enteros.",
+    name: t("El mástil", "The neck"),
+    place: t("Dos senderos enteros", "Two whole-tone paths"),
+    description: t("Seis alturas dentro de una escala de tonos enteros.", "Six pitches within a whole-tone scale."),
     accent: "#8ea4dd",
     groups: [["C", "D", "E", "F#", "G#", "A#"], ["C#", "D#", "F", "G", "A", "B"]],
   },
   {
     id: 5,
-    name: "El clavijero",
-    place: "Diapasón completo",
-    description: "Las doce alturas cromáticas sin referencia previa.",
+    name: t("El clavijero", "The headstock"),
+    place: t("Diapasón completo", "The full fretboard"),
+    description: t("Las doce alturas cromáticas sin referencia previa.", "All twelve chromatic pitches with no prior reference."),
     accent: "#e8d8b5",
     groups: [[...PITCHES]],
   },

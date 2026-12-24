@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({
     locale: locale as Locale,
     urls: getLocalizedRouteUrls("/apps/oido-absoluto-multi/jugar"),
-    title: locale === "es" ? "Oido Absoluto Multi-timbrico" : "Perfect Pitch Multi-timbral",
+    title: locale === "es" ? "Oído Absoluto Multi-tímbrico" : "Perfect Pitch Multi-timbral",
     description:
       locale === "es"
         ? "El método AP Super en la web: 147 niveles de oído absoluto con seis timbres y estadísticas."
@@ -37,7 +37,7 @@ export default async function OidoAbsolutoMultiPage({ params }: Props) {
       taglineColor="rgba(246,241,229,0.4)"
       backHref={`/${locale}/apps/oido-absoluto-multi`}
       backLabel={es ? "Volver" : "Back"}
-      title={es ? "Oido Absoluto Multi-timbrico" : "Perfect Pitch Multi-timbral"}
+      title={es ? "Oído Absoluto Multi-tímbrico" : "Perfect Pitch Multi-timbral"}
       titleColor="#f6f1e5"
       badge={{
         label: "Web App",
@@ -49,7 +49,7 @@ export default async function OidoAbsolutoMultiPage({ params }: Props) {
     >
       <iframe
         src={`/apps/ap-multi/index.html?lang=${locale}`}
-        title={es ? "Oido Absoluto Multi-timbrico" : "Perfect Pitch Multi-timbral"}
+        title={es ? "Oído Absoluto Multi-tímbrico" : "Perfect Pitch Multi-timbral"}
         allow="autoplay"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />

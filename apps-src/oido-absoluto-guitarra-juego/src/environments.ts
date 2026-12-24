@@ -1,5 +1,6 @@
 // Los seis paisajes de Resonancia, cada uno con su instrumento a escala de monumento: la misma pedagogía y el mismo laberinto en lugares distintos.
 // El arte vive en src/worlds/ (geometría y materia por código) y la luz en src/art/worlds.ts.
+import { t } from "./i18n";
 import guitarra from "./assets/miniaturas/guitarra.webp";
 import corno from "./assets/miniaturas/corno.webp";
 import piano from "./assets/miniaturas/piano.webp";
@@ -28,33 +29,33 @@ export interface EnvironmentInfo {
 
 export const ENVIRONMENTS: EnvironmentInfo[] = [
   {
-    id: "guitarra", instrument: "Guitarra", name: "El patio", place: "Una guitarra gigante bajo la luna",
-    levelNames: ["El puente", "La tapa armónica", "La roseta", "El mástil", "El clavijero"],
-    where: "en el patio de la guitarra", enter: "Entrar al patio", thumb: guitarra,
+    id: "guitarra", instrument: t("Guitarra", "Guitar"), name: t("El patio", "The courtyard"), place: t("Una guitarra gigante bajo la luna", "A giant guitar under the moon"),
+    levelNames: [t("El puente", "The bridge"), t("La tapa armónica", "The soundboard"), t("La roseta", "The rosette"), t("El mástil", "The neck"), t("El clavijero", "The headstock")],
+    where: t("en el patio de la guitarra", "in the guitar’s courtyard"), enter: t("Entrar al patio", "Enter the courtyard"), thumb: guitarra,
   },
   {
-    id: "corno", instrument: "Corno", name: "El bosque", place: "Un corno enroscado entre los árboles",
-    levelNames: ["La boquilla", "El tudel", "Las válvulas", "Los tubos enroscados", "La campana"],
-    where: "en el bosque del corno", enter: "Entrar al bosque", thumb: corno,
+    id: "corno", instrument: t("Corno", "Horn"), name: t("El bosque", "The forest"), place: t("Un corno enroscado entre los árboles", "A horn coiled among the trees"),
+    levelNames: [t("La boquilla", "The mouthpiece"), t("El tudel", "The leadpipe"), t("Las válvulas", "The valves"), t("Los tubos enroscados", "The coiled tubing"), t("La campana", "The bell")],
+    where: t("en el bosque del corno", "in the horn’s forest"), enter: t("Entrar al bosque", "Enter the forest"), thumb: corno,
   },
   {
-    id: "piano", instrument: "Piano", name: "El lago", place: "Un piano de cola preso en el hielo",
-    levelNames: ["Las teclas", "Los martillos", "Las cuerdas", "La tabla armónica", "La tapa abierta"],
-    where: "sobre el lago helado del piano", enter: "Entrar al lago", thumb: piano,
+    id: "piano", instrument: "Piano", name: t("El lago", "The lake"), place: t("Un piano de cola preso en el hielo", "A grand piano trapped in the ice"),
+    levelNames: [t("Las teclas", "The keys"), t("Los martillos", "The hammers"), t("Las cuerdas", "The strings"), t("La tabla armónica", "The soundboard"), t("La tapa abierta", "The open lid")],
+    where: t("sobre el lago helado del piano", "on the piano’s frozen lake"), enter: t("Entrar al lago", "Enter the lake"), thumb: piano,
   },
   {
-    id: "fagot", instrument: "Fagot", name: "El cañaveral", place: "Un fagot que se alza entre los juncos",
-    levelNames: ["La caña", "El tudel", "Las llaves", "La bota", "El pabellón"],
-    where: "en el cañaveral del fagot", enter: "Entrar al cañaveral", thumb: fagot,
+    id: "fagot", instrument: t("Fagot", "Bassoon"), name: t("El cañaveral", "The reed bed"), place: t("Un fagot que se alza entre los juncos", "A bassoon rising from the reeds"),
+    levelNames: [t("La caña", "The reed"), t("El tudel", "The bocal"), t("Las llaves", "The keys"), t("La bota", "The boot joint"), t("El pabellón", "The bell")],
+    where: t("en el cañaveral del fagot", "in the bassoon’s reed bed"), enter: t("Entrar al cañaveral", "Enter the reed bed"), thumb: fagot,
   },
   {
-    id: "coro", instrument: "Coro", name: "La catedral", place: "Atriles y sillas sobre las nubes",
-    levelNames: ["El aliento", "Las voces", "Los atriles", "Las bóvedas", "El rosetón"],
-    where: "en la catedral del coro", enter: "Entrar a la catedral", thumb: coro,
+    id: "coro", instrument: t("Coro", "Choir"), name: t("La catedral", "The cathedral"), place: t("Atriles y sillas sobre las nubes", "Music stands and chairs above the clouds"),
+    levelNames: [t("El aliento", "The breath"), t("Las voces", "The voices"), t("Los atriles", "The music stands"), t("Las bóvedas", "The vaults"), t("El rosetón", "The rose window")],
+    where: t("en la catedral del coro", "in the choir’s cathedral"), enter: t("Entrar a la catedral", "Enter the cathedral"), thumb: coro,
   },
   {
-    id: "cello", instrument: "Cello", name: "El cañón", place: "Bajo el puente de un cello de piedra y arce",
-    levelNames: ["El arco", "Las cuerdas", "El puente", "El alma", "Las efes"],
-    where: "en el cañón del cello", enter: "Entrar al cañón", thumb: cello,
+    id: "cello", instrument: "Cello", name: t("El cañón", "The canyon"), place: t("Bajo el puente de un cello de piedra y arce", "Beneath the bridge of a cello made of stone and maple"),
+    levelNames: [t("El arco", "The bow"), t("Las cuerdas", "The strings"), t("El puente", "The bridge"), t("El alma", "The soundpost"), t("Las efes", "The f-holes")],
+    where: t("en el cañón del cello", "in the cello’s canyon"), enter: t("Entrar al cañón", "Enter the canyon"), thumb: cello,
   },
 ];

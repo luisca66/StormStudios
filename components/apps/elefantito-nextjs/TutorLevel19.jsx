@@ -8,9 +8,9 @@ const MUSIC_TRACKS = Array.from({ length: 24 }, (_, i) => `${MUSIC_BASE}mate-${S
 
 const TX = {
   es: {
-    intro_title: "DIVISION: 3 CIFRAS",
+    intro_title: "DIVISIÓN: 3 CIFRAS",
     intro_sub: "COCIENTE DE 3 CIFRAS",
-    intro_body: "La tecnica es la misma que en el nivel anterior, pero ahora sostienes tres pasos de cociente. Encuentra un digito, conserva el residuo, baja el siguiente digito y repite.",
+    intro_body: "La técnica es la misma que en el nivel anterior, pero ahora sostienes tres pasos de cociente. Encuentra un dígito, conserva el residuo, baja el siguiente dígito y repite.",
     ex_label: "- EJEMPLO -",
     ex_step1: "6 cabe en 45: 7 veces (42)",
     ex_step2: "45 - 42 = 3",
@@ -19,7 +19,7 @@ const TX = {
     ex_step5: "Baja 9: 19. 6 cabe 3 veces (18)",
     ex_step6: "19 - 18 = 1",
     ex_result: "Resultado: 763 con residuo 1",
-    ex_rule: "La clave es no soltar el residuo: cada residuo se une al siguiente digito.",
+    ex_rule: "La clave es no soltar el residuo: cada residuo se une al siguiente dígito.",
     btn_start: "PRACTICAR ->",
     solved: (n) => `Resueltos: ${n}`,
     step: (i) => `PASO ${i}`,
@@ -27,9 +27,9 @@ const TX = {
     prompt_remainder: (n, product) => `Residuo: ${n} - ${product} =`,
     prompt_result: (q, r) => `Resultado: ${q} con residuo ${r}`,
     hint_label: "PISTA:",
-    hint_digit: "Busca solo el siguiente digito del cociente.",
-    hint_remainder: "Resta el producto y conserva el residuo para bajar el siguiente digito.",
-    hint_result: "Junta los tres digitos del cociente; el residuo queda aparte.",
+    hint_digit: "Busca solo el siguiente dígito del cociente.",
+    hint_remainder: "Resta el producto y conserva el residuo para bajar el siguiente dígito.",
+    hint_result: "Junta los tres dígitos del cociente; el residuo queda aparte.",
     btn_check: "VERIFICAR",
     btn_done: "¡Entendido, estoy listo!",
     sound_on: "🔊 Sonido ON",

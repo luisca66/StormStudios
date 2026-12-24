@@ -8,16 +8,16 @@ const MUSIC_TRACKS = Array.from({ length: 24 }, (_, i) => `${MUSIC_BASE}mate-${S
 
 const TX = {
   es: {
-    intro_title: "MULTIPLICACION 2 x 2",
-    intro_sub: "METODO DE ADICION",
-    intro_body: "En el metodo de adicion conviertes una multiplicacion de dos cifras por dos cifras en dos multiplicaciones mas simples. Descompones uno de los factores en decenas + unidades, multiplicas cada parte por el otro factor, y al final sumas.",
-    rule_body: "La regla practica: descompón el numero que tenga el digito de unidades mas pequeño. Eso produce una parte pequena al final y una suma mas facil. Excepcion: si uno esta en los 50s y el otro es par, conviene descomponer el de los 50s, porque 50 por un numero par suele crear multiplos de 100.",
+    intro_title: "MULTIPLICACIÓN 2 x 2",
+    intro_sub: "MÉTODO DE ADICIÓN",
+    intro_body: "En el método de adición conviertes una multiplicación de dos cifras por dos cifras en dos multiplicaciones más simples. Descompones uno de los factores en decenas + unidades, multiplicas cada parte por el otro factor, y al final sumas.",
+    rule_body: "La regla práctica: descompón el número que tenga el dígito de unidades más pequeño. Eso produce una parte pequeña al final y una suma más fácil. Excepción: si uno está en los 50s y el otro es par, conviene descomponer el de los 50s, porque 50 por un número par suele crear múltiplos de 100.",
     ex_label: "- EJEMPLO -",
     ex_step1: "42 = 40 + 2",
     ex_step2: "40 x 46 = 1840",
     ex_step3: "2 x 46 = 92",
     ex_step4: "1840 + 92 = 1932",
-    ex_rule: "Descompón el factor con unidades mas pequenas: en 46 x 42, conviene partir 42.",
+    ex_rule: "Descompón el factor con unidades más pequeñas: en 46 x 42, conviene partir 42.",
     btn_start: "PRACTICAR ->",
     solved: (n) => `Resueltos: ${n}`,
     step: (i) => `PASO ${i}`,

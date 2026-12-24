@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return createPageMetadata({
     locale: locale as Locale,
     urls: getLocalizedRouteUrls("/apps/oido-absoluto-guitarra/jugar"),
-    title: locale === "es" ? "Oido Absoluto Guitarra Clasica" : "Perfect Pitch Classical Guitar",
+    title: locale === "es" ? "Oído Absoluto Guitarra Clásica" : "Perfect Pitch Classical Guitar",
     description:
       locale === "es"
         ? "Entrena reconocimiento de notas absolutas con samples reales de guitarra clasica por cuerda, modos de juego y estadisticas locales."
@@ -35,7 +35,7 @@ export default async function OidoAbsolutoGuitarraPage({ params }: Props) {
       taglineColor="rgba(242,232,221,0.4)"
       backHref={`/${locale}/apps/oido-absoluto-guitarra`}
       backLabel={es ? "Volver" : "Back"}
-      title={es ? "Oido Absoluto Guitarra Clasica" : "Perfect Pitch Classical Guitar"}
+      title={es ? "Oído Absoluto Guitarra Clásica" : "Perfect Pitch Classical Guitar"}
       titleColor="#f2e8dd"
       badge={{
         label: "Web App",
@@ -47,7 +47,7 @@ export default async function OidoAbsolutoGuitarraPage({ params }: Props) {
     >
       <iframe
         src={`/apps/ap-guitar/index.html?lang=${locale}`}
-        title={es ? "Oido Absoluto Guitarra Clasica" : "Perfect Pitch Classical Guitar"}
+        title={es ? "Oído Absoluto Guitarra Clásica" : "Perfect Pitch Classical Guitar"}
         allow="autoplay"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />

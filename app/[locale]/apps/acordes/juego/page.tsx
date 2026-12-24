@@ -34,7 +34,7 @@ export default async function AcordesJuegoPage({ params }: Props) {
       background="#01060d"
       backHref={`/${locale}/apps/acordes`}
       backLabel={es ? "Volver" : "Back"}
-      title="Batisfera"
+      title={es ? "Batisfera" : "Bathysphere"}
       badge={{
         label: es ? "Modo juego 3D" : "3D game mode",
         bg: "rgba(56,189,248,0.14)",
@@ -47,7 +47,7 @@ export default async function AcordesJuegoPage({ params }: Props) {
     >
       <iframe
         src={`/apps/acordes-juego/index.html?lang=${locale}`}
-        title="Batisfera"
+        title={es ? "Batisfera" : "Bathysphere"}
         allow="autoplay; fullscreen"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />
