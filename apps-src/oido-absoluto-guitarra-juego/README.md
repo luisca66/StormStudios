@@ -18,6 +18,9 @@ El progreso se guarda en el navegador: respuestas correctas y totales por
 altura y cuerda, sesiones, mejor racha y niveles completados. La pantalla
 **Bitácora del luthier** resume estos datos sin requerir una cuenta.
 
+El juego está en español e inglés: el sitio lo abre con `?lang=es` o `?lang=en`, y cada texto
+lleva sus dos versiones en `t("…", "…")` (`src/i18n.ts`).
+
 ## Verificación local
 
 Durante desarrollo, `http://127.0.0.1:5178/?qa=1` reduce temporalmente la meta

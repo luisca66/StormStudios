@@ -39,7 +39,7 @@ export default async function ResonanciaGuitarraPage({ params }: Props) {
       taglineColor="rgba(116,199,201,0.65)"
       backHref={`/${locale}/apps/oido-absoluto-guitarra`}
       backLabel={es ? "Volver" : "Back"}
-      title="Resonancia"
+      title={es ? "Resonancia" : "Resonance"}
       titleColor="#f0e5d0"
       badge={{
         label: es ? "Modo juego 3D" : "3D game mode",

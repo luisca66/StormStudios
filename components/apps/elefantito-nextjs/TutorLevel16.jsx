@@ -8,7 +8,7 @@ const MUSIC_TRACKS = Array.from({ length: 24 }, (_, i) => `${MUSIC_BASE}mate-${S
 
 const TX = {
   es: {
-    intro_title: "MULTIPLICACION 3 x 1",
+    intro_title: "MULTIPLICACIÓN 3 x 1",
     intro_sub: "DISTRIBUTIVA EXTENDIDA",
     intro_body: "Ahora extendemos la misma idea a tres cifras. Separa centenas, decenas y unidades; multiplica cada parte; suma en dos momentos para no saturar la memoria.",
     ex_label: "- EJEMPLO -",

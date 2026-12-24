@@ -31,7 +31,7 @@ export default async function IntervalosCantadosJuegoPage({ params }: Props) {
       background="#050510"
       backHref={`/${locale}/apps/intervalos-cantados`}
       backLabel={es ? "Volver a Intervalos Cantados" : "Back to Singing Intervals"}
-      title="Intervalos Cantados"
+      title={es ? "Intervalos Cantados" : "Singing Intervals"}
       badge={{
         label: es ? "Videojuego" : "Video game",
         bg: "rgba(0,229,255,0.12)",
@@ -43,7 +43,7 @@ export default async function IntervalosCantadosJuegoPage({ params }: Props) {
     >
       <iframe
         src={`/apps/intervalos-cantados-juego/index.html?lang=${es ? "es" : "en"}`}
-        title="Intervalos Cantados - Videojuego"
+        title={es ? "Intervalos Cantados - Videojuego" : "Singing Intervals - Video Game"}
         allow="autoplay; microphone; fullscreen"
         style={{ flex: 1, width: "100%", border: "none", display: "block" }}
       />

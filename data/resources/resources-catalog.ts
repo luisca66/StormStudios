@@ -335,7 +335,7 @@ export const RESOURCES: ResourceEntry[] = [
           },
           {
             en: "Practice with multiple timbres and registers",
-            es: "Practica con multiples timbres y registros",
+            es: "Practica con múltiples timbres y registros",
           },
           {
             en: "Relate each interval to tonal context",
