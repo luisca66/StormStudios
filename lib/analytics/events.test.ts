@@ -40,6 +40,8 @@ describe("anonymous measurement", () => {
     expect(normalizeEvent({ ...base, name: "amazon_click", destination: "kindle:evil.com" })).toBeNull();
     expect(normalizeEvent({ ...base, name: "contact_click", destination: "home" })).not.toBeNull();
     expect(normalizeEvent({ ...base, name: "contact_click", destination: "lesson" })).toBeNull();
+    expect(normalizeEvent({ ...base, name: "contact_click", destination: "classes" })).toBeNull();
+    expect(normalizeEvent({ ...base, path: "/es/clases-taller", name: "contact_click", destination: "classes" })).not.toBeNull();
     expect(normalizeEvent({ ...base, path: "/es/curso-armonia/02-leccion-1", name: "contact_click", destination: "lesson" })).not.toBeNull();
     expect(normalizeEvent({ ...base, name: "contact_success" })).toBeNull();
     expect(normalizeEvent({ ...base, path: "/es/contacto", name: "contact_success" })?.destination).toBe("form");

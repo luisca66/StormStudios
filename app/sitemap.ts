@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { APPS } from "@/data/apps/apps-catalog";
+import { CLASSES_UPDATED_AT } from "@/data/classes/classes-content";
 import { BLOG_POST_TRANSLATIONS } from "@/data/seo/blog-post-translations";
 import { getMasteryPieceUrls, MASTERY_TRANSLATIONS } from "@/data/seo/mastery-translations";
 import { getAllResources, getResourceUrls } from "@/data/resources/resources-catalog";
@@ -36,7 +37,6 @@ type KnownStaticRoute = (typeof STATIC_ROUTES)[number]["route"];
 const CONTENT_PAGE_SLUGS: Partial<Record<KnownStaticRoute, Record<Locale, string>>> = {
   "/quien-soy": { es: "quien-soy", en: "about-me" },
   "/mi-metodo": { es: "mi-metodo", en: "my-method" },
-  "/clases-taller": { es: "clases-taller", en: "classes-workshop" },
   "/el-libro": { es: "el-libro", en: "the-book" },
 };
 
@@ -73,6 +73,8 @@ async function getStaticRouteLastModified(route: KnownStaticRoute) {
     );
     return getMostRecentDate(lessons.map((lesson) => lesson?.lastModified));
   }
+
+  if (route === "/clases-taller") return new Date(CLASSES_UPDATED_AT);
 
   const slugMap = CONTENT_PAGE_SLUGS[route];
   if (slugMap) {
