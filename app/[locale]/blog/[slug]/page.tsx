@@ -83,7 +83,10 @@ export async function generateMetadata({ params }: BlogPostPageProps) {
     locale: locale as Locale,
     urls: getBlogPostUrls(locale as Locale, slug),
     title: typeof post.frontmatter.seoTitle === "string" ? post.frontmatter.seoTitle : post.frontmatter.title,
-    description: post.frontmatter.description ?? post.frontmatter.title,
+    // seoTitle y seoDescription: versiones cortas para Google; en la página se ven title y description.
+    description: typeof post.frontmatter.seoDescription === "string"
+      ? post.frontmatter.seoDescription
+      : post.frontmatter.description ?? post.frontmatter.title,
     keywords: post.frontmatter.tags,
     type: "article",
     publishedTime: post.frontmatter.date,

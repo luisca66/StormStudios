@@ -119,7 +119,9 @@ export async function generateMetadata({ params }: MasteryPiecePageProps) {
     locale: locale as Locale,
     urls: getMasteryPieceUrls(locale as Locale, slug),
     title: typeof frontmatter.seoTitle === "string" ? frontmatter.seoTitle : frontmatter.title,
-    description: frontmatter.description ?? frontmatter.title,
+    description: typeof frontmatter.seoDescription === "string"
+      ? frontmatter.seoDescription
+      : frontmatter.description ?? frontmatter.title,
     keywords: frontmatter.tags,
     type: "article",
     publishedTime: frontmatter.date,
