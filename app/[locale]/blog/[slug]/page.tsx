@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { getBlogPost, getBlogPosts } from "@/lib/mdx";
 import { BlogLayout } from "@/components/blog/BlogLayout";
+import { RelatedPosts } from "@/components/blog/RelatedPosts";
+import { getRelatedPosts } from "@/lib/blog/related-posts";
 import { JsonLd } from "@/components/JsonLd";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { setRequestLocale } from "next-intl/server";
@@ -19,10 +21,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   if (!post) notFound();
 
+  const related = getRelatedPosts(await getBlogPosts(locale), slug);
   const postUrl = `https://www.stormstudios.com.mx/${locale}/blog/${slug}`;
 
   return (
-    <BlogLayout frontmatter={post.frontmatter} locale={locale}>
+    <BlogLayout frontmatter={post.frontmatter} locale={locale} related={<RelatedPosts posts={related} locale={locale} />}>
       <MDXRemote source={post.content} />
       <JsonLd data={{
         "@context": "https://schema.org",

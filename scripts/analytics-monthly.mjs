@@ -76,7 +76,7 @@ notify_success: leccion, catalogo o libro; correo aceptado por Resend, sin corre
 
 ${table(["Evento", "Origen/medio", "Cantidad"], results.contacts.map((r) => [r.event, r.destination, count(r.total)]))}
 
-contact_click: home = inicio, lesson = lección. contact_success: form = correo aceptado por Resend.
+contact_click: classes = página de clases; home = inicio y lesson = lección, solo hasta diciembre de 2026. contact_success: form = correo aceptado por Resend.
 Son acciones; no identificamos contactos únicos ni enlazamos clics con envíos.
 
 ## Fuentes (30 combinaciones principales, solo vistas)

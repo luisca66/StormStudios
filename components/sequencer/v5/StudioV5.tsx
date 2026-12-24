@@ -105,6 +105,9 @@ export default function StudioV5({ locale }: { locale: string }) {
   const { t, score, draft } = s;
   const [view, setView] = useState<"staff" | "roll">("staff");
   const [zone, setZone] = useState<Zone>("chords"), [zoneOpen, setZoneOpen] = useState(true);
+  // En pantallas chicas las pistas y el inspector se abren encima del editor, y la zona inferior empieza cerrada.
+  const [drawer, setDrawer] = useState<"tracks" | "inspector" | null>(null);
+  useEffect(() => { queueMicrotask(() => { if (matchMedia("(max-width: 860px), (max-height: 500px)").matches) setZoneOpen(false); }); }, []);
   const [tempoDraft, setTempoDraft] = useState<string | null>(null);
   // Pantalla completa real: el estudio ya llena la ventana; esto esconde también las pestañas y la barra del navegador.
   const studioRef = useRef<HTMLElement>(null), [fullscreen, setFullscreen] = useState(false);
@@ -209,7 +212,7 @@ export default function StudioV5({ locale }: { locale: string }) {
   const single = s.selection.length === 1 ? s.selection[0].event : null;
   const zones: Array<[Zone, string]> = [["chords", t("Pista de acordes", "Chord track")], ["scenes", t("Marcadores", "Markers")], ["events", t("Lista de notas", "Note list")], ["text", t("Entrada por texto", "Text entry")], ...(AUTHOR ? [["author", t("Modo autor", "Author mode")] as [Zone, string]] : [])];
 
-  return <main ref={studioRef} className={styles.studio} data-testid="studio-v5" data-audio={s.audioState} data-zone={zoneOpen ? "open" : "closed"} inert={!s.ready}>
+  return <main ref={studioRef} className={styles.studio} data-testid="studio-v5" data-audio={s.audioState} data-zone={zoneOpen ? "open" : "closed"} data-drawer={drawer ?? undefined} inert={!s.ready}>
     <header className={styles.top}>
       <div className={styles.brand}>
         <Link href="/curso-armonia" className={styles.back} aria-label={t("Volver al curso de armonía", "Back to the harmony course")}>←</Link>
@@ -253,13 +256,14 @@ export default function StudioV5({ locale }: { locale: string }) {
           </div>
         </details>
         <button onClick={toggleFullscreen} aria-pressed={fullscreen} data-testid="fullscreen" className={styles.fullscreen}
-          title={fullscreen ? t("Salir de pantalla completa (Esc)", "Exit fullscreen (Esc)") : t("Pantalla completa", "Fullscreen")}><Icon name={fullscreen ? "shrink" : "expand"} />{fullscreen ? t("Salir", "Exit") : t("Pantalla completa", "Fullscreen")}</button>
+          title={fullscreen ? t("Salir de pantalla completa (Esc)", "Exit fullscreen (Esc)") : t("Pantalla completa", "Fullscreen")}><Icon name={fullscreen ? "shrink" : "expand"} /><span>{fullscreen ? t("Salir", "Exit") : t("Pantalla completa", "Fullscreen")}</span></button>
         <input ref={fileInput} type="file" hidden accept=".json,.xml,.musicxml,application/json" aria-label={t("Archivo de proyecto", "Project file")}
           onChange={event => { const file = event.target.files?.[0]; if (file) void s.loadFile(file); event.target.value = ""; }} />
       </div>
     </header>
 
-    <aside className={styles.tracks} aria-label={t("Pistas", "Tracks")}>
+    <aside id="studio-tracks" className={styles.tracks} aria-label={t("Pistas", "Tracks")}>
+      <button className={styles.drawerClose} onClick={() => setDrawer(null)}>{t("Cerrar", "Close")} ×</button>
       <div className={styles.modeSwitch} role="group" aria-label={t("Modo", "Mode")}>
         <button aria-pressed={score.mode === "single"} onClick={() => s.changeMode("single")}>{t("Melodía", "Melody")}</button>
         <button aria-pressed={score.mode === "satb"} onClick={() => s.changeMode("satb")}>SATB</button>
@@ -348,10 +352,14 @@ export default function StudioV5({ locale }: { locale: string }) {
       </div>
       <div className={styles.zone}>
         {zoneOpen && <div className={styles.zoneGrip} onPointerDown={resizeZone} role="separator" aria-orientation="horizontal" aria-label={t("Cambiar el alto de la zona inferior", "Resize the lower zone")} />}
+        <div className={styles.zoneBar}>
+        <button className={styles.drawerToggle} data-panel="tracks" aria-controls="studio-tracks" aria-expanded={drawer === "tracks"} onClick={() => setDrawer(drawer === "tracks" ? null : "tracks")}>{t("Voces", "Voices")}</button>
+        <button className={styles.drawerToggle} data-panel="inspector" aria-controls="studio-inspector" aria-expanded={drawer === "inspector"} onClick={() => setDrawer(drawer === "inspector" ? null : "inspector")}>{t("Ajustes", "Settings")}</button>
         <div className={styles.zoneTabs} role="tablist">
           {zones.map(([value, label]) => <button key={value} role="tab" aria-selected={zoneOpen && zone === value} data-author={value === "author" || undefined}
             onClick={() => { if (zoneOpen && zone === value) setZoneOpen(false); else { setZone(value); setZoneOpen(true); } }}>{label}</button>)}
           <button className={styles.zoneToggle} onClick={() => setZoneOpen(!zoneOpen)} aria-label={zoneOpen ? t("Ocultar zona inferior", "Hide lower zone") : t("Mostrar zona inferior", "Show lower zone")}>{zoneOpen ? "▾" : "▴"}</button>
+        </div>
         </div>
         {zoneOpen && <div className={styles.zoneBody} role="tabpanel" style={{ height: zoneHeight }}>
           {zone === "chords" && <ChordPanel s={s} />}
@@ -363,7 +371,8 @@ export default function StudioV5({ locale }: { locale: string }) {
       </div>
     </section>
 
-    <aside className={styles.inspector} aria-label="Inspector">
+    <aside id="studio-inspector" className={styles.inspector} aria-label="Inspector">
+      <button className={styles.drawerClose} onClick={() => setDrawer(null)}>{t("Cerrar", "Close")} ×</button>
       <h2>{t("Cursor", "Cursor")}</h2>
       <div className={styles.row}>
         <label>{t("Compás", "Measure")}<input type="number" min={1} max={score.measures.length} value={draft.measure} onChange={event => { const n = Number(event.target.value); if (n >= 1 && n <= score.measures.length) s.patchDraft({ measure: n }); }} /></label>
