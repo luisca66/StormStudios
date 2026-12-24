@@ -100,6 +100,8 @@ test("contact form submits to the API", async ({ page }) => {
     await route.fulfill({ status: 200, json: { success: true } });
   });
 
+  // Ventana baja: al cambiar el formulario por el aviso, este quedaba fuera de la vista.
+  await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto("/es/contacto");
   await page.getByLabel("Nombre").fill("Prueba E2E");
   await page.getByLabel("Correo electrónico").fill("prueba@example.com");
@@ -107,6 +109,7 @@ test("contact form submits to the API", async ({ page }) => {
   await page.getByRole("button", { name: "Enviar mensaje" }).click();
 
   await expect(page.getByRole("status")).toContainText("Mensaje enviado");
+  await expect(page.getByRole("status")).toBeInViewport({ ratio: 1 });
   expect(body).toMatchObject({ name: "Prueba E2E", email: "prueba@example.com", website: "" });
 });
 
