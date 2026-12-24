@@ -34,8 +34,8 @@ export async function HomeResourcesSection() {
         </h2>
         <p className="ss-mono" style={{ maxWidth: "700px", margin: "0 auto", color: "var(--ss-muted)", lineHeight: 1.85 }}>
           {es
-            ? "Desde curso de armonía tradicional hasta reconocimiento de intervalos: estas páginas enlazan los temas más buscados con el curso, las apps y el blog."
-            : "From traditional harmony to interval recognition: these pages connect the most searched topics with the course, apps and blog."}
+            ? "Desde curso de armonía tradicional hasta reconocimiento de intervalos: estas guías conectan cada tema con el curso, las apps y el blog."
+            : "From traditional harmony to interval recognition: these guides connect each topic with the course, apps and blog."}
         </p>
       </div>
 

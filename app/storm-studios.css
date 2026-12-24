@@ -163,12 +163,12 @@
 }
 
 /* ── Dark homepage: body background override ── */
-body:has(.ss-root) {
+body:has(.ss-root, .ss-app-shell) {
   background: var(--ss-bg) !important;
 }
 
 /* ── Dark pages: make the global site header transparent/glass ── */
-body:has(.ss-root) .ss-site-header {
+body:has(.ss-root, .ss-app-shell) .ss-site-header {
   background: rgba(5, 5, 8, 0.6) !important;
   border-bottom-color: rgba(255, 255, 255, 0.06) !important;
   backdrop-filter: blur(16px) !important;
@@ -176,47 +176,47 @@ body:has(.ss-root) .ss-site-header {
 }
 
 /* Keep the global navigation legible when it sits above a dark page. */
-body:has(.ss-root) .ss-site-header .ss-brand {
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-brand {
   color: #f0eeff !important;
 }
-body:has(.ss-root) .ss-site-header .ss-brand-accent {
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-brand-accent {
   color: #93c5fd !important;
 }
-body:has(.ss-root) .ss-site-header .ss-nav-link,
-body:has(.ss-root) .ss-site-header .ss-menu-trigger {
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-nav-link,
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-menu-trigger {
   color: rgba(240, 238, 255, 0.86) !important;
 }
-body:has(.ss-root) .ss-site-header .ss-nav-link:hover,
-body:has(.ss-root) .ss-site-header .ss-menu-trigger:hover {
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-nav-link:hover,
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-menu-trigger:hover {
   background: rgba(139, 92, 246, 0.22) !important;
   color: #ffffff !important;
 }
-body:has(.ss-root) .ss-site-header .ss-nav-link-active {
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-nav-link-active {
   background: rgba(139, 92, 246, 0.24) !important;
   color: #ddd6fe !important;
 }
-body:has(.ss-root) .ss-site-header .ss-header-language button {
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-header-language button {
   background: rgba(255, 255, 255, 0.04) !important;
   border-color: rgba(255, 255, 255, 0.24) !important;
   color: #f0eeff !important;
 }
-body:has(.ss-root) .ss-site-header .ss-header-language button:hover {
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-header-language button:hover {
   background: rgba(139, 92, 246, 0.22) !important;
 }
-body:has(.ss-root) .ss-site-header .ss-header-language .text-gray-500 {
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-header-language .text-gray-500 {
   color: #ddd6fe !important;
 }
-body:has(.ss-root) .ss-site-header .ss-header-language .text-gray-400 {
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-header-language .text-gray-400 {
   color: #c4b5fd !important;
 }
-body:has(.ss-root) .ss-site-header .ss-header-language .text-gray-700 {
+body:has(.ss-root, .ss-app-shell) .ss-site-header .ss-header-language .text-gray-700 {
   color: #f0eeff !important;
 }
-body:has(.ss-root) .ss-mobile-menu {
+body:has(.ss-root, .ss-app-shell) .ss-mobile-menu {
   background: rgba(12, 12, 20, 0.98) !important;
   border-bottom-color: rgba(255, 255, 255, 0.12) !important;
 }
-body:has(.ss-root) .ss-site-header :focus-visible {
+body:has(.ss-root, .ss-app-shell) .ss-site-header :focus-visible {
   outline: 2px solid #c4b5fd !important;
   outline-offset: 3px;
 }

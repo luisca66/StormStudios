@@ -3,6 +3,8 @@ import { routing, type Locale, type Pathnames } from "@/i18n/routing";
 
 export const BASE_URL = "https://www.stormstudios.com.mx";
 export const SITE_NAME = "Storm Studios Learning";
+/** Sufijo corto de los títulos: el nombre completo no cabe en los resultados de Google. */
+export const TITLE_SUFFIX = "Storm Studios";
 export const DEFAULT_SOCIAL_IMAGE = "/images/og-default.jpg";
 
 export type LocalizedUrlMap = Record<Locale, string>;
@@ -11,7 +13,7 @@ type MetadataConfig = {
   locale: Locale;
   /** Las URLs de idiomas sin traducción se omiten del hreflang. */
   urls: Partial<LocalizedUrlMap>;
-  /** `{ absolute }` omite el sufijo " | Storm Studios Learning" del layout. */
+  /** `{ absolute }` omite el sufijo " | Storm Studios" del layout. */
   title: string | { absolute: string };
   description: string;
   keywords?: string[];

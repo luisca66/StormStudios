@@ -136,6 +136,7 @@ export default function GameShell({
   return (
     <div
       ref={containerRef}
+      className="ss-app-shell"
       style={{
         display: "flex",
         flexDirection: "column",

@@ -8,7 +8,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { BASE_URL, SITE_NAME } from "@/lib/seo/page-alternates";
+import { BASE_URL, SITE_NAME, TITLE_SUFFIX } from "@/lib/seo/page-alternates";
 import "../globals.css";
 
 const inter = Inter({
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     metadataBase: new URL(BASE_URL),
-    title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+    title: { default: SITE_NAME, template: `%s | ${TITLE_SUFFIX}` },
     authors: [{ name: "Luis Cárdenas", url: BASE_URL }],
     creator: "Storm Studios Learning",
     publisher: "Storm Studios Learning",

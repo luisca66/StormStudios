@@ -64,10 +64,10 @@ export default function LessonSidebar({ currentSlug, locale }: Props) {
         ref={panelRef}
         id="course-sidebar"
         className={`
-          fixed md:sticky top-0 md:top-20 z-50 md:z-auto
-          h-full md:h-auto md:max-h-[calc(100vh-5rem)]
+          fixed md:sticky left-0 md:left-auto top-16 md:top-20 z-50 md:z-auto
+          h-[calc(100%-4rem)] md:h-auto md:max-h-[calc(100vh-5rem)]
           w-72 md:w-64
-          bg-white border-r md:border border-gray-200 md:rounded-xl
+          bg-[#0c0c14] border-r md:border border-white/10 md:rounded-xl
           overflow-y-auto
           transition-transform md:transition-none
           ${isOpen ? "visible translate-x-0" : "invisible md:visible -translate-x-full md:translate-x-0"}
@@ -76,14 +76,14 @@ export default function LessonSidebar({ currentSlug, locale }: Props) {
         `}
       >
         {/* Header del sidebar */}
-        <div className="sticky top-0 bg-white border-b border-gray-100 p-4 flex items-center justify-between">
-          <h2 className="font-bold text-sm text-gray-900 uppercase tracking-wide">
+        <div className="sticky top-0 bg-[#0c0c14] border-b border-white/10 p-4 flex items-center justify-between">
+          <h2 className="font-bold text-sm text-[#f0eeff] uppercase tracking-wide">
             {course.title[locale as "es" | "en"]}
           </h2>
           <button
             ref={closeRef}
             onClick={close}
-            className="md:hidden text-gray-600 hover:text-gray-600 p-1"
+            className="md:hidden text-gray-300 hover:text-white p-1"
             aria-label={es ? "Cerrar" : "Close"}
           >
             ✕
@@ -97,7 +97,7 @@ export default function LessonSidebar({ currentSlug, locale }: Props) {
             if (modLessons.length === 0) return null;
             return (
               <div key={mod.id} className="mb-4">
-                <p className="text-xs font-semibold text-gray-600 uppercase tracking-wider px-2 mb-1">
+                <p className="text-xs font-semibold text-violet-200 uppercase tracking-wider px-2 mb-1">
                   {mod.title[locale as "es" | "en"]}
                 </p>
                 {modLessons.map((lesson) => (
@@ -114,8 +114,8 @@ export default function LessonSidebar({ currentSlug, locale }: Props) {
           })}
 
           {/* Próximas lecciones */}
-          <div className="mt-2 px-2 py-3 bg-gray-50 rounded-lg border border-dashed border-gray-200">
-            <p className="text-xs text-gray-600 text-center">
+          <div className="mt-2 px-2 py-3 bg-white/5 rounded-lg border border-dashed border-white/15">
+            <p className="text-xs text-gray-300 text-center">
               {es
                 ? "📚 Más lecciones próximamente"
                 : "📚 More lessons coming soon"}
@@ -151,15 +151,15 @@ function LessonLink({
         flex items-center gap-2 px-2 py-2 rounded-lg text-sm transition-all
         ${
           isActive
-            ? "bg-blue-50 text-blue-700 font-semibold"
-            : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+            ? "bg-violet-500/25 text-violet-100 font-semibold"
+            : "text-gray-300 hover:bg-white/10 hover:text-white"
         }
       `}
     >
       <span
         className={`
           w-6 h-6 rounded-full text-xs flex items-center justify-center flex-shrink-0 font-bold
-          ${isActive ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-500"}
+          ${isActive ? "bg-violet-600 text-white" : "bg-white/10 text-gray-300"}
         `}
       >
         {lesson.lessonNumber ?? "·"}

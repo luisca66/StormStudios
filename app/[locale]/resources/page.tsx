@@ -78,7 +78,7 @@ export default async function ResourcesIndexPage({ params }: Props) {
               className="ss-mono text-xs uppercase tracking-widest mb-4"
               style={{ color: "rgba(147,197,253,0.9)" }}
             >
-              {es ? "Guía indexable" : "Indexable guide"}
+              {es ? "Guía de estudio" : "Study guide"}
             </p>
             <h2 className="ss-serif mb-3" style={{ fontSize: "1.55rem", color: "#f0eeff", lineHeight: 1.2 }}>
               {resource.title[locale as Locale]}
