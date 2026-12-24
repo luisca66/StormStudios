@@ -56,6 +56,7 @@ export default function ContactForm({ locale }: Props) {
   const requestControllerRef = useRef<AbortController | null>(null);
   const requestTimeoutRef = useRef<number | null>(null);
   const isMountedRef = useRef(true);
+  const successRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -70,6 +71,14 @@ export default function ContactForm({ locale }: Props) {
       }
     };
   }, []);
+
+  // El aviso es mucho más bajo que el formulario: sin esto, en pantallas chicas
+  // la página se queda en el pie y el visitante no ve que su mensaje salió.
+  useEffect(() => {
+    if (status !== "success") return;
+    successRef.current?.focus({ preventScroll: true });
+    successRef.current?.scrollIntoView({ block: "center" });
+  }, [status]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -149,7 +158,7 @@ export default function ContactForm({ locale }: Props) {
 
   if (status === "success") {
     return (
-      <div role="status" aria-live="polite" className="p-6 bg-green-50 border border-green-200 rounded-xl text-green-800 font-medium text-center">
+      <div ref={successRef} tabIndex={-1} role="status" aria-live="polite" className="outline-none p-6 bg-green-50 border border-green-200 rounded-xl text-green-800 font-medium text-center">
         ✅ {l.success}
       </div>
     );
