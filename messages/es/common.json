@@ -32,15 +32,15 @@
   },
   "course": {
     "privateLessons": {
-      "prompt": "¿Quieres estudiar esto conmigo?",
-      "link": "Escríbeme"
+      "prompt": "¿Quieres ser músico profesional?",
+      "link": "Conoce la formación individual con Luis"
     }
   },
   "home": {
     "privateLessons": {
-      "title": "Clases particulares",
-      "description": "Doy clases particulares de instrumento, composición, contrapunto y análisis. Si quieres estudiar conmigo, escríbeme y lo platicamos.",
-      "button": "Escríbeme"
+      "title": "¿Quieres ser músico profesional?",
+      "description": "Acepto muy pocos alumnos y trabajo a fondo con cada uno. Si ya decidiste dedicarte a la música, conoce cómo es la formación conmigo.",
+      "button": "Conoce la formación"
     },
     "hero": {
       "badge": "Linaje Shostakovich · Medrano · Cárdenas",

@@ -89,10 +89,10 @@ npm test
 npm run dev
 ```
 
-En DevTools → Network filtra `events`. Visita `/es`, pulsa «Escríbeme», abre
+En DevTools → Network filtra `events`. Visita `/es/clases-taller`, pulsa «Preséntate», abre
 `/es/el-libro` y pulsa los tres botones; repite en `/en/the-book`. Comprueba
-`amazon_click` con sus formatos/tiendas y `contact_click` con `home`. Desde una
-lección, «Escríbeme» debe usar `lesson`. Navegar atrás vuelve a contar una vista;
+`amazon_click` con sus formatos/tiendas y `contact_click` con `classes`. Los destinos
+`home` y `lesson` son históricos (hasta diciembre de 2026). Navegar atrás vuelve a contar una vista;
 cambiar solo query/hash no. No debe salir información del formulario ni la URL
 completa de procedencia, ni enviarse cookies con la petición de medición.
 

@@ -32,15 +32,15 @@
   },
   "course": {
     "privateLessons": {
-      "prompt": "Want to study this with me?",
-      "link": "Get in touch"
+      "prompt": "Do you want to be a professional musician?",
+      "link": "Learn about one-to-one training with Luis"
     }
   },
   "home": {
     "privateLessons": {
-      "title": "Private lessons",
-      "description": "I teach private lessons in instrument, composition, counterpoint and analysis. If you would like to study with me, write to me and we will talk.",
-      "button": "Get in touch"
+      "title": "Do you want to be a professional musician?",
+      "description": "I accept very few students and work in depth with each one. If you have already decided to devote yourself to music, see what training with me is like.",
+      "button": "See the training"
     },
     "hero": {
       "badge": "Shostakovich · Medrano · Cárdenas Lineage",

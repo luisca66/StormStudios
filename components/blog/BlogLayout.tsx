@@ -12,9 +12,11 @@ interface BlogLayoutProps {
   media?: React.ReactNode;
   /** Cierre de la página; por defecto, la invitación al curso. */
   cta?: { title: string; text: string; href: string; label: string };
+  /** Se muestra al final, después de la invitación. */
+  related?: React.ReactNode;
 }
 
-export function BlogLayout({ frontmatter, locale, children, back, media, cta }: BlogLayoutProps) {
+export function BlogLayout({ frontmatter, locale, children, back, media, cta, related }: BlogLayoutProps) {
   const formattedDate = frontmatter.date
     ? new Date(frontmatter.date).toLocaleDateString(
         locale === "es" ? "es-MX" : "en-US",
@@ -116,6 +118,8 @@ export function BlogLayout({ frontmatter, locale, children, back, media, cta }: 
             {cta?.label ?? (locale === "es" ? "Ir al Curso →" : "Go to Course →")}
           </Link>
         </div>
+
+        {related}
       </div>
     </div>
   );

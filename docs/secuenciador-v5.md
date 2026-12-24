@@ -122,7 +122,7 @@ La paridad con la v4 quedó completa el 2026-11-15 (inventario original en `docs
 2. **Stills y video desde el estudio**: hoy siguen saliendo del flujo de la v4 (`npm run stills`, página `stage`). Las escenas de la v5 no son todavía el storyboard.
 3. Motor (modo autor): modo menor, acordes de séptima, modulación dentro de una pasada, preferencias de cadencia (`cadences-validator.ts`), 6/4 al armonizar. Cada ampliación entra con su lección del curso y con pruebas contra el validador correspondiente. **No inventar reglas**: si el curso aún no las da, no se implementan.
 4. El volumen y el instrumento de una voz cambiados durante la reproducción se oyen hasta la siguiente vez que se pulsa reproducir.
-5. En pantallas menores de 860 px se ocultan las pistas: no hay forma de cambiar de voz ahí. El móvil no es prioridad (el secuenciador es de escritorio).
+5. El secuenciador es de escritorio, pero en pantallas chicas (hasta 860 px de ancho o 500 de alto) la partitura ocupa casi toda la pantalla: las herramientas van en una fila que se desliza, la zona inferior empieza cerrada y «Voces» y «Ajustes» abren las pistas y el inspector encima del editor. Entre 860 y 1180 px solo el inspector se abre así. Falta probarlo en un teléfono real.
 
 ## Reparto sugerido
 

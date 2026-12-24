@@ -395,3 +395,24 @@ test("fullscreen button hides the browser bars and keeps the studio", async ({ p
   await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
   await expect(button).toHaveAttribute("aria-pressed", "false");
 });
+
+test("on a phone the score keeps most of the screen and voices and settings stay reachable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const editor = page.locator('[data-view="staff"]').first();
+  expect((await editor.boundingBox())!.height).toBeGreaterThan(500);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  await page.getByRole("button", { name: "Voces", exact: true }).click();
+  const tracks = page.locator("#studio-tracks");
+  await tracks.getByRole("button", { name: "SATB" }).click();
+  expect((await api(page)).mode).toBe("satb");
+  await tracks.getByRole("button", { name: /Cerrar/ }).click();
+  await expect(tracks).toBeHidden();
+
+  await page.getByRole("button", { name: "Ajustes", exact: true }).click();
+  const inspector = page.locator("#studio-inspector");
+  await expect(inspector.getByRole("button", { name: "Insertar nota" })).toBeVisible();
+  await inspector.getByRole("button", { name: /Cerrar/ }).click();
+  await expect(inspector).toBeHidden();
+});
