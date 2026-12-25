@@ -291,15 +291,19 @@ export class Game3DRenderer {
       maxDist = 160;
     }
 
+    // Una nota dentro de un castillo, un tronco o una roca no se puede alcanzar: se busca un lugar despejado.
+    const flat = state.scenario === 1 || state.scenario === 4;
+    const clear = (x: number, z: number) => !flat || !this.environment || !this.player
+      || this.environment.checkCollisions(new THREE.Vector3(x, playerPos.y, z), this.player.collisionRadius + 1).lengthSq() === 0;
     let targetX = 0, targetZ = 0;
-    for (let attempts = 0; attempts < 50; attempts++) {
+    for (let attempts = 0; attempts < 200; attempts++) {
       const dist = minDist + Math.random() * (maxDist - minDist);
       const angle = Math.random() * Math.PI * 2;
       const px = Math.max(-half, Math.min(half, playerPos.x + Math.cos(angle) * dist));
       const pz = Math.max(-half, Math.min(half, playerPos.z + Math.sin(angle) * dist));
       
       const realDist = Math.sqrt((px - playerPos.x)**2 + (pz - playerPos.z)**2);
-      if (realDist >= minDist) {
+      if (realDist >= minDist && clear(px, pz)) {
         targetX = px;
         targetZ = pz;
         break;
@@ -319,6 +323,7 @@ export class Game3DRenderer {
 
     if (this.environment) targetY = Math.max(targetY, this.environment.getClearanceHeight(targetX, targetZ));
     this.activeNotePos.set(targetX, targetY, targetZ);
+    if (!flat && this.environment && this.player) this.activeNotePos.add(this.environment.checkCollisions(this.activeNotePos, this.player.collisionRadius + 1));
     this.noteFloatingOffset = Math.random() * Math.PI * 2;
 
     // Render Note Mesh
