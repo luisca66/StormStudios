@@ -1,12 +1,12 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const manifestDirectory = path.join(root, 'scripts', 'firebase-cli');
 const toolsDirectory = path.join(root, '.local-work', 'firebase-cli');
 const cli = path.join(toolsDirectory, 'node_modules/firebase-tools/lib/bin/firebase.js');
-const cliVersion = '15.35.0';
 const runDirectory = path.join(root, '.local-work', 'firebase-rules-runner');
 const npmCli = process.env.npm_execpath;
 if (!npmCli) throw new Error('Run with npm run test:rules');
@@ -17,11 +17,27 @@ function run(args, options = {}) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-// Keep CLI-only dependencies out of the application and its deployment.
+// Keep CLI-only dependencies out of the application and its deployment,
+// while locking their transitive tree with a dedicated package-lock.json.
+const sourcePackage = path.join(manifestDirectory, 'package.json');
+const sourceLock = path.join(manifestDirectory, 'package-lock.json');
+const targetPackage = path.join(toolsDirectory, 'package.json');
+const targetLock = path.join(toolsDirectory, 'package-lock.json');
+const cliVersion = JSON.parse(readFileSync(sourcePackage, 'utf8')).devDependencies['firebase-tools'];
 const cliManifest = path.join(toolsDirectory, 'node_modules/firebase-tools/package.json');
-if (!existsSync(cli) || !existsSync(cliManifest) || JSON.parse(readFileSync(cliManifest, 'utf8')).version !== cliVersion) {
-  run([npmCli, 'install', '--prefix', toolsDirectory, '--no-save', '--package-lock=false',
-    '--ignore-scripts', `firebase-tools@${cliVersion}`, '--min-release-age-exclude=firebase-tools']);
+
+const expectedLock = readFileSync(sourceLock);
+const lockMatches = existsSync(targetLock) && readFileSync(targetLock).equals(expectedLock);
+const cliMatches =
+  existsSync(cli) &&
+  existsSync(cliManifest) &&
+  JSON.parse(readFileSync(cliManifest, 'utf8')).version === cliVersion;
+
+if (!cliMatches || !lockMatches) {
+  mkdirSync(toolsDirectory, { recursive: true });
+  copyFileSync(sourcePackage, targetPackage);
+  copyFileSync(sourceLock, targetLock);
+  run([npmCli, 'ci', '--prefix', toolsDirectory, '--ignore-scripts', '--no-audit', '--no-fund']);
 }
 const environment = { ...process.env,
   FIREBASE_EMULATORS_PATH: path.join(root, '.local-work', 'firebase-emulators'),
