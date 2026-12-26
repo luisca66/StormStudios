@@ -40,6 +40,7 @@ export class Game3DRenderer {
   // Note target object state
   private activeNoteMesh: THREE.Group | null = null;
   private activeNotePos = new THREE.Vector3();
+  private activeNoteColor = 0; // índice en la paleta, sorteado; nunca la nota
   private activeNoteChallenge: Question | null = null;
   private noteFloatingOffset = 0;
   private noteHasBeenTriggered = false;
@@ -327,7 +328,9 @@ export class Game3DRenderer {
     this.noteFloatingOffset = Math.random() * Math.PI * 2;
 
     // Render Note Mesh
-    this.activeNoteMesh = this.buildNoteTargetMesh(state.scenario, challengeNote.pitch.pitchClass);
+    // El color se sortea aparte de la nota: si dependiera de ella, se podría contestar sin oír.
+    this.activeNoteColor = Math.floor(Math.random() * 12);
+    this.activeNoteMesh = this.buildNoteTargetMesh(state.scenario, this.activeNoteColor);
     this.activeNoteMesh.position.copy(this.activeNotePos);
     this.scene.add(this.activeNoteMesh);
 
@@ -343,13 +346,13 @@ export class Game3DRenderer {
   }
 
   // Build the 3D visual target representation
-  private buildNoteTargetMesh(level: number, noteIndex: number): THREE.Group {
+  private buildNoteTargetMesh(level: number, colorIndex: number): THREE.Group {
     const group = new THREE.Group();
     const noteColors = [
       0xff0000, 0xff4500, 0xffa500, 0xffd700, 0xffff00, 0x9acd32,
       0x008000, 0x00ced1, 0x0000ff, 0x8a2be2, 0xee82ee, 0xc71585
     ];
-    const color = noteColors[noteIndex] || 0xffffff;
+    const color = noteColors[colorIndex] || 0xffffff;
     const mat = new THREE.MeshStandardMaterial({
       color,
       roughness: 0.1,
@@ -692,7 +695,7 @@ export class Game3DRenderer {
           this.player ? this.player.mesh.position : null,
           this.activeNoteMesh ? this.activeNotePos : null,
           this.camera,
-          this.activeNoteChallenge?.pitch.pitchClass ?? 0
+          this.activeNoteColor
         );
       }
       } catch (err) {

@@ -11,7 +11,7 @@ export class SearchRadar {
   private worldRange = 150.0; // meters representing radar border
   private searchHintDelay = 60.0; // seconds before showing radar (pedagogical: see Godot SearchRadar.gd)
 
-  // Colors corresponding to note index (C to B)
+  // Misma paleta que el objeto de la nota. El índice es sorteado: no dice qué nota es.
   private noteColors = [
     "#ff0000", "#ff4500", "#ffa500", "#ffd700", "#ffff00", "#9acd32",
     "#008000", "#00ced1", "#0000ff", "#8a2be2", "#ee82ee", "#c71585"
@@ -37,7 +37,7 @@ export class SearchRadar {
     if (canvas) canvas.style.display = "none";
   }
 
-  public update(delta: number, playerPos: THREE.Vector3 | null, notePos: THREE.Vector3 | null, camera: THREE.PerspectiveCamera, pitchClass = 0): void {
+  public update(delta: number, playerPos: THREE.Vector3 | null, notePos: THREE.Vector3 | null, camera: THREE.PerspectiveCamera, colorIndex = 0): void {
     const canvas = document.getElementById("radar-canvas") as HTMLCanvasElement;
     if (!canvas) return;
     this.canvas = canvas;
@@ -60,13 +60,13 @@ export class SearchRadar {
 
     if (this.searchTime >= this.searchHintDelay) {
       this.canvas.style.display = "block";
-      this.draw(playerPos, notePos, camera, pitchClass);
+      this.draw(playerPos, notePos, camera, colorIndex);
     } else {
       this.canvas.style.display = "none";
     }
   }
 
-  private draw(playerPos: THREE.Vector3, notePos: THREE.Vector3, camera: THREE.PerspectiveCamera, pitchClass: number): void {
+  private draw(playerPos: THREE.Vector3, notePos: THREE.Vector3, camera: THREE.PerspectiveCamera, colorIndex: number): void {
     const ctx = this.ctx;
     const center = this.radarRadius;
 
@@ -136,7 +136,7 @@ export class SearchRadar {
     const blipY = center + rz; // mapped dz to canvas Y coordinate
 
     // Draw Blip Dot
-    const noteColor = this.noteColors[pitchClass] || "#ffffff";
+    const noteColor = this.noteColors[colorIndex] || "#ffffff";
 
     // Glow ring
     ctx.beginPath();
