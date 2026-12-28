@@ -21,8 +21,12 @@ export default function AppCard({ app, locale }: Props) {
   const description = app.description[locale as "es" | "en"] || app.description.es;
   const categoryLabel = CATEGORY_LABELS[app.category]?.[locale] || app.category;
   const hasAndroidDownload = Boolean(app.apkUrl || app.apkUrls?.[locale as "es" | "en"]);
-  const hasAppStore = Boolean(app.appStoreUrl || app.appStoreUrls?.[locale as "es" | "en"]);
-  const hasGooglePlay = Boolean(app.playStoreUrl);
+  const hasAppStore = Boolean(
+    app.appStoreUrl ||
+      app.appStoreUrls?.[locale as "es" | "en"] ||
+      app.gameAppStoreUrls?.[locale as "es" | "en"]
+  );
+  const hasGooglePlay = Boolean(app.playStoreUrl || app.gamePlayStoreUrl);
 
   return (
     <Link

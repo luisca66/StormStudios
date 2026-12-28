@@ -66,7 +66,20 @@ describe("anonymous measurement", () => {
 
 describe("store and notification measurement", () => {
   it("accepts only known store destinations, without personal fields", () => {
-    for (const destination of ["play:apsuper", "appstore:apsuper", "play:desglose", "appstore:desglose", "appstore:grados-mayores", "appstore:grados-menores"]) {
+    for (const destination of [
+      "play:apsuper",
+      "appstore:apsuper",
+      "play:desglose",
+      "appstore:desglose",
+      "appstore:grados-mayores",
+      "appstore:grados-menores",
+      "appstore:synth-rilla",
+      "appstore:intervalos-cantados-3d",
+      "appstore:walking-ap",
+      "appstore:expreso-tonal",
+      "appstore:batisfera",
+      "appstore:aerostato",
+    ]) {
       expect(normalizeEvent({ ...base, name: "store_click", destination })).not.toBeNull();
     }
     for (const destination of ["", "play:other", "reader@example.com", "https://play.google.com"]) {
