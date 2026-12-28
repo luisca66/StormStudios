@@ -1,5 +1,5 @@
 // One place for every store link. Web access stays free.
-// Google Play: AP Super is public since 2026-12-01; Desglose is still in closed testing.
+// Google Play: AP Super is public since 2026-12-01; the remaining apps/games are in closed testing.
 // When an app is public on Google Play, set its playUrl: that alone turns on the
 // Google Play button, badge and store invitation.
 
@@ -10,7 +10,17 @@ type StoreEntry = {
   appStoreUrls: { es: string; en: string };
 };
 
-export type StoreKey = "apSuper" | "desglose" | "gradosMayores" | "gradosMenores";
+export type StoreKey =
+  | "apSuper"
+  | "desglose"
+  | "gradosMayores"
+  | "gradosMenores"
+  | "synthRilla"
+  | "intervalosCantados3d"
+  | "walkingAp"
+  | "expresoTonal"
+  | "batisfera"
+  | "aerostato";
 
 export const storeLinks: Record<StoreKey, StoreEntry> = {
   apSuper: {
@@ -49,8 +59,73 @@ export const storeLinks: Record<StoreKey, StoreEntry> = {
       en: "https://apps.apple.com/us/app/minor-scale-degrees/id6848407095",
     },
   },
+  synthRilla: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6852491252",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/synth-rilla-o%C3%ADdo-e-intervalos/id6852491252",
+      en: "https://apps.apple.com/us/app/synth-rilla-interval-trainer/id6852491252",
+    },
+  },
+  intervalosCantados3d: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6852511202",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/intervalos-cantados-3d/id6852511202",
+      en: "https://apps.apple.com/us/app/singing-intervals-3d/id6852511202",
+    },
+  },
+  walkingAp: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6852529536",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/walking-ap-o%C3%ADdo-absoluto/id6852529536",
+      en: "https://apps.apple.com/us/app/walking-ap-perfect-pitch/id6852529536",
+    },
+  },
+  expresoTonal: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6852581105",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/expreso-tonal/id6852581105",
+      en: "https://apps.apple.com/us/app/tonal-express/id6852581105",
+    },
+  },
+  batisfera: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6852593858",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/batisfera/id6852593858",
+      en: "https://apps.apple.com/us/app/bathysphere-chord-ear-trainer/id6852593858",
+    },
+  },
+  aerostato: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6852618721",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/aerostato/id6852618721",
+      en: "https://apps.apple.com/us/app/aerostat-sing-the-chords/id6852618721",
+    },
+  },
 };
 
 // Analytics names for each store link, e.g. "appstore:apsuper", "play:desglose".
-export const STORE_ANALYTICS_KEYS: Record<StoreKey, string> = { apSuper: "apsuper", desglose: "desglose", gradosMayores: "grados-mayores", gradosMenores: "grados-menores" };
+export const STORE_ANALYTICS_KEYS: Record<StoreKey, string> = {
+  apSuper: "apsuper",
+  desglose: "desglose",
+  gradosMayores: "grados-mayores",
+  gradosMenores: "grados-menores",
+  synthRilla: "synth-rilla",
+  intervalosCantados3d: "intervalos-cantados-3d",
+  walkingAp: "walking-ap",
+  expresoTonal: "expreso-tonal",
+  batisfera: "batisfera",
+  aerostato: "aerostato",
+};
 export const STORE_DESTINATIONS: string[] = Object.values(STORE_ANALYTICS_KEYS).flatMap((key) => [`play:${key}`, `appstore:${key}`]);

@@ -12,6 +12,11 @@ export type AppEntry = {
   playStoreUrl?: string;
   // Key in lib/store-links.ts, used for store-click analytics.
   storeKey?: StoreKey;
+  // Tiendas de la app móvil del modo juego (cuando existe como app independiente).
+  gameStoreKey?: StoreKey;
+  gameStoreName?: BilingualText;
+  gameAppStoreUrls?: BilingualText;
+  gamePlayStoreUrl?: string;
   apkUrl?: string;
   apkUrls?: BilingualText;
   kindleManualUrl?: string;
@@ -283,6 +288,10 @@ export const APPS: AppEntry[] = [
     webUrl: "/apps/intervalos-reconocimiento/jugar",
     gameUrl: "/apps/intervalos-reconocimiento/juego",
     gameLabel: { es: "Videojuego", en: "Video game" },
+    gameStoreKey: "synthRilla",
+    gameStoreName: { es: "Synth-Rilla", en: "Synth-Rilla" },
+    gameAppStoreUrls: storeLinks.synthRilla.enabled ? storeLinks.synthRilla.appStoreUrls : undefined,
+    gamePlayStoreUrl: storeLinks.synthRilla.enabled ? storeLinks.synthRilla.playUrl ?? undefined : undefined,
     features: [
       { es: "Videojuego retro: Synth-Kong, cruza sectores rumbo al planeta respondiendo intervalos", en: "Retro video game: Synth-Kong, cross sectors toward the planet by answering intervals" },
       { es: "Multi-tímbrica (5 timbres)", en: "Multi-timbral (5 timbres)" },
@@ -306,6 +315,10 @@ export const APPS: AppEntry[] = [
     },
     webUrl: "/apps/intervalos-cantados/jugar",
     gameUrl: "/apps/intervalos-cantados/juego",
+    gameStoreKey: "intervalosCantados3d",
+    gameStoreName: { es: "Intervalos Cantados 3D", en: "Singing Intervals 3D" },
+    gameAppStoreUrls: storeLinks.intervalosCantados3d.enabled ? storeLinks.intervalosCantados3d.appStoreUrls : undefined,
+    gamePlayStoreUrl: storeLinks.intervalosCantados3d.enabled ? storeLinks.intervalosCantados3d.playUrl ?? undefined : undefined,
     features: [
       { es: "Modo híbrido: nomenclatura y afinación con micrófono", en: "Hybrid mode: note naming and microphone pitch checking" },
       { es: "Modo solo nomenclatura para practicar sin micrófono", en: "Nomenclature-only mode for practice without the microphone" },
@@ -331,6 +344,10 @@ export const APPS: AppEntry[] = [
     webUrl: "/apps/acordes/jugar",
     gameUrl: "/apps/acordes/juego",
     gameLabel: { es: "Modo juego 3D", en: "3D game mode" },
+    gameStoreKey: "batisfera",
+    gameStoreName: { es: "Batisfera", en: "Bathysphere" },
+    gameAppStoreUrls: storeLinks.batisfera.enabled ? storeLinks.batisfera.appStoreUrls : undefined,
+    gamePlayStoreUrl: storeLinks.batisfera.enabled ? storeLinks.batisfera.playUrl ?? undefined : undefined,
     features: [
       { es: "Modo juego 3D: Batisfera, desciende a la fosa y captura criaturas reconociendo acordes", en: "3D game mode: Bathysphere, descend into the trench and capture creatures by recognizing chords" },
       { es: "Multi-tímbrica (5 timbres)", en: "Multi-timbral (5 timbres)" },
@@ -352,6 +369,10 @@ export const APPS: AppEntry[] = [
     webUrl: "/apps/acordes-cantar/jugar",
     gameUrl: "/apps/acordes-cantar/juego",
     gameLabel: { es: "Modo juego 3D", en: "3D game mode" },
+    gameStoreKey: "aerostato",
+    gameStoreName: { es: "Aerostato", en: "Aerostat" },
+    gameAppStoreUrls: storeLinks.aerostato.enabled ? storeLinks.aerostato.appStoreUrls : undefined,
+    gamePlayStoreUrl: storeLinks.aerostato.enabled ? storeLinks.aerostato.playUrl ?? undefined : undefined,
     features: [
       {
         es: "Modo juego 3D: Aerostato, asciende al borde del espacio encendiendo linternas con tu voz",
@@ -378,6 +399,10 @@ export const APPS: AppEntry[] = [
     appStoreUrls: storeLinks.gradosMayores.enabled ? storeLinks.gradosMayores.appStoreUrls : undefined,
     playStoreUrl: storeLinks.gradosMayores.enabled ? storeLinks.gradosMayores.playUrl ?? undefined : undefined,
     gameLabel: { es: "Modo juego 3D", en: "3D game mode" },
+    gameStoreKey: "expresoTonal",
+    gameStoreName: { es: "Expreso Tonal", en: "Tonal Express" },
+    gameAppStoreUrls: storeLinks.expresoTonal.enabled ? storeLinks.expresoTonal.appStoreUrls : undefined,
+    gamePlayStoreUrl: storeLinks.expresoTonal.enabled ? storeLinks.expresoTonal.playUrl ?? undefined : undefined,
     features: [
       { es: "Modo juego 3D: Expreso Tonal, conduce el tren a la Terminal decidiendo cada grado de oído", en: "3D game mode: Tonal Express, drive the train to the Terminal by recognizing each degree by ear" },
       { es: "15 tonalidades mayores y 5 timbres", en: "15 major keys and 5 timbres" },
@@ -432,6 +457,10 @@ export const APPS: AppEntry[] = [
     storeKey: "apSuper",
     appStoreUrls: storeLinks.apSuper.enabled ? storeLinks.apSuper.appStoreUrls : undefined,
     playStoreUrl: storeLinks.apSuper.enabled ? storeLinks.apSuper.playUrl ?? undefined : undefined,
+    gameStoreKey: "walkingAp",
+    gameStoreName: { es: "Walking AP", en: "Walking AP" },
+    gameAppStoreUrls: storeLinks.walkingAp.enabled ? storeLinks.walkingAp.appStoreUrls : undefined,
+    gamePlayStoreUrl: storeLinks.walkingAp.enabled ? storeLinks.walkingAp.playUrl ?? undefined : undefined,
     features: [
       { es: "Modo juego 3D: Walking AP Multi, explora cinco mundos y abre compuertas reconociendo notas", en: "3D game mode: Walking AP Multi, explore five worlds and unlock gates by recognizing notes" },
       { es: "6 timbres: piano, cello, corno, coro, fagot y guitarra", en: "6 timbres: piano, cello, horn, choir, bassoon and guitar" },
