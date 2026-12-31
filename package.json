@@ -78,7 +78,7 @@
       "minimatch": "11.0.10"
     },
     "@firebase/firestore": {
-      "@grpc/grpc-js": "1.13.6"
+      "@grpc/grpc-js": "1.13.7"
     },
     "@next/eslint-plugin-next": {
       "fast-glob": "npm:tinyglobby@0.2.17"
