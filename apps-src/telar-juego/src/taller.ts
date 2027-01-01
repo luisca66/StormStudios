@@ -55,7 +55,7 @@ function barro(): ReturnType<typeof materia> {
   });
 }
 /** Zócalo de azulejo: estrellas de ocho puntas y cruces, como en Samarcanda. */
-function azulejo(): THREE.Texture {
+export function azulejo(): THREE.Texture {
   return lienzo(1024, 512, (c) => {
     c.fillStyle = "#c9b48c"; c.fillRect(0, 0, 1024, 512); const P = 128;
     const estrella = (x: number, y: number, r: number, col: string): void => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + Math.PI / 8 * 0, q = i % 2 ? r * 0.765 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); };
@@ -194,26 +194,36 @@ function ciudad(c: CanvasRenderingContext2D): void {
   const s = c.createLinearGradient(0, 850, 0, 1024); s.addColorStop(0, "#c98f5c"); s.addColorStop(1, "#7d4c31"); c.fillStyle = s; c.fillRect(0, 872, 640, 152);
 }
 /** La seda como textura, para colgarla. */
-function deSeda(q: Tramo): THREE.Texture {
+export function deSeda(q: Tramo): THREE.Texture {
   const w = HILOS * FINURA, h = q.filas * FINURA, rgb = SEDAS.map((s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)));
   const t = lienzo(w, h, (c) => { const im = c.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = rgb[q.casillas[i]], k = 0.86 + 0.14 * ((i % w) & 1); im.data.set([v[0] * k, v[1] * k, v[2] * k, 255], i * 4); } c.putImageData(im, 0, 0); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 export function brillo(rgb: string): THREE.Texture { return lienzo(128, 128, (c) => { const q = c.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, `rgba(${rgb},.9)`); q.addColorStop(0.25, `rgba(${rgb},.3)`); q.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = q; c.fillRect(0, 0, 128, 128); }); }
 
 /** Armazón fijo del telar: postes, travesaños, tabla de arnés y la máquina Jacquard arriba. */
+/** Medidas del mecanismo, como en un plano: medio ancho del marco, eje del que cuelga el batán y centro del cigüeñal. */
+export const MARCO = 3.26, EJE = { y: 4.24, z: -0.3 }, CIGUENAL = { y: -1, z: -2.6 };
 export function armazon(m: Materiales): THREE.Group {
-  const P = new Piezas(), X = 2.86, B = ANCHO / 2 + 0.55;
+  const P = new Piezas(), X = MARCO, B = X - 0.15;
+  for (const s of [-1, 1]) {
+    // Brazo que sale del poste y carga el eje del batán en su chumacera, con su tornapunta.
+    P.viga(m.nogal, 0.22, 0.22, 0.86, s * X, 4.05, -0.4); P.viga(m.ebano, 0.16, 0.78, 0.15, s * X, 3.69, -0.5, 0.87); P.viga(m.laton, 0.24, 0.04, 0.3, s * X, 4.17, EJE.z); P.rollo(m.laton, 0.09, 0.15, s * X, EJE.y, EJE.z); for (const k of [-1, 1]) P.rollo(m.hierro, 0.022, 0.05, s * X, 4.205, EJE.z + k * 0.115, 1, 0.022, 6);
+    // Pedestal del cigüeñal, parado en el larguero de abajo.
+    P.viga(m.nogal, 0.2, 0.24, 0.36, s * X, -1.19, CIGUENAL.z); P.rollo(m.laton, 0.105, 0.22, s * X, CIGUENAL.y, CIGUENAL.z); for (const k of [-1, 1]) P.rollo(m.hierro, 0.022, 0.05, s * X, -1.05, CIGUENAL.z + k * 0.14, 1, 0.022, 6);
+    // Largueros que sostienen la tabla de arnés.
+    P.viga(m.nogal, 0.2, 0.2, 2.5, s * X, Y_TABLA - 0.15, -2.2);
+  }
   for (const s of [-1, 1]) {
     for (const z of [-0.95, -3.5]) {
       P.viga(m.nogal, 0.34, 7, 0.34, s * X, SUELO + 3.5, z); P.viga(m.nogal, 0.5, 0.3, 0.5, s * X, SUELO + 0.15, z); P.viga(m.nogal, 0.46, 0.1, 0.46, s * X, SUELO + 0.36, z);
       for (const y of [0.42, 3.55]) P.viga(m.ebano, 0.42, 0.09, 0.42, s * X, y, z);
-      P.torneado(m.laton, [[0, 0.2], [0.05, 0.18], [0.09, 0.1], [0.06, 0.03], [0.1, 0]], s * X, 4.95, z);
+      P.torneado(m.laton, [[0, 0.2], [0.05, 0.18], [0.09, 0.1], [0.06, 0.03], [0.1, 0]], s * X, 4.79, z);
     }
     P.viga(m.nogal, 0.26, 0.42, 6.9, s * X, -0.34, -1.35); P.viga(m.nogal, 0.24, 0.3, 6.6, s * X, SUELO + 0.75, -1.35); P.viga(m.nogal, 0.24, 0.34, 2.9, s * X, 4.05, -2.2);
     P.viga(m.nogal, 0.34, 2.25, 0.34, s * X, SUELO + 1.1, 1.95); P.viga(m.nogal, 0.5, 0.3, 0.5, s * X, SUELO + 0.15, 1.95); P.torneado(m.laton, [[0, 0.24], [0.06, 0.22], [0.11, 0.12], [0.07, 0.04], [0.13, 0]], s * X, 0.06, 1.95);
     P.viga(m.nogal, 0.34, 2.4, 0.34, s * X, SUELO + 1.2, -4.6);
     // Ménsulas talladas.
-    for (const [z, d] of [[-0.95, 1], [-3.5, -1]]) P.viga(m.ebano, 0.2, 0.9, 0.16, s * X, 3.6, z - d * 0.32, d * 0.75);
+    for (const [z, d] of [[-0.95, 1], [-3.5, -1]]) P.viga(m.ebano, 0.2, 0.9, 0.16, s * X, 3.57, z - d * 0.36, -d * 0.75);
   }
   // Enjulios: el antepecho, el rodillo de la tela y el de la urdimbre.
   P.viga(m.nogal, X * 2, 0.3, 0.3, 0, -0.22, 2.06, 0, 0, 0, 0.1); P.viga(m.nogal, X * 2, 0.26, 0.22, 0, SUELO + 0.72, 1.95); P.viga(m.nogal, X * 2, 0.4, 0.26, 0, 4.05, -0.95); P.viga(m.nogal, X * 2, 0.4, 0.26, 0, 4.05, -3.5); P.viga(m.ebano, X * 2 + 0.7, 0.14, 3.3, 0, 4.34, -2.2); P.viga(m.nogal, X * 2 + 0.46, 0.12, 3.05, 0, 4.47, -2.2);

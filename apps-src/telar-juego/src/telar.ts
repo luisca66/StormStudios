@@ -2,16 +2,26 @@
 // aprieta, la tela avanza, la cadena trae otra tarjeta, sus agujeros deciden qué hilos suben y el hilo regresa.
 import * as THREE from "three";
 import { Camara, type Encuadre } from "./camara";
-import { FINURA, HILOS, MEMORIA, POR_GOLPE, Tela } from "./seda";
-import { ANCHO, armazon, brillo, celosia, engrane, FRENTE, lienzo, materiales, Piezas, reflejos, SUELO, taller, Y_TABLA, Z_ATRAS, Z_MALLAS } from "./taller";
+import { CAPAS, FINURA, HILOS, MEMORIA, POR_CAPA, POR_GOLPE, Tela } from "./seda";
+import { ANCHO, armazon, brillo, celosia, CIGUENAL, EJE, engrane, FRENTE, lienzo, MARCO, materiales, type Materiales, Piezas, reflejos, SUELO, taller, Y_TABLA, Z_ATRAS, Z_MALLAS } from "./taller";
 
 export type Figura = "q" | "8" | "16" | "h";
 const PASO = ANCHO / HILOS, LINEAS = MEMORIA / POR_GOLPE;
 /** Cilindro de las tarjetas: donde queda la que manda. */
 const CIL = { y: 1.3, z: -1.28, lado: 0.4 }, TARJ = { w: 2.3, h: 0.375, paso: 0.415 }, N_TARJ = 15;
+/** El batán cuelga del eje: `CUELGA` es lo que su plano queda delante de los largueros; `PASADOR`, a qué distancia del eje lo toma la biela. */
+const CUELGA = 0.11, PASADOR = 4.9, X_PIERNA = 2.52, X_BIELA = 2.78;
+/** Ángulo del batán para que el peine, a la altura de la tela, quede en `z`. */
+const inclina = (z: number): number => { const p = CUELGA - 0.03; return Math.atan2(p, EJE.y) - Math.asin((z - 0.03 - EJE.z) / Math.hypot(EJE.y, p)); };
+/** Del batán al mundo, en el plano del costado. */
+const enBatan = (a: number, y: number, z: number): [number, number] => { const q = y - EJE.y, w = z + CUELGA; return [EJE.y + q * Math.cos(a) - w * Math.sin(a), EJE.z + q * Math.sin(a) + w * Math.cos(a)]; };
+/** Dónde se estaciona la lanzadera: entera dentro de su caja. */
+const CAJA = 2.49;
 const SUBE = 0.6, BAJA = -0.2, ATRAS = -0.98;
 /** Ancho de una línea ya apretada, tramos del hilo suelto, dónde descansa antes del golpe y hasta dónde llega el peine. */
 const LINEA = POR_GOLPE * PASO, TIRAS = 64, REPOSO = -0.42, TOPE = -0.035;
+/** Codo y biela: su largo sale de los dos extremos del recorrido, así el volante da la vuelta completa. */
+const BIELA = (() => { const d = [ATRAS, TOPE].map((z) => { const [y, w] = enBatan(inclina(z), EJE.y - PASADOR, -CUELGA); return Math.hypot(y - CIGUENAL.y, w - CIGUENAL.z); }); return { r: (d[1] - d[0]) / 2, l: (d[1] + d[0]) / 2 }; })();
 
 const LIGAMENTO = /* glsl */ `
   uniform sampler2D uTar; uniform float uLA, uLB, uFase, uVib, uT;
@@ -73,11 +83,11 @@ const TELA_V = /* glsl */ `
     #endif
     gl_Position = projectionMatrix * v; }`;
 const TELA_F = /* glsl */ `
-  uniform sampler2D uDib; uniform float uFilas, uBrillo, uGlow, uBatan, uHilo, uLado, uViva; varying float vX, vS; varying vec3 vP, vN, vLargo;
-  vec4 dib(vec2 q, vec2 dx, vec2 dy) { return textureGrad(uDib, q / vec2(${HILOS * FINURA}.0, ${MEMORIA * FINURA}.0), dx, dy); }
+  uniform sampler2DArray uDib; uniform float uFilas, uBrillo, uGlow, uBatan, uHilo, uLado, uViva, uTrama, uJunto; uniform vec3 uSeda; varying float vX, vS; varying vec3 vP, vN, vLargo;
+  vec4 dib(vec2 q, vec2 dx, vec2 dy) { float y = mod(q.y, ${MEMORIA * FINURA}.0) / ${POR_CAPA * FINURA}.0; return textureGrad(uDib, vec3(q.x / ${HILOS * FINURA}.0, fract(y), floor(y)), dx, dy); }
   void main() {
     float u = vX * ${HILOS * FINURA}.0, r = (uFilas - vS / ${PASO.toFixed(6)}) * ${FINURA}.0;
-    vec2 e = vec2(${HILOS * FINURA}.0, ${MEMORIA * FINURA}.0), gx = vec2(dFdx(u), dFdx(r)), gy = vec2(dFdy(u), dFdy(r)), dx = gx / e, dy = gy / e;
+    vec2 e = vec2(${HILOS * FINURA}.0, ${POR_CAPA * FINURA}.0), gx = vec2(dFdx(u), dFdx(r)), gy = vec2(dFdy(u), dFdy(r)), dx = gx / e, dy = gy / e;
     float an = max(length(vec2(gx.x, gy.x)), length(vec2(gx.y, gy.y))), fino = smoothstep(0.8, 0.25, an), medio = smoothstep(3.6, 0.9, an);
     // De cerca se lee casilla por casilla; de lejos, el promedio.
     vec2 cel = vec2(floor(u) + 0.5, floor(r) + 0.5), q = mix(vec2(u, r), cel, fino);
@@ -86,6 +96,11 @@ const TELA_F = /* glsl */ `
     // El hilo que aún no es tela se pinta con este mismo material: así, al llegar, no cambia de aspecto.
     #ifdef CINTA
     float hx = uLado > 0.0 ? vX : 1.0 - vX; if (hx > uHilo) discard;
+    #endif
+    // A dos manos van dos tramas: la izquierda lleva el fondo y la derecha el dibujo. Sueltas, cada una se asoma entera donde le
+    // toca y en lo demás es un hilo delgado de su propia seda; al apretarse, entre las dos forman la línea completa.
+    #ifdef CINTA
+    if (uTrama > 0.5) { float esFig = step(0.55, d.a), mia = uTrama > 1.5 ? esFig : 1.0 - esFig; if (mia < 0.5) { if (abs(vS / ${LINEA.toFixed(6)} - 0.5) > 0.3 * (1.0 - uJunto)) discard; d = vec4(uSeda, 0.5); } }
     #endif
     float fig = smoothstep(0.5, 0.75, d.a), oro = (1.0 - smoothstep(0.04, 0.12, abs(d.a - 0.784))) * step(0.0, r);
     // Relieve: la figura flota sobre el fondo y recibe luz por el canto.
@@ -165,12 +180,19 @@ export function figura(c: CanvasRenderingContext2D, f: Figura, x: number, y: num
 const mezcla = (a: number, b: number, t: number): number => a + (b - a) * t;
 const suave = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export class Telar {
-  readonly gl: THREE.WebGLRenderer; readonly tela = new Tela();
+  readonly gl: THREE.WebGLRenderer; readonly tela = new Tela(); mat!: Materiales;
+  /** Mientras otra escena usa la pantalla, el telar no toca su tamaño. */
+  dormido = false;
+  despertar(): void { this.dormido = false; this.medir(); this.gl.shadowMap.needsUpdate = true; }
   private escena = new THREE.Scene(); camara!: Camara; private get cam(): THREE.PerspectiveCamera { return this.camara.cam; }
-  private tDib = new THREE.DataTexture(this.tela.pintura, HILOS * FINURA, MEMORIA * FINURA); private tTar = new THREE.DataTexture(this.tela.tarjetas, HILOS, LINEAS, THREE.RedFormat);
+  private tDib = new THREE.DataArrayTexture(this.tela.pintura, HILOS * FINURA, POR_CAPA * FINURA, CAPAS); private tTar = new THREE.DataTexture(this.tela.tarjetas, HILOS, LINEAS, THREE.RedFormat);
   private u = { uTar: { value: this.tTar }, uLA: { value: 0 }, uLB: { value: 0 }, uFase: { value: 1 }, uVib: { value: 0 }, uT: { value: 0 }, uLuz: { value: 1 }, uDib: { value: this.tDib }, uFilas: { value: 0 }, uBrillo: { value: 0 }, uGlow: { value: 0 }, uBatan: { value: 1 }, uHilo: { value: 0 }, uLado: { value: 1 }, uFigs: { value: null as THREE.Texture | null } };
   private atras!: THREE.Group; private batan = new THREE.Group(); private cilindro = new THREE.Group(); private lanzadera = new THREE.Group(); private canilla!: THREE.MeshStandardMaterial;
-  private hilo!: THREE.Mesh; private cinta = { uFilas: { value: 0 }, uHilo: { value: 0 }, uLado: { value: 1 }, uViva: { value: 1 } }; private cadena!: THREE.InstancedMesh; 
+  /** Hilo de cada mano; a una mano solo se usa el primero. */
+  private hilos: THREE.Mesh[] = []; private cintas = [0, 1].map(() => ({ uFilas: { value: 0 }, uHilo: { value: 0 }, uLado: { value: 1 }, uViva: { value: 1 }, uTrama: { value: 0 }, uJunto: { value: 0 }, uSeda: { value: new THREE.Color() } }));
+  private lanzadera2!: THREE.Group; private canilla2!: THREE.MeshStandardMaterial; private repisa!: THREE.Group; private va2 = 0; private ciguenal = new THREE.Group(); private bielas = new THREE.Group(); private rama = 1;
+  /** A dos manos: hasta dónde va la trama de la izquierda y la de la derecha, en líneas. Null: una sola trama. */
+  dos: [number, number] | null = null; private cadena!: THREE.InstancedMesh; 
   private polvo!: THREE.Points; private motas!: THREE.Points; private motaV = new Float32Array(3 * 60); private motaN = 0;
   /** Lo que no se mueve (cuarto y armazón) se pinta una vez por encuadre, con su profundidad, y se reutiliza. */
   private fondo = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
@@ -204,7 +226,7 @@ export class Telar {
     this.u.uFigs.value = lienzo(1024, 256, (c) => { c.fillStyle = "#000"; c.fillRect(0, 0, 1024, 256); (["q", "8", "16", "h"] as Figura[]).forEach((f, i) => figura(c, f, i * 256 + 112, 196, 30, "#fff")); }, false);
     this.u.uFigs.value.wrapS = this.u.uFigs.value.wrapT = THREE.ClampToEdgeWrapping;
 
-    const m = materiales(); // El cuarto se pinta al final: casi todo queda detrás del telar y así no se calcula dos veces.
+    const m = this.mat = materiales(); // El cuarto se pinta al final: casi todo queda detrás del telar y así no se calcula dos veces.
     const cuarto = taller(m), marco = armazon(m); this.camara = new Camara(marco.userData.cajas as THREE.Box3[]); this.atras = cuarto.userData.atras as THREE.Group; cuarto.traverse((o) => { o.renderOrder = Math.max(o.renderOrder, 3); }); marco.traverse((o) => { o.renderOrder = 1; }); this.fijar(cuarto); this.fijar(marco); this.escena.add(cuarto, marco);
     this.telon.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: true, depthFunc: THREE.AlwaysDepth, uniforms: this.telonU, vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: "uniform sampler2D c, p; varying vec2 v; void main() { gl_FragColor = vec4(texture2D(c, v).rgb, 1.0); gl_FragDepth = texture2D(p, v).r;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" }))); this.hacerTela(); this.hacerUrdimbre(); this.hacerBatan(m); this.hacerTarjetas(m); this.hacerPolvo(); this.luces();
     addEventListener("resize", () => this.medir()); this.medir();
@@ -257,27 +279,54 @@ export class Telar {
   }
 
   private hacerBatan(m: ReturnType<typeof materiales>): void {
-    const P = new Piezas(), L = 5.36, X = 2.52;
-    // Mesa por donde corre la lanzadera, peine de latón y la pieza que se empuja.
-    P.viga(m.ebano, L, 0.2, 0.3, 0, -0.32, 0.02); P.viga(m.nogal, L, 0.05, 0.24, 0, -0.2, 0.06); P.viga(m.ebano, L, 0.15, 0.17, 0, 0.62, -0.03, 0, 0, 0, 0.07); P.viga(m.laton, ANCHO + 0.1, 0.022, 0.03, 0, 0.53, -0.03); P.viga(m.laton, ANCHO + 0.1, 0.022, 0.03, 0, -0.17, -0.03);
+    const P = new Piezas(), L = 6, X = X_PIERNA, cuero = new THREE.MeshStandardMaterial({ color: "#6b3a1c", roughness: 0.8 });
+    // Mesa por donde corre la lanzadera, peine de latón entre dos reglas y la pieza que se empuja.
+    P.viga(m.ebano, L, 0.2, 0.3, 0, -0.32, 0.02); P.viga(m.nogal, L, 0.05, 0.24, 0, -0.2, 0.06); P.viga(m.ebano, 5.36, 0.15, 0.17, 0, 0.62, -0.03, 0, 0, 0, 0.07); P.viga(m.laton, ANCHO + 0.1, 0.022, 0.03, 0, 0.53, -0.03); P.viga(m.laton, ANCHO + 0.1, 0.022, 0.03, 0, -0.17, -0.03);
     for (let i = 0; i <= 140; i++) P.viga(m.laton, 0.007, 0.7, 0.035, (i / 140 - 0.5) * (ANCHO + 0.04), 0.18, -0.03, 0, 0, 0, 0.002);
-    for (const s of [-1, 1]) { P.viga(m.nogal, 0.13, 4.6, 0.12, s * X, 1.8, -0.06); P.viga(m.nogal, 0.5, 0.24, 0.05, s * 2.44, -0.09, 0.2); P.viga(m.laton, 0.16, 0.05, 0.14, s * X, 0.72, -0.06); P.viga(m.laton, 0.16, 0.05, 0.14, s * X, -0.2, -0.06); }
-    const g = P.armar(false); this.batan.add(g); this.escena.add(this.batan);
+    for (const s of [-1, 1]) {
+      // Larguero completo, del ojo que abraza el eje al pasador de la biela.
+      P.viga(m.nogal, 0.13, 4.98, 0.12, s * X, EJE.y - 2.53, -CUELGA); P.rollo(m.hierro, 0.1, 0.17, s * X, EJE.y, -CUELGA); for (const k of [-1, 1]) P.viga(m.hierro, 0.016, 0.62, 0.1, s * X + k * 0.071, EJE.y - 0.32, -CUELGA, 0, 0, 0, 0.004); for (const y of [0.16, 0.34, 0.52]) P.rollo(m.laton, 0.02, 0.17, s * X, EJE.y - y, -CUELGA, 0, 0.02, 8);
+      for (const y of [0.72, 0.5, -0.17, -0.45]) P.viga(m.laton, 0.15, 0.04, 0.14, s * X, y, -CUELGA); P.viga(m.hierro, 0.15, 0.2, 0.135, s * X, EJE.y - PASADOR, -CUELGA); P.rollo(m.hierro, 0.035, 0.32, s * (X + 0.16), EJE.y - PASADOR, -CUELGA); P.rollo(m.laton, 0.055, 0.025, s * (X + 0.325), EJE.y - PASADOR, -CUELGA);
+      // Caja donde descansa la lanzadera: piso, frente, tope de cuero y testero.
+      P.viga(m.nogal, 0.82, 0.05, 0.22, s * 2.57, -0.15, 0.07); P.viga(m.nogal, 0.84, 0.2, 0.035, s * 2.57, -0.1, 0.205); P.viga(m.laton, 0.84, 0.018, 0.045, s * 2.57, 0.005, 0.205); P.viga(m.nogal, 0.03, 0.22, 0.25, s * 2.982, -0.09, 0.09); P.viga(cuero, 0.025, 0.1, 0.1, s * 2.95, -0.055, 0.075);
+    }
+    P.viga(m.nogal, X * 2, 0.11, 0.09, 0, 3.5, -CUELGA); P.rollo(m.hierro, 0.045, MARCO * 2 + 0.3, 0, EJE.y, -CUELGA); for (const s of [-1, 1]) P.rollo(m.laton, 0.07, 0.04, s * (MARCO + 0.15), EJE.y, -CUELGA);
+    const g = P.armar(false); g.position.set(0, -EJE.y, CUELGA); this.batan.add(g); this.batan.position.set(0, EJE.y, EJE.z); this.escena.add(this.batan); this.hacerCiguenal(m);
     // Lanzadera: barquito de madera con puntas de latón y la canilla de seda.
     const Q = new Piezas(), perfil = Array.from({ length: 25 }, (_, i): [number, number] => { const t = i / 24; return [0.098 * Math.sin(Math.PI * t) ** 0.62 + 0.001, (t - 0.5) * 1]; });
     Q.torneado(m.nogal, perfil, 0, 0, 0, 0, Math.PI / 2); for (const s of [-1, 1]) Q.poner(m.laton, new THREE.ConeGeometry(0.036, 0.15, 16), s * 0.48, 0, 0, 0, 0, -s * Math.PI / 2);
     const cuerpo = Q.armar(false); cuerpo.scale.set(1, 0.72, 1.12); this.canilla = new THREE.MeshStandardMaterial({ color: "#d29a3a", roughness: 0.38 }); const can = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.32, 6, 16), this.canilla); can.rotation.z = Math.PI / 2; can.position.y = 0.045;
     this.lanzadera.add(cuerpo, can); this.escena.add(this.lanzadera);
+    // La segunda lanzadera corre por su propio carril, delante de la primera.
+    this.canilla2 = new THREE.MeshStandardMaterial({ color: "#e0ac4c", roughness: 0.3, metalness: 0.35 }); const can2 = can.clone(); can2.material = this.canilla2; this.lanzadera2 = new THREE.Group(); this.lanzadera2.add(cuerpo.clone(), can2); this.escena.add(this.lanzadera2);
+    const R = new Piezas(); R.viga(m.nogal, L, 0.05, 0.16, 0, -0.2, 0.3); R.viga(m.laton, L, 0.03, 0.012, 0, -0.17, 0.38); this.repisa = R.armar(false) as THREE.Group; this.repisa.position.copy(g.position); this.batan.add(this.repisa);
     // El hilo tendido: una línea de tela que todavía está suelta entre los hilos.
-    const n = (TIRAS + 1) * 2, h = new THREE.BufferGeometry(), id: number[] = []; for (let i = 0; i < TIRAS; i++) id.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
+    for (const cinta of this.cintas) { const n = (TIRAS + 1) * 2, h = new THREE.BufferGeometry(), id: number[] = []; for (let i = 0; i < TIRAS; i++) id.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
     h.setIndex(id); h.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); h.setAttribute("aSaca", new THREE.BufferAttribute(new Float32Array(n), 1)); h.setAttribute("aS", new THREE.Float32BufferAttribute(Array.from({ length: n }, (_, i) => (i % 2 ? LINEA : 0)), 1)); h.setAttribute("normal", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [0, 1, 0]).flat(), 3)); h.setAttribute("aLargo", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [0, 0, 1]).flat(), 3));
-    this.hilo = new THREE.Mesh(h, new THREE.ShaderMaterial({ defines: { CINTA: 1 }, vertexShader: TELA_V, fragmentShader: TELA_F, uniforms: { ...this.u, ...this.cinta }, side: THREE.DoubleSide })); this.hilo.frustumCulled = false; this.escena.add(this.hilo);
+    const hilo = new THREE.Mesh(h, new THREE.ShaderMaterial({ defines: { CINTA: 1 }, vertexShader: TELA_V, fragmentShader: TELA_F, uniforms: { ...this.u, ...cinta }, side: THREE.DoubleSide })); hilo.frustumCulled = false; this.hilos.push(hilo); this.escena.add(hilo); }
+  }
+
+  /** El cigüeñal: una vuelta por línea. Sus codos llevan dos placas, y la biela pasa entre ellas sin tocar el eje. */
+  private hacerCiguenal(m: ReturnType<typeof materiales>): void {
+    const r = BIELA.r, P = new Piezas(), R = new Piezas(); P.rollo(m.hierro, 0.05, (X_BIELA - 0.09) * 2, 0, 0, 0);
+    for (const s of [-1, 1]) {
+      for (const k of [-0.115, 0.115]) { P.viga(m.hierro, 0.05, r + 0.2, 0.16, s * X_BIELA + k, r / 2, 0); P.rollo(m.hierro, 0.17, 0.05, s * X_BIELA + k, -0.06, 0); } P.rollo(m.laton, 0.045, 0.28, s * X_BIELA, r, 0);
+      const de = X_BIELA + 0.09, a = MARCO + 0.42; P.rollo(m.hierro, 0.05, a - de, s * (a + de) / 2, 0, 0); P.poner(m.laton, engrane(0.74, 56, 0.07), s * (MARCO + 0.3), 0, 0, 0, Math.PI / 2); P.rollo(m.hierro, 0.11, 0.13, s * (MARCO + 0.3), 0, 0); P.rollo(m.laton, 0.06, 0.03, s * a, 0, 0);
+      // Biela: caña de nogal con un ojo de latón en cada punta.
+      const x = s * X_BIELA; R.viga(m.nogal, 0.06, BIELA.l - 0.3, 0.1, x, BIELA.l / 2, 0); for (const y of [0, BIELA.l]) { R.rollo(m.laton, 0.085, 0.075, x, y, 0); R.viga(m.laton, 0.068, 0.2, 0.108, x, y ? y - 0.17 : 0.17, 0); }
+    }
+    this.ciguenal.add(P.armar(false)); this.ciguenal.position.set(0, CIGUENAL.y, CIGUENAL.z); this.bielas.add(R.armar(false)); this.escena.add(this.ciguenal, this.bielas);
+  }
+  /** Pone eje, batán, bielas y cigüeñal para que el peine quede en `z`: todo sale del mismo ángulo. */
+  private mecer(z: number): number {
+    const a = inclina(z); this.batan.rotation.x = a; const [y, w] = enBatan(a, EJE.y - PASADOR, -CUELGA), dy = y - CIGUENAL.y, dz = w - CIGUENAL.z, { r, l } = BIELA, d = Math.min(l + r - 1e-5, Math.max(l - r + 1e-5, Math.hypot(dy, dz))), n = Math.hypot(dy, dz), uy = dy / n, uz = dz / n, k = (r * r - l * l + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r * r - k * k)) * this.rama, py = uy * k + uz * h, pz = uz * k - uy * h;
+    this.ciguenal.rotation.x = Math.atan2(pz, py); this.bielas.position.set(0, CIGUENAL.y + py, CIGUENAL.z + pz); this.bielas.rotation.x = Math.atan2(dz - pz, dy - py); return a;
   }
 
   private hacerTarjetas(m: ReturnType<typeof materiales>): void {
     const P = new Piezas(), l = CIL.lado - 0.03; P.viga(m.nogal, TARJ.w + 0.06, l, l, 0, 0, 0); for (const s of [-1, 1]) { P.viga(m.laton, 0.05, l + 0.03, l + 0.03, s * (TARJ.w / 2 + 0.05), 0, 0); P.rollo(m.hierro, 0.05, 0.5, s * (TARJ.w / 2 + 0.3), 0, 0); P.poner(m.laton, engrane(0.27, 8, 0.05, 4), s * (TARJ.w / 2 + 0.2), 0, 0, 0, Math.PI / 2); }
     this.cilindro.add(P.armar(false)); this.cilindro.position.set(0, CIL.y, CIL.z); this.escena.add(this.cilindro);
-    const F = new Piezas(); for (const s of [-1, 1]) { F.viga(m.laton, 0.07, 2.9, 0.09, s * (TARJ.w / 2 + 0.44), CIL.y + 1.3, CIL.z); F.viga(m.laton, 0.14, 0.16, 0.16, s * (TARJ.w / 2 + 0.44), CIL.y, CIL.z); } F.viga(m.ebano, TARJ.w + 3.2, 0.12, 0.16, 0, CIL.y + 2.7, CIL.z - 0.02); const fijo = F.armar(false); this.fijar(fijo); this.escena.add(fijo);
+    const F = new Piezas(); for (const s of [-1, 1]) { F.viga(m.laton, 0.07, 2.9, 0.09, s * (TARJ.w / 2 + 0.44), CIL.y + 1.3, CIL.z); F.viga(m.laton, 0.14, 0.16, 0.16, s * (TARJ.w / 2 + 0.44), CIL.y, CIL.z); } F.viga(m.ebano, MARCO * 2 - 0.2, 0.12, 0.16, 0, CIL.y + 2.7, CIL.z - 0.02); const fijo = F.armar(false); this.fijar(fijo); this.escena.add(fijo);
     const g = new THREE.PlaneGeometry(TARJ.w, TARJ.paso, 1, 1); for (const k of ["aLinea", "aFig", "aLuz"]) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(N_TARJ), 1));
     this.cadena = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ vertexShader: TARJ_V, fragmentShader: TARJ_F, uniforms: this.u, side: THREE.DoubleSide }), N_TARJ); this.cadena.frustumCulled = false; this.escena.add(this.cadena);
   }
@@ -292,7 +341,7 @@ export class Telar {
   /** Avisa que la tela tiene tramos nuevos. */
   subirTela(): void { this.tDib.needsUpdate = true; this.tTar.needsUpdate = true; }
   /** Pone el telar en un punto de la tela, quieto. */
-  colocar(p: number): void { this.linea = Math.floor(p + 1e-6); this.parte = this.va = Math.max(0, p - this.linea); this.lado = this.linea % 2 ? -1 : 1; this.desde = 9; this.subirTela(); }
+  colocar(p: number): void { this.linea = Math.floor(p + 1e-6); this.parte = this.va = this.va2 = Math.max(0, p - this.linea); this.lado = this.linea % 2 ? -1 : 1; this.desde = 9; this.subirTela(); }
 
   /** Lleva el tejido hasta `p`, en líneas con decimales. Cada orilla que cruza hace un ciclo completo. */
   tejer(p: number): void { const l = Math.floor(p + 1e-6); if (l > this.linea) { this.cerrar(l); this.alCerrar?.(this.lado); } if (l >= this.linea) this.parte = Math.max(0, p - this.linea); }
@@ -301,7 +350,7 @@ export class Telar {
 
   /** El hilo llegó a la orilla: se aprieta la línea y el telar da un ciclo completo. */
   private cerrar(l: number): void {
-    this.linea = l; this.desde = 0; this.va = 0; this.lado = l % 2 ? -1 : 1; this.u.uVib.value = Math.max(this.u.uVib.value, 0.8); const fuerte = true;
+    this.linea = l; this.desde = 0; this.rama = -1; /* pasado el golpe, el cigüeñal sigue de largo */ this.va = this.va2 = 0; this.lado = l % 2 ? -1 : 1; this.u.uVib.value = Math.max(this.u.uVib.value, 0.8); const fuerte = true;
     const p = this.motas.geometry.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < (fuerte ? 12 : 5); i++) { const k = this.motaN++ % 60; p.setXYZ(k, (Math.random() - 0.5) * ANCHO, 0.05, 0.05); this.motaV.set([(Math.random() - 0.5) * 0.7, 0.4 + Math.random() * 0.9, Math.random() * 0.6], k * 3); }
   }
@@ -319,27 +368,32 @@ export class Telar {
     let z = ATRAS; if (this.pos !== null) { const f = this.pos - Math.floor(this.pos); z += 0.12 * Math.max(suave(0.62, 1, f) ** 1.5, 1 - suave(0, 0.32, f)); }
     const viene = Math.min(1, Math.max(0, (this.parte - 0.86) / 0.14)); z = Math.max(z, mezcla(ATRAS, TOPE, viene * viene)); if (T < 0.42) z = Math.max(z, mezcla(TOPE, ATRAS, suave(0.04, 0.42, T)));
     this.bz += Math.max(-dt * 14, Math.min(dt * 14, z - this.bz)); z = this.bz;
-    z += Math.sin(t * 90) * this.temblor * 0.02; this.batan.position.z = z; this.batan.rotation.x = 0; u.uBatan.value = -z;
+    z += Math.sin(t * 90) * this.temblor * 0.02; if (this.rama < 0 && this.bz < ATRAS + 0.015) this.rama = 1; const ang = this.mecer(z); u.uBatan.value = -z;
 
     // Tarjeta y calada.
     const paso = suave(0.08, 0.34, T); u.uLA.value = this.linea - 1; u.uLB.value = this.linea; u.uFase.value = suave(0.04, 0.42, T); const entra = suave(0.1, 0.34, T); u.uFilas.value = (this.linea - 1 + entra) * POR_GOLPE;
     // La lanzadera espera a que abra la calada y luego alcanza al hilo.
     // Cada cuarto cae en su cuarto de tela; el último se apura un poco para dejarle paso al golpe.
-    const punta = this.parte < 0.75 ? this.parte : Math.min(1, 0.75 + (this.parte - 0.75) * (0.25 / 0.11)); if (T > 0.36) this.va += (punta - this.va) * (1 - Math.exp(-dt * 16));
+    const punta = (x: number): number => (x < 0.75 ? x : Math.min(1, 0.75 + (x - 0.75) * (0.25 / 0.11))), de = (x: number): number => Math.min(1, Math.max(0, x - this.linea)), D = this.dos;
+    if (T > 0.36) { const k = 1 - Math.exp(-dt * 16); this.va += (punta(D ? de(D[0]) : this.parte) - this.va) * k; this.va2 += ((D ? punta(de(D[1])) : 0) - this.va2) * k; }
     const giro = this.linea - 1 + paso; this.cilindro.rotation.x = giro * Math.PI / 2; this.ponerCadena(giro);
 
     // Lanzadera: cruza con la calada abierta y deja la trama esperando el golpe.
-    const vuelo = this.va, xa = -this.lado * 2.42, xb = this.lado * 2.42, x = mezcla(xa, xb, vuelo), zl = z + 0.075; this.lanzadera.position.set(x, -0.01 + Math.sin(vuelo * Math.PI) * 0.02, zl); this.lanzadera.rotation.y = Math.sin(vuelo * Math.PI) * 0.03;
-    const nueva = this.tela.trama(this.linea); this.canilla.color.set(nueva === "#7e1023" ? "#a3172f" : nueva);
+    const vuelo = this.va, xa = -this.lado * CAJA, xb = this.lado * CAJA, x = mezcla(xa, xb, vuelo), [yl, zl] = enBatan(ang, -0.055, 0.075), [y2, z2] = enBatan(ang, -0.09, 0.3); this.lanzadera.position.set(x, yl, zl); this.lanzadera.rotation.x = ang; this.lanzadera.rotation.y = Math.sin(vuelo * Math.PI) * 0.03;
+    this.lanzadera2.visible = this.repisa.visible = !!D; this.lanzadera.scale.setScalar(D ? 0.7 : 0.8); if (D) { this.lanzadera2.scale.setScalar(0.7); this.lanzadera2.rotation.x = ang; this.lanzadera2.position.set(mezcla(xa, xb, this.va2), y2, z2); }
+    const nueva = this.tela.trama(this.linea), fondo = "#a3172f", dibujo = nueva === "#7e1023" ? "#e0ac4c" : nueva; this.canilla.color.set(D || nueva === "#7e1023" ? fondo : nueva); this.canilla2.color.set(dibujo);
     // El hilo es una sola pieza de principio a fin: sale de la lanzadera, descansa en la calada, el peine lo empuja y, ya pegado, avanza con la tela.
-    const llega = T < 0.36, ci = this.cinta, lado = llega ? -this.lado : this.lado, tip = llega ? 1 : this.va; this.hilo.visible = llega ? entra < 1 : this.va > 0.004;
+    const llega = T < 0.36, lado = llega ? -this.lado : this.lado;
+    for (const [j, hilo] of this.hilos.entries()) {
+    const ci = this.cintas[j], avance = j ? this.va2 : this.va, tip = llega ? 1 : avance, carril = D ? (j ? 0.045 : -0.045) : 0; hilo.visible = (!j || (!!D && !llega)) && (llega ? entra < 1 : avance > 0.004);
+    ci.uTrama.value = D && !llega ? j + 1 : 0; ci.uSeda.value.set(j ? dibujo : fondo);
     ci.uFilas.value = (this.linea + (llega ? 0 : 1)) * POR_GOLPE; ci.uHilo.value = llega ? 2 : tip + (tip > 0.995 ? 1 : 0); ci.uLado.value = lado; ci.uViva.value = llega ? 1 - suave(0.16, 0.34, T) : 1;
-    const h = this.hilo.geometry.attributes.position as THREE.BufferAttribute, sa = this.hilo.geometry.attributes.aSaca as THREE.BufferAttribute, tenso = suave(0.9, 1, tip) * 0.8, empuja = z + 0.035 - LINEA / 2;
+    const h = hilo.geometry.attributes.position as THREE.BufferAttribute, sa = hilo.geometry.attributes.aSaca as THREE.BufferAttribute, tenso = suave(0.9, 1, tip) * 0.8, empuja = z + 0.035 - LINEA / 2;
     for (let i = 0; i <= TIRAS; i++) {
       const k = i / TIRAS, d = Math.max(0, tip - k) * ANCHO + tenso; let hz = -LINEA / 2 + entra * LINEA;
-      if (!llega) hz = Math.max(Math.min(empuja, -LINEA / 2), mezcla(-LINEA / 2, mezcla(zl, REPOSO, suave(0, 0.75, d)), suave(0, 0.1, k)));
-      const junto = suave(-0.3, -LINEA, hz), g = mezcla(0.066, LINEA, junto) / 2, saca = 0.2 * (1 - junto) * suave(0.3, 0.7, d); const hx = lado * (k - 0.5) * ANCHO, hy = 0.005 + Math.max(0, -hz) * 0.03; h.setXYZ(i * 2, hx, hy, hz - g); h.setXYZ(i * 2 + 1, hx, hy, hz + g); sa.setX(i * 2, saca); sa.setX(i * 2 + 1, saca);
-    } h.needsUpdate = sa.needsUpdate = true;
+      if (!llega) hz = Math.max(Math.min(empuja, -LINEA / 2), mezcla(-LINEA / 2, mezcla(j ? z2 : zl, REPOSO + carril, suave(0, 0.75, d)), suave(0, 0.1, k)));
+      const junto = suave(-0.3, -LINEA, hz), g = mezcla(0.066, LINEA, junto) / 2, saca = 0.2 * (1 - junto) * suave(0.3, 0.7, d); if (i === TIRAS >> 1) ci.uJunto.value = junto; const hx = lado * (k - 0.5) * ANCHO, hy = 0.005 + Math.max(0, -hz) * 0.03; h.setXYZ(i * 2, hx, hy, hz - g); h.setXYZ(i * 2 + 1, hx, hy, hz + g); sa.setX(i * 2, saca); sa.setX(i * 2 + 1, saca);
+    } h.needsUpdate = sa.needsUpdate = true; }
 
     const mp = this.motas.geometry.attributes.position as THREE.BufferAttribute; for (let i = 0; i < 60; i++) { const k = i * 3; this.motaV[k + 1] -= dt * 1.5; mp.setXYZ(i, mp.getX(i) + this.motaV[k] * dt, mp.getY(i) + this.motaV[k + 1] * dt, mp.getZ(i) + this.motaV[k + 2] * dt); if (mp.getY(i) < -0.2) mp.setY(i, -50); } mp.needsUpdate = true;
     this.polvo.position.set(Math.sin(t * 0.07) * 0.5, Math.sin(t * 0.11) * 0.4, 0);
@@ -365,7 +419,7 @@ export class Telar {
     this.cadena.instanceMatrix.needsUpdate = aL.needsUpdate = aF.needsUpdate = aZ.needsUpdate = true;
   }
 
-  private medir(): void { const w = innerWidth, h = innerHeight; this.gl.setPixelRatio(Math.min(devicePixelRatio, 1.5) * this.nivel); this.gl.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fondoListo = false; }
+  private medir(): void { if (this.dormido) return; const w = innerWidth, h = innerHeight; this.gl.setPixelRatio(Math.min(devicePixelRatio, 1.5) * this.nivel); this.gl.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.fondoListo = false; }
   /** Prepara todos los materiales a la vez, sin detener la página. Cada uno para donde se pinta: lo fijo va al fondo. */
   async preparar(): Promise<void> {
     const { gl, cam, escena } = this, listos: Promise<unknown>[] = []; cam.layers.enable(1);

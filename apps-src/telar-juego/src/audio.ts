@@ -27,10 +27,23 @@ export class Sound {
 
   async despertar(): Promise<void> { if (this.ctx.state !== "running") await this.ctx.resume(); }
   get latencia(): number { return (this.ctx.outputLatency || 0) + (this.ctx.baseLatency || 0); }
-  preparar(notas: number[]): void { for (const n of new Set(notas)) this.cuerda(n); }
+  /** Semitonos que se mueve todo lo afinado. Cambia con cada ejercicio, nunca a la mitad de uno. */
+  private tono = 0;
+  /** Las cuerdas que todavía vibran, para apagarlas al cambiar de tonalidad. */
+  private vivas = new Map<AudioBufferSourceNode, GainNode>();
+  /** Cambia la tonalidad y apaga en un momento lo que venía sonando: a medio tono de distancia, las dos chocarían. */
+  mudar(tono: number): void {
+    const c = this.ctx.currentTime; for (const [s, g] of this.vivas) { g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.05); s.stop(c + 0.35); } this.vivas.clear(); this.tono = tono;
+  }
+  /** Deja en la lista las cuerdas que va a pedir el ejercicio y suelta las demás. `fabricar` hace una por cuadro durante la entrada, para que ningún toque tenga que esperar. */
+  preparar(notas: number[]): void { const s = new Set(notas.map((n) => n + this.tono)); for (const k of [...this.cuerdas.keys()]) if (!s.has(k)) this.cuerdas.delete(k); this.faltan = [...s].filter((n) => !this.cuerdas.has(n)); }
+  private faltan: number[] = [];
+  fabricar(): void { const n = this.faltan.shift(); if (n !== undefined) this.cuerda(n); }
 
   /** Un grupo que se puede callar de golpe. */
   bus(): GainNode { const g = this.ctx.createGain(); g.connect(this.master); g.connect(this.sala); return g; }
+  /** Dos salidas del mismo grupo, una a cada lado: la voz que lee y la otra. */
+  lados(b: AudioNode, lee: number): [AudioNode, AudioNode] { const a = (x: number): AudioNode => { const p = this.ctx.createStereoPanner(); p.pan.value = x; p.connect(b); return p; }; return [a(lee), a(-lee)]; }
   callar(b: GainNode): void {
     b.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
     setTimeout(() => b.disconnect(), 400);
@@ -39,14 +52,21 @@ export class Sound {
   /** Cuerda pulsada. Sin `dur` suena hasta que se suelte con la función devuelta. */
   pulsar(midi: number, t: number, bus: AudioNode, fuerza = 0.5, dur?: number): (fin?: number) => void {
     const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
-    s.buffer = this.cuerda(midi);
+    s.buffer = this.cuerda(midi + this.tono);
     g.gain.setValueAtTime(fuerza, t);
     s.connect(g).connect(bus);
-    s.start(t);
+    s.start(t); this.vivas.set(s, g); s.onended = () => this.vivas.delete(s);
     const soltar = (fin = this.ctx.currentTime): void => { g.gain.setTargetAtTime(0, fin, 0.07); s.stop(fin + 0.6); };
     if (dur !== undefined) soltar(t + dur);
     return soltar;
   }
+
+  /** Una grabación que suena junto a todo lo demás, con su propio volumen. */
+  grabacion(a: HTMLMediaElement): GainNode { const g = this.ctx.createGain(); g.gain.value = 0; this.ctx.createMediaElementSource(a).connect(g).connect(this.master); return g; }
+  /** Dos palmas que se juntan en un salón grande. */
+  palma(t: number, bus: AudioNode, k = 1): void { const { ctx } = this; for (const [d, f0, v] of [[0, 1250, 1], [0.011, 1900, 0.7], [0.021, 900, 0.5]]) { const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = this.ruido; f.type = "bandpass"; f.frequency.value = f0; f.Q.value = 0.8; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.5 * v * k, t + d + 0.001); g.gain.exponentialRampToValueAtTime(0.0008, t + d + 0.07); n.connect(f).connect(g).connect(bus); n.start(t + d, Math.random() * 0.2); n.stop(t + d + 0.09); } }
+  /** La seda que corre al soltarse de su rollo, y la vara que llega abajo. */
+  seda(t: number, dur: number, bus: AudioNode): void { this.roce(t, dur, 700, 3400, 0.11, bus, -0.15, 0.1); this.roce(t + dur * 0.35, dur * 0.6, 2600, 900, 0.07, bus, 0.1, 0); this.pandero(t + dur * 0.86, true, bus, 0.3); }
 
   /** Golpe de madera del telar. El primer tiempo es más grave y lleno. */
   madera(t: number, primero: boolean, bus: AudioNode): void {
@@ -81,7 +101,7 @@ export class Sound {
   lanzar(t: number, dur: number, lado: number, bus: AudioNode): void { this.madera(t, false, bus); this.roce(t + 0.02, dur * 0.9, 1500, 3000, 0.05, bus, -lado * 0.6, lado * 0.6); }
   /** Nota larga: un arco suave que canta mientras se sostiene. Devuelve cómo soltarla. */
   arco(midi: number, t: number, dur: number, bus: AudioNode): () => void {
-    const { ctx } = this, f0 = 440 * 2 ** ((midi - 69) / 12), g = ctx.createGain(), f = ctx.createBiquadFilter(), os = [1, 2.003, 0.998].map((k, i) => { const o = ctx.createOscillator(), q = ctx.createGain(); o.type = i === 1 ? "sine" : "triangle"; o.frequency.value = f0 * k; q.gain.value = i === 1 ? 0.25 : 0.5; o.connect(q).connect(f); o.start(t); o.stop(t + dur + 0.4); return o; });
+    const { ctx } = this, f0 = 440 * 2 ** ((midi + this.tono - 69) / 12), g = ctx.createGain(), f = ctx.createBiquadFilter(), os = [1, 2.003, 0.998].map((k, i) => { const o = ctx.createOscillator(), q = ctx.createGain(); o.type = i === 1 ? "sine" : "triangle"; o.frequency.value = f0 * k; q.gain.value = i === 1 ? 0.25 : 0.5; o.connect(q).connect(f); o.start(t); o.stop(t + dur + 0.4); return o; });
     f.type = "lowpass"; f.frequency.value = 1400; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.13, t + Math.min(0.35, dur * 0.4)); g.gain.setValueAtTime(0.13, t + dur - 0.06); g.gain.linearRampToValueAtTime(0, t + dur + 0.12); f.connect(g).connect(bus);
     return () => { const c = ctx.currentTime; if (c > t + dur) return; g.gain.cancelScheduledValues(c); g.gain.setTargetAtTime(0, c, 0.035); os.forEach((o) => o.stop(c + 0.3)); };
   }
