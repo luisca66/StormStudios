@@ -169,8 +169,14 @@ export const APPS: AppEntry[] = [
       en: "This game supports lesson P02 of the preparatory module. Each stage brings one new idea and reviews what came before. You listen, echo by ear, read at first sight, complete measures, and write dictations. Afterwards you see which notes were on time, early, late, or missed.",
     },
     webUrl: "/herramientas/lectura-ritmica",
+    gameUrl: "/apps/lectura-ritmica/juego",
+    gameLabel: { es: "Modo juego 3D", en: "3D game mode" },
     isTool: true,
     features: [
+      {
+        es: "Modo juego 3D: El Telar, teje sedas de la Ruta de la Seda tocando a tiempo lo que lees (para computadora)",
+        en: "3D game mode: The Loom, weave Silk Road silks by playing what you read in time (for computers)",
+      },
       { es: "12 etapas, del pulso a los dieciseisavos", en: "12 stages, from the beat to sixteenth notes" },
       { es: "Lectura a primera vista y dictado rítmico", en: "Rhythmic sight reading and dictation" },
       { es: "Cada nota marcada: a tiempo, adelantada, atrasada u omitida", en: "Every note marked: on time, early, late, or missed" },

@@ -229,6 +229,18 @@
       ],
       "port": 5197,
       "url": "http://127.0.0.1:5197"
+    },
+    {
+      "name": "telar",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "apps-src/telar-juego"
+      ],
+      "port": 5199,
+      "url": "http://127.0.0.1:5199"
     }
   ]
 }

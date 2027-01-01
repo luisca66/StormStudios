@@ -1,0 +1,114 @@
+:root{--noche:#160d0b;--lana:#f2e6cb;--tenue:#c9b8a0;--raya:rgba(242,230,203,.24);--grana:#8f1a30;--flor:#e0ac4c;--jade:#6cc0ae;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--noche);color:var(--lana);font:500 19px/1.42 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui button{pointer-events:auto}
+h1,h2{font-family:"Young Serif",serif;font-weight:400;margin:0;line-height:1.04;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--flor);outline-offset:3px}
+.fatal{max-width:36ch;margin:30vh auto;padding:0 20px;font-size:21px}
+
+.carta{position:absolute;left:clamp(24px,5.5vw,96px);top:50%;transform:translateY(-50%);width:min(390px,34vw);display:grid;gap:16px;animation:entra .7s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 1px 14px rgba(16,9,8,.85)}
+.carta.inicio{width:min(470px,40vw)}
+.carta::before{content:"";position:fixed;z-index:-1;inset:-60vh -10vw -60vh -30vw;background:linear-gradient(90deg,rgba(16,9,8,.84) 30%,rgba(16,9,8,.45) 58%,transparent)}
+.carta.fuera{animation:sale .3s both}
+@keyframes entra{from{opacity:0;translate:-22px 0}}
+@keyframes sale{to{opacity:0;visibility:hidden}}
+.carta h1{font-size:clamp(58px,min(8vw,13vh),124px);letter-spacing:-.02em;white-space:nowrap}
+.carta h2{font-size:clamp(34px,3.4vw,52px)}
+.carta.final{width:min(1120px,89vw);grid-template-columns:minmax(300px,420px) auto;align-items:center;justify-content:space-between}.carta.final .texto{display:grid;gap:16px;max-width:420px}
+.carta h2.grande{font-size:clamp(36px,4vw,62px)}
+.lema{font-size:23px;line-height:1.35;max-width:34ch;text-wrap:balance}
+.cap{color:var(--flor);font-weight:700}
+.nota,.credito{color:var(--tenue);font-size:16px}
+.credito{font-size:14px;margin-top:10px}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.primario{background:var(--lana);color:var(--noche)!important;font-weight:700!important;font-size:21px!important;padding:12px 30px;border-radius:6px;text-shadow:none;box-shadow:0 5px 0 var(--grana);transition:transform .12s,box-shadow .12s}
+.primario:hover{transform:translateY(-1px);box-shadow:0 6px 0 var(--grana)}
+.primario:active{transform:translateY(4px);box-shadow:0 1px 0 var(--grana)}
+.secundario{padding:12px 20px;border-radius:6px;border:1px solid var(--raya);background:rgba(22,13,11,.6)}
+.secundario:hover{border-color:var(--lana)}
+.discreto{justify-self:start;color:var(--tenue)!important;font-size:16px!important;text-decoration:underline;text-decoration-color:var(--raya);text-underline-offset:4px;padding:6px 0}
+.discreto:hover{color:var(--lana)!important}
+
+.chico{padding:8px 16px;font-size:17px!important}
+.niveles{display:grid;gap:8px;justify-items:stretch;max-width:410px}
+.niveles button{display:flex;align-items:center;gap:14px;text-align:left;padding:7px 14px 7px 7px;border:1px solid var(--raya);border-radius:6px;background:rgba(22,13,11,.86);color:var(--tenue)}
+.niveles button:hover{border-color:var(--lana)}
+.niveles canvas{width:58px;height:58px;object-fit:cover;flex:none;border-radius:3px}
+.niveles span{display:grid;line-height:1.2;font-size:17px}.niveles b{color:var(--lana);font-size:20px}
+.niveles button.elegida{border-color:var(--flor);background:#3a2617}
+.vels{display:inline-flex;justify-self:start;border:1px solid var(--raya);border-radius:6px;overflow:hidden;background:rgba(22,13,11,.6)}
+.vels button{padding:9px 18px;color:var(--tenue)}
+.vels small{margin-left:7px;font-size:13px;font-weight:400;opacity:.75}
+.vels button+button{border-left:1px solid var(--raya)}
+.vels button.elegida{background:rgba(224,172,76,.2);color:var(--lana);font-weight:700}
+.vels button:focus-visible{outline-offset:-3px}
+
+.completa{position:absolute;z-index:3;top:14px;right:16px;width:42px;height:42px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--raya)!important;background:rgba(22,13,11,.66)!important}
+.bocina{right:66px}.completa[hidden]{display:none}.bocina.sola{right:16px}
+.completa:hover{border-color:var(--lana)!important}
+#stage{cursor:grab}body.gira,body.gira #stage{cursor:grabbing}
+/* El mando de la vista, abajo a la derecha; nada de lo que se toca aquí cuenta como nota. */
+.mando{position:absolute;right:16px;bottom:16px;display:flex;align-items:flex-end;gap:8px;opacity:0;visibility:hidden;transition:opacity .4s}
+.mando.ve{opacity:1;visibility:visible}
+.mando button{display:grid;place-items:center;border:1px solid var(--raya);background:rgba(22,13,11,.66)}
+.mando button:hover{border-color:var(--lana)}
+.ficha{width:42px;height:42px;border-radius:6px}.ficha:first-of-type{display:none}.ficha:first-of-type.ve{display:grid;color:var(--flor)}
+.perilla{width:78px;height:78px;border-radius:50%;cursor:grab;touch-action:none!important}.perilla:active{cursor:grabbing;border-color:var(--flor);background:rgba(224,172,76,.24)}
+.rotulo{position:absolute;right:0;bottom:calc(100% + 10px);padding:4px 14px;border-radius:6px;background:rgba(22,13,11,.86);font-weight:700;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}.rotulo.ve{opacity:1}
+.hud{position:absolute;inset:14px 70px auto 16px;display:flex;align-items:flex-start;justify-content:space-between;opacity:0;transition:opacity .5s;visibility:hidden}
+.hud.ve{opacity:1;visibility:visible}
+/* La figura completa, en pequeño: lo que falta sigue siendo urdimbre. */
+.lamina{position:relative;overflow:hidden;border-radius:3px;background:#1b110d;line-height:0}
+.lamina canvas{display:block;width:100%;height:auto}
+.lamina i{position:absolute;inset:0 0 auto;background:repeating-linear-gradient(90deg,#3a291c 0 1px,#1d130e 1px 4px);box-shadow:0 2px 0 var(--flor)}
+.lamina.chica{position:fixed;left:16px;bottom:16px;width:min(120px,17vh);outline:1px solid var(--raya);box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.lamina.grande{height:min(88vh,860px);aspect-ratio:384/588;box-shadow:0 18px 60px rgba(0,0,0,.65)}
+.lamina.grande i{display:none}
+
+.cuenta{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(120px,26vh,260px)/1 "Young Serif",serif;opacity:0;text-shadow:0 4px 40px rgba(16,9,8,.95)}
+.cuenta.ve{animation:late .8s ease-out both}
+@keyframes late{0%{opacity:0;scale:1.25}14%{opacity:1;scale:1}100%{opacity:0;scale:.96}}
+.aviso{position:absolute;left:50%;top:46%;translate:-50% 0;padding:5px 18px;border-radius:6px;background:rgba(22,13,11,.86);font-size:22px;font-weight:700;color:var(--lana);opacity:0;transition:opacity .15s;white-space:nowrap}
+.aviso.mal{color:#ffb39a}.aviso.racha{color:var(--flor)}
+.aviso.ve{opacity:1}
+.nueva{position:absolute;left:50%;bottom:4.5vh;translate:-50% 0;display:grid;gap:2px;justify-items:center;text-align:center;width:max-content;max-width:88vw;padding:12px 28px 13px;border-radius:6px;background:rgba(22,13,11,.88);border-block:2px solid var(--flor);opacity:0;transition:opacity .4s;pointer-events:none}
+.nueva strong{font:400 27px/1.15 "Young Serif",serif}.nueva span{color:var(--tenue)}
+.nueva.ve{opacity:1}
+/* La partitura va en una tira de papel, delante de las tarjetas. */
+.pauta{position:absolute;left:50%;top:12px;translate:-50% 0;width:min(1060px,100vw - 350px);background:#e2cfa6;color:#2b1710;border-radius:5px;box-shadow:0 6px 26px rgba(0,0,0,.6),inset 0 0 30px rgba(120,70,30,.24);opacity:0;visibility:hidden;transition:opacity .5s}
+.pauta.ve{opacity:1;visibility:visible}
+.pauta header{display:flex;align-items:center;gap:14px;padding:7px 16px 0;font-size:17px;line-height:1.2}
+.pauta header strong{font:400 21px/1.2 "Young Serif",serif}
+.cuentas{display:flex;gap:4px;margin-left:auto}
+.cuentas i{width:13px;height:13px;border-radius:2px;border:1.5px solid rgba(60,30,16,.45)}
+.cuentas i.si{background:#8f1a30;border-color:#8f1a30}
+.papel{position:relative}.papel canvas{display:block;width:100%;height:auto}
+.corre{position:absolute;border-radius:4px;background:#1f8a72;box-shadow:0 0 10px rgba(31,138,114,.7);opacity:0}
+.guia{position:absolute;width:3px;margin-left:-1.5px;border-radius:2px;background:#b0651c;opacity:0}
+.velo{position:absolute;inset:0;background:#0d0706;opacity:0;transition:opacity .5s;pointer-events:none}
+.velo.ve{opacity:1;transition-duration:.45s}
+
+@media (max-aspect-ratio:115/100){
+  .carta,.carta.inicio{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;padding:70px 24px 26px;background:linear-gradient(transparent,rgba(22,13,11,.94) 26%);gap:12px}
+  .carta::before{display:none}
+  .pauta{top:66px;width:calc(100vw - 20px)}.pauta header{padding:7px 10px 0;gap:8px;font-size:15px}.pauta header strong{font-size:17px}.cuentas{gap:2px}.cuentas i{width:9px;height:11px}
+  .carta.final{grid-template-columns:1fr;top:0;align-content:end;justify-items:center}.lamina.grande{order:-1;height:46vh}
+  @keyframes entra{from{opacity:0;translate:0 26px}}
+}
+/* Laptop con las barras del navegador encima: menos alto, misma jerarquía. */
+@media (max-height:800px) and (min-aspect-ratio:115/100){.niveles{gap:6px}.niveles button{padding:5px 12px 5px 5px}.niveles canvas{width:44px;height:44px}.niveles span{font-size:15px}.niveles b{font-size:18px}}
+@media (max-height:700px) and (min-aspect-ratio:115/100){
+  html,body{font-size:17px}
+  .carta{gap:11px}.carta h1{font-size:clamp(48px,17vh,96px)}.carta h2.grande{font-size:clamp(28px,7.4vh,44px)}
+  .lema{font-size:20px}.nota{font-size:15px}.credito{margin-top:2px}
+  .primario{font-size:19px!important;padding:9px 24px}.secundario{padding:9px 16px}
+  .vels button{padding:6px 14px}.niveles{grid-template-columns:repeat(3,1fr);max-width:600px}.niveles button{gap:8px;padding-right:8px}.niveles canvas{width:40px;height:40px}.niveles span{font-size:14px}.niveles b{font-size:17px}.pauta{top:8px;width:min(860px,100vw - 330px)}.pauta header{font-size:15px;padding-top:4px}.pauta header strong{font-size:18px}.cuentas i{width:11px;height:11px}
+}
+@media (max-height:560px) and (min-aspect-ratio:115/100){.carta{gap:8px}.carta h1{font-size:clamp(40px,13vh,72px)}.lema{font-size:18px}.acciones{gap:8px;margin-top:2px}.primario{font-size:17px!important;padding:8px 20px}.secundario{padding:8px 13px;font-size:16px!important}.credito{margin-top:0}}
+@media (max-height:480px) and (min-aspect-ratio:115/100){.carta.inicio{width:min(640px,58vw);gap:7px}.carta h1{font-size:clamp(34px,11vh,50px)}.lema,.nota{max-width:none}.lema{font-size:17px}.nota{font-size:14px;line-height:1.25}.niveles{max-width:none}.niveles button{padding:4px 8px 4px 4px}.niveles b{font-size:16px}.vels button{padding:4px 12px}.credito{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.carta,.cuenta.ve{animation-duration:.01s}.cuenta.ve{opacity:.9}}
+@media (max-width:560px){.lamina.chica{width:96px}.mando{gap:6px;right:12px}.mando .ficha{width:38px;height:38px}}

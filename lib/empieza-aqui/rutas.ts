@@ -431,6 +431,13 @@ export const STUDY_PATHS: StudyPath[] = [
         },
         duration: { es: "15 min", en: "15 min" },
         target: { type: "route", pathname: "/herramientas/lectura-ritmica" },
+        note: {
+          text: {
+            es: "Para practicar más a fondo en computadora: El Telar, su modo juego 3D",
+            en: "For deeper practice on a computer: The Loom, its 3D game mode",
+          },
+          target: { type: "route", pathname: "/apps/lectura-ritmica/juego" },
+        },
       },
       {
         id: "ex-intervalos-oido",
