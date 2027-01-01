@@ -1,0 +1,2102 @@
+{
+  "version": 1,
+  "locale": "en",
+  "startUrl": "/en/curso-armonia",
+  "requiredAudio": [
+    10,
+    11,
+    12,
+    15,
+    17,
+    20,
+    22,
+    24,
+    27,
+    28,
+    37
+  ],
+  "continuousPlayback": [],
+  "finalFade": 1,
+  "outputs": {
+    "mp4": "tutorial-secuenciador-v5-en.mp4",
+    "srt": "tutorial-secuenciador-v5-en.srt"
+  },
+  "substitutions": [
+    "Simulated MIDI and microphone use the real application inputs; the microphone test tone is not mixed into the output.",
+    "Clips 23 and 37 prepare clean examples outside narration.",
+    "Long exports are not executed during their enumeration; the real File menu shows the options.",
+    "Delete, undo and redo do not generate sound; clip 14 does not require an artificial audition.",
+    "Rehearsal without video retains word timings to audit gestures against the narration clock."
+  ],
+  "clips": [
+    {
+      "clip": 1,
+      "text": "Hi, welcome back to Storm Studios Learning.",
+      "actions": [],
+      "prepare": [
+        {
+          "op": "primeProject",
+          "file": "secuenciador-v5-inicio-en.json"
+        }
+      ]
+    },
+    {
+      "clip": 2,
+      "text": "This is version five of the sequencer. It does the same job as the earlier versions: writing and listening to the course exercises. But now everything is on a single screen, like a recording studio, and you can write with the mouse, with the computer keyboard, with a MIDI keyboard, or by singing.",
+      "actions": [
+        {
+          "op": "scroll",
+          "target": {
+            "css": "div.ss-glass:has(a[href=\"/en/sequencer/v5\"])"
+          },
+          "atWord": {
+            "word": "recording",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1200
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "css": "div.ss-glass:has(a[href=\"/en/sequencer/v5\"])"
+          },
+          "atWord": {
+            "word": "midi",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "clip": 3,
+      "text": "To open it, go to the Harmony Course page and scroll down to the sequencer boxes. Versions three and four are still there, to go with their videos. Click «Open v5.0».",
+      "actions": [
+        {
+          "op": "highlight",
+          "target": {
+            "css": "div.ss-glass:has(a[href=\"/en/sequencer/v5\"])"
+          },
+          "atWord": {
+            "word": "boxes",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 4200
+        },
+        {
+          "op": "goto",
+          "target": {
+            "role": "link",
+            "name": "Open v5.0 →"
+          },
+          "atWord": {
+            "word": "open",
+            "occurrence": 2,
+            "offset": -0.55
+          }
+        }
+      ]
+    },
+    {
+      "clip": 4,
+      "text": "Let's see how the screen is organized.",
+      "actions": [],
+      "prepare": [
+        {
+          "op": "loadProject",
+          "file": "secuenciador-v5-inicio-en.json"
+        },
+        {
+          "op": "warmAudio"
+        }
+      ]
+    },
+    {
+      "clip": 5,
+      "text": "At the top is the transport bar: play, stop, go to the start and to the end, loop, and metronome. Next to it, the green display shows where the cursor is, the tempo, the key, the meter, and the chord that's playing.",
+      "actions": [
+        {
+          "op": "highlight",
+          "target": {
+            "role": "group",
+            "name": "Transport"
+          },
+          "atWord": {
+            "word": "transport",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 6500
+        },
+        {
+          "op": "move",
+          "target": {
+            "role": "button",
+            "name": "Play"
+          },
+          "atWord": {
+            "word": "play",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "move",
+          "target": {
+            "role": "button",
+            "name": "Stop"
+          },
+          "atWord": {
+            "word": "stop",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-testid=\"lcd-position\"]"
+          },
+          "atWord": {
+            "word": "cursor",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 750
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "label": "Tempo"
+          },
+          "atWord": {
+            "word": "tempo",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 650
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "css": "div:has(> span:has-text(\"Key · meter\")) > b"
+          },
+          "atWord": {
+            "word": "key",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1350,
+          "capture": "clip-5-key-meter.png"
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-testid=\"lcd-chord\"]"
+          },
+          "atWord": {
+            "word": "chord",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1100
+        }
+      ]
+    },
+    {
+      "clip": 6,
+      "text": "On the left are the tracks. At the top you choose whether you're working with a melody or with the four voices: soprano, alto, tenor, and bass. Each track has its instrument, its volume, and the buttons M to mute it and S to hear it alone.",
+      "actions": [
+        {
+          "op": "highlight",
+          "target": {
+            "role": "complementary",
+            "name": "Tracks"
+          },
+          "atWord": {
+            "word": "tracks",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 6500
+        },
+        {
+          "op": "move",
+          "target": {
+            "role": "button",
+            "name": "Melody"
+          },
+          "atWord": {
+            "word": "melody",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "SATB"
+          },
+          "atWord": {
+            "word": "four",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "label": "Instrument of Soprano"
+          },
+          "atWord": {
+            "word": "instrument",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 800
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "label": "Volume of Soprano"
+          },
+          "atWord": {
+            "word": "volume",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 800
+        },
+        {
+          "op": "move",
+          "target": {
+            "role": "button",
+            "name": "Mute Soprano"
+          },
+          "atWord": {
+            "word": "m",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "move",
+          "target": {
+            "role": "button",
+            "name": "Solo Soprano"
+          },
+          "atWord": {
+            "word": "s",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Melody"
+          }
+        }
+      ]
+    },
+    {
+      "clip": 7,
+      "text": "In the center is the score, with the toolbar above it. That's where you choose the tool, the note value, and the accidentals.",
+      "actions": [
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-testid=\"score-view\"]"
+          },
+          "atWord": {
+            "word": "score",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1800
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "role": "toolbar",
+            "name": "Writing tools"
+          },
+          "atWord": {
+            "word": "toolbar",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 5000
+        }
+      ]
+    },
+    {
+      "clip": 8,
+      "text": "On the right is the inspector: the measure and the beat where you're going to write, the key signature, the meter, and what you can do with the selected notes.",
+      "actions": [
+        {
+          "op": "highlight",
+          "target": {
+            "role": "complementary",
+            "name": "Inspector"
+          },
+          "atWord": {
+            "word": "inspector",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 8000
+        }
+      ]
+    },
+    {
+      "clip": 9,
+      "text": "And at the bottom there's an area with tabs: the chord track, the markers, the note list, and text entry. If you need more room for the score, drag its edge down.",
+      "actions": [
+        {
+          "op": "highlight",
+          "target": {
+            "role": "tablist"
+          },
+          "atWord": {
+            "word": "tabs",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 900
+        },
+        {
+          "op": "move",
+          "target": {
+            "role": "tab",
+            "name": "Chord track"
+          },
+          "atWord": {
+            "word": "chord",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "tab",
+            "name": "Markers"
+          },
+          "atWord": {
+            "word": "markers",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "tab",
+            "name": "Note list"
+          },
+          "atWord": {
+            "word": "note",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "tab",
+            "name": "Text entry"
+          },
+          "atWord": {
+            "word": "text",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "drag",
+          "target": {
+            "role": "separator",
+            "name": "Resize the lower zone"
+          },
+          "atWord": {
+            "word": "drag",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "dy": 60,
+          "durationMs": 650
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "click",
+          "target": {
+            "role": "tab",
+            "name": "Chord track"
+          }
+        }
+      ]
+    },
+    {
+      "clip": 10,
+      "text": "With the Write tool, the pencil, you choose the note value and click on the staff, on the line or the space of the note you want. Each note sounds as you write it.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Write"
+          },
+          "atWord": {
+            "word": "write",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Quarter"
+          },
+          "atWord": {
+            "word": "note",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "staff": {
+              "measure": 1,
+              "pitch": "C4",
+              "beat": 1
+            }
+          },
+          "atWord": {
+            "word": "staff",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "staff": {
+              "measure": 1,
+              "pitch": "E4",
+              "beat": 2
+            }
+          },
+          "atWord": {
+            "word": "space",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "staff": {
+              "measure": 1,
+              "pitch": "G4",
+              "beat": 3
+            }
+          },
+          "atWord": {
+            "word": "sounds",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "assert",
+          "pitches": [
+            "C4",
+            "E4",
+            "G4"
+          ],
+          "at": 0.02,
+          "afterVoice": true
+        }
+      ]
+    },
+    {
+      "clip": 11,
+      "text": "If a note didn't land where you wanted, drag it up or down. As you move it, you see and hear which note it's going to. And if you drag it sideways, you move it in time. Snap, up in the toolbar, decides which points it can land on.",
+      "actions": [
+        {
+          "op": "drag",
+          "target": {
+            "note": {
+              "index": 1,
+              "view": "staff"
+            }
+          },
+          "atWord": {
+            "word": "drag",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "dy": -10,
+          "durationMs": 700
+        },
+        {
+          "op": "drag",
+          "target": {
+            "note": {
+              "index": 2,
+              "view": "staff"
+            }
+          },
+          "atWord": {
+            "word": "sideways",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "to": {
+            "staff": {
+              "measure": 2,
+              "pitch": "G4",
+              "beat": 1
+            }
+          },
+          "dropLine": true,
+          "holdMs": 350,
+          "durationMs": 750
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-testid=\"snap\"]"
+          },
+          "atWord": {
+            "word": "snap",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 2600,
+          "capture": "clip-11-snap.png"
+        }
+      ]
+    },
+    {
+      "clip": 12,
+      "text": "To write a chord, hold down the Control key and click on the notes you want to add.",
+      "actions": [
+        {
+          "op": "ctrlClick",
+          "target": {
+            "staff": {
+              "measure": 1,
+              "pitch": "E4",
+              "beat": 1
+            }
+          },
+          "atWord": {
+            "word": "click",
+            "occurrence": 1,
+            "offset": -0.65
+          }
+        },
+        {
+          "op": "ctrlClick",
+          "target": {
+            "staff": {
+              "measure": 1,
+              "pitch": "G4",
+              "beat": 1
+            }
+          },
+          "atWord": {
+            "word": "add",
+            "occurrence": 1,
+            "offset": -0.65
+          }
+        }
+      ]
+    },
+    {
+      "clip": 13,
+      "text": "And here's something new: you don't have to go up to the toolbar to change tools. Right-click on the score and a menu appears right where the mouse is, with Write, Select, and Erase. You can also pick them with the numbers one, two, and three.",
+      "actions": [
+        {
+          "op": "rightClick",
+          "target": {
+            "css": "[data-testid=\"score-view\"]"
+          },
+          "atWord": {
+            "word": "rightclick",
+            "occurrence": 1,
+            "offset": -0.65
+          }
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-testid=\"tool-menu\"]"
+          },
+          "atWord": {
+            "word": "menu",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 2100
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "menuitemradio",
+            "name": "Select S"
+          },
+          "atWord": {
+            "word": "select",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "badge",
+          "atWord": {
+            "word": "one",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "text": "1 · 2 · 3"
+        }
+      ]
+    },
+    {
+      "clip": 14,
+      "text": "If you right-click on a note, the menu also offers to delete it. And if you make a mistake, Control Z undoes and Control Y redoes.",
+      "actions": [
+        {
+          "op": "rightClick",
+          "target": {
+            "note": {
+              "index": 2,
+              "view": "staff"
+            }
+          },
+          "atWord": {
+            "word": "rightclick",
+            "occurrence": 1,
+            "offset": -0.65
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "menuitem",
+            "name": "Delete this note"
+          },
+          "atWord": {
+            "word": "delete",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "z",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "Control+z"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "redoes",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "Control+y"
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "key",
+          "key": "Control+z"
+        }
+      ]
+    },
+    {
+      "clip": 15,
+      "text": "To listen, press the space bar. The same key stops it.",
+      "actions": [
+        {
+          "op": "play",
+          "atWord": {
+            "word": "space",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": true
+        },
+        {
+          "op": "stop",
+          "atWord": {
+            "word": "stops",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": true
+        }
+      ],
+      "extraMusic": 0,
+      "prepare": [
+        {
+          "op": "key",
+          "key": "Home"
+        }
+      ]
+    },
+    {
+      "clip": 16,
+      "text": "In the green display you can type another tempo, and with the loop and metronome buttons you hear the music on repeat or with the beat marked.",
+      "actions": [
+        {
+          "op": "setField",
+          "target": {
+            "label": "Tempo"
+          },
+          "atWord": {
+            "word": "tempo",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "text": "84"
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Loop"
+          },
+          "atWord": {
+            "word": "loop",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Metronome"
+          },
+          "atWord": {
+            "word": "metronome",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Loop"
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Metronome"
+          }
+        },
+        {
+          "op": "setField",
+          "target": {
+            "label": "Tempo"
+          },
+          "text": "72"
+        }
+      ]
+    },
+    {
+      "clip": 17,
+      "text": "The computer keyboard is the fastest way to write. The letters A through G write the notes by their names: C, D, E, and so on. The sequencer follows the key signature and picks the octave closest to the previous note.",
+      "actions": [
+        {
+          "op": "key",
+          "atWord": {
+            "word": "c",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "c"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "d",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "d"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "e",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "e"
+        }
+      ],
+      "prepare": [
+        {
+          "op": "key",
+          "key": "Home"
+        },
+        {
+          "op": "key",
+          "key": "3"
+        }
+      ]
+    },
+    {
+      "clip": 18,
+      "text": "The numbers one through six change the note value, the period adds a dot, T ties, and R writes a rest. The left and right arrows move the cursor.",
+      "actions": [
+        {
+          "op": "keys",
+          "atWord": {
+            "word": "one",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "keys": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "intervalMs": 180
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "value",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "3"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "period",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "."
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "t",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "t"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "r",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "r"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "left",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "ArrowLeft"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "right",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "ArrowRight"
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "key",
+          "key": "."
+        },
+        {
+          "op": "key",
+          "key": "t"
+        },
+        {
+          "op": "key",
+          "key": "3"
+        }
+      ]
+    },
+    {
+      "clip": 19,
+      "text": "Under «Keyboard shortcuts», below the inspector, you have the complete list.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "css": "aside details summary"
+          },
+          "atWord": {
+            "word": "keyboard",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "css": "aside details[open]"
+          },
+          "atWord": {
+            "word": "list",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1000
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "click",
+          "target": {
+            "css": "aside details summary"
+          }
+        }
+      ]
+    },
+    {
+      "clip": 20,
+      "text": "If you have a MIDI keyboard connected to the computer, press the MIDI button. Every key you play is written at the cursor, already with the accidental that the key signature calls for. If you play several keys at once, they're written as a chord.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "css": "[data-testid=\"midi-toggle\"]"
+          },
+          "atWord": {
+            "word": "midi",
+            "occurrence": 2,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "midi",
+          "atWord": {
+            "word": "play",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "notes": [
+            60
+          ],
+          "seconds": 0.3
+        },
+        {
+          "op": "midi",
+          "atWord": {
+            "word": "cursor",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "notes": [
+            64
+          ],
+          "seconds": 0.3
+        },
+        {
+          "op": "midi",
+          "atWord": {
+            "word": "once",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "notes": [
+            60,
+            64,
+            67
+          ],
+          "seconds": 0.4
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "click",
+          "target": {
+            "css": "[data-testid=\"midi-toggle\"]"
+          }
+        }
+      ]
+    },
+    {
+      "clip": 21,
+      "text": "And if you don't have a keyboard, you can sing. Press Mic, the browser asks for permission to use the microphone, and sing each note, holding it for a moment. The sequencer recognizes it and writes it.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "css": "[data-testid=\"mic-toggle\"]"
+          },
+          "atWord": {
+            "word": "mic",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "micStart",
+          "atWord": {
+            "word": "sing",
+            "occurrence": 2,
+            "offset": -0.08
+          },
+          "frequency": 261.625565
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-testid=\"mic-pitch\"]"
+          },
+          "atWord": {
+            "word": "recognizes",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 900
+        },
+        {
+          "op": "micStop",
+          "atWord": {
+            "word": "writes",
+            "occurrence": 1,
+            "offset": -0.08
+          }
+        }
+      ]
+    },
+    {
+      "clip": 22,
+      "text": "Since each voice sings in its own range, the «Write at» selector lets you sing comfortably and write one or two octaves higher or lower. While the music is playing, the microphone pauses itself, so it doesn't write what comes out of your speakers.",
+      "actions": [
+        {
+          "op": "select",
+          "target": {
+            "role": "combobox",
+            "nameRegex": "^Write at"
+          },
+          "atWord": {
+            "word": "write",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "value": "12"
+        },
+        {
+          "op": "micTone",
+          "atWord": {
+            "word": "sing",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "frequency": 220,
+          "seconds": 0.6,
+          "releaseMs": 120
+        },
+        {
+          "op": "select",
+          "target": {
+            "role": "combobox",
+            "nameRegex": "^Write at"
+          },
+          "atWord": {
+            "word": "lower",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "value": "-12"
+        },
+        {
+          "op": "micTone",
+          "atWord": {
+            "word": "lower",
+            "occurrence": 1,
+            "offset": 0.3
+          },
+          "frequency": 440,
+          "seconds": 0.6,
+          "releaseMs": 120
+        },
+        {
+          "op": "play",
+          "atWord": {
+            "word": "playing",
+            "occurrence": 1,
+            "offset": -0.65
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "stop",
+          "key": true
+        },
+        {
+          "op": "select",
+          "target": {
+            "role": "combobox",
+            "nameRegex": "^Write at"
+          },
+          "value": "0"
+        },
+        {
+          "op": "click",
+          "target": {
+            "css": "[data-testid=\"mic-toggle\"]"
+          }
+        }
+      ]
+    },
+    {
+      "clip": 23,
+      "text": "With the Select tool, drag a rectangle over several notes to select them all. With Shift or Control you add more notes to the selection.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Select"
+          },
+          "atWord": {
+            "word": "select",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "marquee",
+          "atWord": {
+            "word": "rectangle",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "view": "staff"
+        },
+        {
+          "op": "badge",
+          "atWord": {
+            "word": "shift",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "text": "Shift or Ctrl · add to the selection"
+        }
+      ],
+      "prepare": [
+        {
+          "op": "loadProject",
+          "file": "secuenciador-v5-seleccion-en.json"
+        },
+        {
+          "op": "key",
+          "key": "Home"
+        },
+        {
+          "op": "key",
+          "key": "3"
+        }
+      ]
+    },
+    {
+      "clip": 24,
+      "text": "Now grab any of the selected notes and drag it: they all move together, the same distance, and each one with the accidental that the key signature calls for.",
+      "actions": [
+        {
+          "op": "drag",
+          "target": {
+            "note": {
+              "index": 1,
+              "view": "staff"
+            }
+          },
+          "atWord": {
+            "word": "drag",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "dy": -10,
+          "group": true,
+          "durationMs": 750
+        }
+      ]
+    },
+    {
+      "clip": 25,
+      "text": "Control C copies, Control V pastes at the cursor, and Control D duplicates right after it. The up and down arrows raise or lower the selection by a semitone; with Shift, by an octave.",
+      "actions": [
+        {
+          "op": "key",
+          "atWord": {
+            "word": "c",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "Control+c"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "v",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "Control+v",
+          "toEnd": true
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "d",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "Control+d"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "up",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "ArrowUp"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "down",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "ArrowDown"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "shift",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "Shift+ArrowUp"
+        },
+        {
+          "op": "key",
+          "atWord": {
+            "word": "octave",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": "Shift+ArrowDown"
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "key",
+          "key": "Escape"
+        }
+      ]
+    },
+    {
+      "clip": 26,
+      "text": "Besides the score, you can see your music in the key editor. Press «Keys».",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Keys"
+          },
+          "atWord": {
+            "word": "keys",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        }
+      ]
+    },
+    {
+      "clip": 27,
+      "text": "Each note is a bar: its height tells you which note it is, and its length, how long it lasts. Click on a row to write, drag a bar to move it, and stretch its right edge to change its duration. A tied note shows up as a single bar, even when it crosses into the next measure.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "roll": {
+              "pitch": "D4",
+              "measure": 4,
+              "beat": 1
+            }
+          },
+          "atWord": {
+            "word": "click",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "drag",
+          "target": {
+            "css": "[data-pitch=\"D4\"] [data-roll-note]:last-child"
+          },
+          "atWord": {
+            "word": "drag",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "dx": 48,
+          "dy": -52,
+          "durationMs": 650
+        },
+        {
+          "op": "drag",
+          "target": {
+            "css": "[data-pitch=\"E4\"] [data-roll-note] span"
+          },
+          "atWord": {
+            "word": "stretch",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "dx": 48,
+          "durationMs": 700
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-roll-note][data-tie]",
+            "all": true
+          },
+          "atWord": {
+            "word": "tied",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 3300,
+          "capture": "clip-27-ligada.png"
+        }
+      ],
+      "prepare": [
+        {
+          "op": "prepareTie"
+        },
+        {
+          "op": "key",
+          "key": "Home"
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Write"
+          }
+        },
+        {
+          "op": "key",
+          "key": "3"
+        }
+      ]
+    },
+    {
+      "clip": 28,
+      "text": "Here, too, you select with a rectangle and move the whole group, in pitch and in time.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Select"
+          },
+          "atWord": {
+            "word": "select",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "marquee",
+          "atWord": {
+            "word": "rectangle",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "view": "roll",
+          "durationMs": 320
+        },
+        {
+          "op": "drag",
+          "target": {
+            "css": "[data-roll-note][aria-pressed=true]",
+            "fx": 0.35
+          },
+          "atWord": {
+            "word": "move",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "dx": 48,
+          "dy": -26,
+          "group": true,
+          "durationMs": 650
+        }
+      ]
+    },
+    {
+      "clip": 29,
+      "text": "Everything you change here shows up in the score, and the other way around. They're two ways of looking at the same music.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Score"
+          },
+          "atWord": {
+            "word": "score",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        }
+      ]
+    },
+    {
+      "clip": 30,
+      "text": "In the inspector you change the key signature and the meter from the measure where the cursor is. With «plus measure» you add an empty measure at the end. With «Insert here» you put one where the cursor is, and with «minus measure» you remove it; in those two cases, everything after it shifts on its own.",
+      "actions": [
+        {
+          "op": "highlight",
+          "target": {
+            "role": "combobox",
+            "nameRegex": "^Key"
+          },
+          "atWord": {
+            "word": "key",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 800
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "role": "combobox",
+            "nameRegex": "^Meter"
+          },
+          "atWord": {
+            "word": "meter",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1000
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "+ Measure"
+          },
+          "atWord": {
+            "word": "measure",
+            "occurrence": 2,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "assert",
+          "measures": 5,
+          "at": 6.47,
+          "starts": [
+            0,
+            960,
+            1920,
+            2880,
+            3840,
+            4800,
+            5760,
+            6720,
+            7680,
+            8640,
+            9600,
+            10560,
+            11520,
+            12480,
+            13440,
+            14400
+          ]
+        },
+        {
+          "op": "showMeasure",
+          "atWord": {
+            "word": "end",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "measure": "last"
+        },
+        {
+          "op": "showMeasure",
+          "measure": 2,
+          "atWord": {
+            "word": "with",
+            "occurrence": 2,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Insert here"
+          },
+          "atWord": {
+            "word": "insert",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "capture": "clip-30-insertar.png"
+        },
+        {
+          "op": "assert",
+          "measures": 6,
+          "emptyMeasure": 2,
+          "at": 9.82,
+          "starts": [
+            0,
+            960,
+            1920,
+            2880,
+            7680,
+            8640,
+            9600,
+            10560,
+            11520,
+            12480,
+            13440,
+            14400,
+            15360,
+            16320,
+            17280,
+            18240
+          ]
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "− Measure"
+          },
+          "atWord": {
+            "word": "minus",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "capture": "clip-30-quitar.png"
+        },
+        {
+          "op": "assert",
+          "measures": 5,
+          "at": 13.03,
+          "starts": [
+            0,
+            960,
+            1920,
+            2880,
+            3840,
+            4800,
+            5760,
+            6720,
+            7680,
+            8640,
+            9600,
+            10560,
+            11520,
+            12480,
+            13440,
+            14400
+          ]
+        }
+      ],
+      "prepare": [
+        {
+          "op": "loadProject",
+          "file": "secuenciador-v5-compases-en.json"
+        },
+        {
+          "op": "key",
+          "key": "Home"
+        },
+        {
+          "op": "setField",
+          "target": {
+            "role": "spinbutton",
+            "name": "Measure"
+          },
+          "text": "2"
+        }
+      ]
+    },
+    {
+      "clip": 31,
+      "text": "You can view the score as one continuous line or in pages, like a printed score.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Continuous"
+          },
+          "atWord": {
+            "word": "continuous",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Pages"
+          },
+          "atWord": {
+            "word": "pages",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        }
+      ],
+      "prepare": [
+        {
+          "op": "loadProject",
+          "file": "secuenciador-v5-seleccion-en.json"
+        },
+        {
+          "op": "key",
+          "key": "Home"
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Continuous"
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "tab",
+            "name": "Markers"
+          }
+        }
+      ]
+    },
+    {
+      "clip": 32,
+      "text": "Down below, in the chord track, you write the chord symbols for your exercise. You can type the whole progression at once, in Roman numerals as in the course, or with letters, and choose every how many beats the chord changes.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "role": "tab",
+            "name": "Chord track"
+          },
+          "atWord": {
+            "word": "chord",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "setField",
+          "target": {
+            "css": "[data-testid=\"progression-input\"]"
+          },
+          "atWord": {
+            "word": "progression",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "text": "I IV V I"
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Write from measure 1"
+          },
+          "atWord": {
+            "word": "roman",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "role": "combobox",
+            "nameRegex": "^One chord every"
+          },
+          "atWord": {
+            "word": "beats",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1200
+        }
+      ],
+      "prepare": [
+        {
+          "op": "key",
+          "key": "Home"
+        }
+      ]
+    },
+    {
+      "clip": 33,
+      "text": "The chord symbols appear below the score, and you can also type them directly under each beat. The track doesn't write notes for you: you write the voices. Its job is to help you think about the harmony while you write.",
+      "actions": [
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-measure=\"1\"]"
+          },
+          "atWord": {
+            "word": "chord",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 2300
+        },
+        {
+          "op": "type",
+          "target": {
+            "label": "Cipher measure 1, beat 2"
+          },
+          "atWord": {
+            "word": "beat",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "text": "V6"
+        },
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-testid=\"chord-lane\"]"
+          },
+          "atWord": {
+            "word": "harmony",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1500
+        }
+      ]
+    },
+    {
+      "clip": 34,
+      "text": "The sequencer saves your work automatically in this browser. But that draft only lives here: to really keep it, open the File menu and choose «Save project».",
+      "actions": [
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-testid=\"studio-v5\"] footer [class*=\"phase\"]"
+          },
+          "atWord": {
+            "word": "automatically",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 1700,
+          "capture": "clip-34-guardado.png"
+        },
+        {
+          "op": "click",
+          "target": {
+            "css": "summary:has-text(\"File\")"
+          },
+          "atWord": {
+            "word": "file",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "download",
+          "target": {
+            "role": "menuitem",
+            "name": "Save project Ctrl S"
+          },
+          "atWord": {
+            "word": "save",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        }
+      ]
+    },
+    {
+      "clip": 35,
+      "text": "From the same menu you open your projects, and export to MIDI, to MusicXML for other notation programs, to WAV audio, or as an image.",
+      "actions": [
+        {
+          "op": "move",
+          "target": {
+            "role": "menuitem",
+            "name": "Open… (JSON, MusicXML)"
+          },
+          "atWord": {
+            "word": "open",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "move",
+          "target": {
+            "role": "menuitem",
+            "name": "Export MIDI"
+          },
+          "atWord": {
+            "word": "midi",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "move",
+          "target": {
+            "role": "menuitem",
+            "name": "Export MusicXML"
+          },
+          "atWord": {
+            "word": "musicxml",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "move",
+          "target": {
+            "role": "menuitem",
+            "name": "Export WAV audio"
+          },
+          "atWord": {
+            "word": "wav",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        },
+        {
+          "op": "move",
+          "target": {
+            "role": "menuitem",
+            "name": "Export PNG image"
+          },
+          "atWord": {
+            "word": "image",
+            "occurrence": 1,
+            "offset": -0.55
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "click",
+          "target": {
+            "css": "summary:has-text(\"File\")"
+          }
+        }
+      ]
+    },
+    {
+      "clip": 36,
+      "text": "And with «Present» you show your score on its own, full screen, with no tools around it. It's ideal for explaining an exercise in class.",
+      "actions": [
+        {
+          "op": "click",
+          "target": {
+            "css": "[data-testid=\"present\"]"
+          },
+          "atWord": {
+            "word": "present",
+            "occurrence": 1,
+            "offset": -0.55
+          },
+          "capture": "clip-36-presentar.png"
+        }
+      ],
+      "cleanup": [
+        {
+          "op": "key",
+          "key": "Escape"
+        }
+      ]
+    },
+    {
+      "clip": 37,
+      "text": "That's the essentials of version five. I recommend starting with something simple: write a scale with the keyboard, sing it with the microphone, and listen to it.",
+      "actions": [
+        {
+          "op": "keys",
+          "atWord": {
+            "word": "scale",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "keys": [
+            "c",
+            "d",
+            "e",
+            "f",
+            "g",
+            "a",
+            "b",
+            "c"
+          ],
+          "intervalMs": 100
+        },
+        {
+          "op": "micSequence",
+          "atWord": {
+            "word": "sing",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "frequencies": [
+            261.625565,
+            293.664768,
+            329.627557
+          ],
+          "noteMs": 400
+        },
+        {
+          "op": "play",
+          "atWord": {
+            "word": "listen",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "key": true
+        }
+      ],
+      "prepare": [
+        {
+          "op": "loadProject",
+          "file": "secuenciador-v5-inicio-en.json"
+        },
+        {
+          "op": "key",
+          "key": "Home"
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Write"
+          }
+        },
+        {
+          "op": "key",
+          "key": "3"
+        },
+        {
+          "op": "click",
+          "target": {
+            "css": "[data-testid=\"mic-toggle\"]"
+          }
+        }
+      ],
+      "extraMusic": 10,
+      "cleanupDelay": 9.5,
+      "cleanup": [
+        {
+          "op": "stop",
+          "key": true
+        },
+        {
+          "op": "click",
+          "target": {
+            "css": "[data-testid=\"mic-toggle\"]"
+          }
+        }
+      ]
+    },
+    {
+      "clip": 38,
+      "text": "If you're following a video made with an earlier version, you can keep using it: all three are still available on the course page.",
+      "actions": [
+        {
+          "op": "badge",
+          "atWord": {
+            "word": "three",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "text": "Versions 3 · 4 · 5 available on the Harmony Course page"
+        }
+      ]
+    },
+    {
+      "clip": 39,
+      "text": "See you in the next lesson.",
+      "actions": [
+        {
+          "op": "highlight",
+          "target": {
+            "css": "[data-testid=\"studio-v5\"]"
+          },
+          "atWord": {
+            "word": "lesson",
+            "occurrence": 1,
+            "offset": -0.08
+          },
+          "ms": 700
+        }
+      ]
+    }
+  ],
+  "wordAnchorContract": "Negative offset reserves cursor approach before the spoken word; the actual gesture targets the word start. Positive offset delays the gesture."
+}
