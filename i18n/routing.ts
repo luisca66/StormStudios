@@ -48,6 +48,10 @@ export const routing = defineRouting({
       es: "/apps/acordes-cantar/juego",
       en: "/apps/acordes-cantar/game",
     },
+    "/apps/lectura-ritmica/juego": {
+      es: "/apps/lectura-ritmica/juego",
+      en: "/apps/lectura-ritmica/game",
+    },
     "/apps/desglose/jugar": "/apps/desglose/jugar",
     "/apps/afinador/jugar": {
       es: "/apps/afinador/jugar",
