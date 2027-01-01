@@ -75,10 +75,10 @@
       "postcss-selector-parser": "6.1.6"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.26"
     },
     "@firebase/firestore": {
-      "@grpc/grpc-js": "1.13.6"
+      "@grpc/grpc-js": "1.13.7"
     },
     "@next/eslint-plugin-next": {
       "fast-glob": "npm:tinyglobby@0.2.17"
@@ -88,13 +88,13 @@
     },
     "sharp": ">=0.35.5",
     "@node-minify/core": {
-      "glob": "14.0.6"
+      "glob": "15.0.14"
     },
     "@opennextjs/cloudflare": {
-      "glob": "14.0.6"
+      "glob": "15.0.14"
     },
     "terser": "5.51.4",
-    "ws": "8.23.0",
+    "ws": "8.23.4",
     "cross-spawn": "7.1.2",
     "websocket-driver": "0.8.3"
   },
