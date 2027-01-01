@@ -87,7 +87,7 @@ const HOMBRO = 0.235, ALTO_H = 1.405, BRAZO = 0.3, ANTE = 0.285, CINTURA = 1.0, 
 
 export class Sultan {
   readonly g = new THREE.Group(); private torso = new THREE.Group(); private cuello = new THREE.Group(); private falda = new THREE.Group(); private parpados: THREE.Mesh[] = []; private ojos: THREE.Group[] = []; private cejas = new THREE.Group(); private bigote = new THREE.Group(); private barba = new THREE.Group(); private penacho = new THREE.Group();
-  private lados: Record<"d" | "i", { brazo: THREE.Group; ante: THREE.Group; manga: THREE.Group; caida: Manga; boca: THREE.Vector3 | null; mano: THREE.Group; dedos: THREE.Group[]; p: Resorte; f: Resorte; n: Resorte; c: Resorte; cuelga: Resorte; /** Cuánto se aparta la muñeca para que la mano descanse sobre el traje y no dentro. */ aparta: THREE.Vector3; s: number }>;
+  private lados: Record<"d" | "i", { brazo: THREE.Group; ante: THREE.Group; manga: THREE.Group; caida: Manga; boca: THREE.Vector3 | null; mano: THREE.Group; dedos: THREE.Group[]; p: Resorte; f: Resorte; n: Resorte; c: Resorte; cuelga: Resorte; /** Cuánto se aparta la muñeca para que la mano descanse sobre el traje y no dentro. */ aparta: Resorte; s: number }>;
   private rc = new Resorte([0, 0, 0], 5.5, 0.9); private rt = new Resorte([0, 0, 0], 4.2, 0.95); private re = new Resorte([0, 0, 0], 9); private rp = new Resorte([0, 0, 0], 11, 0.28); private rf = new Resorte([0, 0, 0], 5, 0.35); private traje: Molde[] = []; private guino = 2; private antesC = 0;
   gesto: Gesto = "reposo"; /** Punto del mundo que señala o mira. */ readonly punto = new THREE.Vector3(0, 4, 0); /** Segundos dentro del gesto. */ t = 0; /** Cuánto mira a quien lo visita (0 a 1). */ teMira = 0; readonly camara = new THREE.Vector3(0, 2, 9);
   /** Se llama en el momento exacto en que se juntan las palmas. */
@@ -169,7 +169,7 @@ export class Sultan {
       [[-0.0265, 0.083, 0.064], [-0.009, 0.0895, 0.074], [0.0095, 0.088, 0.069], [0.0265, 0.08, 0.054]].forEach(([x, y, l], i) => { const a = new THREE.Group(), b = new THREE.Group(); a.position.set(s * x, y - 0.008, 0); b.position.y = l * 0.48; a.add(b); pon(a, mecha([[0, -0.008, 0], [0, l * 0.25, 0.0005], [0, l * 0.5, 0]], () => 0.0092, 6, 10), piel); pon(a, bola([0.0094, 0.0094, 0.0094], [0, l * 0.48, 0], 12), piel); pon(b, mecha([[0, 0, 0], [0, l * 0.3, 0.001], [0, l * 0.55, 0.003]], (t) => 0.0091 - t * 0.0022, 6, 10), piel); pon(b, bola([0.0071, 0.0074, 0.0068], [0, l * 0.55, 0.003], 12), piel); if (i === 2) { pon(a, new THREE.TorusGeometry(0.0102, 0.0027, 8, 20).rotateX(Math.PI / 2).translate(0, l * 0.22, 0), oro); pon(a, bola([0.0072, 0.0072, 0.005], [0, l * 0.22, -0.0125], 12), rubi); } mano.add(a); dedos.push(a); });
       const pu = new THREE.Group(); pu.position.set(-s * 0.031, 0.024, 0.006); pon(pu, [mecha([[0, 0, 0], [-s * 0.014, 0.02, 0.005], [-s * 0.02, 0.046, 0.007]], (t) => 0.0112 - t * 0.0035, 8, 10), bola([0.0078, 0.0085, 0.0074], [-s * 0.02, 0.046, 0.007], 12)], piel); mano.add(pu); dedos.push(pu); mano.scale.setScalar(1.12);
       this.g.add(brazo, ante, manga, mano); const q: V3 = [s * 0.06, 1.12, 0.32];
-      return { brazo, ante, manga, caida, boca: null, mano, dedos, s, p: new Resorte(q, 7.5, 0.92), f: new Resorte([-s, 0.2, 0.2], 9), n: new Resorte([0, 0, -1], 9), c: new Resorte([0.3, 0, 0], 11), cuelga: new Resorte([0, -1, 0], 6.5, 0.45), aparta: new THREE.Vector3() };
+      return { brazo, ante, manga, caida, boca: null, mano, dedos, s, p: new Resorte(q, 7.5, 0.92), f: new Resorte([-s, 0.2, 0.2], 9), n: new Resorte([0, 0, -1], 9), c: new Resorte([0.3, 0, 0], 11), cuelga: new Resorte([0, -1, 0], 6.5, 0.45), aparta: new Resorte([0, 0, 0], 30) };
     };
     // Mirando hacia la sala, su derecha queda en -x.
     this.lados = { d: lado(-1), i: lado(1) }; this.unir(); this.traje = [new Molde(this.falda, null, 0, 1.06), new Molde(this.torso, this.cuello, -0.06, 0.52)]; this.g.traverse((o) => { o.frustumCulled = false; });
@@ -203,13 +203,26 @@ export class Sultan {
     return r;
   }
 
-  /** Busca qué tanto se hunden la mano y el antebrazo en el traje y corrige la muñeca para el cuadro que sigue. */
-  private apoya(L: (typeof this.lados)["d"], codo: THREE.Vector3, rumbo: THREE.Vector3, puno: number, dt: number): void {
-    const a = puno * 1.7, peor = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Vector3(), I = new THREE.Matrix4(); for (const t of this.traje) t.desde(I);
-    const prueba = (margen: number, k: number): void => { p.sub(L.aparta); q.copy(p); for (const t of this.traje) t.saca(q, margen); q.sub(p).multiplyScalar(k); if (q.lengthSq() > peor.lengthSq()) peor.copy(q); };
+  /** Brazo de dos huesos: dado el hombro y a dónde va la muñeca, pone codo, antebrazo y mano. */
+  private dobla(L: (typeof this.lados)["d"], S: THREE.Vector3, meta: THREE.Vector3, f0: THREE.Vector3, n0: THREE.Vector3): { E: THREE.Vector3; e1: THREE.Vector3; e2: THREE.Vector3 } {
+    const dir = meta.clone().sub(S), l = lim(dir.length(), 0.16, BRAZO + ANTE - 0.012); dir.normalize(); const mano = S.clone().addScaledVector(dir, l);
+    // El codo cae hacia abajo y afuera, y se inclina con el cuerpo para no meterse en él al hacer la reverencia.
+    const a = (BRAZO * BRAZO - ANTE * ANTE + l * l) / (2 * l), h = Math.sqrt(Math.max(0, BRAZO * BRAZO - a * a)), polo = new THREE.Vector3(L.s * 0.85, -0.9, -0.5).applyQuaternion(this.torso.quaternion); polo.addScaledVector(dir, -polo.dot(dir)).normalize(); const E = S.clone().addScaledVector(dir, a).addScaledVector(polo, h), e1 = E.clone().sub(S).normalize(), e2 = mano.clone().sub(E).normalize();
+    const f = f0.clone(), dobla = f.angleTo(e2); if (dobla > 1.15) f.applyAxisAngle(new THREE.Vector3().crossVectors(f, e2).normalize(), dobla - 1.15); /* la muñeca no se dobla más que una de verdad */ const n = n0.clone(); n.addScaledVector(f, -n.dot(f)).normalize();
+    L.mano.position.copy(E).addScaledVector(e2, ANTE - 0.018); L.mano.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(f, n), f, n)); return { E, e1, e2 };
+  }
+  /** Cuánto se hunden la mano y el antebrazo en el traje, tal como están ahora. */
+  private hunde(L: (typeof this.lados)["d"], codo: THREE.Vector3, rumbo: THREE.Vector3, puno: number): THREE.Vector3 {
+    const a = puno * 1.7, peor = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Vector3();
+    const prueba = (margen: number, k: number): void => { q.copy(p); for (const t of this.traje) t.saca(q, margen); q.sub(p).multiplyScalar(k); if (q.lengthSq() > peor.lengthSq()) peor.copy(q); };
     for (const [x, y, z] of [[-0.03, 0.06, 0], [0.03, 0.06, 0], [-0.03, 0.1, 0], [0.03, 0.1, 0], [-0.02, 0.09 + 0.06 * Math.cos(a), 0.06 * Math.sin(a)], [0.02, 0.09 + 0.06 * Math.cos(a), 0.06 * Math.sin(a)], [-L.s * 0.055, 0.075, 0.015 + 0.03 * puno], [-L.s * 0.04, 0.04, 0.01], [0, 0.01, 0]]) { p.set(x, y, z).multiplyScalar(1.12).applyQuaternion(L.mano.quaternion).add(L.mano.position); prueba(0.027, 1); }
-    for (const d of [0.08, 0.14, 0.2, 0.255]) { p.copy(codo).addScaledVector(rumbo, d); prueba(0.068 - d * 0.06, Math.min(1.8, 0.2 / d + 0.3)); }
-    L.aparta.lerp(peor, Math.min(1, dt * 26));
+    for (const d of [0.08, 0.14, 0.2, 0.255]) { p.copy(codo).addScaledVector(rumbo, d); prueba(0.082 - d * 0.06, Math.min(1.8, 0.2 / d + 0.3)); }
+    return peor;
+  }
+  /** Cuánto apartar la muñeca. Se resuelve aquí mismo desde la postura pedida, sin mirar el cuadro anterior: si se corrige sobre lo ya corregido, la mano tiembla. */
+  private aparte(L: (typeof this.lados)["d"], S: THREE.Vector3, meta: THREE.Vector3, f: THREE.Vector3, n: THREE.Vector3, puno: number): THREE.Vector3 {
+    const I = new THREE.Matrix4(), ap = new THREE.Vector3(), q = new THREE.Vector3(); for (const t of this.traje) t.desde(I);
+    for (let i = 0; i < 6; i++) { const { E, e2 } = this.dobla(L, S, q.copy(meta).add(ap), f, n), h = this.hunde(L, E, e2, puno); if (h.lengthSq() < 1e-6) break; ap.addScaledVector(h, 0.7).clampLength(0, 0.3); } return ap;
   }
 
   cuadro(dt: number, reloj: number): void {
@@ -224,12 +237,10 @@ export class Sultan {
     for (const o of this.ojos) { o.rotation.y = lim((P.cab[0] - to.x - ca.x) * 1.1, -0.45, 0.45); o.rotation.x = lim((P.cab[1] - to.y - ca.y) * 0.9, -0.3, 0.3); }
     T.updateMatrix(); const R = new THREE.Matrix4().copy(T.matrix);
     for (const k of ["d", "i"] as const) {
-      const L = this.lados[k], m = P[k], S = new THREE.Vector3(L.s * HOMBRO, ALTO_H - CINTURA, 0).applyMatrix4(R), rapida = this.gesto === "palmas" ? 3 : 1, mano = L.p.a(A.set(m.p[0], m.p[1] + res * 0.003, m.p[2]), dt * rapida).clone().add(L.aparta), dir = mano.clone().sub(S), l = lim(dir.length(), 0.16, BRAZO + ANTE - 0.012); dir.normalize(); mano.copy(S).addScaledVector(dir, l);
-      // Codo: dos huesos y un polo que cae hacia abajo y afuera, y que se inclina con el cuerpo para no meterse en él al hacer la reverencia.
-      const a = (BRAZO * BRAZO - ANTE * ANTE + l * l) / (2 * l), h = Math.sqrt(Math.max(0, BRAZO * BRAZO - a * a)), polo = new THREE.Vector3(L.s * 0.85, -0.9, -0.5).applyQuaternion(T.quaternion); polo.addScaledVector(dir, -polo.dot(dir)).normalize(); const E = S.clone().addScaledVector(dir, a).addScaledVector(polo, h), e1 = E.clone().sub(S).normalize(), e2 = mano.clone().sub(E).normalize();
+      const L = this.lados[k], m = P[k], S = new THREE.Vector3(L.s * HOMBRO, ALTO_H - CINTURA, 0).applyMatrix4(R), rapida = this.gesto === "palmas" ? 3 : 1, meta = L.p.a(A.set(m.p[0], m.p[1] + res * 0.003, m.p[2]), dt * rapida).clone(), f = L.f.a(A.set(...m.f).normalize(), dt * rapida).clone().normalize(), n = L.n.a(B.set(...m.n).normalize(), dt * rapida).clone(), c = L.c.a(A.set(m.c, 0, 0), dt).x;
+      meta.add(L.aparta.a(this.aparte(L, S, meta, f, n, c), dt)); const { E, e1, e2 } = this.dobla(L, S, meta, f, n);
       L.brazo.position.copy(S); L.brazo.quaternion.setFromUnitVectors(Y, e1); L.ante.position.copy(E); L.ante.quaternion.setFromUnitVectors(Y, e2); const boca = E.clone().addScaledVector(e2, 0.2), vuelo = L.boca ? L.boca.clone().sub(boca).multiplyScalar(0.45 / dt).clampLength(0, 0.8) : new THREE.Vector3(); L.boca = boca; const cu = L.cuelga.a(vuelo.add(new THREE.Vector3(0, -1, 0)), dt); L.manga.position.copy(E); L.manga.quaternion.copy(L.ante.quaternion); L.caida.cae(B.copy(cu).applyQuaternion(L.ante.quaternion.clone().invert()), this.traje);
-      const f = L.f.a(A.set(...m.f).normalize(), dt * rapida).clone().normalize(), dobla = f.angleTo(e2); if (dobla > 1.15) f.applyAxisAngle(new THREE.Vector3().crossVectors(f, e2).normalize(), dobla - 1.15); /* la muñeca no se dobla más que una de verdad */ const n = L.n.a(B.set(...m.n).normalize(), dt * rapida).clone(); n.addScaledVector(f, -n.dot(f)).normalize(); const x = new THREE.Vector3().crossVectors(f, n); L.mano.position.copy(E).addScaledVector(e2, ANTE - 0.018); L.mano.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, f, n));
-      const c = L.c.a(A.set(m.c, 0, 0), dt).x; this.apoya(L, E, e2, c, dt); L.dedos.forEach((q, i) => { if (i < 4) { q.rotation.x = c * 1.15 + (3 - i) * 0.02 + Math.sin(reloj * 1.1 + i) * 0.015; q.rotation.z = -L.s * (i - 1.5) * 0.085 * (1 - c); q.children[0].rotation.x = c * 1.2 + 0.05; } else { q.rotation.x = c * 0.55; q.rotation.z = L.s * c * 0.5; } });
+      L.dedos.forEach((q, i) => { if (i < 4) { q.rotation.x = c * 1.15 + (3 - i) * 0.02 + Math.sin(reloj * 1.1 + i) * 0.015; q.rotation.z = -L.s * (i - 1.5) * 0.085 * (1 - c); q.children[0].rotation.x = c * 1.2 + 0.05; } else { q.rotation.x = c * 0.55; q.rotation.z = L.s * c * 0.5; } });
     }
     if (this.gesto === "palmas") { const n = this.t < 1.1 ? Math.floor((this.t + 0.07) / 0.52) : this.antesC; if (n > this.antesC && n <= 2) this.alAplaudir?.(); this.antesC = n; } else this.antesC = 0;
   }

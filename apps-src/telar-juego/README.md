@@ -130,7 +130,8 @@ hasta la puntada, clic derecho gira, flechas cambian de seda, Esc sale.
   larga, al acabar una sigue la otra.
 «← Volver» de la barra usa el protocolo `storm:back` de `GameShell`: a media tela guarda y regresa al inicio del juego.
 
-- Mangas, antebrazos y manos tampoco se meten al traje: `Molde` guarda el contorno del caftán y `apoya` empuja la mano hacia fuera.
+- Mangas, antebrazos y manos tampoco se meten al traje: `Molde` guarda el contorno del caftán y `aparte` calcula cuánto
+  separar la muñeca desde la postura pedida, en el mismo cuadro. No corregir sobre lo ya corregido: así temblaba en la reverencia (1-ene-2027).
 
 ## El mecanismo del telar (batán)
 
