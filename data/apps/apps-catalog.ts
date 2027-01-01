@@ -182,7 +182,7 @@ export const APPS: AppEntry[] = [
       { es: "Cada nota marcada: a tiempo, adelantada, atrasada u omitida", en: "Every note marked: on time, early, late, or missed" },
       { es: "Tempo ajustable, retos opcionales y progreso guardado en este navegador", en: "Adjustable tempo, optional challenges, and progress saved in this browser" },
     ],
-    icon: "/images/emoji-music.svg",
+    icon: "/images/app-lectura-ritmica.webp",
   },
   {
     slug: "lectura-musical",

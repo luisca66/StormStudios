@@ -135,15 +135,15 @@ ui.replaceChildren(hud, cuenta, aviso, nueva, pauta, carta, retraso, velo);
 
 const TRAZO = { entrar: "M3 8V5a2 2 0 0 1 2-2h3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3", salir: "M9 3v3a2 2 0 0 1-2 2H4M20 9h-3a2 2 0 0 1-2-2V4M4 15h3a2 2 0 0 1 2 2v3M15 20v-3a2 2 0 0 1 2-2h3" };
 const completa = boton("", "completa", () => alternarCompleta());
-let botonMenu: HTMLButtonElement | null = null, medirEn = Infinity;
+let medirEn = Infinity;
 /** Dentro del sitio, su barra ya trae el botón: el nuestro solo aparece para salir, cuando la pantalla completa esconde esa barra. */
 const enSitio = parent !== window;
 // Sin foco después: si no, la barra espaciadora la abriría y cerraría al tocar.
-function alternarCompleta(): void { void toggleFullscreen().finally(() => { completa.blur(); botonMenu?.blur(); }); }
+function alternarCompleta(): void { void toggleFullscreen().finally(() => { completa.blur(); }); }
 function pintarCompleta(): void {
   const si = isFullscreen(), txt = si ? t("Salir de pantalla completa", "Exit full screen") : t("Pantalla completa", "Full screen");
   completa.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${si ? TRAZO.salir : TRAZO.entrar}"/></svg>`;
-  completa.title = `${txt} (F)`; completa.setAttribute("aria-label", txt); completa.hidden = enSitio && !si; bocina.classList.toggle("sola", completa.hidden); if (botonMenu) botonMenu.textContent = txt;
+  completa.title = `${txt} (F)`; completa.setAttribute("aria-label", txt); completa.hidden = enSitio && !si; bocina.classList.toggle("sola", completa.hidden);
 }
 addEventListener("resize", () => { medirEn = reloj + 0.4; });
 const bocina = boton("", "completa bocina", () => { if (galeria) { conSonido = !conSonido; try { localStorage.setItem("telar.sonido", conSonido ? "si" : "no"); } catch { /* sin almacenamiento */ } volumenSalon(); pintarBocina(); return; } conSonido = !(conSonido && despierta); try { localStorage.setItem("telar.sonido", conSonido ? "si" : "no"); } catch { /* sin almacenamiento */ } if (conSonido) void despertarPortada(); else callarPortada(); pintarBocina(); });
@@ -241,8 +241,8 @@ function pintarInicio(mismo = false): void {
   const ponerIr = (): void => { const sigue = telas[elegido]; ir.replaceChildren(...[
     boton(sigue ? t("Seguir mi tela", "Continue my cloth") : t("Sentarse a tejer", "Sit down and weave"), "primario tejer", () => { const antes = leeTapete(elegido - 1); /* un nivel nuevo sigue sobre el último tapete terminado */ void empezar(sigue ?? { nivel: elegido, ej: 0, correctos: 0, p: 0, previas: antes ? [...antes, elegido - 1] : [] }); }),
     misSedas().length ? boton(t("Ver mis sedas", "See my silks"), "secundario tejer", () => void abrirGaleria()) : null,
-    sigue ? boton(t("Empezar otra", "Start a new one"), "secundario tejer", () => { void empezar({ nivel: elegido, ej: 0, correctos: 0, p: 0, previas: [] }); }) : null, botonMenu].filter((x): x is HTMLButtonElement => !!x)); };
-  botonMenu = fullscreenSupported() && !enSitio ? boton("", "secundario", alternarCompleta) : null; ponerIr(); ponerVels(); ponerManos();
+    sigue ? boton(t("Empezar otra", "Start a new one"), "secundario tejer", () => { void empezar({ nivel: elegido, ej: 0, correctos: 0, p: 0, previas: [] }); }) : null].filter((x): x is HTMLButtonElement => !!x)); };
+  ponerIr(); ponerVels(); ponerManos();
   const niveles = menuNiveles((i) => (telas[i] ? t(`Vas en el ejercicio ${telas[i].ej + 1} de ${NIVEL[i].ejercicios.length}`, `You are on exercise ${telas[i].ej + 1} of ${NIVEL[i].ejercicios.length}`) : leeTapete(i) ? t("Tapete terminado", "Cloth finished") : b(NIVEL[i].lema)), () => { ponerIr(); ponerVels(); ponerManos(); });
   luego(0, pintarCompleta);
   ponerCarta("inicio", el("h1", "", t("El Telar", "The Loom")), el("p", "lema", t("Lee el ritmo y tócalo a tiempo. Cada nota deja su hilo en la seda.", "Read the rhythm and play it in time. Every note leaves its thread in the silk.")),
