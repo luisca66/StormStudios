@@ -22,7 +22,7 @@ button:focus-visible{outline:2px solid var(--flor);outline-offset:3px}
 .carta h2.grande{font-size:clamp(36px,4vw,62px)}
 .lema{font-size:23px;line-height:1.35;max-width:34ch;text-wrap:balance}
 .cap{color:var(--flor);font-weight:700}
-.nota,.credito{color:var(--tenue);font-size:16px}.carta.inicio .nota{max-width:min(470px,38vw)}
+.nota,.credito{color:var(--tenue);font-size:16px}.carta.inicio .nota{max-width:min(470px,38vw)}.carta.inicio .nota.sinbt{color:var(--flor);max-width:min(430px,44vw)}
 .credito{font-size:14px;margin-top:10px}
 .acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
 .primario{background:var(--lana);color:var(--noche)!important;font-weight:700!important;font-size:21px!important;padding:12px 30px;border-radius:6px;text-shadow:none;box-shadow:0 5px 0 var(--grana);transition:transform .12s,box-shadow .12s}

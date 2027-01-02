@@ -246,7 +246,7 @@ function pintarInicio(mismo = false): void {
   const niveles = menuNiveles((i) => (telas[i] ? t(`Vas en el ejercicio ${telas[i].ej + 1} de ${NIVEL[i].ejercicios.length}`, `You are on exercise ${telas[i].ej + 1} of ${NIVEL[i].ejercicios.length}`) : leeTapete(i) ? t("Tapete terminado", "Cloth finished") : b(NIVEL[i].lema)), () => { ponerIr(); ponerVels(); ponerManos(); });
   luego(0, pintarCompleta);
   ponerCarta("inicio", el("h1", "", t("El Telar", "The Loom")), el("p", "lema", t("Lee el ritmo y tócalo a tiempo. Cada nota deja su hilo en la seda.", "Read the rhythm and play it in time. Every note leaves its thread in the silk.")),
-    niveles, el("div", "ajustes", vels, cuantas), ir,
+    niveles, el("div", "ajustes", vels, cuantas), ir, el("p", "nota sinbt", t("Es un juego de precisión rítmica: te recomendamos no jugarlo con Bluetooth, porque el sonido llega tarde.", "This is a game of rhythmic precision: we recommend not playing it over Bluetooth, because the sound arrives late.")),
     nota, el("p", "credito", t("Desarrollado por Luis Cardenas para Storm Studios Learning", "Developed by Luis Cardenas for Storm Studios Learning"))); if (mismo) carta.style.animation = "none";
 }
 /** La misma música en tres tonalidades: la original, medio tono arriba y medio tono abajo. Al azar en cada ejercicio y cada vez que se entra, sin repetir la última. */
