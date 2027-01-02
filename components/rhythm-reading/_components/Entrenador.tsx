@@ -39,6 +39,7 @@ export function Entrenador({ locale, bloque }: { locale: Locale; bloque?: "A" })
 
   return (
     <section className="ss-glass rounded-2xl p-4 sm:p-6 flex flex-col gap-5 not-prose" data-testid="entrenador" data-listo={listo} style={{ border: "1px solid rgba(255,255,255,0.1)", color: "#f0eeff" }}>
+      <p className="text-sm rounded-xl px-4 py-3" data-testid="aviso-bluetooth" style={{ color: "#fde68a", background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.4)", lineHeight: 1.5 }}>{t.sinBluetooth}</p>
       <nav aria-label={t.etapas} className="flex flex-col gap-3">
         {(["A", "B"] as const).filter((b) => lista.some((e) => e.bloque === b)).map((b) => (
           <div key={b}>

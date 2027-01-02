@@ -7,7 +7,7 @@ import type { Resultado } from "../_lib/evaluacion";
 import { compasLleno, fichasDe, generar, generarHueco, mismoSonido, nuevaSemilla, patronPulso } from "../_lib/generador";
 import { cabeEn } from "../_lib/generador";
 import type { TimbreId } from "../_lib/audio/timbres";
-import { conFallos, conPaso, conReto, guardar, progresoActual, RETOS } from "../_lib/progreso";
+import { ajustePara, conFallos, conPaso, conReto, guardar, progresoActual, RETOS } from "../_lib/progreso";
 import type { Progreso, Reto } from "../_lib/progreso";
 import { TEXTOS } from "../_lib/textos";
 import { duracionDe, firmaDe, largoCelula, leerCelula, leerPatron, PULSO, tiemposDe } from "../_lib/tipos";
@@ -55,14 +55,14 @@ export function Pulso({ etapa, locale, timbre }: PropsPaso) {
       alTerminar: (toques, o) => {
         const { ajusteMs, resultado } = evaluarPulso(patron, toques, o);
         setFin({ r: resultado, ajuste: ajusteMs });
-        if (resultado.aprobado) guardar((p) => conPaso({ ...p, ajusteMs }, 1, "lee"));
+        if (resultado.aprobado) guardar((p) => conPaso({ ...p, ajusteMs, ajusteLat: o.latenciaMs }, 1, "lee"));
       },
     }, timbre));
   };
   return (
     <>
       <Nota>{t.pulsoIntro}</Nota>
-      <Zona {...{ zona, locale, timbre }} fase={pasada.fase} tiempo={pasada.tiempo} golpes={pasada.golpes} compas="4/4" sostener={false}
+      <Zona {...{ zona, locale, timbre }} fase={pasada.fase} tiempo={pasada.tiempo} golpes={pasada.golpes} retrasoMs={pasada.retrasoMs} compas="4/4" sostener={false}
         aviso={pasada.fase === "suena" ? `${t.compas} ${pasada.tiempo.compas}/4` : undefined} />
       <div className="flex flex-wrap gap-3">
         {pasada.fase === "quieto" ? <Boton principal onClick={empezar}>▶ {fin ? t.otra : t.iniciar}</Boton> : <Boton onClick={pasada.parar}>■ {t.detener}</Boton>}
@@ -152,7 +152,7 @@ export function Eco({ etapa, locale, timbre, progreso }: PropsPaso) {
         error.con(pasada.iniciar({
           ...base, modelo: false, captura: true,
           alTerminar: (toques, o) => {
-            const res = evaluar(p, toques, { ...o, latenciaMs: o.latenciaMs + progresoActual().ajusteMs, sostener: etapa.sostener });
+            const res = evaluar(p, toques, { ...o, latenciaMs: o.latenciaMs + ajustePara(progresoActual(), o.latenciaMs), sostener: etapa.sostener });
             setR(res);
             guardar((x) => conFallos(x, res));
             if (res.aprobado) {
@@ -169,7 +169,7 @@ export function Eco({ etapa, locale, timbre, progreso }: PropsPaso) {
     <>
       <Nota>{t.ecoIntro}</Nota>
       <Avance hechos={Math.min(bien, META)} meta={META} etiqueta={t.pasos.eco} />
-      <Zona {...{ zona, locale, timbre }} fase={pasada.fase} tiempo={pasada.tiempo} golpes={pasada.golpes} compas={patron.compas} sostener={etapa.sostener}
+      <Zona {...{ zona, locale, timbre }} fase={pasada.fase} tiempo={pasada.tiempo} golpes={pasada.golpes} retrasoMs={pasada.retrasoMs} compas={patron.compas} sostener={etapa.sostener}
         aviso={turno === "oye" ? t.ecoOye : t.ecoTu} />
       <div className="flex flex-wrap gap-3">
         {pasada.fase !== "quieto" ? <Boton onClick={pasada.parar}>■ {t.detener}</Boton>
@@ -228,7 +228,7 @@ export function Lee({ etapa, locale, timbre, progreso }: PropsPaso) {
       patron, bpm, cuenta: 1, clic: reto === "uno" ? "uno" : "todos", modelo: false, sostener: etapa.sostener, captura: true,
       mudos: reto === "mudo" ? patron.compases.map((_, i) => i).filter((i) => i % 2) : undefined,
       alTerminar: (toques, o) => {
-        const res = evaluar(patron, toques, { ...o, latenciaMs: o.latenciaMs + progresoActual().ajusteMs, sostener: etapa.sostener });
+        const res = evaluar(patron, toques, { ...o, latenciaMs: o.latenciaMs + ajustePara(progresoActual(), o.latenciaMs), sostener: etapa.sostener });
         setR(res);
         setConocido(true);
         guardar((p) => conFallos(p, res));
@@ -247,7 +247,7 @@ export function Lee({ etapa, locale, timbre, progreso }: PropsPaso) {
       <Nota>{t.leeIntro}</Nota>
       <Avance hechos={Math.min(racha, META)} meta={META} etiqueta={t.racha} />
       <Partitura patron={patron} locale={locale} colores={colores} posicion={guia ? pasada.posicion : undefined} />
-      <Zona {...{ zona, locale, timbre }} fase={pasada.fase} tiempo={pasada.tiempo} golpes={pasada.golpes} compas={patron.compas} sostener={etapa.sostener} />
+      <Zona {...{ zona, locale, timbre }} fase={pasada.fase} tiempo={pasada.tiempo} golpes={pasada.golpes} retrasoMs={pasada.retrasoMs} compas={patron.compas} sostener={etapa.sostener} />
       <div className="flex flex-wrap gap-3">
         {!quieto ? <Boton onClick={pasada.parar}>■ {t.detener}</Boton> : <>
           {r?.aprobado ? <Boton principal onClick={seguir}>{t.siguiente} →</Boton> : <Boton principal onClick={tocar}>▶ {r ? t.otra : t.iniciar}</Boton>}

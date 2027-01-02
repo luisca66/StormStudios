@@ -111,7 +111,7 @@ export function evaluar(
 }
 
 /**
- * Etapa 1: mide el retraso propio del equipo (bocinas Bluetooth, por ejemplo) con
+ * Etapa 1: mide el retraso que el navegador no reporta, con
  * la mediana de la distancia de cada toque al pulso más cercano, y evalúa sin él.
  */
 export function evaluarPulso(p: Patron, toques: Toque[], o: { inicioMs: number; bpm: number; latenciaMs?: number }) {
