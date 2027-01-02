@@ -45,13 +45,14 @@ export function Avance({ hechos, meta, etiqueta }: { hechos: number; meta: numbe
   );
 }
 
-export function Zona({ zona, locale, fase, tiempo, golpes, compas, sostener, timbre, aviso }: {
+export function Zona({ zona, locale, fase, tiempo, golpes, compas, sostener, timbre, aviso, retrasoMs = 0 }: {
   zona: RefObject<HTMLDivElement | null>; locale: Locale; fase: Fase; tiempo: { beat: number; compas: number };
-  golpes: number; compas: Compas; sostener: boolean; timbre: TimbreId; aviso?: string;
+  golpes: number; compas: Compas; sostener: boolean; timbre: TimbreId; aviso?: string; retrasoMs?: number;
 }) {
   const t = TEXTOS[locale];
   const activa = fase !== "quieto";
   return (
+    <>
     <div ref={zona} data-testid="zona" data-fase={fase} className="relative rounded-xl select-none flex items-center justify-center gap-6 px-4"
       style={{
         height: 132, touchAction: activa ? "none" : "auto", cursor: activa ? "pointer" : "default",
@@ -76,6 +77,8 @@ export function Zona({ zona, locale, fase, tiempo, golpes, compas, sostener, tim
         </span>
       </div>
     </div>
+    {retrasoMs > 0 && <div role="status" data-testid="retraso"><Nota tono="mal">{t.retraso(retrasoMs)}</Nota></div>}
+    </>
   );
 }
 

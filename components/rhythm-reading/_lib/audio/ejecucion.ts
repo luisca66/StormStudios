@@ -31,7 +31,8 @@ export interface EnCurso {
   inicioMs: number;
   /** El mismo instante medido ahora: al terminar se usa la mediana de varias medidas. */
   medirInicioMs: () => number;
-  latenciaMs: number;
+  /** Retraso de la salida de audio, medido ahora: al arrancar el navegador puede reportar cero. */
+  medirLatenciaMs: () => number;
   /** Dieciseisavos transcurridos desde el inicio del patrón (negativo en la cuenta). */
   posicion: () => number;
   detener: () => void;
@@ -106,7 +107,7 @@ export async function ejecutar(p: Pasada, timbre: TimbreId): Promise<EnCurso> {
     } else tono(ctx, bus, t, p.sostener ? s.duracion * s16 : Math.min(0.18, s.duracion * s16));
   }
   return {
-    inicioMs, latenciaMs: getTotalLatencyMs(),
+    inicioMs, medirLatenciaMs: getTotalLatencyMs,
     // Un AudioContext recién creado tarda en echar a andar: la estimación inicial
     // puede quedar decenas de ms adelantada y todo parecería tocado tarde.
     medirInicioMs: () => performance.now() + (inicio - ctx.currentTime) * 1000,

@@ -7,15 +7,15 @@ const enEtapa = (page: Page, etapa: number) =>
   page.addInitScript(([k, n]) => { if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, JSON.stringify({ etapa: n })); }, [CLAVE, etapa] as const);
 
 /** Lee la partitura por su texto accesible y toca con la barra; o aporrea sin leer. */
-async function tocar(page: Page, modo: "leer" | "aporrear", bpm: number) {
-  await page.evaluate(async ({ modo, bpm }) => {
+async function tocar(page: Page, modo: "leer" | "aporrear", bpm: number, retraso = 0) {
+  await page.evaluate(async ({ modo, bpm, retraso }) => {
     const zona = document.querySelector<HTMLElement>('[data-testid="zona"]')!;
     const tecla = (tipo: string) => window.dispatchEvent(new KeyboardEvent(tipo, { code: "Space", bubbles: true, cancelable: true }));
     const cuadro = () => new Promise((r) => requestAnimationFrame(r));
     const texto = document.querySelector('[data-testid="partitura"]')!.getAttribute("aria-label")!;
     [...document.querySelectorAll("button")].find((b) => b.textContent === "▶ Empezar")!.click();
     while (zona.dataset.fase !== "suena") await cuadro();
-    const t0 = performance.now();
+    const t0 = performance.now() + retraso;
     if (modo === "aporrear") {
       while (zona.dataset.fase === "suena") { tecla("keydown"); tecla("keyup"); await new Promise((r) => setTimeout(r, 110)); }
       return;
@@ -33,7 +33,7 @@ async function tocar(page: Page, modo: "leer" | "aporrear", bpm: number) {
       }
       t += d;
     }
-  }, { modo, bpm });
+  }, { modo, bpm, retraso });
 }
 
 test("lectura rítmica: leer bien suma y guarda; aporrear no aprueba", async ({ page }) => {
@@ -52,6 +52,19 @@ test("lectura rítmica: leer bien suma y guarda; aporrear no aprueba", async ({ 
   await expect(page.getByTestId("avance")).toContainText("1/3");
   await page.reload();
   await expect(page.getByRole("heading", { name: "Cuarto, mitad y entera" })).toBeVisible();
+});
+
+test("salida Bluetooth: avisa del retraso y no lo cobra, aunque el navegador lo reporte tarde", async ({ page }) => {
+  await enEtapa(page, 2);
+  await page.addInitScript(() => Object.defineProperty(AudioContext.prototype, "outputLatency", { get(this: AudioContext) { return this.currentTime > 0.5 ? 0.28 : 0; } }));
+  await page.goto(JUEGO);
+  await page.getByRole("button", { name: "Lee", exact: true }).click();
+  await expect(page.getByTestId("aviso-bluetooth")).toBeVisible();
+  await expect(page.getByTestId("retraso")).toHaveCount(0);
+  await expect(page.getByTestId("partitura").locator("svg")).toBeVisible();
+  await tocar(page, "leer", 66, 280);
+  await expect(page.getByTestId("retraso")).toContainText("segundos tarde");
+  await expect(page.getByTestId("informe")).toHaveAttribute("data-aprobado", "true");
 });
 
 test("completa el compás y dictado se resuelven sin audio previo", async ({ page }) => {

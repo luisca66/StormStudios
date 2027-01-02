@@ -17,6 +17,9 @@ interface Opciones extends Pasada {
   alTerminar?: (toques: Toque[], o: { inicioMs: number; bpm: number; latenciaMs: number }) => void;
 }
 
+/** Con más retraso que esto, oír tu propio golpe ya estorba para tocar (mismo límite que El Telar). */
+const RETRASO_MS = 110;
+
 /** Margen tras la última nota: deja entrar un toque atrasado antes de evaluar. */
 const COLA_MS = 320;
 
@@ -25,6 +28,8 @@ export function usePasada(zona: RefObject<HTMLElement | null>) {
   /** Tiempo dentro del compás (1…n) y compás del patrón (0 = cuenta). */
   const [tiempo, setTiempo] = useState({ beat: 0, compas: 0 });
   const [golpes, setGolpes] = useState(0);
+  /** Retraso de la salida de audio, solo si estorba (casi siempre Bluetooth). */
+  const [retrasoMs, setRetraso] = useState(0);
   const posicion = useRef<(() => number) | null>(null);
   const limpiar = useRef<(() => void) | null>(null);
   const turno = useRef(0);
@@ -57,6 +62,12 @@ export function usePasada(zona: RefObject<HTMLElement | null>) {
     const toques: Toque[] = [];
     const abiertos = new Map<string, { toque: Toque; soltar?: () => void }>();
     const medidas: number[] = [];
+
+    let latenciaMs = en.medirLatenciaMs();
+    const medirLatencia = () => {
+      latenciaMs = en.medirLatenciaMs();
+      setRetraso(latenciaMs > RETRASO_MS ? Math.round(latenciaMs) : 0);
+    };
 
     const bajar = (quien: string, t: number) => {
       if (abiertos.has(quien)) return;
@@ -99,25 +110,27 @@ export function usePasada(zona: RefObject<HTMLElement | null>) {
       if (pos > -PULSO) medidas.push(en.medirInicioMs());
       if (clave !== visto && b >= -o.cuenta * n && b < n * o.patron.compases.length) {
         visto = clave;
+        medirLatencia();
         setTiempo({ beat: (((b % n) + n) % n) + 1, compas: b < 0 ? 0 : Math.floor(b / n) + 1 });
         setFase(b < 0 ? "cuenta" : "suena");
       }
       raf = requestAnimationFrame(cuadro);
     };
     raf = requestAnimationFrame(cuadro);
-    const fin = en.inicioMs + largoPatron(o.patron) * ms16 + (o.captura ? COLA_MS + en.latenciaMs : 60);
+    const fin = en.inicioMs + largoPatron(o.patron) * ms16 + (o.captura ? COLA_MS : 60);
     let reloj: ReturnType<typeof setTimeout>;
     const terminar = () => {
       medidas.push(en.medirInicioMs());
       const inicioMs = mediana(medidas);
+      medirLatencia();
       // Si el audio arrancó tarde, se espera lo que falte.
-      const falta = fin + inicioMs - en.inicioMs - performance.now();
+      const falta = fin + (o.captura ? latenciaMs : 0) + inicioMs - en.inicioMs - performance.now();
       if (falta > 15) { reloj = setTimeout(terminar, falta); return; }
       perder();
       parar();
       // Seguir la cuenta con la mano está bien: solo cuenta desde la entrada.
-      const desde = inicioMs + en.latenciaMs - 300;
-      o.alTerminar?.(toques.filter((q) => q.t >= desde), { inicioMs, bpm: o.bpm, latenciaMs: en.latenciaMs });
+      const desde = inicioMs + latenciaMs - 300;
+      o.alTerminar?.(toques.filter((q) => q.t >= desde), { inicioMs, bpm: o.bpm, latenciaMs });
     };
     reloj = setTimeout(terminar, Math.max(0, fin - performance.now()));
 
@@ -136,5 +149,5 @@ export function usePasada(zona: RefObject<HTMLElement | null>) {
     };
   }, [parar, zona]);
 
-  return { fase, tiempo, golpes, posicion, iniciar, parar };
+  return { fase, tiempo, golpes, retrasoMs, posicion, iniciar, parar };
 }

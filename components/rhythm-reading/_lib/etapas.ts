@@ -48,7 +48,7 @@ export const ETAPAS: Etapa[] = [
     explica: { es: "Octavo, cuarto, octavo: la nota larga entra en el «y» y cruza el tiempo.", en: "Eighth, quarter, eighth: the long note enters on the “and” and crosses the beat." } },
   { n: 9, ...B, bpm: 56, compases: ["4/4", "2/4", "3/4"], nuevas: ["16 16 16 16"], repaso: ["q", "8 8", "h"],
     nombre: { es: "Dieciseisavos", en: "Sixteenth notes" },
-    explica: { es: "Cuatro sonidos iguales en cada tiempo: «pi-pa-pa-pa».", en: "Four equal sounds in each beat: “pi-pa-pa-pa”." } },
+    explica: { es: "Cuatro sonidos iguales en cada tiempo.", en: "Four equal sounds in each beat." } },
   { n: 10, ...B, bpm: 56, compases: ["4/4", "2/4", "3/4"], nuevas: ["8 16 16", "16 16 8"], repaso: ["q", "8 8", "16 16 16 16"],
     nombre: { es: "Octavo con dos dieciseisavos", en: "One eighth and two sixteenths" },
     explica: { es: "Dentro de un tiempo, una mitad queda entera y la otra se parte en dos.", en: "Inside one beat, one half stays whole and the other splits in two." } },

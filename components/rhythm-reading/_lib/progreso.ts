@@ -18,6 +18,8 @@ export interface Progreso {
   fallos: Fallos;
   /** Retraso medido en la etapa 1. */
   ajusteMs: number;
+  /** Retraso de la salida de audio con que se midió: el ajuste solo sirve con esa salida. */
+  ajusteLat?: number;
 }
 export const VACIO: Progreso = { etapa: 1, pasos: {}, retos: {}, fallos: {}, ajusteMs: 0 };
 
@@ -39,15 +41,21 @@ export function leerProgreso(raw: string | null): Progreso {
       .filter(([c, n]) => celulas.has(c) && typeof n === "number" && n > 0 && n <= 20)) as Fallos;
     const etapa = Number(v.etapa);
     const ajuste = Number(v.ajusteMs);
+    const lat = v.ajusteLat;
     return {
       etapa: Number.isInteger(etapa) && etapa >= 1 && etapa <= ETAPAS.length ? etapa : 1,
       pasos: listas(v.pasos, PASOS), retos: listas(v.retos, RETOS), fallos,
       ajusteMs: Number.isFinite(ajuste) && Math.abs(ajuste) <= 300 ? ajuste : 0,
+      ...(typeof lat === "number" && lat >= 0 && lat <= 2000 ? { ajusteLat: lat } : {}),
     };
   } catch {
     return VACIO;
   }
 }
+
+/** Ajuste de la etapa 1, si se midió con la misma salida de audio que suena ahora. */
+export const ajustePara = (p: Progreso, latenciaMs: number): number =>
+  p.ajusteLat !== undefined && Math.abs(p.ajusteLat - latenciaMs) < 40 ? p.ajusteMs : 0;
 
 /** Una etapa se supera con «lee» y «dictado»; la 1, con su único ejercicio. */
 export const superada = (p: Progreso, n: number): boolean => {

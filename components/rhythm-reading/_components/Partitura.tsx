@@ -19,18 +19,16 @@ export function nombreFigura(f: Figura, locale: Locale): string {
   return s ? (locale === "es" ? `silencio de ${n}` : n.replace(/note$/, "rest")) : n;
 }
 
-/** Cuenta bajo cada nota. «pi-pa-pa-pa» es la convención del taller de Luis. */
+/** Cuenta bajo cada nota: número del tiempo e «y». Sin sílabas: Luis las deja para el video del juego. */
 export function cuentaDe(p: Patron, locale: Locale): string[] {
   let t = 0;
   let ligada = false;
   const total = largoCompas(p.compas);
-  let dentro = 0;
   return p.compases.flat().map((e) => {
     const en = t % total;
     t += duracionDe(e.figura);
     const muda = esSilencio(e.figura) || ligada;
     ligada = !!e.liga;
-    if (e.celula === "16 16 16 16") return dentro++ % 4 === 0 ? "pi" : "pa";
     if (muda) return "";
     if (en % PULSO === 0) return String(en / PULSO + 1);
     return en % PULSO === 2 ? (locale === "es" ? "y" : "&") : "";
@@ -130,7 +128,7 @@ export function Partitura({ patron, locale, colores, hueco, cuenta, posicion, fi
             nota.setFlagStyle({ fillStyle: color, strokeStyle: color });
             if (textos[i] && i !== hueco) {
               const a = new Annotation(textos[i]).setVerticalJustification(Annotation.VerticalJustify.BOTTOM);
-              a.setFont("Arial", ancho < 480 && textos[i][0] === "p" ? 9 : 12, "bold");
+              a.setFont("Arial", 12, "bold");
               a.setStyle({ fillStyle: "#6d28d9", strokeStyle: "#6d28d9" });
               nota.addModifier(a);
             }

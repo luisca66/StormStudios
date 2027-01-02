@@ -5,7 +5,7 @@ import { evaluar, evaluarPulso, ventanaDe } from "../_lib/evaluacion";
 import type { Toque } from "../_lib/evaluacion";
 import { duracionDe, esSilencio, firmaDe, largoCelula, leerPatron, PULSO, sonidosDe } from "../_lib/tipos";
 import type { Patron } from "../_lib/tipos";
-import { conFallos, conPaso, leerProgreso, superada, VACIO } from "../_lib/progreso";
+import { ajustePara, conFallos, conPaso, leerProgreso, superada, VACIO } from "../_lib/progreso";
 
 const N = 400;
 const conNotas = ETAPAS.slice(1);
@@ -139,6 +139,8 @@ describe("completa y dictado", () => {
 describe("progreso", () => {
   it("ignora datos dañados o ajenos", () => {
     expect(leerProgreso("{")).toEqual(VACIO);
+    const bt = leerProgreso(JSON.stringify({ ajusteMs: 30, ajusteLat: 280 }));
+    expect([ajustePara(bt, 290), ajustePara(bt, 20), ajustePara(leerProgreso('{"ajusteMs":180}'), 20)]).toEqual([30, 0, 0]);
     expect(leerProgreso(JSON.stringify({ etapa: 99, pasos: { 2: ["lee", "x"], 40: ["lee"] }, fallos: { q: 3, zz: 2, h: "9" }, ajusteMs: 9999 })))
       .toEqual({ etapa: 1, pasos: { 2: ["lee"] }, retos: {}, fallos: { q: 3 }, ajusteMs: 0 });
   });
