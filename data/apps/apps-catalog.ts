@@ -204,7 +204,7 @@ export const APPS: AppEntry[] = [
       { es: "Nombres Do-Re-Mi o C-D-E", en: "Do-Re-Mi or C-D-E note names" },
       { es: "Progreso guardado en el navegador", en: "Progress saved in the browser" },
     ],
-    icon: "/images/emoji-score.svg",
+    icon: "/images/app-lectura-musical.webp",
   },
   {
     slug: "matematicas-mentales",
