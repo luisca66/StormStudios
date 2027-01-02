@@ -15,12 +15,19 @@ export type StoreKey =
   | "desglose"
   | "gradosMayores"
   | "gradosMenores"
+  | "acordes"
+  | "intervalos"
+  | "intervalosCantados"
+  | "cantarAcordes"
   | "synthRilla"
   | "intervalosCantados3d"
   | "walkingAp"
   | "expresoTonal"
   | "batisfera"
-  | "aerostato";
+  | "aerostato"
+  | "resonancia"
+  | "cimatica"
+  | "cosmicEar";
 
 export const storeLinks: Record<StoreKey, StoreEntry> = {
   apSuper: {
@@ -57,6 +64,42 @@ export const storeLinks: Record<StoreKey, StoreEntry> = {
     appStoreUrls: {
       es: "https://apps.apple.com/mx/app/grados-menores-o%C3%ADdo-musical/id6848407095",
       en: "https://apps.apple.com/us/app/minor-scale-degrees/id6848407095",
+    },
+  },
+  acordes: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6852941958",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/acordes-o%C3%ADdo-musical/id6852941958",
+      en: "https://apps.apple.com/us/app/chords-ear-training/id6852941958",
+    },
+  },
+  intervalos: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6853380747",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/intervalos-o%C3%ADdo-musical/id6853380747",
+      en: "https://apps.apple.com/us/app/intervals-ear-trainer/id6853380747",
+    },
+  },
+  intervalosCantados: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6853358836",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/intervalos-cantados-o%C3%ADdo/id6853358836",
+      en: "https://apps.apple.com/us/app/singing-intervals-ear-trainer/id6853358836",
+    },
+  },
+  cantarAcordes: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6853764655",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/cantar-acordes-o%C3%ADdo-musical/id6853764655",
+      en: "https://apps.apple.com/us/app/sing-chords-ear-training/id6853764655",
     },
   },
   synthRilla: {
@@ -113,6 +156,33 @@ export const storeLinks: Record<StoreKey, StoreEntry> = {
       en: "https://apps.apple.com/us/app/aerostat-sing-the-chords/id6852618721",
     },
   },
+  resonancia: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6852812820",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/resonancia-o%C3%ADdo-absoluto/id6852812820",
+      en: "https://apps.apple.com/us/app/resonance-perfect-pitch/id6852812820",
+    },
+  },
+  cimatica: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6852813208",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/cim%C3%A1tica-grados-menores/id6852813208",
+      en: "https://apps.apple.com/us/app/cymatics-minor-ear-trainer/id6852813208",
+    },
+  },
+  cosmicEar: {
+    enabled: true,
+    playUrl: null,
+    appStoreUrl: "https://apps.apple.com/app/id6852872044",
+    appStoreUrls: {
+      es: "https://apps.apple.com/mx/app/cosmic-ear-desglose-3d/id6852872044",
+      en: "https://apps.apple.com/us/app/cosmic-ear-sing-the-chords/id6852872044",
+    },
+  },
 };
 
 // Analytics names for each store link, e.g. "appstore:apsuper", "play:desglose".
@@ -121,11 +191,18 @@ export const STORE_ANALYTICS_KEYS: Record<StoreKey, string> = {
   desglose: "desglose",
   gradosMayores: "grados-mayores",
   gradosMenores: "grados-menores",
+  acordes: "acordes",
+  intervalos: "intervalos",
+  intervalosCantados: "intervalos-cantados",
+  cantarAcordes: "cantar-acordes",
   synthRilla: "synth-rilla",
   intervalosCantados3d: "intervalos-cantados-3d",
   walkingAp: "walking-ap",
   expresoTonal: "expreso-tonal",
   batisfera: "batisfera",
   aerostato: "aerostato",
+  resonancia: "resonancia",
+  cimatica: "cimatica",
+  cosmicEar: "cosmic-ear",
 };
 export const STORE_DESTINATIONS: string[] = Object.values(STORE_ANALYTICS_KEYS).flatMap((key) => [`play:${key}`, `appstore:${key}`]);
