@@ -93,6 +93,9 @@ button:focus-visible{outline:2px solid var(--flor);outline-offset:3px}
 .cuentas i.corte{margin-left:9px}
 .pauta header em{font:700 14px/1 "Alegreya Sans",sans-serif;padding:5px 10px;border-radius:4px;color:#fbf1d6;background:#5a3420;white-space:nowrap}.pauta header em.izq{background:#22406f}.pauta header em.der{background:#8a4a12}
 .cuentas i.si{background:#8f1a30;border-color:#8f1a30}
+/* El número nunca se parte y, con dos ritmos en una ventana mediana, todo cabe en un renglón. */
+.pauta{container-type:inline-size}.pauta header>span,.cuentas{flex:none;white-space:nowrap}
+@container (max-width:830px){.pauta header:has(em){gap:10px}.pauta header strong{font-size:18px}.pauta header em{font-size:13px;padding:4px 8px}.pauta header:has(em) .cuentas{gap:2px}.pauta header:has(em) .cuentas i{width:10px;height:11px}.pauta header .cuentas i.corte{margin-left:6px}}
 .papel{position:relative}.papel canvas{display:block;width:100%;height:auto}
 .corre{position:absolute;border-radius:4px;background:#1f8a72;box-shadow:0 0 10px rgba(31,138,114,.7);opacity:0}
 .guia{position:absolute;width:3px;margin-left:-1.5px;border-radius:2px;background:#b0651c;opacity:0}

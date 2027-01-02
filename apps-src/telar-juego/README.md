@@ -126,6 +126,7 @@ hasta la puntada, clic derecho gira, flechas cambian de seda, Esc sale.
 - `hd.ts`: obrero que teje a 1536 × 2352 (`pinturaHD`) y guarda el resultado comprimido en el navegador. En desarrollo, sube el
   número de `DESPENSA` si cambias un dibujo; en el sitio cambia solo.
 - En gráficas modestas baja muestras, reflejo y resolución (`calentar`); de cerca esconde lo que no se ve y recupera nitidez.
+- Si la sala no carga (red, gráfica), `abrirGaleria` regresa al inicio y lo dice en la carta: nunca se queda en la espera.
 - Música: `public/musica/salon-1.mp3` y `salon-2.mp3`, hechas en Suno y elegidas por Luis. Se turnan una por visita; en una visita
   larga, al acabar una sigue la otra.
 «← Volver» de la barra usa el protocolo `storm:back` de `GameShell`: a media tela guarda y regresa al inicio del juego.
