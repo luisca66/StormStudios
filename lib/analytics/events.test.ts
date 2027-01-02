@@ -73,12 +73,19 @@ describe("store and notification measurement", () => {
       "appstore:desglose",
       "appstore:grados-mayores",
       "appstore:grados-menores",
+      "appstore:acordes",
+      "appstore:intervalos",
+      "appstore:intervalos-cantados",
+      "appstore:cantar-acordes",
       "appstore:synth-rilla",
       "appstore:intervalos-cantados-3d",
       "appstore:walking-ap",
       "appstore:expreso-tonal",
       "appstore:batisfera",
       "appstore:aerostato",
+      "appstore:resonancia",
+      "appstore:cimatica",
+      "appstore:cosmic-ear",
     ]) {
       expect(normalizeEvent({ ...base, name: "store_click", destination })).not.toBeNull();
     }
